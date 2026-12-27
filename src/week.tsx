@@ -99,8 +99,8 @@ function DayNutrition({
           style={{ background: gradient }}
           aria-hidden
         />
-        <b>
-          {kcal}
+        <b className="week-calories">
+          <span>{kcal}</span>
           <small> kcal</small>
         </b>
       </button>

@@ -14,7 +14,7 @@ try {
       p.on("pageerror", (e) => console.log(e.message));
       await p.addInitScript(
         (d) => {
-          if (!localStorage.getItem("plateplan.v1"))
+          if (window === top && !localStorage.getItem("plateplan.v1"))
             localStorage.setItem("plateplan.v1", JSON.stringify(d));
         },
         {
@@ -67,6 +67,23 @@ try {
       await p.locator("[data-fill=variety]").click();
       const pies = p.locator(".week-pie");
       assert.equal(await pies.count(), 7);
+      const calorieBoxes = () =>
+        p
+          .locator(
+            ".week-disc, .week-calories, .week-calories span, .week-calories small",
+          )
+          .evaluateAll((nodes) =>
+            nodes.map((node) => {
+              const r = node.getBoundingClientRect();
+              return [r.x, r.y + scrollY, r.width, r.height];
+            }),
+          );
+      const planned = await calorieBoxes();
+      assert.equal(planned.length, 28);
+      await click(".week-modes button:last-child");
+      assert.deepEqual(await calorieBoxes(), planned);
+      await click(".week-modes button:first-child");
+      assert.deepEqual(await calorieBoxes(), planned);
       for (const i of [0, 6]) {
         const pie = pies.nth(i);
         await pie.hover();

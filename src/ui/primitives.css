@@ -4502,6 +4502,27 @@ body .dialog .snacks [data-ui="dialog-actions"] {
   color: var(--accent-text, var(--accent));
   padding: 0;
 }
+.week-calories {
+  display: inline-grid;
+  grid-template-columns: 4ch 2em;
+  align-items: baseline;
+  column-gap: 4px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.week-calories small {
+  text-align: left;
+}
+@media (max-width: 999px) {
+  .week-calories {
+    grid-template-columns: 4ch;
+  }
+  .week-calories,
+  .week-calories small {
+    text-align: center;
+  }
+}
 .week-pie:enabled:is(:hover, :focus-visible) {
   background: var(--button-secondary);
 }

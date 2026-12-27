@@ -179,11 +179,6 @@ export function Identity({
       }}
     >
       <div className="identity profile-body">
-        <p className="context-note">
-          {pt
-            ? "Nome e foto são opcionais e ficam neste navegador para personalizar o perfil. Veja Configurações → Sobre."
-            : "Name and photo are optional and stored in this browser to personalise your profile. See Settings → About."}
-        </p>
         <section className="bio">
           <button
             className="portrait"

@@ -27,8 +27,6 @@ const svg = (w, h) =>
   art +
   "</g></svg>";
 async function build() {
-  fs.writeFileSync("public/mealmate-tab-dark.svg",
-    fs.readFileSync("public/mealmate-tab.svg", "utf8").replace(green, "#ffffff"));
   await sharp("public/mealmate-tab.svg")
     .resize(32)
     .png()

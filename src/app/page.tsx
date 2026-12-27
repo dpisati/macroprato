@@ -201,13 +201,6 @@ export default function Page() {
       const dark = appearance === "system" ? system.matches : appearance;
       const mode = dark ? "dark" : "light";
       document.documentElement.dataset.theme = mode;
-      const icon = document.querySelector<HTMLLinkElement>(
-        'link[rel="icon"][type="image/svg+xml"]',
-      );
-      const href = dark
-        ? "/mealmate-tab-dark.svg?v=11"
-        : "/mealmate-tab.svg?v=11";
-      if (icon && icon.getAttribute("href") !== href) icon.href = href;
       document.querySelector<HTMLMetaElement>(
         'meta[name="theme-color"]',
       )!.content =

@@ -11,7 +11,8 @@ export const metadata = {
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [
-      { url: "/mealmate-tab.png?v=11", sizes: "32x32", type: "image/png" },
+      { url: "/mealmate-tab.png?v=12", sizes: "32x32", type: "image/png" },
+      { url: "/mealmate-tab.svg?v=12", sizes: "any", type: "image/svg+xml" },
     ],
     apple: "/apple-touch-icon.png?v=11",
   },
@@ -34,11 +35,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               for (const [name, content] of [["theme-color", dark ? "#162622" : "#ffffff"], ["color-scheme", mode]]) {
                 document.head.append(Object.assign(document.createElement("meta"), {name, content}));
               }
-              const icon = document.createElement("link");
-              icon.rel = "icon";
-              icon.type = "image/svg+xml";
-              icon.href = dark ? "/mealmate-tab-dark.svg?v=11" : "/mealmate-tab.svg?v=11";
-              document.head.append(icon);
             })()`,
           }}
         />

@@ -997,9 +997,6 @@ body .dialog .nutrition-fields {
     min-height: 34px;
     font-size: 13px;
   }
-  .summary .energy {
-    margin-top: 22px;
-  }
   .plan .daily-card .meal strong {
     grid-column: 3;
     grid-row: 1/4;
@@ -1364,14 +1361,14 @@ body
   }
 }
 
-.plan .daily-card article:has(.meal) {
+.plan .daily-card article:is(:has(.meal), :has(.add)) {
   --meal-gutter: 10px;
   margin-inline: calc(-1 * var(--meal-gutter));
   padding-inline: var(--meal-gutter);
   border-radius: 12px;
 }
 @media (max-width: 760px) {
-  .plan .daily-card article:has(.meal) {
+  .plan .daily-card article:is(:has(.meal), :has(.add)) {
     --meal-gutter: 6px;
   }
 }
@@ -1956,11 +1953,15 @@ body
 }
 .matrix .peek-open > span b {
   line-height: 1.25;
-  min-block-size: 2lh;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
+  margin: 0;
+}
+.matrix .peek-open > span {
+  align-content: center;
+}
+@media (max-width: 760px) {
+  .matrix .peek button.peek-open {
+    min-height: 82px;
+  }
 }
 .matrix .peek-open small {
   line-height: 1.3;
@@ -1982,16 +1983,6 @@ body
   }
   .matrix .peek .more-meal {
     width: 34px;
-  }
-}
-@media (max-width: 350px) {
-  .matrix .peek-open small:last-child {
-    min-block-size: 2lh;
-  }
-}
-@media (min-width: 761px) {
-  .matrix .peek-open > span b {
-    min-block-size: 1lh;
   }
 }
 body
@@ -2145,8 +2136,18 @@ body
     --stack-gap: clamp(16px, 2vw, 22px);
     --list-gap: 14px;
   }
+  .summary .total-switch[data-ui="segmented"] {
+    --control-height: 44px;
+  }
+  .summary .energy {
+    margin-top: 0;
+  }
+  .summary .energy .ring {
+    margin-top: 0;
+  }
   .summary > .spread:first-child {
-    padding-top: 10px;
+    padding-top: 0;
+    margin-bottom: 26px;
   }
 
   body main .library,
@@ -2226,21 +2227,21 @@ body
     margin-bottom: 20px;
   }
   .plan .daily-card {
-    --meal-height: 102px;
+    --meal-height: 88px;
   }
   body .plan .daily-card article:is(:has(.add), :has(.meal)) {
-    padding-block: 6px;
+    padding-block: 4px;
   }
   body .plan .daily-card article .add {
-    min-height: calc(var(--meal-height) - 14px);
+    min-height: calc(var(--meal-height) - 10px);
   }
   body .plan .daily-card .meal {
-    row-gap: 3px;
+    row-gap: 2px;
     column-gap: 7px;
   }
   body .plan .daily-card .meal .dish-title {
     font-size: 15px;
-    line-height: 1.18;
+    line-height: 1.14;
   }
   body .plan .daily-card .meal .mini {
     grid-column: 2/4;
@@ -2248,10 +2249,11 @@ body
 }
 @media screen and (max-width: 360px) {
   .plan .daily-card {
-    --meal-height: 108px;
+    --meal-height: 96px;
   }
   body .plan .daily-card .meal .dish-title {
     font-size: 14px;
+    line-height: 1.08;
   }
 }
 
@@ -2302,6 +2304,10 @@ body
   margin: 0;
 }
 .summary-footer .adjustments button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   width: 100%;
   white-space: normal;
   line-height: 1.25;
@@ -2319,16 +2325,319 @@ body
 .summary .summary-footer .summary-goal span:first-child {
   min-width: 0;
 }
-@media (max-width: 760px) {
+@media screen {
   .columns .summary {
-    padding-bottom: var(--summary-gap);
+    justify-content: flex-start;
+    padding: var(--summary-gap);
   }
 }
-
-.columns .summary {
-  justify-content: flex-start;
+@media screen and (min-width: 1025px) {
+  .columns .summary {
+    padding: 20px;
+  }
 }
 
 .summary-footer .adjustments:has(> :nth-child(2):last-child) {
   grid-template-columns: minmax(0, 1fr);
+}
+
+.summary-footer .adjustments button svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 360px) {
+  .summary-footer .adjustments button {
+    font-size: 12px;
+    padding-inline: 3px;
+    gap: 4px;
+  }
+}
+
+@media screen and (max-width: 760px) {
+  main.wrap > .toolbar.spread:has(.view-switch) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 38px minmax(0, 1fr);
+    align-items: center;
+  }
+  .toolbar:has(.view-switch) .calnav {
+    display: contents;
+  }
+  .toolbar:has(.view-switch) .calnav .today {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+  }
+  .toolbar .modebar {
+    width: 100%;
+  }
+  .toolbar .modebar .view-switch[data-ui="segmented"] {
+    max-width: none;
+    grid-template-columns: 1.16fr 1fr;
+    gap: 2px;
+    padding: 3px;
+  }
+  body .toolbar .modebar .view-switch button[data-ui="toggle"] {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .matrix .matrix-filter .week-tools button,
+  .daily-card .spread .day-actions:has(.repeat-from) button {
+    min-height: 36px;
+    padding: 8px 12px;
+    line-height: 1.25;
+    gap: 5px;
+    justify-content: center;
+  }
+}
+@media screen and (max-width: 375px) {
+  .matrix .matrix-filter .week-tools button,
+  .daily-card .spread .day-actions:has(.repeat-from) button {
+    padding-inline: 8px;
+  }
+  .matrix .matrix-filter .week-tools button svg {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 760px) {
+  main.wrap:has(> .toolbar) {
+    --toolbar-gap: 8px;
+    --toolbar-stack: 16px;
+  }
+  main.wrap > .toolbar.spread {
+    margin-bottom: var(--toolbar-stack);
+    gap: var(--toolbar-gap);
+  }
+  .toolbar .calnav,
+  .matrix .matrix-filter .week-tools {
+    gap: var(--toolbar-gap);
+  }
+  .toolbar .modebar .view-switch[data-ui="segmented"] {
+    max-width: none;
+    --control-height: 32px;
+  }
+  main.wrap > .matrix {
+    background: transparent;
+    box-shadow: none;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .matrix .matrix-filter {
+    margin: 0 0 var(--toolbar-stack);
+    padding: 0;
+    gap: var(--toolbar-gap);
+    align-items: center;
+  }
+  .matrix .matrix-filter .week-tools {
+    margin: 0;
+  }
+  .matrix .matrix-filter :is(.legend-trigger, .week-tools button) {
+    height: 36px;
+    margin: 0;
+  }
+  .matrix table,
+  .matrix table thead tr {
+    margin-top: 0;
+  }
+  .matrix table tr {
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+  .matrix table tr > :is(td, th) {
+    padding: 0;
+  }
+}
+
+.overlay.filter-backdrop {
+  z-index: 1200;
+}
+.filter-sheet {
+  position: fixed;
+  z-index: 1201;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  color: var(--ink);
+  border-radius: 20px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(720px, 96vw);
+  max-height: 92dvh;
+  overflow: hidden;
+  box-shadow: 0 14px 56px #12372c26;
+}
+.filter-heading,
+.filter-sheet .filter-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+}
+.filter-heading {
+  border-bottom: 1px solid var(--line);
+}
+.filter-heading h2 {
+  font-size: 19px;
+  margin: 0;
+}
+.filter-sheet .filter-actions {
+  border-top: 1px solid var(--line);
+}
+.filter-sheet .filter-actions button {
+  min-height: 42px;
+  padding-inline: 16px;
+  font-size: 14px;
+}
+.filter-sheet .filter-actions .apply-filters {
+  margin-left: auto;
+}
+@media (max-width: 760px) {
+  .filter-sheet {
+    inset: max(12px, env(safe-area-inset-top)) 0 0;
+    transform: none;
+    width: 100%;
+    max-height: none;
+    border-radius: 18px 18px 0 0;
+  }
+  .filter-sheet .filter-actions {
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+  .filter-sheet .filter-actions .apply-filters {
+    flex: 1;
+  }
+  #recipe-filters .chips button {
+    min-height: 38px;
+  }
+}
+@media (max-width: 360px) {
+  #recipe-filters,
+  .filter-heading,
+  .filter-sheet .filter-actions {
+    padding-inline: 12px;
+  }
+}
+
+@media screen {
+  .cart .cart-heading {
+    margin-bottom: 14px;
+  }
+  .cart .cart-grid .buy-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 40px;
+    align-items: center;
+  }
+  .cart .cart-grid .buy-row label {
+    padding-right: 1px;
+    min-width: 0;
+  }
+  .cart .buy-row details {
+    display: contents;
+  }
+  .cart .buy-row summary {
+    position: static;
+    grid-area: 1/2;
+    align-self: center;
+    cursor: pointer;
+  }
+  .cart .buy-row details > div {
+    grid-column: 1/-1;
+  }
+  .cart .buy-row details::details-content {
+    grid-column: 1/-1;
+  }
+  .cart .buy-row summary svg {
+    cursor: inherit;
+  }
+  .cart .cart-grid .buy-row label b {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media screen {
+  .plan .daily-card {
+    --tile-size: 66px;
+    --tile-gap: 17px;
+    --tile-radius: 17px;
+    --action-space: 160px;
+  }
+  body .plan .daily-card article:has(.add) {
+    padding-inline: var(--meal-gutter);
+    border-bottom: 1px solid var(--line);
+  }
+  body .plan .daily-card article button.add {
+    display: grid;
+    grid-template-columns: var(--tile-size) minmax(0, 1fr) auto;
+    align-items: center;
+    text-align: left;
+    gap: var(--tile-gap);
+    border-radius: 12px;
+    border: 0;
+    padding: 0 calc(var(--meal-gutter) + var(--action-space)) 0
+      var(--meal-gutter);
+    margin-inline: calc(-1 * var(--meal-gutter));
+    flex: none;
+    width: calc(100% + 2 * var(--meal-gutter));
+    max-width: none;
+  }
+  .slot-placeholder {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: var(--tile-radius);
+    background: var(--primary-100);
+    color: var(--accent);
+  }
+  .slot-name {
+    overflow-wrap: anywhere;
+  }
+  body .plan .daily-card article button.add small {
+    white-space: nowrap;
+  }
+  body .plan .daily-card .spread .day-actions .fill {
+    border-radius: 10px;
+    background: var(--primary-100);
+    color: var(--accent);
+    padding: 8px 12px;
+    min-height: 36px;
+    line-height: 1.25;
+    font-weight: 700;
+  }
+  body .plan .daily-card .spread .day-actions .fill:enabled:hover {
+    background: var(--primary-200);
+  }
+}
+@media screen and (max-width: 1024px) {
+  .plan .daily-card {
+    --tile-gap: 8px;
+  }
+}
+@media screen and (max-width: 999px) {
+  .plan .daily-card {
+    --action-space: 43px;
+  }
+}
+@media screen and (max-width: 760px) {
+  .plan .daily-card {
+    --tile-size: clamp(52px, 16vw, 74px);
+    --tile-gap: 7px;
+    --tile-radius: 13px;
+    --action-space: 29px;
+  }
+  body .plan .daily-card .meal {
+    grid-template-columns: var(--tile-size) minmax(0, 1fr) auto;
+    column-gap: var(--tile-gap);
+  }
+}
+@media screen and (max-width: 360px) {
+  .plan .daily-card {
+    --tile-size: 48px;
+  }
 }

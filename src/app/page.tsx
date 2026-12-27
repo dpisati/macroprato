@@ -48,6 +48,8 @@ import { useEffect, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   Bell,
+  Apple,
+  Target,
   ArrowRightLeft,
   CalendarDays,
   CalendarCheck,
@@ -866,12 +868,14 @@ export default function Page() {
                             size="sm"
                             onClick={() => requestAdjustment("adjust")}
                           >
+                            <Target size={16} aria-hidden="true" />{" "}
                             {pt ? "Bater macros" : "Hit macros"}
                           </Button>
                           <Button
                             size="sm"
                             onClick={() => requestAdjustment("suggest")}
                           >
+                            <ArrowRightLeft size={16} aria-hidden="true" />{" "}
                             {pt ? "Sugerir trocas" : "Suggest swaps"}
                           </Button>
                         </>
@@ -880,6 +884,7 @@ export default function Page() {
                         size="sm"
                         onClick={() => requestAdjustment("snack")}
                       >
+                        <Apple size={16} aria-hidden="true" />{" "}
                         {pt ? "Sugerir lanche" : "Suggest snack"}
                       </Button>
                       {meals.every((m) => m.id < 0) && (
@@ -889,6 +894,7 @@ export default function Page() {
                             show("swap");
                           }}
                         >
+                          <Plus size={16} aria-hidden="true" />{" "}
                           {pt ? "Escolher refeições" : "Choose meals"}
                         </button>
                       )}
@@ -917,8 +923,7 @@ export default function Page() {
                         ? round(calculate(x).tdee) + t(" kcal/dia")
                         : pt
                           ? "Completar perfil"
-                          : "Complete profile"}{" "}
-                      ›
+                          : "Complete profile"}
                     </b>
                   </button>
                   {profile && !blocked && (
@@ -950,7 +955,6 @@ export default function Page() {
                             diets[x.diet][+pt]}
                         </small>
                       </span>
-                      <span aria-hidden="true">›</span>
                     </button>
                   )}
                 </div>{" "}
@@ -996,9 +1000,13 @@ export default function Page() {
                           show("swap");
                         }}
                       >
-                        <Plus size={18} />
-                        {t(labels[m.i])}
-                        {m.time && " · " + m.time}
+                        <span aria-hidden="true" className="slot-placeholder">
+                          <Plus size={20} />
+                        </span>
+                        <span className="slot-name">
+                          {t(labels[m.i])}
+                          {m.time && " · " + m.time}
+                        </span>
                         {!blocked && (
                           <small data-nutrient="0">
                             {round(m.aim[0])} kcal

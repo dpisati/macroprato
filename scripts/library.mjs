@@ -71,9 +71,15 @@ try {
       for (const name of [/^(Rice|Arroz)$/, /^(Lentils|Lentilha)$/])
         await tags.filter({ hasText: name }).click();
       const count = () => p.locator(".library article").count();
-      const both = await count();
-      await click(".match-mode button:last-child");
+      assert.equal(
+        await p
+          .locator(".match-mode button:last-child")
+          .getAttribute("aria-pressed"),
+        "true",
+      );
       const either = await count();
+      await click(".match-mode button:first-child");
+      const both = await count();
       console.log(width, pt, { both, either });
       assert.ok(both > 0 && either > both);
       await click(".match-mode button:first-child");
@@ -91,6 +97,12 @@ try {
       await click(".multi-options [role=menuitem]");
       await click(".filter-toggle");
       const pills = p.locator("#recipe-filters .chips button");
+      assert.equal(
+        await p
+          .locator(".match-mode button:last-child")
+          .getAttribute("aria-pressed"),
+        "true",
+      );
       const all = await pills.allTextContents();
       for (const name of [/Panquecas|Pancakes/, /^Banana$/]) {
         await pills.filter({ hasText: name }).first().click();

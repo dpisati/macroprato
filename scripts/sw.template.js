@@ -14,9 +14,9 @@ self.addEventListener("install", (e) =>
         "/apple-touch-icon.png?v=3",
         "/icon192.png?v=3",
         "/icon512.png?v=3",
-        "/mealmate-maskable.png?v=5",
-        "/mealmate-192.png?v=5",
-        "/mealmate-512.png?v=5",
+        "/mealmate-maskable.png?v=6",
+        "/mealmate-192.png?v=6",
+        "/mealmate-512.png?v=6",
         "/manifest.webmanifest",
       ]);
       for (const [, url] of html.matchAll(
@@ -43,6 +43,25 @@ self.addEventListener("fetch", (e) => {
   const r = e.request,
     u = new URL(r.url);
   if (r.method !== "GET" || u.origin !== location.origin) return;
+  // Always let the installed PWA discover current shell colors and icons.
+  if (u.pathname === "/manifest.webmanifest") {
+    e.respondWith(
+      (async () => {
+        const cache = await caches.open(version);
+        try {
+          const fresh = await fetch(r, { cache: "no-store" });
+          if (fresh.ok && (await fresh.clone().json()).icons) {
+            await cache.put("/manifest.webmanifest", fresh.clone());
+            return fresh;
+          }
+        } catch {
+          /* Offline or an invalid response. */
+        }
+        return (await cache.match("/manifest.webmanifest")) || Response.error();
+      })(),
+    );
+    return;
+  }
   if (r.mode === "navigate" && u.pathname === "/") {
     e.respondWith(fetch(r).catch(() => caches.match("/")));
     return;

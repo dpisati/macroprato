@@ -45,7 +45,47 @@ try {
           ),
         );
       };
+      const columns = () =>
+        p.evaluate(() => {
+          const rect = (s) => document.querySelector(s).getBoundingClientRect();
+          const tile = rect(".slot-placeholder, .meal img");
+          return [
+            tile.left,
+            tile.width,
+            tile.height,
+            rect(".slot-name,.dish-title").left,
+            rect(".add small,.meal strong").right,
+          ];
+        });
       const before = await measure();
+      const emptyCols = await columns();
+      if (width < 760) {
+        const today = await p.locator(".toolbar .today").boundingBox();
+        assert.ok(Math.abs(today.x + today.width / 2 - width / 2) < 1);
+      }
+      const verifyControls = async () => {
+        const layout = await p.evaluate(() => {
+          const rect = (s) => document.querySelector(s).getBoundingClientRect();
+          const views = [...document.querySelectorAll(".view-switch button")];
+          return {
+            order: views.map((b) => b.innerText),
+            left: views.map((b) => b.getBoundingClientRect().left),
+            heights: [...document.querySelectorAll(".total-switch button")].map(
+              (b) => b.getBoundingClientRect().height,
+            ),
+            gap: rect(".energy .ring").top - rect(".total-switch").bottom,
+          };
+        });
+        console.log(width, JSON.stringify(layout));
+        assert.deepEqual(
+          layout.order,
+          width === 320 || width === 768 ? ["Semana", "Dia"] : ["Week", "Day"],
+        );
+        assert.ok(layout.left[0] < layout.left[1]);
+        assert.deepEqual(layout.heights, [44, 44]);
+        assert.ok(layout.gap >= 25.9);
+      };
+      await verifyControls();
       await p.evaluate(
         ({ key, full }) => {
           let data = JSON.parse(localStorage["plateplan.v1"]);
@@ -57,6 +97,23 @@ try {
       await p.reload();
       await p.waitForSelector(".dish-title");
       const after = await measure();
+      const fullCols = await columns();
+      assert.ok(
+        emptyCols.every((v, i) => Math.abs(v - fullCols[i]) <= 1),
+        JSON.stringify({ width, emptyCols, fullCols }),
+      );
+      assert.equal(await p.locator(".adjustments button > svg").count(), 3);
+      assert.ok(
+        await p
+          .locator(".adjustments button")
+          .evaluateAll((bs) =>
+            bs.every(
+              (b) =>
+                b.scrollWidth <= b.clientWidth + 1 &&
+                b.scrollHeight <= b.clientHeight + 1,
+            ),
+          ),
+      );
       const gaps = await p.evaluate(() => {
         const box = (s) => document.querySelector(s).getBoundingClientRect();
         const actions = box(".adjustments"),
@@ -73,11 +130,9 @@ try {
       console.log(width, gaps);
       assert.ok(gaps.every((v) => Math.abs(v - 16) < 1));
       if (process.env.PREVIEW)
-        await p
-          .locator(".summary")
-          .screenshot({
-            path: process.env.PREVIEW + "/summary" + width + ".png",
-          });
+        await p.locator(".summary").screenshot({
+          path: process.env.PREVIEW + "/summary" + width + ".png",
+        });
       console.log(width, JSON.stringify(before), JSON.stringify(after));
       assert.deepEqual(
         after.map((r) => r[0]),
@@ -87,7 +142,19 @@ try {
         after.slice(1).map((r) => r[1]),
         before.slice(1).map((r) => r[1]),
       );
-      assert.ok(after[0][3] >= 20);
+      const inset = width > 1024 ? 20 : 16;
+      assert.equal(after[0][3], inset);
+      assert.ok(
+        await p.locator(".summary").evaluate((e, px) => {
+          const css = getComputedStyle(e);
+          return [
+            "paddingTop",
+            "paddingRight",
+            "paddingBottom",
+            "paddingLeft",
+          ].every((k) => parseFloat(css[k]) === px);
+        }, inset),
+      );
       assert.equal(await p.locator(".summary .summary-goal").count(), 1);
       assert.ok(
         await p.evaluate(
@@ -105,6 +172,7 @@ try {
           path: process.env.PREVIEW + "/green" + width + ".png",
           fullPage: true,
         });
+      await verifyControls();
       await p.locator(".summary-goal").click();
       await p.waitForSelector(".nutrition-fields");
       await p.close();

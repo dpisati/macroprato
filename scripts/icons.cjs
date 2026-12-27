@@ -39,8 +39,8 @@ async function build() {
   ]) {
     if (name.startsWith("mealmate-")) {
       const maskable = name.endsWith("maskable");
-      const emblem = art.split("<text")[0];
-      const launchIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-100 -100 200 200"><rect x="-100" y="-100" width="200" height="200" rx="${maskable ? 0 : 100}" fill="${green}"/>${emblem}</svg>`;
+      const emblem = `<g transform="translate(0 4) scale(${maskable ? 1.36 : 1.48})">${mark}</g>`;
+      const launchIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-100 -100 200 200"><defs><linearGradient id="brand" x2="0.8" y2="1"><stop stop-color="#108568"/><stop offset="1" stop-color="#054638"/></linearGradient></defs><rect x="-100" y="-100" width="200" height="200" rx="${maskable ? 0 : 100}" fill="url(#brand)"/>${emblem}</svg>`;
       await sharp(Buffer.from(launchIcon))
         .resize(size)
         .flatten({ background: maskable ? green : "#fff" })

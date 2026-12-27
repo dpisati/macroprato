@@ -143,8 +143,30 @@ try {
             .evaluate((b) => b.indeterminate),
         );
         assert.equal(await p.locator(row + " input").isChecked(), false);
+        const checkAlign = async () => {
+          const drift = await p.locator(".buy-row").evaluateAll((rows) =>
+            rows.map((row) => {
+              const centers = [
+                "input",
+                "label > span",
+                "label b",
+                "summary svg",
+              ].map((s) => {
+                const box = row.querySelector(s).getBoundingClientRect();
+                return box.top + box.height / 2;
+              });
+              return Math.max(...centers) - Math.min(...centers);
+            }),
+          );
+          assert.ok(
+            drift.every((d) => d <= 1),
+            JSON.stringify(drift),
+          );
+        };
+        await checkAlign();
         await photo("market");
         await tap(row + " summary");
+        await checkAlign();
         await tap(row + " label");
         assert.equal(
           await p

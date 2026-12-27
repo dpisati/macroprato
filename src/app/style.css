@@ -5906,11 +5906,9 @@ body label[data-ui="recipe-search"] input::placeholder {
   color: white;
 }
 #recipe-filters {
-  border: 1px solid var(--line);
-  background: white;
-  border-radius: 14px;
-  margin: 10px 0;
-  padding: 12px;
+  padding: 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 #recipe-filters label {
   display: flex;
@@ -5927,25 +5925,13 @@ body label[data-ui="recipe-search"] input::placeholder {
   padding: 6px;
 }
 #recipe-filters .chips {
-  margin: 12px 0;
-  gap: 6px;
-  max-height: 30dvh;
-  overflow-y: auto;
+  margin: 20px 0 0;
+  gap: 8px;
 }
 #recipe-filters .chips button {
   min-height: 34px;
   font-size: 13px;
   padding: 5px 10px;
-}
-.apply-filters {
-  display: block;
-  margin-left: auto;
-  border-radius: 9px;
-  color: white;
-  background: var(--accent);
-  padding: 9px 13px;
-  font-size: 13px;
-  font-weight: 600;
 }
 .finder .reset-search {
   float: right;

@@ -321,7 +321,7 @@ export function Swap({
   favorite: (id: number) => ReactNode;
   apply: (id: number) => void;
 }) {
-  const [any, setAny] = useState(false);
+  const [any, setAny] = useState(true);
   const [group, filter] = useState([groupFor(slot)]),
     [selected, change] = useState<number[]>([]),
     [only, star] = useState(false);
@@ -360,7 +360,7 @@ export function Swap({
               filter([]);
               change([]);
               star(false);
-              setAny(false);
+              setAny(true);
             }}
           >
             {pt ? "Limpar" : "Reset"}

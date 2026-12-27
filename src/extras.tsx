@@ -1,3 +1,5 @@
+import * as Dialog from "@radix-ui/react-dialog";
+import { CloseButton } from "./ui";
 import { AlertSetting, type Alerts } from "./timing";
 import { recipeQuery } from "./search";
 import { MatchMode } from "./MatchMode";
@@ -320,13 +322,13 @@ export function Library({
     [min, minimum] = useState(""),
     [group, filter] = useState<number[]>([]),
     [chosen, pick] = useState<number[]>([]);
-  const [any, setAny] = useState(false);
-  const [expanded, toggleFilters] = useState(false);
+  const [any, setAny] = useState(true);
+
   const active = chosen.length + Number(Number(min) > 0);
   const reset = () => {
     search("");
     minimum("");
-    setAny(false);
+    setAny(true);
     filter([]);
     pick([]);
   };
@@ -361,73 +363,100 @@ export function Library({
             value={group}
             onChange={filter}
           />
-          <button
-            className="filter-toggle"
-            aria-expanded={expanded}
-            aria-controls="recipe-filters"
-            onClick={() => toggleFilters(!expanded)}
-          >
-            <SlidersHorizontal size={16} />
-            {pt ? "Filtros" : "Filters"}
-            {active > 0 && <b>{active}</b>}
-          </button>
-        </div>
-        <div id="recipe-filters" hidden={!expanded}>
-          <div className="filter-rule">
-            <label>
-              <span className="wide-label">
-                {pt ? "Proteína mínima por porção" : "Min protein per serving"}
-              </span>
-              <span className="short-label" aria-hidden>
-                {pt ? "Prot. mín." : "Min protein"}
-              </span>
-              <input
-                aria-label={
-                  pt ? "Proteína mínima por porção" : "Min protein per serving"
-                }
-                type="number"
-                min={0}
-                step="any"
-                inputMode="decimal"
-                placeholder="0"
-                value={min}
-                onChange={(e) =>
-                  minimum(
-                    e.target.value === ""
-                      ? ""
-                      : String(Math.max(0, Number(e.target.value))),
-                  )
-                }
-              />{" "}
-              g
-            </label>
-            <MatchMode pt={pt} any={any} change={setAny} />
-          </div>
-          <div className="chips elements">
-            {tags.map((pair, i) =>
-              chosen.includes(i) || matching(diet, -1, [i]).length > 0 ? (
-                <Pill
-                  key={i}
-                  aria-pressed={chosen.includes(i)}
-                  onClick={() =>
-                    pick(
-                      chosen.includes(i)
-                        ? chosen.filter((k) => k !== i)
-                        : [...chosen, i],
-                    )
-                  }
-                >
-                  {pair[lang]}
-                </Pill>
-              ) : null,
-            )}
-          </div>
-          <button
-            className="apply-filters"
-            onClick={() => toggleFilters(false)}
-          >
-            {pt ? "Ver resultados" : "Show results"} · {results.length}
-          </button>
+          <Dialog.Root>
+            <Dialog.Trigger className="filter-toggle">
+              <SlidersHorizontal size={16} />
+              {pt ? "Filtros" : "Filters"}
+              {active > 0 && <b>{active}</b>}
+            </Dialog.Trigger>
+            <Dialog.Portal>
+              <Dialog.Overlay className="overlay filter-backdrop" />
+              <Dialog.Content
+                className="filter-sheet"
+                aria-describedby={undefined}
+              >
+                <div className="filter-heading">
+                  <Dialog.Title>{pt ? "Filtros" : "Filters"}</Dialog.Title>
+                  <CloseButton label={pt ? "Fechar" : "Close"} />
+                </div>
+                <div id="recipe-filters">
+                  <div className="filter-rule">
+                    <label>
+                      <span className="wide-label">
+                        {pt
+                          ? "Proteína mínima por porção"
+                          : "Min protein per serving"}
+                      </span>
+                      <span className="short-label" aria-hidden>
+                        {pt ? "Prot. mín." : "Min protein"}
+                      </span>
+                      <input
+                        aria-label={
+                          pt
+                            ? "Proteína mínima por porção"
+                            : "Min protein per serving"
+                        }
+                        type="number"
+                        min={0}
+                        step="any"
+                        inputMode="decimal"
+                        placeholder="0"
+                        value={min}
+                        onChange={(e) =>
+                          minimum(
+                            e.target.value === ""
+                              ? ""
+                              : String(Math.max(0, Number(e.target.value))),
+                          )
+                        }
+                      />{" "}
+                      g
+                    </label>
+                    <MatchMode pt={pt} any={any} change={setAny} />
+                  </div>
+                  <div className="chips elements">
+                    {tags.map((pair, i) =>
+                      chosen.includes(i) ||
+                      matching(diet, -1, [i]).length > 0 ? (
+                        <Pill
+                          key={i}
+                          aria-pressed={chosen.includes(i)}
+                          onClick={() =>
+                            pick(
+                              chosen.includes(i)
+                                ? chosen.filter((k) => k !== i)
+                                : [...chosen, i],
+                            )
+                          }
+                        >
+                          {pair[lang]}
+                        </Pill>
+                      ) : null,
+                    )}
+                  </div>
+                </div>
+                <DialogActions className="filter-actions">
+                  <button
+                    type="button"
+                    className="cancel"
+                    onClick={() => {
+                      minimum("");
+                      setAny(true);
+                      pick([]);
+                    }}
+                  >
+                    {pt ? "Limpar" : "Clear"}
+                  </button>
+                  <Dialog.Close asChild>
+                    <Button className="apply-filters">
+                      {pt ? "Ver resultados" : "Show results"} ·{" "}
+                      {results.length}
+                    </Button>
+                  </Dialog.Close>
+                </DialogActions>
+              </Dialog.Content>
+            </Dialog.Portal>
+          </Dialog.Root>
         </div>
         {(active > 0 || q || group.length > 0) && (
           <button className="link reset-search" onClick={reset}>
@@ -435,7 +464,7 @@ export function Library({
           </button>
         )}
       </section>
-      <p className="count" role="status">
+      <p className={results.length ? "sr-only" : "count"} role="status">
         {results.length
           ? results.length + (pt ? " resultados" : " results")
           : pt

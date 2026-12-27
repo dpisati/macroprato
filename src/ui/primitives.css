@@ -1849,7 +1849,7 @@ body
   body > header nav[aria-label] button[aria-current="page"] {
     border-radius: 12px;
     color: #075a47;
-    background: #def1eb;
+    background: #fff;
   }
   body > header nav[aria-label] {
     gap: 3px;
@@ -1946,5 +1946,75 @@ body
 @media (min-width: 761px) {
   .matrix .peek-open > span b {
     min-block-size: 1lh;
+  }
+}
+body
+  :is(.quick-actions, .library, .row-actions)
+  button.favorite-heart[data-ui="action"]:enabled {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: #526962;
+}
+body
+  :is(.quick-actions, .library, .row-actions)
+  button.favorite-heart[data-ui="action"]:is(
+    :hover,
+    :focus-visible,
+    [aria-pressed="true"]
+  ) {
+  color: #d45945;
+}
+body button.favorite-heart[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+body
+  :is(.dialog .intro .quick-actions, .library)
+  button.schedule-add[data-ui="action"] {
+  background: var(--primary-100);
+  color: var(--accent);
+  border-radius: 10px;
+}
+@media screen and (display-mode: standalone) {
+  html,
+  body {
+    color-scheme: only light;
+    background: #fff;
+  }
+}
+@media screen and (max-width: 760px) {
+  body > header nav[aria-label] {
+    padding-bottom: calc(
+      8px +
+        max(
+          env(safe-area-inset-bottom, 0px),
+          env(safe-area-max-inset-bottom, 0px)
+        )
+    );
+  }
+  main.wrap {
+    padding-bottom: calc(
+      78px +
+        max(
+          env(safe-area-inset-bottom, 0px),
+          env(safe-area-max-inset-bottom, 0px)
+        )
+    );
+  }
+}
+@media screen and (max-width: 760px) {
+  main.wrap .search-panel.finder:has(.finder-row) {
+    background: #fff;
+    padding: 10px 0;
+    margin-top: 0;
+    border-radius: 0;
+    border-bottom: 0;
+  }
+  .finder-row {
+    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .finder-row [data-ui="recipe-search"] {
+    grid-column: 1/-1;
   }
 }

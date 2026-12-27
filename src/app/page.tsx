@@ -230,7 +230,7 @@ export default function Page() {
     const timer = setInterval(() => clock(dateKey(new Date())), 30000);
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator)
       navigator.serviceWorker
-        .register("/sw.js")
+        .register("/sw.js", { updateViaCache: "none" })
         .then(() => navigator.serviceWorker.ready)
         .then(() => cache(true))
         .catch(() => cache(false));
@@ -394,7 +394,7 @@ export default function Page() {
     });
   const favorite = (id: number) => (
     <ActionButton
-      className="icon"
+      className="icon favorite-heart"
       aria-label={t("Favoritar ") + t(recipes[id].title)}
       aria-pressed={favs.includes(id)}
       onClick={() => toggleFav(id)}
@@ -486,7 +486,9 @@ export default function Page() {
           {actions.map((a) => (
             <ActionButton
               key={a.key}
-              className={a.key}
+              className={
+                a.key === "fav-action" ? "fav-action favorite-heart" : a.key
+              }
               title={a.label}
               aria-label={a.label}
               disabled={a.disabled}
@@ -1428,6 +1430,7 @@ export default function Page() {
                     {favorite(item)}
                     {!meal && (
                       <ActionButton
+                        className="schedule-add"
                         aria-label={pt ? "Adicionar ao plano" : "Add to plan"}
                         title={pt ? "Adicionar ao plano" : "Add to plan"}
                         onClick={() => show("schedule")}

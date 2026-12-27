@@ -37,12 +37,25 @@ async function build() {
     ["apple-touch-icon", 180, "-6 -6 76 76"],
     ["maskable", 512, "-9 -9 82 82"],
   ]) {
+    if (name.startsWith("mealmate-")) {
+      const maskable = name.endsWith("maskable");
+      const emblem = art.split("<text")[0];
+      const launchIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-100 -100 200 200"><rect x="-100" y="-100" width="200" height="200" rx="${maskable ? 0 : 100}" fill="${green}"/>${emblem}</svg>`;
+      await sharp(Buffer.from(launchIcon))
+        .resize(size)
+        .flatten({ background: maskable ? green : "#fff" })
+        .png()
+        .toFile("public/" + name + ".png");
+      continue;
+    }
+    if (process.argv.includes("--webapk")) continue;
     await sharp(Buffer.from(logo.replace("4 4 56 56", view)))
       .resize(size)
       .flatten({ background: green })
       .png()
       .toFile("public/" + name + ".png");
   }
+  if (process.argv.includes("--webapk")) return;
   fs.writeFileSync("public/launch.svg", svg(320, 340));
   const screens = [
     [320, 568, 2],

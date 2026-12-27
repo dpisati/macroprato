@@ -1,4 +1,37 @@
 const english: Record<string, string> = {
+  Manteiga: "Butter",
+  "Creme de leite": "Cream",
+  "Garam masala": "Garam masala",
+  "Macarrão de arroz cozido": "Cooked rice noodles",
+  "Pasta de tamarindo": "Tamarind paste",
+  "Molho de peixe": "Fish sauce",
+  "Amendoim torrado": "Roasted peanuts",
+  "Açúcar mascavo": "Brown sugar",
+  "Queijo cheddar": "Cheddar cheese",
+  "Massa folhada com manteiga": "Butter puff pastry",
+  "Molho inglês sem peixe": "Fish-free Worcestershire sauce",
+  "Farinha de trigo": "Plain flour",
+  "Filé de hoki cru": "Raw hoki fillet",
+  "Ervilhas cozidas": "Cooked green peas",
+  "Farinha panko": "Panko breadcrumbs",
+  "Frango ao molho de manteiga com arroz": "Butter chicken with rice",
+  "Pique a cebola e refogue na manteiga com as especiarias. Junte o tomate picado e cozinhe até desmanchar. Bata o molho até ficar liso. Acrescente o creme de leite e o frango em cubos e aqueça bem. Sirva com arroz quente.":
+    "Soften diced onion in butter with the spices. Simmer chopped tomatoes until soft. Blend the sauce until smooth. Stir in cream and diced cooked chicken and heat thoroughly. Serve over hot rice.",
+  "Pad thai de camarão": "Prawn pad Thai",
+  "Dissolva o açúcar com tamarindo, molho de peixe e um pouco de água. Mexa o ovo no azeite quente até firmar. Junte o macarrão e envolva no molho. Acrescente o camarão e aqueça por completo. Finalize com amendoim e limão.":
+    "Stir tamarind, sugar and fish sauce with a splash of water. Scramble the egg in hot oil until set. Toss the noodles with the sauce. Add cooked prawns and heat through. Finish with crushed peanuts and lime.",
+  "Torta neozelandesa de carne moída e queijo": "Kiwi mince and cheese pie",
+  "Refogue a cebola picada com um pouco de água. Incorpore a carne moída, a farinha, o molho e um pouco de água. Cozinhe até engrossar e deixe esfriar brevemente. Forre uma forma individual com parte da massa e recheie com carne e queijo. Cubra com a massa restante, feche as bordas e faça um corte no topo. Asse a 200 °C por cerca de 25 min até dourar e aquecer o centro por completo.":
+    "Soften diced onion in a splash of water. Stir in cooked beef mince, flour, sauce and a little water. Simmer until thick and cool briefly. Line a pie tin with pastry and fill with mince and grated cheese. Seal with a pastry lid and cut a vent. Bake at 200 °C for about 25 min until golden and piping hot throughout.",
+  "Hoki empanado com batatas e ervilhas": "Oven-baked hoki fish and chips",
+  "Corte as batatas em palitos, pincele com azeite e asse a 210 °C por 15 min. Passe o peixe na clara e na farinha panko. Asse em outra assadeira por cerca de 15 min até o peixe ficar opaco e se separar em lascas. Termine de dourar as batatas. Sirva com ervilhas aquecidas e limão.":
+    "Cut cooked potatoes into chips, brush with oil and roast at 210 °C for 15 min. Dip hoki in egg white and coat with panko. Bake on a separate tray for about 15 min until opaque and flaking throughout. Finish crisping the chips. Serve with hot peas and lime.",
+  "Enroladinho folhado de carne bovina": "Kiwi beef sausage roll",
+  "Rale a cenoura e a cebola e esprema o excesso de líquido. Misture com a carne moída cozida, o ovo, a farinha panko e o molho. Modele um rolo sobre a massa e feche bem. Coloque a emenda para baixo e faça cortes rasos no topo. Asse a 200 °C por cerca de 25 min até dourar e o centro atingir 75 °C por 30 segundos.":
+    "Grate onion and carrot and squeeze out excess moisture. Mix with cooked beef mince, beaten egg, panko and sauce. Shape a log along the pastry and roll tightly. Place seam down and score the top. Bake at 200 °C for about 25 min until golden and the centre reaches 75 °C for 30 seconds.",
+  "Misto quente de queijo e cebola": "Cheese and onion toastie",
+  "Fatie a cebola bem fina. Distribua a cebola e o cheddar ralado entre as fatias de pão. Passe manteiga por fora. Pressione na sanduicheira quente até derreter o queijo e dourar o pão.":
+    "Slice onion thinly. Layer onion and grated cheddar between the bread slices. Butter the outside. Cook in a hot sandwich press until golden and melted inside.",
   Shoyu: "Soy sauce",
   "Alga nori": "Nori",
   Pepino: "Cucumber",

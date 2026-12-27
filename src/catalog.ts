@@ -30,7 +30,7 @@ const kind = [
   2, 5, 2, 4, 5, 6, 4, 5, 2, 4, 0, 6, 0, 0, 5, 3, 2, 2, 4, 4, 0, 6, 4, 3, 0, 0,
   4, 6, 4, 5, 5, 5, 5, 5, 5, 0, 1, 0, 0, 5, 5, 4, 3, 5, 5, 5, 6, 5, 4, 5, 5, 3,
   2, 6, 5, 4, 4, 6, 3, 1, 2, 6, 6, 6, 0, 6, 5, 1, 5, 5, 5, 5, 5, 3, 2, 3, 4, 4,
-  4, 0, 0, 0, 1, 6, 4, 5,
+  4, 0, 0, 0, 1, 6, 4, 5, 4, 2, 3, 2, 3, 1,
 ];
 const mealGroups = [
   "01",
@@ -145,6 +145,12 @@ const mealGroups = [
   "02",
   "23",
   "1",
+  "23",
+  "23",
+  "23",
+  "23",
+  "12",
+  "012",
 ];
 export const tags = [
   ...kinds,
@@ -171,6 +177,10 @@ export const catalog = recipes.map(({ ingredients }, id) => {
   const contains = (...keys: string[]) =>
     keys.some((k) => Object.hasOwn(ingredients, k));
   const dairy = contains(
+    "Queijo cheddar",
+    "Massa folhada com manteiga",
+    "Manteiga",
+    "Creme de leite",
     "Queijo feta",
     "Queijo coalho",
     "Cottage",
@@ -179,6 +189,7 @@ export const catalog = recipes.map(({ ingredients }, id) => {
   );
   const egg = contains("Ovo sem casca", "Clara de ovo");
   const level = contains(
+    "Filé de hoki cru",
     "Frango cozido",
     "Tilápia assada",
     "Patinho magro cozido",
@@ -214,10 +225,10 @@ export const catalog = recipes.map(({ ingredients }, id) => {
       "Bebida de soja",
       "Proteína isolada de soja",
     ),
-    [4, 19, 26, 52, 58, 82].includes(id),
+    [4, 19, 26, 52, 58, 82, 117].includes(id),
     contains("Batata cozida", "Batata-doce cozida"),
     contains("Morango"),
-    contains("Penne cozido"),
+    contains("Penne cozido", "Macarrão de arroz cozido"),
     dairy,
     [3, 14, 39, 51, 64].includes(id),
     contains("Camarão cozido"),
@@ -234,6 +245,7 @@ export const catalog = recipes.map(({ ingredients }, id) => {
     level,
     redMeat: contains("Patinho magro cozido"),
     seafood: contains(
+      "Filé de hoki cru",
       "Tilápia assada",
       "Atum em água escorrido",
       "Camarão cozido",
@@ -283,7 +295,10 @@ export function preferredFirst(ids: number[], likes: number[] = []) {
 
 // Use the same precision as the serving labels. Preferences break ties.
 export function proteinFirst(ids: number[], likes: number[], digits: 0 | 1) {
-  const label = new Intl.NumberFormat("en-US", { maximumFractionDigits: digits, useGrouping: false });
+  const label = new Intl.NumberFormat("en-US", {
+    maximumFractionDigits: digits,
+    useGrouping: false,
+  });
   const ranked = preferredFirst(ids, likes).map((id) => ({
     id,
     grams: Number(label.format(nutrients(recipes[id].ingredients)[1])),

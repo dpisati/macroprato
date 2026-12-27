@@ -169,6 +169,11 @@ export function Identity({
       }}
     >
       <div className="identity profile-body">
+        <p className="context-note">
+          {pt
+            ? "Nome e foto são opcionais e ficam neste navegador para personalizar o perfil. Veja Configurações → Sobre."
+            : "Name and photo are optional and stored in this browser to personalise your profile. See Settings → About."}
+        </p>
         <section className="bio">
           <button
             className="portrait"
@@ -847,6 +852,11 @@ export function Options({
           tabIndex={0}
         >
           {" "}
+          <p className="context-note">
+            {pt
+              ? "Sua resposta fica neste navegador ao salvar e define se o app sugere metas. Em caso de dúvida, consulte um profissional de saúde."
+              : "Your answer is saved in this browser to determine whether to suggest targets. If unsure, consult a health professional."}
+          </p>
           <div className="screening">
             <label htmlFor="health">
               {pt ? "Alguma condição de saúde?" : "Any health conditions?"}

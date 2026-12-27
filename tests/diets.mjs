@@ -38,7 +38,7 @@ test("Everything, no beef and no seafood use the correct ingredient exclusions",
   assert.equal(matching(0, -1).length, recipes.length);
   for (const [diet, banned] of [
     [4, /Patinho/],
-    [5, /Salmão|Tilápia|Atum|Camarão/],
+    [5, /Salmão|Tilápia|Atum|Camarão|hoki/],
   ]) {
     for (const [id, r] of recipes.entries())
       assert.equal(

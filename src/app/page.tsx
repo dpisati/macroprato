@@ -184,9 +184,10 @@ export default function Page() {
     [modal, show] = useState(""),
     [item, select] = useState(0),
     [slot, swap] = useState(-1);
-  const appearance = (modal === "settings"
-    ? themePreview ?? pendingSettings?.dark ?? data.dark
-    : data.dark) ?? "system";
+  const appearance =
+    (modal === "settings"
+      ? (themePreview ?? pendingSettings?.dark ?? data.dark)
+      : data.dark) ?? "system";
   useLayoutEffect(() => {
     if (!today) return;
     const system = matchMedia("(prefers-color-scheme: dark)");
@@ -194,12 +195,19 @@ export default function Page() {
       const dark = appearance === "system" ? system.matches : appearance;
       const mode = dark ? "dark" : "light";
       document.documentElement.dataset.theme = mode;
-      const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"][type="image/svg+xml"]');
-      const href = dark ? "/mealmate-tab-dark.svg?v=10" : "/mealmate-tab.svg?v=10";
+      const icon = document.querySelector<HTMLLinkElement>(
+        'link[rel="icon"][type="image/svg+xml"]',
+      );
+      const href = dark
+        ? "/mealmate-tab-dark.svg?v=10"
+        : "/mealmate-tab.svg?v=10";
       if (icon && icon.getAttribute("href") !== href) icon.href = href;
-      document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content =
-        dark ? "#162622" : "#ffffff";
-      document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')!.content = mode;
+      document.querySelector<HTMLMetaElement>(
+        'meta[name="theme-color"]',
+      )!.content = dark ? "#162622" : "#ffffff";
+      document.querySelector<HTMLMetaElement>(
+        'meta[name="color-scheme"]',
+      )!.content = mode;
     };
     apply();
     if (appearance !== "system") return;
@@ -237,7 +245,12 @@ export default function Page() {
         firstVisit(true);
         show("profile");
       }
-      const restored: Data = { ...empty, ...(raw ? JSON.parse(raw) : {}) };
+      const restored: Data = {
+        ...empty,
+        ...(raw
+          ? JSON.parse(raw)
+          : { pt: navigator.language.startsWith("pt") }),
+      };
       const actual = dateKey(new Date());
       clock(actual);
       if (!restored.calendar) {
@@ -639,7 +652,12 @@ export default function Page() {
     </div>
   );
   const fillButton = (
-    <button className="fill" data-primary={hasOpen || !hasAuto || undefined} disabled={!hasOpen && !hasAuto} onClick={fill}>
+    <button
+      className="fill"
+      data-primary={hasOpen || !hasAuto || undefined}
+      disabled={!hasOpen && !hasAuto}
+      onClick={fill}
+    >
       {hasOpen ? <Sparkles size={14} /> : null}
       {hasOpen
         ? pt
@@ -1188,11 +1206,6 @@ export default function Page() {
                   )[modal]
                 }
               </Dialog.Title>
-              {welcome && (
-                <button type="button" className="link" onClick={dismiss}>
-                  {pt ? "Pular" : "Skip"}
-                </button>
-              )}
               {modal === "swap" && timing}
               <CloseButton label={t("Fechar")} />
             </div>
@@ -1472,6 +1485,7 @@ export default function Page() {
             )}
             {(modal === "profile" || review) && (
               <ProfileForm
+                skip={welcome ? dismiss : undefined}
                 review={review}
                 health={review && x.risk !== 0}
                 missing={!complete}

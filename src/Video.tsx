@@ -31,15 +31,32 @@ export function RecipeVideo({
       window.removeEventListener("offline", update);
     };
   }, []);
+  const [loaded, load] = useState<string>();
   if (!video) return null;
   return (
     <section className="recipe-video">
+      <p className="context-note">
+        {pt
+          ? "Confira rótulos e contato cruzado. Os filtros não verificam alergias."
+          : "Check labels and cross-contact. Filters do not screen for allergies."}
+      </p>
       {offline ? (
         <p role="status">
           {pt
             ? "Vídeo indisponível offline. Siga as etapas acima."
             : "Video needs a connection. Follow the written steps above."}
         </p>
+      ) : loaded !== video ? (
+        <div className="video-consent">
+          <p className="context-note">
+            {pt
+              ? "Ao carregar o vídeo, o YouTube recebe seu IP e dados do navegador."
+              : "Loading the video shares your IP address and browser details with YouTube."}
+          </p>
+          <button type="button" data-primary onClick={() => load(video)}>
+            {pt ? "Carregar vídeo do YouTube" : "Load YouTube video"}
+          </button>
+        </div>
       ) : (
         <iframe
           loading="lazy"
@@ -77,6 +94,10 @@ export function RecipeVideo({
             {pt
               ? "Foto ilustrativa recortada em WebP por MealMate. Ingredientes e apresentação podem variar. "
               : "Reference photo cropped to WebP by MealMate. Ingredients and presentation may vary. "}
+            {id === 114 &&
+              (pt
+                ? "A foto mostra uma torta de bife e queijo. A receita usa carne moída. "
+                : "Photo shows a steak and cheese pie. This recipe uses mince. ")}
             <a href={photos[id].source} target="_blank" rel="noreferrer">
               {photos[id].credit}
             </a>{" "}

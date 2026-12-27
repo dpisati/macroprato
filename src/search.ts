@@ -4,9 +4,17 @@ const normalize = (value: string) =>
   value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 
 const english = translator(false);
-const searchText = recipes.map((a) =>
+const aliases: Record<number, string> = {
+  112: "NZ New Zealand Nova Zelândia murgh makhani curry takeaway",
+  113: "NZ New Zealand Nova Zelândia pad thay shrimp noodles tailandês",
+  114: "NZ New Zealand Nova Zelândia beef mince & cheese bakery empada",
+  115: "NZ New Zealand Nova Zelândia fish & chips peixe batata frita",
+  116: "NZ New Zealand Nova Zelândia mince sausage rolls bakery",
+  117: "NZ New Zealand Nova Zelândia toasted sandwich sanduíche queijo quente",
+};
+const searchText = recipes.map((a, id) =>
   normalize(
-    [a.title, ...Object.keys(a.ingredients)]
+    [a.title, aliases[id] ?? "", ...Object.keys(a.ingredients)]
       .flatMap((s) => [s, english(s)])
       .join(" "),
   ),

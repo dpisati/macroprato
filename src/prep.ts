@@ -91,6 +91,7 @@ const base: Record<string, Method> = {
 };
 const cuts: Record<string, Record<number, Method>> = {
   "Frango cozido": {
+    112: "dice",
     81: "dice",
     102: "dice",
     103: "dice",
@@ -114,6 +115,7 @@ const cuts: Record<string, Record<number, Method>> = {
     44: "shred",
   },
   "Batata cozida": {
+    115: "sticks",
     48: "dice",
     53: "slice",
     73: "dice",
@@ -160,7 +162,7 @@ const cuts: Record<string, Record<number, Method>> = {
   "Grão-de-bico cozido": { 30: "mash" },
   Abacate: { 29: "dice", 42: "dice" },
   Cenoura: { 32: "dice", 44: "dice", 15: "sticks", 57: "sticks" },
-  Cebola: { 25: "strips", 43: "slice", 18: "strips" },
+  Cebola: { 116: "grate", 117: "slice", 25: "strips", 43: "slice", 18: "strips" },
   Pimentão: {
     99: "portion",
     25: "strips",

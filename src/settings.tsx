@@ -42,6 +42,7 @@ export function useFormViewport() {
   return form;
 }
 export function ProfileForm({
+  skip,
   review,
   health,
   missing,
@@ -55,6 +56,7 @@ export function ProfileForm({
   dirty,
 }: {
   pt: boolean;
+  skip?: () => void;
   review?: boolean;
   health?: boolean;
   missing?: boolean;
@@ -246,6 +248,11 @@ export function ProfileForm({
       }}
     >
       <ControlGroup uiSize="sm" className="profile-body nutrition-fields">
+        <p className="context-note">
+          {pt
+            ? "Planejamento para adultos. As metas são estimativas. O perfil é opcional e os rascunhos ficam neste navegador enquanto você digita. Veja Privacidade em Configurações → Sobre."
+            : "For adult meal planning. Targets are estimates. Your profile is optional. Drafts save in this browser as you type. See Privacy in Settings → About."}
+        </p>
         {review && (
           <div className="target-review">
             <strong>{tr("Nutrition profile", "Perfil nutricional")}</strong>
@@ -357,6 +364,11 @@ export function ProfileForm({
             </span>
           )}
         </div>
+        {skip && (
+          <button type="button" className="cancel skip-profile" onClick={skip}>
+            {pt ? "Pular" : "Skip"}
+          </button>
+        )}
         <Button size="sm" type="submit">
           {t("Salvar perfil")}
         </Button>
@@ -368,6 +380,96 @@ export function Science({ pt }: { pt: boolean }) {
   const t = translator(pt);
   return (
     <Accordion type="multiple">
+      <AccordionItem value="safety">
+        <AccordionTrigger>
+          {pt ? "Saúde e alergias" : "Health and allergies"}
+        </AccordionTrigger>
+        <AccordionContent>
+          <p>
+            {pt
+              ? "Para adultos. Não use metas automáticas durante gestação ou amamentação, em caso de transtorno alimentar, diabetes, doença renal ou dieta prescrita. Procure orientação individual de médico ou nutricionista. O app não avalia a adequação de uma dieta nem garante resultados."
+              : "For adults. Avoid automated targets during pregnancy or breastfeeding, or with an eating disorder, diabetes, kidney disease or a prescribed diet. Ask a doctor or dietitian for individual advice. The app cannot assess dietary adequacy or guarantee results."}
+          </p>
+          <p>
+            {pt
+              ? "Filtros de dieta não detectam alérgenos. Confira cada ingrediente e substituição, avisos de traços e risco de contato cruzado. Confirme com o fornecedor quando houver dúvida."
+              : "Diet filters do not detect allergens. Check each ingredient and substitution, precautionary labels and cross-contact risks. Ask the supplier if unsure."}
+          </p>
+        </AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="privacy">
+        <AccordionTrigger>
+          {pt ? "Privacidade e dados" : "Privacy and data"}
+        </AccordionTrigger>
+        <AccordionContent>
+          <p>
+            {pt
+              ? "O perfil, a foto opcional, as respostas de saúde, os planos e os lembretes ficam neste navegador para personalizar as sugestões. Não há conta nem sincronização do perfil. Quem usa este navegador pode ver seus dados e notificações podem aparecer na tela bloqueada."
+              : "Your profile, optional photo, health answers, plans and reminders stay in this browser to personalise suggestions. There is no account or profile sync. Others using this browser may see your data. Alerts may appear on the lock screen."}
+          </p>
+          <p>
+            {pt
+              ? "Consulte e corrija os dados no perfil e nas configurações. Limpar os dados deste site no navegador apaga os registros locais, inclusive rascunhos, sem recuperação pelo app. Exclua à parte arquivos exportados e eventos do calendário."
+              : "Review and correct details in your profile and settings. Clearing this site’s data in the browser removes local records including drafts. The app cannot recover them. Delete exported files and calendar events separately."}
+          </p>
+          <p>
+            {pt
+              ? "Ao acessar o app e buscar atualizações, a hospedagem recebe dados técnicos como IP e navegador. Ao carregar vídeos ou abrir links, serviços externos podem processar esses dados em outros países, conforme suas políticas."
+              : "Hosting receives technical details such as IP address and browser when you visit or check for updates. Loading videos or opening links lets external services process technical data, potentially abroad, under their own policies."}{" "}
+            <a href="https://vercel.com/legal/privacy-policy">Vercel</a> ·{" "}
+            <a href="https://policies.google.com/privacy">Google / YouTube</a>
+          </p>
+        </AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="rights">
+        <AccordionTrigger>
+          {pt ? "Direitos e orientações locais" : "Rights and local guidance"}
+        </AccordionTrigger>
+        <AccordionContent>
+          <p>
+            {pt
+              ? "Seus direitos legais de consumidor e de proteção de dados permanecem válidos. Conforme a lei aplicável, você pode solicitar acesso, correção ou exclusão e reclamar à autoridade competente. Consulte os canais locais."
+              : "Applicable consumer guarantees and privacy rights remain in place. Depending on local law you may request access, correction or deletion and complain to the relevant authority. See local guidance."}
+          </p>
+          <p>
+            {pt ? "Nova Zelândia" : "New Zealand"} ·{" "}
+            <a href="https://www.privacy.org.nz/privacy-principles/">OPC</a> ·{" "}
+            <a href="https://www.consumerprotection.govt.nz/general-help/consumer-laws/consumer-guarantees-act">
+              Consumer Protection
+            </a>
+          </p>
+          <p>
+            {pt ? "Austrália" : "Australia"} ·{" "}
+            <a href="https://www.oaic.gov.au/privacy/your-privacy-rights">
+              OAIC
+            </a>{" "}
+            ·{" "}
+            <a href="https://www.accc.gov.au/consumers/buying-products-and-services/consumer-rights-and-guarantees">
+              ACCC
+            </a>
+          </p>
+          <p>
+            {pt ? "Brasil" : "Brazil"} ·{" "}
+            <a href="https://www.gov.br/anpd/pt-br/assuntos/titular-de-dados/direito-dos-titulares">
+              ANPD / LGPD
+            </a>{" "}
+            ·{" "}
+            <a href="https://planalto.gov.br/ccivil_03/leis/l8078compilado.htm">
+              CDC
+            </a>
+          </p>
+          <p>
+            {pt ? "Alergênicos e rótulos" : "Allergens and labels"} ·{" "}
+            <a href="https://www.foodstandards.gov.au/consumer/labelling/allergen-labelling">
+              FSANZ
+            </a>{" "}
+            ·{" "}
+            <a href="https://www.gov.br/anvisa/pt-br/assuntos/alimentos/rotulagem">
+              Anvisa
+            </a>
+          </p>
+        </AccordionContent>
+      </AccordionItem>
       <AccordionItem value="topic-1">
         <AccordionTrigger>{t("Energia e atividade")}</AccordionTrigger>
         <AccordionContent>
@@ -435,18 +537,14 @@ export function Science({ pt }: { pt: boolean }) {
         <AccordionTrigger>{t("Preparo semanal")}</AccordionTrigger>
         <AccordionContent>
           <p>
-            <a href="https://www.foodsafety.gov/keep-food-safe/4-steps-to-food-safety">
-              {t("Refrigere rapidamente")}
-            </a>
-            {t(
-              " em recipientes rasos, em até duas horas ou uma hora acima de 32 °C. Mantenha a até 4 °C. Para ",
-            )}
-            <a href="https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts">
-              {t("sobras de carnes cozidas")}
-            </a>
-            {t(
-              ", o prazo usual é de 3 a 4 dias. Congele antecipadamente o restante.",
-            )}
+            {pt
+              ? "Lave as mãos e separe alimentos crus dos prontos. Cozinhe bem carnes, aves e ovos. Refrigere em recipientes rasos em até duas horas, ou uma hora acima de 32 °C. Mantenha a até 4 °C. Para arroz, resfrie em até uma hora e consuma em até 24 horas ou congele. Congele cedo as porções destinadas ao restante da semana. Descongele na geladeira e reaqueça uma única vez, acima de 75 °C no centro."
+              : "Wash hands and keep raw food separate from ready-to-eat food. Cook meat, poultry and eggs thoroughly. Chill in shallow containers within two hours, or one hour above 32 °C. Keep at 4 °C or colder. Cool rice within one hour and eat within 24 hours or freeze. Freeze later portions early. Thaw in the fridge and reheat once to above 75 °C throughout."}{" "}
+            <a href="https://www.mpi.govt.nz/food-safety-home/preparing-and-storing-food-safely-at-home/safe-food-preparation-cooking-and-storage-at-home">
+              MPI
+            </a>{" "}
+            ·{" "}
+            <a href="https://www.food.gov.uk/print/pdf/node/4286#page=2">FSA</a>
           </p>
         </AccordionContent>
       </AccordionItem>

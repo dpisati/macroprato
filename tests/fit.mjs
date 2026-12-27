@@ -164,9 +164,46 @@ test("Each recipe has a distinct YouTube reference and a complete ingredient tra
   assert.equal(new Set(ids).size, ids.length);
   for (const [i, id] of ids.entries()) {
     assert.match(id, /^[A-Za-z0-9_-]{11}$/);
-    if (i >= 77)
+    if (i >= 112) assert.match(recipes[i].slug, /^https:\/\//);
+    else if (i >= 77)
       assert.equal(recipes[i].slug, "https://www.youtube.com/watch?v=" + id);
     for (const food of Object.keys(recipes[i].ingredients))
       assert.ok(translator(false)(food));
+  }
+});
+
+test("NZ dishes retain translations, diet exclusions and adjusted shopping weights", async () => {
+  const { recipeQuery } = await import("../src/search.ts");
+  const { translator } = await import("../src/i18n.ts");
+  const { prep } = await import("../src/prep.ts");
+  const { shopping } = await import("../src/shopping.ts");
+  const ids = [112, 113, 114, 115, 116, 117];
+  const dates = ["2026-12-21", "2026-12-22"];
+  for (const [i, query] of [
+    "butter chicken",
+    "pad thay",
+    "mince pie",
+    "hoki",
+    "sausage roll",
+    "toastie",
+  ].entries()) {
+    const id = ids[i],
+      r = recipes[id];
+    assert.ok(recipeQuery(query)(id) && recipeQuery("nz")(id));
+    for (const text of [r.steps, r.title])
+      assert.notEqual(translator(false)(text), text);
+    assert.equal(compatible(id, 1), id === 117);
+    assert.equal(compatible(id, 2), false);
+    assert.equal(compatible(id, 3), [113, 115, 117].includes(id));
+    assert.equal(compatible(id, 4), ![114, 116].includes(id));
+    assert.equal(compatible(id, 5), ![113, 115].includes(id));
+    const day = editMeal(emptyDay(x), 2, id);
+    const adjusted = balance(day, x, day.target, false);
+    const meal = adjusted.meals.find((m) => m.i === 2);
+    assert.equal(meal.id, id);
+    assert.deepEqual(meal.total, nutrients(meal.ingredients));
+    const report = prep({ [dates[0]]: adjusted }, dates, [], true);
+    assert.deepEqual(report.totals, meal.ingredients);
+    for (const row of shopping(report.totals, dates)) assert.ok(row.buy > 0);
   }
 });

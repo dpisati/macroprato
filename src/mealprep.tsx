@@ -644,11 +644,18 @@ export function MealPrep({
                     : "Add meals or choose other dates."}
               </p>
             ) : null}
+            {!!report.boxes.length && (
+              <p className="context-note">
+                {pt
+                  ? "Confira alérgenos nos rótulos. O calendário não indica validade. Refrigere logo em potes rasos e congele as porções para os próximos dias. Veja Preparo semanal em Sobre."
+                  : "Check allergen labels. Plan dates do not indicate shelf life. Chill promptly in shallow containers and freeze portions for later days. See Weekly meal prep in About."}
+              </p>
+            )}
             {freeze && !cart && (
               <p className="ice">
                 {pt
-                  ? "Etiquete com receita, data de preparo e refeição. Resfrie em recipientes rasos e congele prontamente a −18 °C. Para arroz cozido, congele em até uma hora. Descongele na geladeira e reaqueça uma única vez até 74 °C."
-                  : "Label with recipe, preparation date and meal. Cool in shallow containers and freeze promptly at −18 °C. Freeze cooked rice within an hour. Thaw in the fridge and reheat once to 74 °C."}{" "}
+                  ? "Etiquete com receita, data de preparo e refeição. Resfrie em recipientes rasos e congele prontamente a −18 °C. Para arroz cozido, congele em até uma hora. Descongele na geladeira e reaqueça uma única vez acima de 75 °C."
+                  : "Label with recipe, preparation date and meal. Cool in shallow containers and freeze promptly at −18 °C. Freeze cooked rice within an hour. Thaw in the fridge and reheat once to above 75 °C."}{" "}
                 <a href="https://www.foodsafety.gov/keep-food-safe/4-steps-to-food-safety">
                   FoodSafety.gov
                 </a>{" "}

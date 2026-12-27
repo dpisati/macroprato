@@ -133,7 +133,11 @@ export function Week({
               ? "Toque no prato para ver a receita, trocar ou favoritar."
               : "Tap a meal to see details, swap it or save it."}
           </p>
-          <button data-primary popoverTarget="week-legend" popoverTargetAction="hide">
+          <button
+            data-primary
+            popoverTarget="week-legend"
+            popoverTargetAction="hide"
+          >
             {pt ? "Pronto" : "Done"}
           </button>
         </div>

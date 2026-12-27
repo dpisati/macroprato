@@ -51,6 +51,11 @@ export function PrintReport({
             ? "Preparo da semana"
             : "Meal prep"}
       </h1>
+      <p>
+        {pt
+          ? "Confira alérgenos e evite contato cruzado. As datas do plano não representam validade. Refrigere logo e congele porções para os próximos dias."
+          : "Check allergens and prevent cross-contact. Plan dates do not indicate shelf life. Chill promptly and freeze portions for later days."}
+      </p>
       <div className="paper-summary">
         {dates.map(date).join("   ·   ")}
         <div>

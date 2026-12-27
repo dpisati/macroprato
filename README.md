@@ -8,12 +8,12 @@ Plan meals for the day or week, adjust portions and turn your plan into a shoppi
 
 ## Getting started
 
-1. Complete your nutrition profile or skip it to explore the 112 recipes. Filter by diet, meal, ingredients or minimum protein.
+1. Complete your nutrition profile or skip it to explore the 118 recipes. Filter by diet, meal, ingredients or minimum protein.
 2. Tap **+** on a recipe to choose a date and meal. Review your plan in **Day** or **Week** view.
 3. Compare **Planned** and **Eaten**. If your profile supports targets, use **Hit macros** to preview adjustments before applying them.
 4. Open **Tools** to prepare meals in batches, check off groceries or print your plan.
 
-Your data stays in the browser where you entered it. Use the same address and browser to return to your plan. Once **Settings → About** shows **Available offline**, recipes and photos work offline. YouTube videos and external sources require an internet connection.
+Your profile and plans stay in this browser. Hosting and third-party video requests involve technical data. See [Privacy and safety](SAFETY.md). Use the same address and browser to return to your plan. Once **Settings → About** shows **Available offline**, recipes and photos work offline. YouTube videos and external sources require an internet connection.
 
 MealMate is a planning tool. Its estimates cannot replace care from a doctor or dietitian. [BMI is a screening measure](https://www.cdc.gov/bmi/about/index.html) and cannot distinguish fat, muscle and bone. See **Settings → About** for calculation methods and limitations.
 
@@ -68,11 +68,11 @@ Settings → Food sets 1–6 meals for all days or each weekday individually. Re
 
 ## Recipe library and components
 
-The 112 recipes are adaptations. See the source and credits in each recipe and [photo credits](PHOTO_CREDITS.md) for image licenses. Each image is cached locally for offline use. Prepared weights and nutritional estimates can vary by brand and method.
+The 118 recipes are adaptations. See the source and credits in each recipe and [photo credits](PHOTO_CREDITS.md) for image licenses. Each image is cached locally for offline use. Prepared weights and nutritional estimates can vary by brand and method.
 
 Use the exports in src/ui for shared controls. Segmented groups use ToggleButton with aria-pressed, or role=tab with aria-selected and keyboard navigation for tab panels. Use Pill for multiselect filters, Badge for static macro values, Select for native choices, Checkbox for checklist states, and Button for actions. Edit shared colors and sizing in src/ui/primitives.css.
 
-Run `node scripts/audit.mjs` to verify BMI navigation, Tuesday to Friday copying, calendar contrast, full-width controls and all 112 offline photographs.
+Run `node scripts/audit.mjs` to verify BMI navigation, Tuesday to Friday copying, calendar contrast, full-width controls and all 118 offline photographs.
 
 ## Manual planning and daily adjustments
 

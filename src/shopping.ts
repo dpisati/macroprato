@@ -24,11 +24,17 @@ function department(k: string) {
     )
   )
     return 0;
-  if (/Frango|Tilápia|Patinho|Atum|Camarão|Salmão/.test(k)) return 1;
-  if (/Queijo|Edamame|Tofu|Iogurte|Cottage|Bebida|Clara de ovo|Ovo/.test(k))
+  if (/hoki|Frango|Tilápia|Patinho|Atum|Camarão|Salmão/.test(k)) return 1;
+  if (
+    /Manteiga|Creme de leite|Massa folhada|Queijo|Edamame|Tofu|Iogurte|Cottage|Bebida|Clara de ovo|Ovo/.test(
+      k,
+    )
+  )
     return 2;
   if (
-    /Aveia|Pão|Arroz|Penne|Lentilha|Grão|Ervilha|Tortilha|Quinoa|Feijão/.test(k)
+    /Macarrão|Aveia|Pão|Arroz|Penne|Lentilha|Grão|Ervilha|Tortilha|Quinoa|Feijão/.test(
+      k,
+    )
   )
     return 3;
   return 4;

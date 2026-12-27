@@ -100,7 +100,25 @@ test("Guidance uses the largest relative gap and avoids adding meals above targe
   const meal = day.meals[0];
   const example = { ...day, target: [2000, 110, 220, 65] };
   meal.total = [1600, 55, 155, 64];
-  assert.match(planHint(example, true, true, false, false), /400 kcal.*proteína.*tofu/);
+  assert.match(
+    planHint(example, true, true, false, false),
+    /400 kcal.*proteína.*tofu/,
+  );
   meal.total = [2150, 55, 230, 70];
-  assert.match(planHint(example, false, true, false, false), /150 kcal.*Suggest swaps.*protein/);
+  assert.match(
+    planHint(example, false, true, false, false),
+    /150 kcal.*Suggest swaps.*protein/,
+  );
+});
+
+test("Eating patterns start with separate editable values and retain previous choices", async () => {
+  const { changePattern, calculate } = await import("../src/plan.ts");
+  const keto = changePattern(demo, 2);
+  assert.equal(keto.carbGrams, 40);
+  const custom = changePattern({ ...keto, carbGrams: 32 }, 3);
+  assert.equal(custom.carbGrams, Math.round(calculate(demo).target[2]));
+  const back = changePattern({ ...custom, carbGrams: 215 }, 2);
+  assert.equal(back.carbGrams, 32);
+  assert.equal(changePattern(changePattern(back, 0), 3).carbGrams, 215);
+  assert.equal(changePattern({ ...demo, weight: 0 }, 3).carbGrams, undefined);
 });

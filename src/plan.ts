@@ -18,6 +18,7 @@ export const demo = {
 export type Profile = typeof demo & {
   pattern?: number;
   carbGrams?: number;
+  carbChoices?: Record<number, number>;
   weekly?: number;
   counts?: number[];
 };
@@ -109,6 +110,27 @@ export function calculate(x: Profile) {
     error = "Revise os carboidratos para deixar espaço para gordura.";
   }
   return { rest, tdee, target: [kcal, p, c, f], reason, error };
+}
+export function changePattern(x: Profile, pattern: number): Profile {
+  const carbChoices = { ...x.carbChoices };
+  if ((x.pattern === 2 || x.pattern === 3) && x.carbGrams && x.carbGrams > 0)
+    carbChoices[x.pattern] = x.carbGrams;
+  const standard = calculate({ ...x, pattern: 0 });
+  const initial =
+    pattern === 2
+      ? 40
+      : standard.reason
+        ? undefined
+        : Math.round(standard.target[2]);
+  return {
+    ...x,
+    pattern,
+    carbChoices,
+    carbGrams:
+      pattern === 2 || pattern === 3
+        ? (carbChoices[pattern] ?? initial)
+        : undefined,
+  };
 }
 export function day(x: Profile, d: number, swaps: Record<string, number> = {}) {
   const { target } = calculate(x);

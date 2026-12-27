@@ -16,7 +16,7 @@ import { diets } from "./catalog";
 import { translator } from "./i18n";
 import { useLayoutEffect, useRef } from "react";
 
-import { calculate, type Profile } from "./plan";
+import { calculate, changePattern, type Profile } from "./plan";
 export function useFormViewport() {
   const form = useRef<HTMLFormElement>(null);
   // A mobile keyboard may resize only the visual viewport, leaving dvh unchanged.
@@ -214,6 +214,10 @@ export function ProfileForm({
       (issue || reason
         ? ""
         : ` ${fmt(x.weight)} kg × ${fmt(x.protein)} ≈ ${fmt(Math.round(target[1]))} g.`),
+    carbGrams: tr(
+      "Use total carbs across the day. Keto starts with a 40 g example. Custom starts from your standard estimate when available. Check your target with a dietitian. Recipes may exceed it.",
+      "Use os carboidratos totais do dia. A opção cetogênica começa com um exemplo de 40 g. A personalizada usa sua estimativa padrão quando disponível. Confirme a meta com um nutricionista. As receitas podem ultrapassá-la.",
+    ),
     pattern: tr(
       "Standard allocates 25% of energy to fat. Mediterranean keeps that split and prioritizes fish and legumes when allowed. Keto and Custom use your carb entry and assign remaining energy to fat.",
       "O padrão reserva 25% da energia para gordura. O mediterrâneo mantém a divisão e prioriza peixes e leguminosas quando permitidos. Cetogênico e personalizado usam a meta de carboidratos informada e destinam a energia restante à gordura.",
@@ -226,7 +230,13 @@ export function ProfileForm({
   ) {
     const props = {
       value: k === "count" && mixed ? "" : Number(x[k]) || (options ? 0 : ""),
-      onChange: (e: { target: { value: string } }) =>
+      onChange: (e: { target: { value: string } }) => {
+        if (k === "pattern") {
+          const raw = { ...drafts };
+          delete raw.carbGrams;
+          change(changePattern(x, Number(e.target.value)), raw, imperial);
+          return;
+        }
         change(
           {
             ...x,
@@ -235,7 +245,8 @@ export function ProfileForm({
           },
           drafts,
           imperial,
-        ),
+        );
+      },
     };
     return (
       <div className="profile-field">
@@ -394,34 +405,29 @@ export function ProfileForm({
             ]),
           )}
         </div>
-        {field("pattern", tr("Eating pattern", "Padrão alimentar"), [
-          [0, tr("Standard", "Padrão")],
-          [1, tr("Mediterranean", "Mediterrânea")],
-          [2, tr("Keto · manual", "Cetogênica · manual")],
-          [3, tr("Custom", "Personalizado")],
-        ])}
-        {x.pattern === 1 && (
-          <small>
-            {tr(
-              "Auto-fill prioritizes fish and legumes within your diet. The standard macro split stays in place.",
-              "O preenchimento prioriza peixes e leguminosas compatíveis com sua dieta. A divisão padrão dos macros é mantida.",
-            )}
-          </small>
-        )}
-        {manualCarbs && (
-          <>
-            <small>
-              {tr(
-                "Use a carb target agreed with your dietitian. Remaining energy goes to fat. Recipes may exceed this target.",
-                "Use uma meta de carboidratos definida com seu nutricionista. O restante da energia vai para gordura. As receitas podem exceder essa meta.",
-              )}
-            </small>
-            {field(
+        <div className="pattern-fields">
+          {field("pattern", tr("Eating pattern", "Padrão alimentar"), [
+            [0, tr("Standard", "Padrão")],
+            [1, tr("Mediterranean", "Mediterrânea")],
+            [2, tr("Keto", "Cetogênica")],
+            [3, tr("Custom", "Personalizado")],
+          ])}
+          {manualCarbs &&
+            field(
               "carbGrams",
-              tr("Total carbs (g/day)", "Carboidratos totais (g/dia)"),
+              tr("Total carbs (g/day)", "Carboidratos (g/dia)"),
             )}
-          </>
-        )}
+          {manualCarbs && (
+            <small>
+              {x.pattern === 2
+                ? tr(
+                    "Editable example. Confirm with a dietitian.",
+                    "Exemplo editável. Confirme com um nutricionista.",
+                  )
+                : tr("Adjust your daily total.", "Ajuste seu total diário.")}
+            </small>
+          )}
+        </div>
         <section className="daily-preview" aria-live="polite">
           <strong>
             {tr("Estimated daily targets", "Metas diárias estimadas")}

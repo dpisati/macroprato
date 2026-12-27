@@ -1,4 +1,8 @@
 import {
+  Accordion,
+  AccordionTrigger,
+  AccordionContent,
+  AccordionItem,
   DialogActions,
   Input,
   ControlGroup,
@@ -363,76 +367,100 @@ export function ProfileForm({
 export function Science({ pt }: { pt: boolean }) {
   const t = translator(pt);
   return (
-    <>
-      <h3>{t("Energia e atividade")}</h3>
-      <p>
-        {t("A equação de ")}
-        <a href="https://pubmed.ncbi.nlm.nih.gov/2305711/">Mifflin–St Jeor</a>
-        {t(
-          " estima o repouso em kcal/dia com 10 × kg + 6,25 × cm − 5 × idade, somando 5 para homens ou subtraindo 161 para mulheres. Multiplicamos por 1,4 / 1,5 / 1,55 / 1,75 / 1,9 conforme a atividade. São aproximações do app, inspiradas na escala do ",
-        )}
-        <a href="https://www.niddk.nih.gov/bwp">NIDDK</a>.{" "}
-        <a href="https://pubmed.ncbi.nlm.nih.gov/23631843/">
-          {pt
-            ? "Precisão da estimativa por faixa de IMC"
-            : "Estimate accuracy across BMI ranges"}
-        </a>
-      </p>
-      <h3>{t("Limites do planejador")}</h3>
-      <p>
-        {t("Usamos o ")}
-        <a href="https://www.cdc.gov/bmi/adult-calculator/bmi-categories.html">
-          {t("IMC")}
-        </a>
-        {t(
-          " apenas como triagem. Por cautela, aceitamos 18,5 a menos de 35, perda a partir de 20 e ganho abaixo de 25. O ajuste de 5–15% tem teto de 500 kcal. Bloqueamos metas abaixo do repouso ou de 1.200 kcal (F) / 1.500 kcal (M), e acima de 4.000. São regras do produto, sem garantia de segurança individual ou ritmo de mudança de peso. Procure orientação profissional, especialmente em condições clínicas.",
-        )}
-      </p>
-      <h3>{t("Proteína, carboidrato e gordura")}</h3>
-      <p>
-        {t(
-          "Para adultos saudáveis, a referência de proteína é 0,8 g/kg/dia. A ",
-        )}
-        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/">ISSN</a>
-        {t(
-          " descreve 1,4 a 2 g/kg para muitos praticantes de exercícios. O app restringe a até 1,2 com pouca atividade. Reservamos 25% das calorias para gordura, 10–30% para proteína e o restante para carboidratos, dentro das ",
-        )}
-        <a href="https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-macronutrients.html">
-          {t("faixas de referência")}
-        </a>
-        .
-      </p>
-      <p>
-        {t(
-          "O resumo mostra o planejado, não o consumo. Usamos valores típicos aproximados por 100 g, sem validação por marca. Consulte o ",
-        )}
-        <a href="https://fdc.nal.usda.gov/">FoodData Central</a>
-        {t(
-          " e rótulos. Cada grama de proteína ou carboidrato conta 4 kcal e de gordura, 9. A divisão por refeição é uma convenção. Porções priorizam calorias, e os macros reais do plano podem divergir das metas. Não avaliamos micronutrientes ou alergias.",
-        )}
-      </p>
-      <h3>{t("Preparo semanal")}</h3>
-      <p>
-        <a href="https://www.foodsafety.gov/keep-food-safe/4-steps-to-food-safety">
-          {t("Refrigere rapidamente")}
-        </a>
-        {t(
-          " em recipientes rasos, em até duas horas ou uma hora acima de 32 °C. Mantenha a até 4 °C. Para ",
-        )}
-        <a href="https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts">
-          {t("sobras de carnes cozidas")}
-        </a>
-        {t(
-          ", o prazo usual é de 3 a 4 dias. Congele antecipadamente o restante.",
-        )}
-      </p>
-      <h3>{t("Instalação")}</h3>
-      <p>
-        {t(
-          "Em produção, abra o menu do navegador e escolha instalar ou adicionar à tela de início. Aguarde “Disponível offline”. Links externos exigem internet. Limpar os dados deste site remove o perfil e os favoritos.",
-        )}
-      </p>
-    </>
+    <Accordion type="multiple">
+      <AccordionItem value="topic-1">
+        <AccordionTrigger>{t("Energia e atividade")}</AccordionTrigger>
+        <AccordionContent>
+          <p>
+            {t("A equação de ")}
+            <a href="https://pubmed.ncbi.nlm.nih.gov/2305711/">
+              Mifflin–St Jeor
+            </a>
+            {t(
+              " estima o repouso em kcal/dia com 10 × kg + 6,25 × cm − 5 × idade, somando 5 para homens ou subtraindo 161 para mulheres. Multiplicamos por 1,4 / 1,5 / 1,55 / 1,75 / 1,9 conforme a atividade. São aproximações do app, inspiradas na escala do ",
+            )}
+            <a href="https://www.niddk.nih.gov/bwp">NIDDK</a>.{" "}
+            <a href="https://pubmed.ncbi.nlm.nih.gov/23631843/">
+              {pt
+                ? "Precisão da estimativa por faixa de IMC"
+                : "Estimate accuracy across BMI ranges"}
+            </a>
+          </p>
+        </AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="topic-3">
+        <AccordionTrigger>{t("Limites do planejador")}</AccordionTrigger>
+        <AccordionContent>
+          <p>
+            {t("Usamos o ")}
+            <a href="https://www.cdc.gov/bmi/adult-calculator/bmi-categories.html">
+              {t("IMC")}
+            </a>
+            {t(
+              " apenas como triagem. Por cautela, aceitamos 18,5 a menos de 35, perda a partir de 20 e ganho abaixo de 25. O ajuste de 5–15% tem teto de 500 kcal. Bloqueamos metas abaixo do repouso ou de 1.200 kcal (F) / 1.500 kcal (M), e acima de 4.000. São regras do produto, sem garantia de segurança individual ou ritmo de mudança de peso. Procure orientação profissional, especialmente em condições clínicas.",
+            )}
+          </p>
+        </AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="topic-5">
+        <AccordionTrigger>
+          {t("Proteína, carboidrato e gordura")}
+        </AccordionTrigger>
+        <AccordionContent>
+          <p>
+            {t(
+              "Para adultos saudáveis, a referência de proteína é 0,8 g/kg/dia. A ",
+            )}
+            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/">ISSN</a>
+            {t(
+              " descreve 1,4 a 2 g/kg para muitos praticantes de exercícios. O app restringe a até 1,2 com pouca atividade. Reservamos 25% das calorias para gordura, 10–30% para proteína e o restante para carboidratos, dentro das ",
+            )}
+            <a href="https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-macronutrients.html">
+              {t("faixas de referência")}
+            </a>
+            .
+          </p>
+          <p>
+            {t(
+              "O resumo mostra o planejado, não o consumo. Usamos valores típicos aproximados por 100 g, sem validação por marca. Consulte o ",
+            )}
+            <a href="https://fdc.nal.usda.gov/">FoodData Central</a>
+            {t(
+              " e rótulos. Cada grama de proteína ou carboidrato conta 4 kcal e de gordura, 9. A divisão por refeição é uma convenção. Porções priorizam calorias, e os macros reais do plano podem divergir das metas. Não avaliamos micronutrientes ou alergias.",
+            )}
+          </p>
+        </AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="topic-7">
+        <AccordionTrigger>{t("Preparo semanal")}</AccordionTrigger>
+        <AccordionContent>
+          <p>
+            <a href="https://www.foodsafety.gov/keep-food-safe/4-steps-to-food-safety">
+              {t("Refrigere rapidamente")}
+            </a>
+            {t(
+              " em recipientes rasos, em até duas horas ou uma hora acima de 32 °C. Mantenha a até 4 °C. Para ",
+            )}
+            <a href="https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts">
+              {t("sobras de carnes cozidas")}
+            </a>
+            {t(
+              ", o prazo usual é de 3 a 4 dias. Congele antecipadamente o restante.",
+            )}
+          </p>
+        </AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="topic-9">
+        <AccordionTrigger>{t("Instalação")}</AccordionTrigger>
+        <AccordionContent>
+          <p>
+            {t(
+              "Em produção, abra o menu do navegador e escolha instalar ou adicionar à tela de início. Aguarde “Disponível offline”. Links externos exigem internet. Limpar os dados deste site remove o perfil e os favoritos.",
+            )}
+          </p>
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
   );
 }
 

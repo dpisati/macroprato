@@ -1,6 +1,25 @@
 # MealMate
 
-A bilingual meal planner built with Next.js App Router, React, Tailwind CSS, shadcn/ui Button and Radix Dialog. English is the default. Choose Português in Settings for Brazilian Portuguese.
+**[Open MealMate at meal.pisati.dev](https://meal.pisati.dev/)**
+
+Plan meals for the day or week, adjust portions and turn your plan into a shopping list. MealMate runs in English and Brazilian Portuguese. You can install it from your browser and use it without an account.
+
+**[Abrir o MealMate](https://meal.pisati.dev/)** · Para usar em português, abra **Settings → General → Language** e escolha **Português**.
+
+## Getting started
+
+1. Complete your nutrition profile or skip it to explore the 112 recipes. Filter by diet, meal, ingredients or minimum protein.
+2. Tap **+** on a recipe to choose a date and meal. Review your plan in **Day** or **Week** view.
+3. Compare **Planned** and **Eaten**. If your profile supports targets, use **Hit macros** to preview adjustments before applying them.
+4. Open **Tools** to prepare meals in batches, check off groceries or print your plan.
+
+Your data stays in the browser where you entered it. Use the same address and browser to return to your plan. Once **Settings → About** shows **Available offline**, recipes and photos work offline. YouTube videos and external sources require an internet connection.
+
+MealMate is a planning tool. Its estimates cannot replace care from a doctor or dietitian. [BMI is a screening measure](https://www.cdc.gov/bmi/about/index.html) and cannot distinguish fat, muscle and bone. See **Settings → About** for calculation methods and limitations.
+
+## Technology
+
+Next.js App Router, React, Tailwind CSS, shadcn/ui and Radix Dialog.
 
 ## Local development
 
@@ -9,8 +28,6 @@ Use Node.js 24+ and npm. Run `npm ci`, then `npm run dev`. The local URL is http
 ## Production
 
 Run `npm run build` followed by `npm start` for local review. The build generates public/sw.js using the Next build ID. On a managed Next.js host, set the build command to `npm run build` and serve the app at the origin root over HTTPS. For a self-hosted container, use `npx next start -H 0.0.0.0 -p "$PORT"` after building. The npm start script binds only to local loopback.
-
-Install from the browser menu after the first online load. Open Settings and wait for the offline indicator before disconnecting. External reference links require internet.
 
 ## Verification
 
@@ -27,7 +44,7 @@ The planner stores meals by local calendar date. The first load migrates legacy 
 
 ## Meal prep and shopping
 
-Open Tools and choose 2–7 days, or use the whole calendar week. Each planned serving counts as one container, including snacks. Eaten meals are excluded by default. Choose meals by recipe or by individual serving. Tap an ingredient for a shared batch with compatible preparation methods and allocation by recipe, date and meal. Open a recipe to finish the selected portions. Done saves progress on this device for the current batch composition. Changed quantities require a fresh confirmation. Grams describe the ingredient state shown before assembly. Final cooked yields vary. The shopping checklist uses the same dates. It rounds converted raw or dry weights up after aggregation, using the UFV reference linked in the app. Where no factor is available, buy the stated prepared amount. Check marks remember the amount purchased per ingredient and starting date. If the selection grows, Remaining shows the additional amount needed. All lets you review or uncheck purchases.
+Meal prep and Shopping list share one date picker. Tools defaults to all seven days of the current week, Monday through Sunday. Choose 2–7 days or a different start date in either tab. Switching tabs keeps your selection. Each planned serving counts as one container, including snacks. Eaten meals are excluded by default. Choose meals by recipe or by individual serving. Tap an ingredient for a shared batch with compatible preparation methods and allocation by recipe, date and meal. Open a recipe to finish the selected portions. Done saves progress on this device for the current batch composition. Changed quantities require a fresh confirmation. Grams describe the ingredient state shown before assembly. Final cooked yields vary. The shopping checklist uses the same dates. It rounds converted raw or dry weights up after aggregation, using the UFV reference linked in the app. Where no factor is available, buy the stated prepared amount. Check marks remember the amount purchased per ingredient and starting date. If the selection grows, Remaining shows the additional amount needed. All lets you review or uncheck purchases.
 
 ## Responsive checks
 

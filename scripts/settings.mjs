@@ -1,3 +1,5 @@
+import { demo } from "../src/plan.ts";
+import { dateKey, emptyDay, editMeal } from "../src/calendar.ts";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({ channel: "chrome" });
@@ -12,6 +14,20 @@ try {
       p.setDefaultTimeout(5000);
       await p.goto(process.env.APP_URL || "http://127.0.0.1:5184");
       await p.getByRole("button", { name: "Skip", exact: true }).click();
+      await p.evaluate(
+        (day) => {
+          const data = JSON.parse(localStorage.getItem("plateplan.v1") || "{}");
+          localStorage.setItem(
+            "plateplan.v1",
+            JSON.stringify({ ...data, ...day }),
+          );
+        },
+        {
+          profile: demo,
+          calendar: { [dateKey(new Date())]: editMeal(emptyDay(demo), 2, 6) },
+        },
+      );
+      await p.reload();
       await p.evaluate(async () => {
         await navigator.serviceWorker.ready;
         await document.fonts.ready;
@@ -74,6 +90,11 @@ try {
           .locator(".device-status")
           .getByText(/Available offline|Disponível offline/)
           .waitFor();
+        for (const trigger of await p
+          .locator(".sources [data-slot=accordion-trigger]")
+          .all())
+          await trigger.click();
+        await p.locator(".sources a[href*=pubmed]").first().waitFor();
         assert.ok((await p.locator(".sources a[href^=https]").count()) >= 4);
         assert.ok(
           await p.evaluate(
@@ -104,7 +125,7 @@ try {
               ),
             ),
         );
-        await click(".meal");
+        await click(".meal strong");
         const buttons = p.locator(".quick-actions button");
         assert.equal(await buttons.count(), 3);
         assert.equal(

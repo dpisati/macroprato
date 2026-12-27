@@ -4501,21 +4501,6 @@ button {
   }
 }
 
-.market-date {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 9px 12px;
-  background: var(--primary-100);
-  color: var(--primary-800);
-  font-size: 14px;
-  font-weight: 650;
-  border-radius: 12px;
-}
-.market-date span {
-  font-size: 16px;
-}
 .market-tools progress {
   appearance: none;
   background: var(--primary-100);
@@ -4528,11 +4513,6 @@ button {
 }
 .market-tools progress::-webkit-progress-value {
   background: var(--primary-800);
-}
-@media print {
-  .market-date {
-    display: none;
-  }
 }
 
 .timing {
@@ -4748,7 +4728,6 @@ button {
 .prep .print,
 .prep .prep-line button,
 .prep .subnav button,
-.prep .market-date,
 .prep-grid .link {
   min-height: 44px;
 }

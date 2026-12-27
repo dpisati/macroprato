@@ -625,13 +625,27 @@ export default function Page() {
                 key={i}
                 aria-current={tab === i ? "page" : undefined}
                 onClick={() => {
-                  if (i === 3 && !selection)
-                    setSelection({
-                      first: keys[d],
-                      days: [0, 1],
-                      freeze: false,
-                      eaten: false,
-                    });
+                  if (i === 3 && tab !== 3) {
+                    const now = new Date();
+                    const week = dateKey(
+                      offsetDate(now, -((now.getDay() + 6) % 7)),
+                    );
+                    if (
+                      !selection ||
+                      (selection.defaultWeek
+                        ? selection.defaultWeek !== week
+                        : !selection.custom)
+                    ) {
+                      setSelection({
+                        ...selection,
+                        defaultWeek: week,
+                        first: week,
+                        days: [0, 1, 2, 3, 4, 5, 6],
+                        freeze: selection?.freeze ?? false,
+                        eaten: selection?.eaten ?? false,
+                      });
+                    }
+                  }
                   window.scrollTo(0, 0);
                   go(i);
                 }}
@@ -678,7 +692,6 @@ export default function Page() {
             pt={pt}
             calendar={calendar}
             x={x}
-            monday={monday}
             selection={selection}
             change={setSelection}
             checks={data.checks ?? {}}
@@ -1191,7 +1204,7 @@ export default function Page() {
                 }}
               >
                 <section className="settings-page">
-                  {" "}
+                  <h2 className="about-version">MealMate · 1.2.1</h2>
                   <div className="device-status">
                     <Check size={18} />
                     {offline
@@ -1201,7 +1214,34 @@ export default function Page() {
                   </div>
                   <Version pt={pt} />
                   <div className="sources">
-                    <h2>{t("Como calculamos · Fontes científicas")}</h2>
+                    <h2>{pt ? "Antes de planejar" : "Before you plan"}</h2>
+                    <p>
+                      {pt
+                        ? "O MealMate ajuda a planejar refeições, compras e preparo. As receitas, porções e metas sugeridas não substituem a orientação de um nutricionista ou médico, nem servem para diagnóstico ou tratamento."
+                        : "MealMate helps you plan meals, shopping and meal prep. Recipes, portions and targets cannot replace advice from a dietitian or doctor, diagnose a condition or guide treatment."}
+                    </p>
+                    <p>
+                      {pt
+                        ? "Calorias e macros são estimativas. Marcas, porções e modos de preparo podem alterar os valores. Se você tem alergias ou restrições, confira os rótulos e siga as orientações da sua equipe de saúde."
+                        : "Calories and macros are estimates. Brands, portions and cooking methods can change the totals. If you have allergies or dietary restrictions, check labels and follow your care team’s advice."}
+                    </p>
+                    <h2>{pt ? "Limites do IMC" : "What BMI can tell you"}</h2>
+                    <p>
+                      {pt ? "O " : ""}
+                      <a
+                        href="https://www.cdc.gov/bmi/about/index.html"
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {pt ? "IMC" : "BMI"}
+                      </a>
+                      {pt
+                        ? " relaciona peso e altura para fins de triagem. Ele não distingue gordura, músculos e ossos. Sozinho, não determina seu estado de saúde nem qual deve ser sua meta de peso."
+                        : " compares weight with height for screening. It cannot distinguish fat, muscle and bone. On its own, it cannot determine your health or an appropriate weight goal."}
+                    </p>
+                    <h2>
+                      {pt ? "Métodos e referências" : "Methods and references"}
+                    </h2>
                     <Science pt={pt} />
                   </div>
                 </section>

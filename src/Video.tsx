@@ -94,7 +94,6 @@ export function Version({ pt }: { pt: boolean }) {
   const [status, set] = useState("");
   return (
     <div className="version-check">
-      <small>MealMate · 1.2.1</small>
       <button
         type="button"
         onClick={async () => {

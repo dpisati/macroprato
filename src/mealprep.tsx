@@ -29,12 +29,12 @@ export type Selection = {
   excluded?: string[];
   finished?: Record<string, string>;
   custom?: boolean;
+  defaultWeek?: string;
 };
 export function MealPrep({
   calendar,
   x,
   pt,
-  monday,
   selection,
   change,
   checks,
@@ -43,7 +43,6 @@ export function MealPrep({
   calendar: Calendar;
   x: Profile;
   pt: boolean;
-  monday: Date;
   selection: Selection;
   change: (s: Selection) => void;
   checks: Weights;
@@ -100,7 +99,7 @@ export function MealPrep({
   const peek =
     available?.boxes.find((b) => boxKey(b.date, b.meal) === detail) ??
     available?.boxes[0];
-  const [editDates, changeDates] = useState(false);
+
   const [cart, shop] = useState(false);
   const [focus, pick] = useState("");
   const operations = stages(report?.batches ?? [], pt);
@@ -187,24 +186,7 @@ export function MealPrep({
         </button>
       </div>
 
-      {cart && (
-        <button
-          className="market-date"
-          aria-expanded={editDates}
-          aria-controls="date-controls"
-          onClick={() => changeDates(!editDates)}
-        >
-          {pt ? "Datas" : "Dates"} ·{" "}
-          {days.length ? date(list[Math.min(...days)]) : "—"} · {days.length}{" "}
-          {pt ? "dias" : "days"}
-          <span>{editDates ? "−" : "+"}</span>
-        </button>
-      )}
-      <div
-        className="prep-controls"
-        id="date-controls"
-        hidden={cart && !editDates}
-      >
+      <div className="prep-controls" id="date-controls">
         <div className="prep-line">
           <label>
             {pt ? "A partir de" : "Starting on"}
@@ -222,7 +204,7 @@ export function MealPrep({
             onClick={() =>
               change({
                 ...selection,
-                first: selection.custom || full ? first : dateKey(monday),
+
                 custom: true,
                 days: [0, 1, 2, 3, 4, 5, 6],
               })
@@ -593,10 +575,7 @@ export function MealPrep({
               </AccordionItem>
             </Accordion>
           )}
-          <div
-            className="prep-note"
-            hidden={cart && !!report.boxes.length && !editDates}
-          >
+          <div className="prep-note" hidden={cart && !!report.boxes.length}>
             <h2>
               {days.length} {pt ? "dias" : "days"} · {report.boxes.length}{" "}
               {pt

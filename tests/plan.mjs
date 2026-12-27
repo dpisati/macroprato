@@ -92,3 +92,15 @@ test("Plan guidance reflects the selected day and available actions", async () =
   assert.match(hint(3000), /Add snack/);
   assert.match(hint(1900), /smaller/);
 });
+
+test("Guidance uses the largest relative gap and avoids adding meals above target", async () => {
+  const { planHint } = await import("../src/planHint.ts");
+  const { emptyDay, editMeal } = await import("../src/calendar.ts");
+  const day = editMeal(emptyDay(demo), 0, 0);
+  const meal = day.meals[0];
+  const example = { ...day, target: [2000, 110, 220, 65] };
+  meal.total = [1600, 55, 155, 64];
+  assert.match(planHint(example, true, true, false, false), /400 kcal.*proteína.*tofu/);
+  meal.total = [2150, 55, 230, 70];
+  assert.match(planHint(example, false, true, false, false), /150 kcal.*Suggest swaps.*protein/);
+});

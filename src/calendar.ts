@@ -148,6 +148,31 @@ export function extraSlot(plan: Schedule) {
   return [3, 1, 5, 0, 2, 4].find((i) => !plan.meals.some((m) => m.i === i));
 }
 
+export function duplicateMeal(plan: Schedule, source: number): Schedule {
+  const meal = plan.meals.find((m) => m.i === source && m.id >= 0);
+  const i = extraSlot(plan) ?? plan.meals.find((m) => m.id < 0)?.i;
+  if (!meal || i === undefined) return plan;
+  const existing = plan.meals.find((m) => m.i === i);
+  const copy: Meal = {
+    ...structuredClone(meal),
+    i,
+    key: String(i),
+    extra: !existing || !!existing.extra,
+    manual: true,
+    eaten: false,
+    time: existing?.time,
+    remind: existing?.remind,
+    aim: existing?.aim ?? [...meal.total],
+    percent: existing?.percent ?? meal.percent,
+  };
+  return {
+    ...plan,
+    meals: [...plan.meals.filter((m) => m.i !== i), copy].sort(
+      (a, b) => a.i - b.i,
+    ),
+  };
+}
+
 export function addExtra(
   plan: Schedule,
   id: number,

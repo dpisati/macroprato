@@ -43,6 +43,7 @@ import {
   editMeal,
   extraSlot,
   addExtra,
+  duplicateMeal,
   fillPlan,
   type Calendar,
   type Schedule,
@@ -63,6 +64,7 @@ import {
   Plus,
   Check,
   Trash2,
+  Copy,
   Sparkles,
   Heart,
   Flame,
@@ -375,13 +377,10 @@ export default function Page() {
   const totals = consumed ? eaten : planned;
   const hasTarget =
     complete && !blocked && target.every((v) => Number.isFinite(v) && v > 0);
-  const gaps = macros
-    .slice(1)
-    .map((name, i) => ({
-      name,
-      gap: Math.round(target[i + 1]) - Math.round(totals[i + 1]),
-    }))
-    .filter(({ gap }) => gap > 0);
+  const gaps = macros.slice(1).map((name, i) => ({
+    name,
+    gap: Math.round(target[i + 1]) - Math.round(totals[i + 1]),
+  }));
   const canSnack =
     hasTarget &&
     target[0] - planned[0] >= 60 &&
@@ -554,6 +553,16 @@ export default function Page() {
           swap(m.i);
           show("swap");
         },
+      },
+      {
+        key: "duplicate-meal",
+        label: pt ? "Duplicar refeição" : "Duplicate meal",
+        icon: <Copy size={17} />,
+        disabled:
+          !compatible(m.id, x.diet) ||
+          (extraSlot(plans[day]) === undefined &&
+            plans[day].meals.every((item) => item.id >= 0)),
+        run: () => update(duplicateMeal(plans[day], m.i), day),
       },
       {
         key: "discard",
@@ -979,20 +988,35 @@ export default function Page() {
                     </div>
                   </div>
                 ))}
-                {hasTarget && gaps.length > 0 && (
+                {hasTarget && (
                   <div className="macro-gaps">
                     <strong>
                       {consumed
                         ? pt
-                          ? "Falta consumir"
-                          : "Left to eat"
+                          ? "Consumo em relação à meta"
+                          : "Eaten vs target"
                         : pt
-                          ? "Falta planejar"
-                          : "Left to plan"}
+                          ? "Plano em relação à meta"
+                          : "Plan vs target"}
                     </strong>
                     {gaps.map(({ name, gap }) => (
                       <span key={name}>
-                        {name} · {gap} g
+                        <span>{name}</span>
+                        <b>
+                          {gap === 0
+                            ? pt
+                              ? "Na meta"
+                              : "On target"
+                            : Math.abs(gap) +
+                              " g " +
+                              (gap > 0
+                                ? pt
+                                  ? "abaixo"
+                                  : "below"
+                                : pt
+                                  ? "acima"
+                                  : "above")}
+                        </b>
                       </span>
                     ))}
                   </div>
@@ -1000,12 +1024,12 @@ export default function Page() {
                 <div className="macro-help">
                   <p>
                     {pt
-                      ? "Macros são proteínas, carboidratos e gorduras. Os valores em gramas mostram quanto há nas refeições."
-                      : "Macros are protein, carbs and fat. Grams show how much of each is in your meals."}
+                      ? "Macros são proteínas, carboidratos e gorduras. As metas são estimativas."
+                      : "Macros are protein, carbs and fat. Targets are estimates."}
                   </p>
                   <p>
                     {planHint(
-                      selected,
+                      { ...selected, target },
                       pt,
                       !!hasTarget,
                       consumed,

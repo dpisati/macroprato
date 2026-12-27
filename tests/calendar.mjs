@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { demo, sum } from "../src/plan.ts";
 import {
   emptyDay,
+  duplicateMeal,
   fillPlan,
   editMeal,
   revise,
@@ -89,4 +90,24 @@ test("Fruit matches ingredients in English and Portuguese", async () => {
         ),
       ),
     );
+});
+
+test("Duplicating uses the adjusted serving once without copying consumption or reminders", () => {
+  const plan = editMeal(emptyDay(demo), 0, 0);
+  const meal = plan.meals[0];
+  Object.assign(meal, { eaten: true, time: "08:00", remind: true });
+  const copy = duplicateMeal(plan, 0);
+  const added = copy.meals.find((m) => m.extra);
+  assert.deepEqual(added.ingredients, meal.ingredients);
+  assert.notEqual(added.ingredients, meal.ingredients);
+  assert.deepEqual(added.total, meal.total);
+  assert.ok(!added.eaten && !added.remind && !added.time && added.manual);
+  assert.equal(plan.meals.length + 1, copy.meals.length);
+  const full = fillPlan(
+    emptyDay({ ...demo, count: 6 }),
+    { ...demo, count: 6 },
+    [],
+    42,
+  );
+  assert.equal(duplicateMeal(full, 0), full);
 });

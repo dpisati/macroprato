@@ -33,59 +33,93 @@ export function planHint(
       "Without a target, the bars show each macro’s share of calories. Check your profile for available targets.",
     );
   const totals = sum(meals);
-  const left = day.target[0] - totals[0];
-  if (left < -0.05 * day.target[0])
-    return editable
-      ? say(
-          "O plano passou da meta estimada. Use Bater macros para testar porções menores antes de aplicar.",
-          "Your plan is above the estimate. Use Hit macros to preview smaller portions before applying changes.",
-        )
-      : say(
-          "O total registrado passou da estimativa. Confira se as porções registradas correspondem ao que comeu.",
-          "Your logged total is above the estimate. Check that the portions match what you ate.",
-        );
-  if (left > 0.05 * day.target[0]) {
-    if (day.meals.some((m) => m.id < 0))
-      return say(
-        "Ainda há espaço no plano. Toque em + numa refeição vazia e confira como as barras mudam.",
-        "There’s room in your plan. Tap + on an empty meal and see how the bars change.",
-      );
-    if (snackSlots(day).length)
-      return say(
-        "O plano está abaixo da estimativa. Experimente Adicionar lanche para comparar opções com o que falta.",
-        "Your plan is below the estimate. Try Add snack to compare options against the gap.",
-      );
-    if (editable)
-      return say(
-        "O plano está abaixo da estimativa. Use Bater macros para testar porções maiores.",
-        "Your plan is below the estimate. Use Hit macros to preview larger portions.",
-      );
-  }
+  const left = Math.round(day.target[0]) - Math.round(totals[0]);
   const names = pt
     ? ["proteína", "carboidratos", "gordura"]
     : ["protein", "carbs", "fat"];
-  const diff = names
-    .map((name, i) => ({ name, ratio: totals[i + 1] / day.target[i + 1] - 1 }))
-    .sort((a, b) => Math.abs(b.ratio) - Math.abs(a.ratio))[0];
-  if (editable && Math.abs(diff.ratio) > 0.1)
+  const foods = pt
+    ? ["lentilha ou tofu", "arroz ou aveia", "abacate ou azeite"]
+    : ["lentils or tofu", "rice or oats", "avocado or olive oil"];
+  const gaps = names.map((name, i) => {
+    const gap = Math.round(day.target[i + 1]) - Math.round(totals[i + 1]);
+    return { name, food: foods[i], gap, ratio: gap / day.target[i + 1] };
+  });
+  const most = [...gaps].sort((a, b) => b.ratio - a.ratio)[0];
+  const excess = [...gaps].sort((a, b) => a.ratio - b.ratio)[0];
+  const low = most.ratio > 0.1;
+  const high = excess.ratio < -0.1;
+  if (left < -0.05 * day.target[0]) {
+    if (!editable)
+      return say(
+        `O registro ficou ${-left} kcal acima da meta. Confira as porções registradas.`,
+        `Your log is ${-left} kcal above target. Check your logged portions.`,
+      );
+    if (low)
+      return say(
+        `O plano já passou ${-left} kcal da meta. Em Sugerir trocas, compare pratos com mais ${most.name} e menos calorias.`,
+        `Your plan is ${-left} kcal over target. Use Suggest swaps to compare meals with more ${most.name} and fewer calories.`,
+      );
     return say(
-      "A quantidade de " +
-        diff.name +
-        " está " +
-        (diff.ratio > 0 ? "acima" : "abaixo") +
-        " da meta. Compare receitas em Sugerir trocas.",
-      diff.name[0].toUpperCase() +
-        diff.name.slice(1) +
-        (diff.ratio > 0 ? " is above" : " is below") +
-        " target. Compare alternatives in Suggest swaps.",
+      `O plano passou ${-left} kcal da meta. Use Bater macros para comparar porções menores.`,
+      `Your plan is ${-left} kcal over target. Use Hit macros to preview smaller portions.`,
+    );
+  }
+  if (left >= 60 && left > 0.05 * day.target[0]) {
+    const why = say(
+      `Faltam planejar ${left} kcal. `,
+      `You have ${left} kcal left to plan. `,
+    );
+    const example = low
+      ? say(
+          ` Para mais ${most.name}, procure ${most.food}.`,
+          ` For more ${most.name}, look for ${most.food}.`,
+        )
+      : "";
+    if (day.meals.some((m) => m.id < 0))
+      return (
+        why +
+        say(
+          "Toque em + em uma refeição vazia.",
+          "Tap + in an empty meal slot.",
+        ) +
+        example
+      );
+    if (snackSlots(day).length)
+      return (
+        why +
+        say(
+          "Use Adicionar lanche para comparar opções.",
+          "Use Add snack to compare options.",
+        ) +
+        example
+      );
+    if (editable)
+      return (
+        why +
+        say(
+          "Use Bater macros para testar porções maiores.",
+          "Use Hit macros to preview larger portions.",
+        ) +
+        example
+      );
+  }
+  if (editable && low)
+    return say(
+      `As calorias estão perto da meta. Use Sugerir trocas para buscar mais ${most.name}${high ? " e menos " + excess.name : ""} sem adicionar uma refeição.`,
+      `Calories are near target. Use Suggest swaps to look for more ${most.name}${high ? " and less " + excess.name : ""} without adding a meal.`,
+    );
+  if (editable && high)
+    return say(
+      `O plano está ${-excess.gap} g acima da meta de ${excess.name}. Use Bater macros para rever as porções.`,
+      `Your plan is ${-excess.gap} g over the ${excess.name} target. Use Hit macros to review portions.`,
     );
   return editable
     ? say(
-        "Seu plano está perto das estimativas. Marque cada refeição depois de comer.",
-        "Your plan is close to the estimates. Mark each meal as eaten after you eat it.",
+        "O plano está perto das metas. Marque as refeições após comer.",
+        "Your plan is close to the targets. Mark each meal after eating.",
       )
     : say(
-        "Todas as refeições do plano estão registradas. As metas são estimativas, sem necessidade de acertar cada grama.",
-        "All planned meals are logged. Targets are estimates, so you don’t need to match every gram.",
+        "Todas as refeições foram registradas. Confira as quantidades se algum valor parecer diferente do esperado.",
+        "All meals are logged. Check your portions if a value looks unexpected.",
       );
 }

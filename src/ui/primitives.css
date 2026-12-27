@@ -1966,7 +1966,6 @@ body .dialog .context-note,
   .week-detail .recipe-video iframe {
     margin: 0;
   }
-
 }
 @media screen and (max-width: 760px) {
   body > header nav[aria-label] {
@@ -3152,6 +3151,13 @@ body .dialog .swap-controls > button {
   font-size: 13px;
   color: #d4eee5;
   margin-top: 12px;
+}
+.macro-gaps > span {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
 }
 .macro-gaps strong {
   width: 100%;

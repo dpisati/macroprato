@@ -7147,7 +7147,7 @@ body .dialog:has(.filterbox) {
     background: var(--surface, white);
     box-shadow:
       0 -1px 0 var(--line),
-      0 48px 0 48px var(--surface, white);
+      0 48px 0 48px white;
   }
   body > header nav[aria-label] button[aria-current] .nav-symbol {
     background: var(--surface, white);

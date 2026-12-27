@@ -1932,14 +1932,19 @@ body
   body > header nav[aria-label] {
     background: var(--surface, white);
     isolation: isolate;
-    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    --system-inset: max(
+      env(safe-area-inset-bottom, 0px),
+      env(safe-area-max-inset-bottom, 0px)
+    );
+    padding-bottom: calc(8px + var(--system-inset));
   }
   body > header nav[aria-label]::after {
     content: "";
     position: absolute;
-    inset: 100% 0 auto;
-    height: max(64px, env(safe-area-inset-bottom, 0px));
-    background: var(--surface, white);
+    /* The system strip stays white independently of the in-app theme. */
+    inset: auto 0 -64px;
+    height: calc(64px + var(--system-inset));
+    background: #fff;
     pointer-events: none;
   }
 }
@@ -2017,15 +2022,6 @@ body
   }
 }
 @media screen and (max-width: 760px) {
-  body > header nav[aria-label] {
-    padding-bottom: calc(
-      8px +
-        max(
-          env(safe-area-inset-bottom, 0px),
-          env(safe-area-max-inset-bottom, 0px)
-        )
-    );
-  }
   main.wrap {
     padding-bottom: calc(
       78px +
@@ -2627,7 +2623,16 @@ body
     --tile-size: clamp(52px, 16vw, 74px);
     --tile-gap: 12px;
     --tile-radius: 13px;
-    --action-space: 29px;
+    --menu-width: 36px;
+    --menu-gap: 10px;
+    --action-space: calc(var(--menu-width) + var(--menu-gap));
+  }
+  .daily-card article .more-meal {
+    width: var(--menu-width);
+    margin-inline: var(--menu-gap) 0;
+  }
+  .daily-card article .more-meal:focus-visible {
+    outline-offset: -2px;
   }
   body .plan .daily-card .meal {
     grid-template-columns: var(--tile-size) minmax(0, 1fr) auto;

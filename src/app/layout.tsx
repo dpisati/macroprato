@@ -8,7 +8,7 @@ export const metadata = {
   title: "MealMate • Meal planner",
   description: "Plan your meals and track weekly targets.",
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/mealmate-192.png?v=7", apple: "/apple-touch-icon.png?v=3" },
+  icons: { icon: "/mealmate-192.png?v=8", apple: "/apple-touch-icon.png?v=8" },
 };
 export const viewport = {
   themeColor: "#ffffff",

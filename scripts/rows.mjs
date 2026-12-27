@@ -107,6 +107,34 @@ try {
       await p.waitForSelector(".dish-title");
       const after = await measure();
       const fullCols = await columns();
+      if (width <= 760) {
+        await p.locator(".daily-card .more-meal").first().focus();
+        const spacing = await p
+          .locator(".daily-card article")
+          .evaluateAll((rows) =>
+            rows.map((row) => {
+              const kcal = row
+                .querySelector(".meal strong")
+                .getBoundingClientRect();
+              const menu = row
+                .querySelector(".more-meal")
+                .getBoundingClientRect();
+              return [
+                menu.left - kcal.right,
+                row.getBoundingClientRect().right - menu.right,
+                Math.abs(
+                  menu.top + menu.height / 2 - kcal.top - kcal.height / 2,
+                ),
+              ];
+            }),
+          );
+        console.log(width, "menu spacing", spacing);
+        assert.ok(
+          spacing.every(
+            ([gap, inset, offset]) => gap >= 9.9 && inset >= 6 && offset < 1,
+          ),
+        );
+      }
       assert.ok(
         emptyCols.every((v, i) => Math.abs(v - fullCols[i]) <= 1),
         JSON.stringify({ width, emptyCols, fullCols }),

@@ -28,42 +28,40 @@ const svg = (w, h) =>
   art +
   "</g></svg>";
 async function build() {
-  for (const [name, size, view] of [
-    ["mealmate-192", 192, "-6 -6 76 76"],
-    ["mealmate-512", 512, "-6 -6 76 76"],
-    ["mealmate-maskable", 512, "-9 -9 82 82"],
-    ["icon192", 192, "-6 -6 76 76"],
-    ["icon512", 512, "-6 -6 76 76"],
-    ["apple-touch-icon", 180, "-6 -6 76 76"],
-    ["maskable", 512, "-9 -9 82 82"],
+  for (const [name, size] of [
+    ["mealmate-192", 192],
+    ["mealmate-512", 512],
+    ["mealmate-maskable", 512],
+    ["icon192", 192],
+    ["icon512", 512],
+    ["apple-touch-icon", 180],
+    ["maskable", 512],
   ]) {
-    if (name.startsWith("mealmate-")) {
-      const maskable = name.endsWith("maskable");
-      // Opaque artwork: never rely on the launcher to composite the utensil mask.
-      const heart = logo.match(/mask="url\(#cut\)" d="([^"]+)"/)[1];
-      const utensils = logo.match(/fill="black" d="([^"]+)"/)[1];
-      const launchIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-100 -100 200 200">
+    const maskable = name.endsWith("maskable") || name === "apple-touch-icon";
+    // Opaque artwork: never rely on the launcher to composite the utensil mask.
+    const heart = logo.match(/mask="url\(#cut\)" d="([^"]+)"/)[1];
+    const utensils = logo.match(/fill="black" d="([^"]+)"/)[1];
+    const launchIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-100 -100 200 200">
         <defs>
           <linearGradient id="brand" x2=".8" y2="1"><stop stop-color="#10745c"/><stop offset="1" stop-color="#063b31"/></linearGradient>
           <clipPath id="heart"><path d="${heart}"/></clipPath>
         </defs>
         <rect x="-100" y="-100" width="200" height="200" rx="${maskable ? 0 : 100}" fill="url(#brand)"/>
-        <g transform="scale(${maskable ? 2.48 : 2.75}) translate(-32 -32)">
+        <g transform="scale(${maskable ? 0.87 : 1})">
+          <circle r="84" stroke="#a6ebd2" stroke-opacity=".34" stroke-width="2" fill="none"/>
+          <circle r="84" stroke="#dafcef" stroke-width="3" stroke-linecap="round" stroke-dasharray="101 427" transform="rotate(-163)" fill="none"/>
+          <circle cx="0" cy="-84" r="5" fill="#ffb192"/>
+          <circle cx="72.75" cy="42" r="5" fill="#f9d772"/>
+          <circle cx="-72.75" cy="42" r="5" fill="#ccb5ff"/>
+        </g>
+        <g transform="scale(${maskable ? 2.12 : 2.42}) translate(-32 -32)">
           <path d="${heart}" fill="#0a8866" stroke="#96ead0" stroke-width="1.6"/>
           <path d="${utensils}" clip-path="url(#heart)" fill="white"/>
         </g>
       </svg>`;
-      await sharp(Buffer.from(launchIcon))
-        .resize(size)
-        .flatten({ background: maskable ? green : "#fff" })
-        .png()
-        .toFile("public/" + name + ".png");
-      continue;
-    }
-    if (process.argv.includes("--webapk")) continue;
-    await sharp(Buffer.from(logo.replace("4 4 56 56", view)))
+    await sharp(Buffer.from(launchIcon))
       .resize(size)
-      .flatten({ background: green })
+      .flatten({ background: maskable ? green : "#fff" })
       .png()
       .toFile("public/" + name + ".png");
   }

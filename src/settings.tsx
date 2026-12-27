@@ -1124,6 +1124,12 @@ function MacroChart({
                 : tr("Weight gain", "Ganho de peso")}{" "}
             · {energy} kcal.
           </small>
+          <small>
+            {tr(
+              "Save keeps this split in your draft. Save profile applies it to your plan.",
+              "Salvar guarda a divisão no rascunho. Salvar perfil aplica ao plano.",
+            )}
+          </small>
           <div className="split-actions">
             <button
               type="button"
@@ -1147,12 +1153,6 @@ function MacroChart({
               {tr("Save", "Salvar")}
             </Button>
           </div>
-          <small>
-            {tr(
-              "Save keeps this split in your draft. Save profile applies it to your plan.",
-              "Salvar guarda a divisão no rascunho. Salvar perfil aplica ao plano.",
-            )}
-          </small>
         </div>
       )}
       {profile.macroShares && (

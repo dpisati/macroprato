@@ -2,7 +2,7 @@ import { useTabState, indexList } from "./navigation";
 import { SegmentedChoice } from "./ui";
 import { macroLegend, inMacroOrder } from "./macroLegend";
 import { Directions } from "./Directions";
-import { useId } from "react";
+import { useId, useSyncExternalStore } from "react";
 import { Quantity } from "./Quantity";
 
 import { RecipeVideo } from "./Video";
@@ -156,6 +156,12 @@ function DayNutrition({
     </div>
   );
 }
+const desktopLegend = "(min-width: 761px)";
+function observeLegend(change: () => void) {
+  const media = window.matchMedia(desktopLegend);
+  media.addEventListener("change", change);
+  return () => media.removeEventListener("change", change);
+}
 export function Week({
   targets,
   today,
@@ -191,6 +197,11 @@ export function Week({
   const rows = [...new Set(plans.flatMap((list) => list.map((m) => m.i)))].sort(
     (a, b) => a - b,
   );
+  const inline = useSyncExternalStore(
+    observeLegend,
+    () => window.matchMedia(desktopLegend).matches,
+    () => false,
+  );
   const [highlight, accent] = useTabState<number[]>("highlight", [], indexList);
   const [hover, inspect] = useState<[number, number] | null>(null);
   const [pin, pinMeal] = useState<[number, number] | null>(null);
@@ -204,23 +215,27 @@ export function Week({
   return (
     <section className="matrix">
       <div className="spread matrix-filter">
-        <button
-          className="legend-trigger"
-          popoverTarget="week-legend"
-          aria-label={pt ? "Destaques" : "Highlights"}
-        >
-          <SlidersHorizontal size={15} />
-          <span>{pt ? "Destaques" : "Highlights"}</span>
-          {highlight.length > 0 && <b>{highlight.length}</b>}
-        </button>
+        {!inline && (
+          <button
+            className="legend-trigger"
+            popoverTarget="week-legend"
+            aria-label={pt ? "Destaques" : "Highlights"}
+          >
+            <SlidersHorizontal size={15} />
+            <span>{pt ? "Destaques" : "Highlights"}</span>
+            {highlight.length > 0 && <b>{highlight.length}</b>}
+          </button>
+        )}
         <div
-          id="week-legend"
-          popover="auto"
+          id={inline ? "weekly-highlights" : "week-legend"}
+          popover={inline ? undefined : "auto"}
           className="keyline"
           aria-label={pt ? "Legenda" : "Legend"}
           role="group"
         >
-          <strong>{pt ? "Destacar pratos" : "Highlight meals"}</strong>
+          {!inline && (
+            <strong>{pt ? "Destacar pratos" : "Highlight meals"}</strong>
+          )}
           {kinds.map((pair, i) => (
             <Pill
               key={i}
@@ -246,18 +261,22 @@ export function Week({
           >
             {pt ? "Limpar" : "Clear"}
           </button>
-          <p>
-            {pt
-              ? "Toque no prato para ver a receita, trocar ou favoritar."
-              : "Tap a meal to see details, swap it or save it."}
-          </p>
-          <button
-            data-primary
-            popoverTarget="week-legend"
-            popoverTargetAction="hide"
-          >
-            {pt ? "Pronto" : "Done"}
-          </button>
+          {!inline && (
+            <>
+              <p>
+                {pt
+                  ? "Toque no prato para ver a receita, trocar ou favoritar."
+                  : "Tap a meal to see details, swap it or save it."}
+              </p>
+              <button
+                data-primary
+                popoverTarget="week-legend"
+                popoverTargetAction="hide"
+              >
+                {pt ? "Pronto" : "Done"}
+              </button>
+            </>
+          )}
         </div>
         <div className="week-tools" data-ui="equal-actions">
           {fillButton}

@@ -4875,6 +4875,9 @@ body .dialog:has(.clear-period) {
   border-radius: 8px;
   background: currentColor;
 }
+.week-meter > i > i {
+  opacity: 0.65;
+}
 .week-meter > i {
   position: absolute;
   bottom: 0;

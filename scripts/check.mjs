@@ -360,7 +360,14 @@ try {
         }),
       );
     const originalBoxes = await cells();
-    await p.locator(".legend-trigger").click();
+    if (width <= 760) await p.locator(".legend-trigger").click();
+    else {
+      assert.equal(await p.locator(".legend-trigger").count(), 0);
+      assert.equal(
+        await p.locator("#weekly-highlights [aria-pressed]:visible").count(),
+        7,
+      );
+    }
     assert.ok(await p.locator(".reset-highlights").isHidden());
     const sweet = p.getByRole("button", { name: "Doce", exact: true });
     if (width < 600) await sweet.tap();

@@ -85,6 +85,8 @@ export function ProfileForm({
   const t = translator(pt);
 
   const form = useFormViewport();
+  const [trial, setTrial] = useState<number[] | undefined>();
+  const preview = trial ? { ...x, macroShares: trial } : x;
   // Drafts keep decimal separators and partially typed values. Only user edits
   // change canonical kilograms and centimeters, never a display-unit toggle.
 
@@ -145,7 +147,7 @@ export function ProfileForm({
         ]
       : null);
   const bmi = x.weight / (x.height / 100) ** 2;
-  const { reason, target, tdee, rest } = calculate(x);
+  const { reason, target, tdee, rest } = calculate(preview);
   const previewOnly = !issue && reason === "protein";
   const canPlot =
     !issue &&
@@ -255,14 +257,10 @@ export function ProfileForm({
       "Choose a typical week, including everyday movement. The app multiplies estimated resting energy by this activity factor to estimate daily energy use.",
       "Considere uma semana típica, incluindo os movimentos do dia a dia. O app multiplica a energia estimada em repouso por esse fator para calcular o gasto diário.",
     ),
-    pace:
-      tr(
-        "This percentage reduces estimated daily energy use for weight loss or increases it for weight gain. It changes the calorie target, not the speed of weight change.",
-        "O percentual reduz o gasto diário estimado para perda de peso ou o aumenta para ganho. Ele ajusta a meta de calorias e não prevê a velocidade da mudança de peso.",
-      ) +
-      (issue || reason
-        ? ""
-        : ` ${fmt(tdee)} kcal ${x.goal < 0 ? "−" : "+"} ${x.pace}% ≈ ${fmt(target[0])} kcal.`),
+    pace: tr(
+      "Optional. The app starts at 10%. For weight loss it subtracts calories from your estimated daily use. For gain it adds them. Maintaining weight uses 0%. A larger percentage changes the calorie target more. It cannot predict how fast your weight will change.",
+      "Opcional. O app começa com 10%. Para perder peso, desconta calorias do gasto diário estimado. Para ganhar, soma. Para manter, usa 0%. Um percentual maior muda mais a meta de calorias. Isso não prevê a velocidade da mudança de peso.",
+    ),
     protein:
       tr(
         "Grams of protein per kilogram of body weight per day. Multiply by your weight in kg to get the daily amount across all meals.",
@@ -291,6 +289,7 @@ export function ProfileForm({
         if (k === "pattern") {
           const raw = { ...drafts };
           delete raw.carbGrams;
+          setTrial(undefined);
           change(changePattern(x, Number(e.target.value)), raw, imperial);
           return;
         }
@@ -335,12 +334,53 @@ export function ProfileForm({
                   {Math.round((target[2] * 400) / target[0])}%
                 </HelpNote>
               )}
-              {k === "pace" && !issue && !reason && (
-                <HelpNote title={tr("Daily difference", "Diferença diária")}>
-                  {target[0] > tdee ? "+" : ""}
-                  {fmt(target[0] - tdee)} kcal
-                </HelpNote>
-              )}
+              {k === "pace" &&
+                !issue &&
+                !["profile", "goal"].includes(reason) && (
+                  <>
+                    <HelpNote
+                      title={tr("Estimated maintenance", "Para manter o peso")}
+                    >
+                      {fmt(tdee)} kcal {x.goal < 0 ? "−" : "+"}{" "}
+                      {fmt(Math.abs(target[0] - tdee))} kcal = {fmt(target[0])}{" "}
+                      kcal
+                    </HelpNote>
+                    <table className="activity-guide" aria-label={title}>
+                      <thead>
+                        <tr>
+                          <th>{tr("Change", "Ajuste")}</th>
+                          <th>{tr("Daily difference", "Diferença diária")}</th>
+                          <th>{tr("Target", "Meta")}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {[5, 10, 15].map((pace) => {
+                          const result = calculate({ ...preview, pace });
+                          const amount = result.target[0];
+                          return (
+                            <tr
+                              key={pace}
+                              aria-current={
+                                x.pace === pace ? "true" : undefined
+                              }
+                            >
+                              <th scope="row">{pace}%</th>
+                              <td>
+                                {amount < tdee ? "−" : "+"}
+                                {fmt(Math.abs(amount - tdee))} kcal
+                              </td>
+                              <td>
+                                {result.reason === "energy"
+                                  ? tr("Out of range", "Fora do limite")
+                                  : fmt(amount) + " kcal"}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </>
+                )}
               {k === "pattern" && (
                 <HelpNote title={tr("Choosing a pattern", "Como escolher")}>
                   {tr(
@@ -429,6 +469,12 @@ export function ProfileForm({
       ref={form}
       onSubmit={(e) => {
         e.preventDefault();
+        if (trial) {
+          form.current
+            ?.querySelector<HTMLButtonElement>(".split-actions button")
+            ?.focus();
+          return;
+        }
         if (issue) focusIssue();
         else if (
           e.currentTarget
@@ -497,9 +543,9 @@ export function ProfileForm({
               [1, t("Ganhar peso")],
             ])}
             {x.goal !== 0 &&
-              field("pace", t("Ajuste no gasto"), [
+              field("pace", tr("Calorie adjustment", "Ajuste de calorias"), [
                 [5, "5%"],
-                [10, "10%"],
+                [10, tr("10% · default", "10% · padrão")],
                 [15, "15%"],
               ])}
             <div>
@@ -517,7 +563,7 @@ export function ProfileForm({
                 </small>
               ) : null}
             </div>
-            {x.macroShares ? (
+            {preview.macroShares ? (
               <div className="derived-protein">
                 {t("Proteína (g/kg/dia)")}
                 <output>
@@ -556,12 +602,12 @@ export function ProfileForm({
               [3, tr("Custom", "Personalizado")],
             ])}
             {manualCarbs &&
-              !x.macroShares &&
+              !preview.macroShares &&
               field(
                 "carbGrams",
                 tr("Total carbs (g/day)", "Carboidratos (g/dia)"),
               )}
-            {manualCarbs && !x.macroShares && (
+            {manualCarbs && !preview.macroShares && (
               <small>
                 {x.pattern === 2
                   ? tr(
@@ -600,10 +646,16 @@ export function ProfileForm({
                 key={x.pattern ?? 0}
                 target={target}
                 pt={pt}
-                profile={x}
-                edit={(macroShares) =>
-                  change({ ...x, macroShares }, drafts, imperial)
-                }
+                profile={preview}
+                edit={setTrial}
+                unsaved={!!trial}
+                allowSave={!reason && !issue}
+                cancel={() => setTrial(undefined)}
+                confirm={() => {
+                  if (trial)
+                    change({ ...x, macroShares: trial }, drafts, imperial);
+                  setTrial(undefined);
+                }}
               />
             ) : (
               <div className="empty-chart">
@@ -615,7 +667,16 @@ export function ProfileForm({
               </div>
             )}
             {(issue || reason) && <p className="preview-warning">{note}</p>}
-            {x.macroShares && (
+            {trial && !canPlot && (
+              <button
+                type="button"
+                className="split-reset"
+                onClick={() => setTrial(undefined)}
+              >
+                {tr("Cancel macro changes", "Cancelar ajustes dos macros")}
+              </button>
+            )}
+            {!trial && x.macroShares && (
               <button
                 className="split-reset"
                 type="button"
@@ -652,7 +713,7 @@ export function ProfileForm({
             {pt ? "Pular" : "Skip"}
           </button>
         )}
-        <Button size="sm" type="submit">
+        <Button size="sm" type="submit" disabled={!!trial}>
           {t("Salvar perfil")}
         </Button>
       </DialogActions>
@@ -894,7 +955,15 @@ function MacroChart({
   pt,
   profile,
   edit,
+  unsaved,
+  allowSave,
+  cancel,
+  confirm,
 }: {
+  unsaved: boolean;
+  allowSave: boolean;
+  cancel: () => void;
+  confirm: () => void;
   target: number[];
   pt: boolean;
   profile: Profile;
@@ -970,7 +1039,7 @@ function MacroChart({
                 <button
                   type="button"
                   aria-expanded={active === i}
-                  onClick={() => setActive(active === i ? null : i)}
+                  onClick={() => setActive(active === i && !unsaved ? null : i)}
                   aria-label={
                     tr("Adjust ", "Ajustar ") + label + " " + shares[i] + "%"
                   }
@@ -1054,6 +1123,35 @@ function MacroChart({
                 ? tr("Weight loss", "Perda de peso")
                 : tr("Weight gain", "Ganho de peso")}{" "}
             · {energy} kcal.
+          </small>
+          <div className="split-actions">
+            <button
+              type="button"
+              className="cancel"
+              onClick={() => {
+                cancel();
+                setActive(null);
+              }}
+            >
+              {tr("Cancel", "Cancelar")}
+            </button>
+            <Button
+              size="sm"
+              type="button"
+              disabled={!allowSave || pending !== null}
+              onClick={() => {
+                confirm();
+                setActive(null);
+              }}
+            >
+              {tr("Save", "Salvar")}
+            </Button>
+          </div>
+          <small>
+            {tr(
+              "Save keeps this split in your draft. Save profile applies it to your plan.",
+              "Salvar guarda a divisão no rascunho. Salvar perfil aplica ao plano.",
+            )}
           </small>
         </div>
       )}

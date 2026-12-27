@@ -3907,3 +3907,20 @@ body .dialog .nutrition-fields .split-editor input[data-ui] {
   place-items: center;
   line-height: 1;
 }
+.split-actions {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-block: 6px;
+}
+body .dialog .nutrition-fields .split-actions button {
+  width: 100%;
+  font-size: 14px;
+}
+.split-actions .cancel {
+  background: var(--primary-100);
+  color: inherit;
+  border: none;
+  font-weight: 700;
+}

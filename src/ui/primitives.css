@@ -868,8 +868,12 @@ body .multi-select {
     height: 38px;
     padding-inline: 9px;
   }
-  .finder ~ .library article {
-    padding: 9px;
+  .finder ~ .library article,
+  body .dialog .library article {
+    padding: 14px 9px;
+  }
+  .library article button:first-child small {
+    margin-top: 5px;
   }
   .finder ~ .library article button:first-child {
     gap: 8px;
@@ -2082,8 +2086,12 @@ body .dialog .recipe-footer.recipe-video {
   align-content: center;
 }
 @media (max-width: 760px) {
+  .matrix .peek-open > span {
+    gap: 5px;
+  }
   .matrix .peek button.peek-open {
-    min-height: 82px;
+    min-height: 100px;
+    padding-block: 12px;
   }
 }
 .matrix .peek-open small {
@@ -3506,7 +3514,7 @@ body .balance .quantity-pair {
 }
 @media screen and (max-width: 760px) {
   .matrix table tbody td .tile {
-    min-height: 56px;
+    min-height: 66px;
   }
 }
 .matrix table tfoot td {
@@ -5229,9 +5237,34 @@ body .dialog .transfer .transfer-buttons button[data-slot="button"] {
 .transfer-guide small {
   margin-top: 8px;
 }
+body .dialog .settings-slot .nutrition-short {
+  display: none;
+}
 @media (max-width: 760px) {
-  body .dialog .settings-slot .settings-profile span {
+  body .dialog .settings-slot .nutrition-full {
     display: none;
+  }
+  body .dialog .settings-slot .nutrition-short {
+    display: block;
+  }
+  body .dialog .settings-slot .settings-profile {
+    font-size: 12px;
+    padding-inline: 8px;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  body .dialog .settings-slot .settings-profile svg {
+    width: 16px;
+    height: 16px;
+    color: inherit;
+  }
+  body .dialog .settings-slot {
+    margin-inline-start: 8px;
+    flex: none;
+  }
+  body .dialog .spread:has(.settings-slot) h2 {
+    margin-right: auto;
+    font-size: clamp(16px, 4.9vw, 19px);
   }
   body .transfer-buttons button[data-slot="button"] {
     font-size: 13px;

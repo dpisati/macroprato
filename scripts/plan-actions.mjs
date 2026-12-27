@@ -46,6 +46,11 @@ try {
       await active.hover();
       assert.equal(await color(), selected);
       if (width <= 760) {
+        const tiles = await p
+          .locator(".matrix tbody .tile")
+          .evaluateAll((nodes) => nodes.map((el) => el.offsetHeight));
+        assert.ok(tiles.length && tiles.every((h) => h >= 66));
+        assert.ok((await p.locator(".peek-open").boundingBox()).height >= 100);
         await active.tap();
         assert.equal(await color(), selected);
         assert.equal(

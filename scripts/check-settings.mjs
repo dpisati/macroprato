@@ -8,6 +8,7 @@ try {
     const p = await b.newPage({
       viewport: { width, height: 800 },
       reducedMotion: "reduce",
+      hasTouch: width <= 760,
     });
     p.setDefaultTimeout(10000);
     await p.addInitScript(
@@ -118,12 +119,48 @@ try {
     const switches = await columns(".app-options [data-ui=segmented]");
     assert.equal(switches.length, 3);
     for (const rect of switches) assert.deepEqual(rect, switches[0]);
+    async function activeColor(selector) {
+      const button = p.locator(selector);
+      await button.tap();
+      assert.ok(
+        await button.evaluate((el) => {
+          const probe = document.createElement("span");
+          probe.style.backgroundColor = "var(--control-active)";
+          el.append(probe);
+          const ok =
+            getComputedStyle(el).backgroundColor ===
+            getComputedStyle(probe).backgroundColor;
+          probe.remove();
+          return ok;
+        }),
+        selector,
+      );
+    }
+    if (width <= 760) {
+      for (const selector of [
+        "#tab-2",
+        "#tab-0",
+        ".appearance button:first-child",
+        ".appearance button:nth-child(2)",
+        ".units button:first-child",
+        ".language button[aria-pressed=true]",
+      ])
+        await activeColor(selector);
+    }
     const choice = p.locator(".language button");
     await choice.nth(+!pt).press("Space");
     const stored = () =>
       p.evaluate(() => JSON.parse(localStorage.getItem("plateplan.v1")));
     assert.equal((await stored()).pt, !pt);
     await checkLogo(!pt);
+    if (width <= 760) {
+      assert.equal(
+        await p.innerText(".settings-profile"),
+        pt ? "Nutrition" : "Nutrição",
+      );
+      const [heading] = await columns(".profile-dialog > .spread h2");
+      assert.ok(heading[0] + heading[1] + 7 <= profile[0]);
+    }
     assert.equal(await p.innerText("#tab-0"), pt ? "General" : "Geral");
     await p.click(".appearance button:last-child");
     await p.click(".app-options .units button:last-child");

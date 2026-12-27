@@ -682,7 +682,12 @@ export function Options({
             onClick={edit}
           >
             <HeartPulse size={19} />
-            <span>{pt ? "Perfil nutricional" : "Nutrition profile"}</span>
+            <span className="nutrition-full">
+              {pt ? "Perfil nutricional" : "Nutrition profile"}
+            </span>
+            <span className="nutrition-short">
+              {pt ? "Nutrição" : "Nutrition"}
+            </span>
           </Button>,
           slot,
         )}

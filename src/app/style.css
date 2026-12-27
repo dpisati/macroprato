@@ -1868,11 +1868,18 @@ button.icon:disabled {
   padding: 8px;
   font-size: 12px;
 }
-.tile.vacant {
-  background: var(--primary-50);
-  border: 1px dashed var(--primary-200);
-  color: #425f56;
-  font-size: 18px;
+.matrix button.tile.vacant {
+  background: #f8f9fa;
+  border: 1px solid #eff1f3;
+  color: #838b94;
+}
+.matrix button.tile.vacant time {
+  color: #535e66;
+}
+.matrix button.tile.vacant:is(:hover, :focus-visible) {
+  background: #edf1f3;
+  border-color: #bcc5ca;
+  color: var(--accent);
 }
 .tick {
   position: absolute;

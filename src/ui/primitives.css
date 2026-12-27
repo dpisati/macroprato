@@ -1903,3 +1903,48 @@ body
     pointer-events: none;
   }
 }
+.matrix .peek-open > span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.matrix .peek-open > span b {
+  line-height: 1.25;
+  min-block-size: 2lh;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.matrix .peek-open small {
+  line-height: 1.3;
+}
+.matrix .peek-open small span {
+  white-space: nowrap;
+}
+.matrix .peek-open > .plate-photo,
+.matrix .peek .more-meal {
+  flex-shrink: 0;
+}
+@media (max-width: 380px) {
+  .matrix .peek-open small {
+    font-size: 11.5px;
+  }
+  .matrix .peek button.peek-open {
+    gap: 7px;
+    padding-inline: 0;
+  }
+  .matrix .peek .more-meal {
+    width: 34px;
+  }
+}
+@media (max-width: 350px) {
+  .matrix .peek-open small:last-child {
+    min-block-size: 2lh;
+  }
+}
+@media (min-width: 761px) {
+  .matrix .peek-open > span b {
+    min-block-size: 1lh;
+  }
+}

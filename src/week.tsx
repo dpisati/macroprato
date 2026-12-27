@@ -9,6 +9,7 @@ import type { Meal } from "./calendar";
 import { useState, type ReactNode } from "react";
 import {
   SlidersHorizontal,
+  Plus,
   Pencil,
   Apple,
   Utensils,
@@ -176,7 +177,8 @@ export function Week({
                         onMouseEnter={() => inspect([n, r])}
                         onClick={() => open(n, r, -1)}
                       >
-                        +{m.time && <time>{m.time}</time>}
+                        <Plus size={16} strokeWidth={1.6} aria-hidden />
+                        {m.time && <time>{m.time}</time>}
                       </button>
                     </td>
                   );

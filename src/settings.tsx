@@ -1,3 +1,4 @@
+import { explainLimit, proteins } from "./onboarding";
 import { HelpNote } from "./ui";
 import {
   Accordion,
@@ -105,11 +106,17 @@ export function ProfileForm({
     const value = Number(v.replace(",", ".")) * factor(k);
     const next = { ...drafts, [k]: v };
     delete next[k + ":" + !imperial];
-    change(
-      { ...x, [k]: valid && Number.isFinite(value) ? value : 0 },
-      next,
-      imperial,
-    );
+    const updated = { ...x, [k]: valid && Number.isFinite(value) ? value : 0 };
+    if (
+      updated.pattern === 3 &&
+      !updated.macroShares &&
+      updated.carbGrams == null &&
+      next.carbGrams === undefined
+    ) {
+      const standard = calculate({ ...updated, pattern: 0 });
+      if (!standard.error) updated.carbGrams = Math.round(standard.target[2]);
+    }
+    change(updated, next, imperial);
   }
   function validation(): [keyof Profile, string] | null {
     if (!(x.weight >= 35 && x.weight <= 200))
@@ -156,48 +163,20 @@ export function ProfileForm({
   const tr = (en: string, br: string) => (pt ? br : en);
   const note = issue
     ? issue[1]
-    : x.risk !== 0
-      ? tr(
-          "Check your health answer below. Automatic targets are off when a condition applies or you’re unsure.",
-          "Confira a resposta de saúde abaixo. As metas ficam desativadas se houver uma condição ou dúvida.",
-        )
-      : reason === "profile"
+    : reason
+      ? explainLimit(preview, pt)
+      : missing
         ? tr(
-            "No fields are missing. Automatic targets cover BMI 18.5 to below 35. Check the saved measurements. Manual planning is available.",
-            "Nenhum campo faltando. As metas automáticas abrangem IMC de 18,5 a menos de 35. Confira as medidas salvas. O planejamento manual continua disponível.",
+            "Confirm your measurements, age, activity and goal to calculate daily targets.",
+            "Confirme medidas, idade, atividade e objetivo para calcular as metas diárias.",
           )
-        : reason === "goal"
-          ? tr(
-              "The selected goal falls outside the app’s BMI limits. Review your measurements and goal.",
-              "O objetivo escolhido está fora dos limites de IMC do app. Confira as medidas e o objetivo.",
-            )
-          : reason === "energy"
-            ? tr(
-                "The goal exceeds the app’s energy limits. Check your activity and energy adjustment.",
-                "A meta ultrapassa os limites de energia do app. Confira a atividade e o ajuste no gasto.",
-              ) +
-              " " +
-              tdee +
-              " → " +
-              target[0] +
-              " kcal"
-            : reason === "protein"
-              ? tr(
-                  "Check activity and protein. The app limits protein to 1.2 g/kg at low activity and 10–30% of daily energy.",
-                  "Confira atividade e proteína. O app limita a proteína a 1,2 g/kg com baixa atividade e a 10–30% da energia diária.",
-                )
-              : missing
-                ? tr(
-                    "Confirm your measurements, age, activity and goal to calculate daily targets.",
-                    "Confirme medidas, idade, atividade e objetivo para calcular as metas diárias.",
-                  )
-                : tr(
-                    "Targets available after saving.",
-                    "Metas disponíveis após salvar.",
-                  ) +
-                  " " +
-                  target[0] +
-                  " kcal";
+        : tr(
+            "Targets available after saving.",
+            "Metas disponíveis após salvar.",
+          ) +
+          " " +
+          target[0] +
+          " kcal";
   function focusIssue() {
     if (!issue) return;
     const field = form.current?.querySelector<HTMLElement>(
@@ -299,7 +278,7 @@ export function ProfileForm({
             [k]: Number(e.target.value),
             ...(k === "count" ? { weekly: undefined, counts: undefined } : {}),
           },
-          drafts,
+          k === "protein" ? { ...drafts, proteinSelected: "yes" } : drafts,
           imperial,
         );
       },
@@ -448,13 +427,7 @@ export function ProfileForm({
             autoComplete="off"
             value={display(k)}
             onChange={(e) => update(k, e.target.value)}
-            onFocus={(e) => {
-              const input = e.currentTarget;
-              input.select();
-              requestAnimationFrame(() => {
-                if (document.activeElement === input) input.select();
-              });
-            }}
+            onFocus={(e) => e.currentTarget.select()}
             onClick={(e) => {
               if (e.detail === 1) e.currentTarget.select();
             }}
@@ -504,6 +477,14 @@ export function ProfileForm({
                   ],
                 )}
             </div>
+          )}
+          {skip && (
+            <small>
+              {tr(
+                "Enter your weight, height and age. Check your sex, activity, goal and diet. You can leave the other settings as they are.",
+                "Informe peso, altura e idade. Confira sexo, atividade, objetivo e alimentação. Você pode manter os outros ajustes.",
+              )}
+            </small>
           )}
           <Units
             pt={pt}
@@ -580,7 +561,7 @@ export function ProfileForm({
               field(
                 "protein",
                 t("Proteína (g/kg/dia)"),
-                [0.8, 1, 1.2, 1.4, 1.6, 1.8, 2].map((i) => [
+                proteins.map((i) => [
                   i,
                   i.toLocaleString(pt ? "pt-BR" : "en-US"),
                 ]),
@@ -700,6 +681,17 @@ export function ProfileForm({
             <strong role="alert">
               {pt ? "Sem acesso ao armazenamento." : "Storage unavailable."}
             </strong>
+          ) : trial ? (
+            <small>
+              {tr(
+                "Save or cancel the macro edit first.",
+                "Salve ou cancele o ajuste dos macros.",
+              )}
+            </small>
+          ) : reason && !issue ? (
+            <small>
+              {tr("Manual planning only", "Somente planejamento manual")}
+            </small>
           ) : dirty ? (
             <small>{pt ? "Rascunho salvo" : "Draft saved"}</small>
           ) : null}
@@ -715,7 +707,9 @@ export function ProfileForm({
           </button>
         )}
         <Button size="sm" type="submit" disabled={!!trial}>
-          {t("Salvar perfil")}
+          {reason && !issue && !trial
+            ? tr("Save for manual use", "Salvar sem metas")
+            : t("Salvar perfil")}
         </Button>
       </DialogActions>
     </form>

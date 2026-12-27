@@ -4018,3 +4018,23 @@ body > header .wrap .logo > span {
     justify-self: center;
   }
 }
+.manual-notice {
+  padding: 16px;
+  border-radius: var(--control-radius);
+  background: var(--primary-50);
+  color: var(--ink);
+}
+.manual-notice p {
+  margin: 6px 0 10px;
+}
+.manual-notice button {
+  font-weight: 700;
+  text-decoration: underline;
+  color: inherit;
+}
+.daily-card .fill-guide {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 10px 0 14px;
+}

@@ -574,12 +574,7 @@ export function Options({
   failure: boolean;
   children: ReactNode;
 }) {
-  const [prefs, update] = useState(
-    initial?.prefs ?? {
-      ...preferences,
-      risk: preferences.risk === -1 ? 0 : preferences.risk,
-    },
-  );
+  const [prefs, update] = useState(initial?.prefs ?? preferences);
   const [pause, setPause] = useState(initial?.paused ?? paused);
   const [language, setLanguage] = useState(initial?.language ?? pt);
   const conditions = pt
@@ -860,6 +855,11 @@ export function Options({
             value={prefs.risk}
             onChange={(e) => update({ ...prefs, risk: Number(e.target.value) })}
           >
+            {prefs.risk === -1 && (
+              <option value={-1} disabled>
+                {pt ? "Escolha uma resposta" : "Choose an answer"}
+              </option>
+            )}
             <option value={0}>{t("Nenhuma dessas condições")}</option>
             <option value={1}>{t("Sim ou tenho dúvida")}</option>
           </Select>

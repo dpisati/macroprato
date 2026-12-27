@@ -1,4 +1,13 @@
 "use client";
+import { useRef } from "react";
+import {
+  blankProfile,
+  healthAnswer,
+  starterFields,
+  restoreFields,
+  adjustmentStatus,
+  explainLimit,
+} from "../onboarding";
 import { planHint } from "../planHint";
 import { Quantity } from "../Quantity";
 
@@ -95,6 +104,7 @@ import {
 import { ProfileForm, switchRaw, Science } from "../settings";
 const key = "plateplan.v1";
 type Data = {
+  onboarding?: boolean;
   dark?: Appearance;
   alertsPaused?: boolean;
   weekly?: number;
@@ -122,6 +132,7 @@ function MealEnergy({ value }: { value: string }) {
 }
 
 export default function Page() {
+  const protectedStorage = useRef(false);
   const [data, render] = useState(empty),
     [fail, warn] = useState(false),
     [offline, cache] = useState(false);
@@ -189,6 +200,7 @@ export default function Page() {
     window.scrollTo(0, 0);
   }
   function dismiss() {
+    if (welcome) set({ ...data, onboarding: false });
     firstVisit(false);
     if (modal === "settings") keepSettings(undefined);
     if (returnSettings) {
@@ -259,20 +271,34 @@ export default function Page() {
         }
       }
     } catch {}
+    const actual = dateKey(new Date());
+    clock(actual);
     try {
       const raw = localStorage.getItem(key);
-      if (raw === null) {
-        firstVisit(true);
-        show("profile");
-      }
+
       const restored: Data = {
         ...empty,
         ...(raw
           ? JSON.parse(raw)
           : { pt: navigator.language.startsWith("pt") }),
       };
-      const actual = dateKey(new Date());
-      clock(actual);
+      if (restored.profile) restored.profile = restoreFields(restored.profile);
+      if (restored.draft)
+        restored.draft = {
+          fields: restoreFields(
+            restored.draft.fields,
+            restored.profile ?? blankProfile,
+          ),
+          raw: restored.draft.raw ?? {},
+        };
+      if (
+        raw === null ||
+        (!restored.profile && (restored.onboarding ?? !!restored.draft))
+      ) {
+        restored.onboarding = true;
+        firstVisit(true);
+        show("profile");
+      }
       if (!restored.calendar) {
         restored.calendar = migrate(
           date,
@@ -288,6 +314,15 @@ export default function Page() {
         set(restored);
       } else render(restored);
     } catch {
+      protectedStorage.current = true;
+      render({
+        ...empty,
+        pt: navigator.language.startsWith("pt"),
+        calendar: {},
+        onboarding: true,
+      });
+      firstVisit(true);
+      show("profile");
       warn(true);
     }
 
@@ -302,6 +337,11 @@ export default function Page() {
   }, []);
   // Synchronous writes also cover closing the tab before the next effect.
   function set(next: Data, confirm = false) {
+    if (protectedStorage.current) {
+      render(next);
+      warn(true);
+      return true;
+    }
     try {
       localStorage.setItem(key, JSON.stringify(next));
       warn(false);
@@ -312,27 +352,29 @@ export default function Page() {
     render(next);
     return true;
   }
-  const { profile, favs } = data,
-    x: Profile = profile
-      ? {
-          ...demo,
-          ...profile,
-          likes: data.preferences?.likes ?? profile.likes ?? [],
-        }
-      : {
-          ...demo,
-          weekly: data.weekly,
-          counts: data.counts,
-          count: data.weekly ? Math.floor(data.weekly / 7) : demo.count,
-          likes: data.preferences?.likes ?? [],
-          risk: data.preferences?.risk === 1 ? 1 : 0,
-          repeat: data.sampleRepeat ?? false,
-        };
-
-  const preferences = data.preferences ?? {
-    risk: data.draft?.fields.risk ?? profile?.risk ?? 0,
-    likes: data.draft?.fields.likes ?? profile?.likes ?? [],
+  const { profile, favs } = data;
+  const preferences = {
+    risk: healthAnswer(
+      profile?.risk,
+      data.preferences?.risk,
+      !profile && !data.preferences ? data.draft?.fields.risk : undefined,
+    ),
+    likes:
+      data.preferences?.likes ??
+      profile?.likes ??
+      data.draft?.fields.likes ??
+      [],
   };
+  const x: Profile = profile
+    ? { ...demo, ...profile, ...preferences }
+    : {
+        ...demo,
+        ...preferences,
+        weekly: data.weekly,
+        counts: data.counts,
+        count: data.weekly ? Math.floor(data.weekly / 7) : demo.count,
+        repeat: data.sampleRepeat ?? false,
+      };
   const alerts = useAlerts(key, data.calendar, data.alertsPaused);
   const calendar = data.calendar ?? {};
   const date = (n: number) => offsetDate(monday, n);
@@ -347,19 +389,9 @@ export default function Page() {
   const selected = plans[d];
   const { target, tdee, meals } = selected;
   const calculation = calculate(x);
-  const blocked = calculation.error;
-  const complete =
-    profile &&
-    [
-      profile.weight,
-      profile.height,
-      profile.age,
-      profile.sex,
-      profile.activity,
-      profile.goal,
-      profile.pace,
-      profile.protein,
-    ].every(Number.isFinite);
+  const status = adjustmentStatus(profile, x);
+  const blocked = status === "manual" || !!calculation.error;
+  const complete = status !== "missing";
   const macroTarget =
     keys[d] < today &&
     target.length === 4 &&
@@ -369,7 +401,7 @@ export default function Page() {
       ? target
       : calculation.target;
   const adjusting = ["adjust", "suggest", "snack"].includes(modal);
-  const review = adjusting && (!complete || !!blocked);
+  const review = adjusting && !complete && !blocked;
   function requestAdjustment(action: string) {
     show(action);
   }
@@ -384,14 +416,14 @@ export default function Page() {
             [keys[d]]: { ...plan, target: macroTarget },
           },
         },
-        true,
+        !fail,
       )
     ) {
       track(false);
       show("");
     }
   }
-  const tab = requestedTab === -1 ? (blocked ? 1 : 0) : requestedTab;
+  const tab = requestedTab === -1 ? 0 : requestedTab;
   const sectionTitle =
     tab === 0
       ? weekly
@@ -861,10 +893,37 @@ export default function Page() {
       <main className="wrap">
         {fail && (
           <p role="alert">
-            {t("Armazenamento indisponível. As alterações podem ser perdidas.")}
+            {pt
+              ? "Não foi possível salvar no navegador. As mudanças podem ser perdidas ao recarregar."
+              : "Browser storage unavailable. Changes may be lost on reload."}
           </p>
         )}
         {tab === 0 && toolbar}
+        {tab === 0 && blocked && (
+          <section className="manual-notice" role="status">
+            <strong>
+              {pt
+                ? "Planejamento manual · Preenchimento e ajustes automáticos indisponíveis"
+                : "Manual planning · Auto-fill and macro adjustments unavailable"}
+            </strong>
+            <p>
+              {explainLimit(x, pt)}{" "}
+              {pt
+                ? "Use + para adicionar refeições sem metas automáticas."
+                : "Use + to add meals without automatic targets."}
+            </p>
+            <button
+              type="button"
+              onClick={() => show(x.risk !== 0 ? "settings" : "profile")}
+            >
+              {x.risk !== 0
+                ? settingsLabel
+                : pt
+                  ? "Revisar perfil"
+                  : "Review profile"}
+            </button>
+          </section>
+        )}
         {tab === 0 && incomplete && (
           <p role="status">
             {pt
@@ -1130,37 +1189,41 @@ export default function Page() {
                 <div className="summary-footer">
                   {" "}
                   <div className="adjustments">
-                    {meals.some((m) => m.id >= 0 && !m.eaten) && (
+                    {!blocked && (
                       <>
+                        {meals.some((m) => m.id >= 0 && !m.eaten) && (
+                          <>
+                            <Button
+                              size="sm"
+                              onClick={() => requestAdjustment("adjust")}
+                            >
+                              <Target size={16} aria-hidden="true" />{" "}
+                              {pt ? "Bater macros" : "Hit macros"}
+                            </Button>
+                            <Button
+                              size="sm"
+                              onClick={() => requestAdjustment("suggest")}
+                            >
+                              <ArrowRightLeft size={16} aria-hidden="true" />{" "}
+                              {pt ? "Sugerir trocas" : "Suggest swaps"}
+                            </Button>
+                          </>
+                        )}
                         <Button
                           size="sm"
-                          onClick={() => requestAdjustment("adjust")}
+                          onClick={() => requestAdjustment("snack")}
                         >
-                          <Target size={16} aria-hidden="true" />{" "}
-                          {pt ? "Bater macros" : "Hit macros"}
-                        </Button>
-                        <Button
-                          size="sm"
-                          onClick={() => requestAdjustment("suggest")}
-                        >
-                          <ArrowRightLeft size={16} aria-hidden="true" />{" "}
-                          {pt ? "Sugerir trocas" : "Suggest swaps"}
+                          <Apple size={16} aria-hidden="true" />{" "}
+                          {canSnack
+                            ? pt
+                              ? "Adicionar lanche"
+                              : "Add snack"
+                            : pt
+                              ? "Sugerir lanche"
+                              : "Suggest snack"}
                         </Button>
                       </>
-                    )}
-                    <Button
-                      size="sm"
-                      onClick={() => requestAdjustment("snack")}
-                    >
-                      <Apple size={16} aria-hidden="true" />{" "}
-                      {canSnack
-                        ? pt
-                          ? "Adicionar lanche"
-                          : "Add snack"
-                        : pt
-                          ? "Sugerir lanche"
-                          : "Suggest snack"}
-                    </Button>
+                    )}{" "}
                     {meals.every((m) => m.id < 0) && (
                       <button
                         onClick={() => {
@@ -1263,6 +1326,15 @@ export default function Page() {
                     {!blocked && fillButton}
                   </div>
                 </div>
+                {status === "ready" &&
+                  hasOpen &&
+                  meals.every((m) => m.id < 0) && (
+                    <p className="fill-guide">
+                      {pt
+                        ? "Toque em “Preencher para mim” para sugerir refeições e porções com base no seu perfil. Depois, troque o que quiser."
+                        : "Choose “Fill for me” for meals and portions based on your profile. Swap anything you like afterwards."}
+                    </p>
+                  )}
                 {meals.map((m) =>
                   m.id < 0 ? (
                     <article key={m.i}>
@@ -1533,7 +1605,7 @@ export default function Page() {
                                 calendar,
                                 confirmed ?? {
                                   ...configured,
-                                  risk: prefs.risk === 1 ? 1 : 0,
+                                  risk: prefs.risk,
                                 },
                                 today,
                               )
@@ -1749,8 +1821,16 @@ export default function Page() {
                           ? { risk: data.draft.fields.risk }
                           : {}),
                       }
-                    : welcome
-                      ? { ...x, ...preferences, weight: 0, height: 0, age: 0 }
+                    : !profile
+                      ? {
+                          ...x,
+                          ...preferences,
+                          weight: 0,
+                          height: 0,
+                          age: 0,
+                          goal: blankProfile.goal,
+                          protein: blankProfile.protein,
+                        }
                       : { ...x, ...preferences }
                 }
                 raw={data.draft?.raw ?? {}}
@@ -1758,7 +1838,21 @@ export default function Page() {
                 failure={fail}
                 dirty={!!data.draft}
                 change={(fields, raw, imperial) =>
-                  set({ ...data, imperial, draft: { fields, raw } })
+                  set({
+                    ...data,
+                    imperial,
+                    draft: {
+                      fields:
+                        !profile &&
+                        (!data.draft || data.draft.raw.starter === "yes")
+                          ? starterFields(fields, raw)
+                          : fields,
+                      raw:
+                        !profile && !data.draft
+                          ? { ...raw, starter: "yes" }
+                          : raw,
+                    },
+                  })
                 }
                 save={(profile) => {
                   if (
@@ -1766,6 +1860,7 @@ export default function Page() {
                       {
                         ...data,
                         draft: undefined,
+                        onboarding: false,
                         preferences: { ...preferences, risk: profile.risk },
                         weekly: profile.weekly,
                         counts: profile.counts,
@@ -1784,7 +1879,7 @@ export default function Page() {
                               )
                             : {},
                       },
-                      true,
+                      false,
                     )
                   )
                     return;

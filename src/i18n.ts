@@ -339,8 +339,8 @@ const english: Record<string, string> = {
   "Limites do planejador": "Planner limits",
   "Usamos o ": "We use ",
   IMC: "BMI",
-  " apenas como triagem. Por cautela, aceitamos 18,5 a menos de 30, perda a partir de 20 e ganho abaixo de 25. O ajuste de 5–15% tem teto de 500 kcal. Bloqueamos metas abaixo do repouso ou de 1.200 kcal (F) / 1.500 kcal (M), e acima de 4.000. São regras do produto, sem garantia de segurança individual ou ritmo de mudança de peso. Procure orientação profissional, especialmente em condições clínicas.":
-    " for screening only. The planner accepts 18.5 to under 30, weight loss from 20, and weight gain below 25. We cap the 5–15% adjustment at 500 kcal. Targets below resting energy, below 1,200 kcal (F) or 1,500 kcal (M), or above 4,000 are blocked. These product rules cannot guarantee safety or a specific rate of weight change. Seek professional guidance, especially for medical conditions.",
+  " apenas como triagem. Por cautela, aceitamos 18,5 a menos de 35, perda a partir de 20 e ganho abaixo de 25. O ajuste de 5–15% tem teto de 500 kcal. Bloqueamos metas abaixo do repouso ou de 1.200 kcal (F) / 1.500 kcal (M), e acima de 4.000. São regras do produto, sem garantia de segurança individual ou ritmo de mudança de peso. Procure orientação profissional, especialmente em condições clínicas.":
+    " for screening only. The planner accepts 18.5 to under 35, weight loss from 20, and weight gain below 25. We cap the 5–15% adjustment at 500 kcal. Targets below resting energy, below 1,200 kcal (F) or 1,500 kcal (M), or above 4,000 are blocked. These product rules cannot guarantee safety or a specific rate of weight change. Seek professional guidance, especially for medical conditions.",
   "Proteína, carboidrato e gordura": "Protein, carbs and fat",
   "Para adultos saudáveis, a referência de proteína é 0,8 g/kg/dia. A ":
     "The reference protein intake for healthy adults is 0.8 g/kg/day. The ",
@@ -367,8 +367,8 @@ const english: Record<string, string> = {
   "Lanche da tarde": "Afternoon snack",
   Jantar: "Dinner",
   Ceia: "Evening snack",
-  "Perfil fora do escopo deste planejador para adultos saudáveis de 20 a 64 anos e IMC de 18,5 a menos de 30. Consulte nutricionista para metas individuais.":
-    "This planner is for healthy adults aged 20–64 with BMI from 18.5 to under 30. Consult a dietitian for individual targets.",
+  "Perfil fora do escopo deste planejador para adultos saudáveis de 20 a 64 anos e IMC de 18,5 a menos de 35. Consulte nutricionista para metas individuais.":
+    "This planner is for healthy adults aged 20–64 with BMI from 18.5 to under 35. Consult a dietitian for individual targets.",
   "Este objetivo exige orientação individual para o seu IMC. Escolha manter ou consulte nutricionista.":
     "This goal requires individual guidance for your BMI. Choose maintenance or consult a dietitian.",
   "Meta fora dos limites do app. Reduza o ritmo ou procure orientação profissional.":

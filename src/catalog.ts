@@ -22,7 +22,7 @@ export const diets = [
   ["Vegetarian", "Vegetariana"],
   ["Vegan", "Vegana"],
   ["Pescatarian", "Pescetariana"],
-  ["No beef", "Sem carne bovina"],
+  ["No red meat", "Sem carne vermelha"],
   ["No seafood", "Sem peixes e frutos do mar"],
 ];
 const kind = [
@@ -183,7 +183,7 @@ export const catalog = recipes.map(({ ingredients }, id) => {
   return {
     id,
     level,
-    beef: contains("Patinho magro cozido"),
+    redMeat: contains("Patinho magro cozido"),
     seafood: contains(
       "Tilápia assada",
       "Atum em água escorrido",
@@ -199,7 +199,7 @@ export function compatible(id: number, diet = 0) {
   return (
     !!catalog[id] &&
     (diet === 4
-      ? !catalog[id].beef
+      ? !catalog[id].redMeat
       : diet === 5
         ? !catalog[id].seafood
         : diet === 3

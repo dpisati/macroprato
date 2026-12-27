@@ -50,14 +50,16 @@ try {
       await tap(".diet-edit");
       await p.locator("select[name=diet]").selectOption("4");
       await tap(".profile-actions button[type=submit]");
+      await p.locator(".daily-card .add").nth(1).click();
       await p.locator(".diet-edit").waitFor();
       assert.match(
         await p.locator(".diet-edit").innerText(),
-        /No beef|Sem carne bovina/,
+        /No red meat|Sem carne vermelha/,
       );
       await tap(".diet-edit");
       await p.locator("select[name=diet]").selectOption("0");
       await tap(".profile-actions button[type=submit]");
+      await p.locator(".daily-card .add").nth(1).click();
       await input.fill("frango desfiado com batatas inglesas");
       assert.equal(await items.count(), 1);
       await input.fill("frango batata");

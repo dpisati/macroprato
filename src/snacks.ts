@@ -1,7 +1,7 @@
 import { sum, type Profile, portion } from "./plan.ts";
 import { matching, catalog } from "./catalog.ts";
 import { recipes, nutrients } from "./food.ts";
-import { distance } from "./balance.ts";
+import { balance, distance } from "./balance.ts";
 import type { Schedule } from "./calendar.ts";
 
 export function snackSlots(plan: Schedule) {
@@ -95,4 +95,76 @@ export function addSnack(
       (a, b) => a.i - b.i,
     ),
   };
+}
+
+// Compare complete day totals, keeping consumed portions fixed.
+export function snackPlans(
+  plan: Schedule,
+  x: Profile,
+  target: number[],
+  favs: number[],
+  slot: number,
+  adjust: boolean,
+) {
+  if (!snackSlots(plan).includes(slot)) return [];
+  const now = sum(plan.meals);
+  if (!adjust)
+    return snackIdeas(plan, x, target, favs).map((idea) => ({
+      ...idea,
+      plan: addSnack(plan, slot, idea),
+    }));
+  const original = distance(now, target);
+  if (
+    !plan.meals.some((m) => m.id >= 0 && !m.eaten) ||
+    now.every((v, i) => Math.round(v) === Math.round(target[i]))
+  )
+    return [];
+  const available = target[0] - sum(plan.meals.filter((m) => m.eaten))[0];
+  if (available < 100) return [];
+  return matching(x.diet, 1)
+    .flatMap((id) => {
+      if (plan.meals.some((m) => m.id === id)) return [];
+      const kcal = Math.min(
+        275,
+        available * 0.15,
+        nutrients(recipes[id].ingredients)[0],
+      );
+      if (kcal < 60) return [];
+      const portionData = portion(
+        id,
+        target.map((v) => (v * kcal) / target[0]),
+      );
+      const proposal = addSnack(plan, slot, {
+        ...portionData,
+        id,
+        after: now,
+        score: 0,
+      });
+      const adjusted = balance(proposal, x, target, false);
+      const snack = adjusted.meals.find((m) => m.i === slot)!;
+      const after = sum(adjusted.meals);
+      const loss = distance(after, target);
+      if (
+        loss >= original ||
+        snack.total[0] < 60 ||
+        snack.total[0] > 350 ||
+        after[0] > target[0] + 0.5
+      )
+        return [];
+      const affinity =
+        Number(favs.includes(id)) +
+        Number(x.likes?.some((t) => catalog[id].tags.includes(t)));
+      return [
+        {
+          id,
+          total: snack.total,
+          ingredients: snack.ingredients,
+          score: loss * (1 - 0.02 * affinity),
+          after,
+          plan: adjusted,
+        },
+      ];
+    })
+    .sort((a, b) => a.score - b.score)
+    .slice(0, 4);
 }

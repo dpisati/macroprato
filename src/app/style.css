@@ -7205,3 +7205,18 @@ body .dialog:has(.filterbox) {
     margin: 0 auto;
   }
 }
+
+@media screen and (max-width: 760px) {
+  body > header {
+    padding-top: env(safe-area-inset-top);
+  }
+  body > header nav[aria-label] {
+    background: #fff;
+    box-shadow:
+      0 -1px 0 var(--line),
+      0 48px 0 48px white;
+  }
+  body > header nav[aria-label] button[aria-current] .nav-symbol {
+    background: #fff;
+  }
+}

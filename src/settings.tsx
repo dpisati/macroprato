@@ -11,7 +11,7 @@ import { diets } from "./catalog";
 import { translator } from "./i18n";
 import { useLayoutEffect, useRef } from "react";
 
-import { type Profile } from "./plan";
+import { calculate, type Profile } from "./plan";
 export function useFormViewport() {
   const form = useRef<HTMLFormElement>(null);
   // A mobile keyboard may resize only the visual viewport, leaving dvh unchanged.
@@ -38,6 +38,9 @@ export function useFormViewport() {
   return form;
 }
 export function ProfileForm({
+  review,
+  health,
+  missing,
   pt,
   fields: x,
   raw: drafts,
@@ -48,6 +51,9 @@ export function ProfileForm({
   dirty,
 }: {
   pt: boolean;
+  review?: boolean;
+  health?: boolean;
+  missing?: boolean;
   fields: Profile;
   raw: Record<string, string>;
   imperial: boolean;
@@ -110,6 +116,52 @@ export function ProfileForm({
   }
   const issue = validation();
   const bmi = x.weight / (x.height / 100) ** 2;
+  const { reason, target, tdee } = calculate(x);
+  const tr = (en: string, br: string) => (pt ? br : en);
+  const note = issue
+    ? issue[1]
+    : x.risk !== 0
+      ? tr(
+          "Check your health answer below. Automatic targets are off when a condition applies or you’re unsure.",
+          "Confira a resposta de saúde abaixo. As metas ficam desativadas se houver uma condição ou dúvida.",
+        )
+      : reason === "profile"
+        ? tr(
+            "No fields are missing. Automatic targets cover BMI 18.5 to below 35. Check the saved measurements. Manual planning is available.",
+            "Nenhum campo faltando. As metas automáticas abrangem IMC de 18,5 a menos de 35. Confira as medidas salvas. O planejamento manual continua disponível.",
+          )
+        : reason === "goal"
+          ? tr(
+              "The selected goal falls outside the app’s BMI limits. Review your measurements and goal.",
+              "O objetivo escolhido está fora dos limites de IMC do app. Confira as medidas e o objetivo.",
+            )
+          : reason === "energy"
+            ? tr(
+                "The goal exceeds the app’s energy limits. Check your activity and energy adjustment.",
+                "A meta ultrapassa os limites de energia do app. Confira a atividade e o ajuste no gasto.",
+              ) +
+              " " +
+              tdee +
+              " → " +
+              target[0] +
+              " kcal"
+            : reason === "protein"
+              ? tr(
+                  "Check activity and protein. The app limits protein to 1.2 g/kg at low activity and 10–30% of daily energy.",
+                  "Confira atividade e proteína. O app limita a proteína a 1,2 g/kg com baixa atividade e a 10–30% da energia diária.",
+                )
+              : missing
+                ? tr(
+                    "Confirm your measurements, age, activity and goal to calculate daily targets.",
+                    "Confirme medidas, idade, atividade e objetivo para calcular as metas diárias.",
+                  )
+                : tr(
+                    "Targets available after saving.",
+                    "Metas disponíveis após salvar.",
+                  ) +
+                  " " +
+                  target[0] +
+                  " kcal";
   function focusIssue() {
     if (!issue) return;
     const field = form.current?.querySelector<HTMLElement>(
@@ -190,6 +242,25 @@ export function ProfileForm({
       }}
     >
       <ControlGroup uiSize="sm" className="profile-body nutrition-fields">
+        {review && (
+          <div className="target-review">
+            <strong>{tr("Nutrition profile", "Perfil nutricional")}</strong>
+            <p role="status">{note}</p>
+            {health &&
+              field(
+                "risk",
+                tr(
+                  "Pregnancy, nursing, diabetes, kidney disease, eating disorder or prescribed diet?",
+                  "Gestação, lactação, diabetes, doença renal, transtorno alimentar ou dieta médica?",
+                ),
+                [
+                  [-1, tr("Choose", "Escolha")],
+                  [0, t("Nenhuma dessas condições")],
+                  [1, t("Sim ou tenho dúvida")],
+                ],
+              )}
+          </div>
+        )}
         <Units
           pt={pt}
           imperial={imperial}
@@ -300,7 +371,12 @@ export function Science({ pt }: { pt: boolean }) {
         {t(
           " estima o repouso em kcal/dia com 10 × kg + 6,25 × cm − 5 × idade, somando 5 para homens ou subtraindo 161 para mulheres. Multiplicamos por 1,4 / 1,5 / 1,55 / 1,75 / 1,9 conforme a atividade. São aproximações do app, inspiradas na escala do ",
         )}
-        <a href="https://www.niddk.nih.gov/bwp">NIDDK</a>.
+        <a href="https://www.niddk.nih.gov/bwp">NIDDK</a>.{" "}
+        <a href="https://pubmed.ncbi.nlm.nih.gov/23631843/">
+          {pt
+            ? "Precisão da estimativa por faixa de IMC"
+            : "Estimate accuracy across BMI ranges"}
+        </a>
       </p>
       <h3>{t("Limites do planejador")}</h3>
       <p>
@@ -309,7 +385,7 @@ export function Science({ pt }: { pt: boolean }) {
           {t("IMC")}
         </a>
         {t(
-          " apenas como triagem. Por cautela, aceitamos 18,5 a menos de 30, perda a partir de 20 e ganho abaixo de 25. O ajuste de 5–15% tem teto de 500 kcal. Bloqueamos metas abaixo do repouso ou de 1.200 kcal (F) / 1.500 kcal (M), e acima de 4.000. São regras do produto, sem garantia de segurança individual ou ritmo de mudança de peso. Procure orientação profissional, especialmente em condições clínicas.",
+          " apenas como triagem. Por cautela, aceitamos 18,5 a menos de 35, perda a partir de 20 e ganho abaixo de 25. O ajuste de 5–15% tem teto de 500 kcal. Bloqueamos metas abaixo do repouso ou de 1.200 kcal (F) / 1.500 kcal (M), e acima de 4.000. São regras do produto, sem garantia de segurança individual ou ritmo de mudança de peso. Procure orientação profissional, especialmente em condições clínicas.",
         )}
       </p>
       <h3>{t("Proteína, carboidrato e gordura")}</h3>

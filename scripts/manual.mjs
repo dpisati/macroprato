@@ -25,7 +25,7 @@ try {
           localStorage.setItem(
             "plateplan.v1",
             JSON.stringify({
-              profile: { ...demo, risk: pt ? -1 : 0, weight: 103 },
+              profile: { ...demo, risk: pt ? -1 : 0, weight: 115 },
               calendar: {},
               pt,
             }),
@@ -50,6 +50,11 @@ try {
         await p.locator(".energy-number").innerText(),
         await p.locator(".meal strong").innerText(),
       );
+      await click(".adjustments button");
+      await p.locator(".target-review").waitFor();
+      assert.equal(await p.locator("[name=weight]").inputValue(), "115");
+      if (pt) assert.equal(await p.locator("[name=risk]").count(), 1);
+      await p.keyboard.press("Escape");
       await click(".view-switch button:last-child");
       assert.equal(await p.locator(".matrix tfoot td").count(), 7);
       assert.equal(await p.locator(".tile:not(.vacant)").count(), 1);

@@ -214,7 +214,7 @@ try {
     assert.match(await p.locator(".preview").innerText(), /BMI 36.9/);
     await save.click();
     assert.equal(await p.locator("[role=dialog]").count(), 0);
-    await p.locator(".finder-row").waitFor();
+    await p.locator(".daily-card").waitFor();
     assert.equal(await p.locator(".limited").count(), 0);
     await p.reload();
     await nutrition();
@@ -231,7 +231,7 @@ try {
     await layout();
     await p.getByLabel("Peso (kg)").fill("110");
     await click("Salvar perfil");
-    await p.locator(".finder-row").waitFor();
+    await p.locator(".daily-card").waitFor();
     assert.equal(await p.locator(".limited").count(), 0);
 
     await nutrition();

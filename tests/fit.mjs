@@ -123,3 +123,36 @@ test("Proportional fit keeps recipes, ingredient ratios and eaten meals", () => 
     );
   });
 });
+
+import { snackPlans } from "../src/snacks.ts";
+import { calculate } from "../src/plan.ts";
+test("BMI 33.7, adapt existing recipes and rebalance with a new snack", () => {
+  const profile = { ...x, weight: 103.2 };
+  assert.equal(calculate(profile).error, "");
+  const plan = [47, 48, 49].reduce(
+    (v, id, i) => editMeal(v, i * 2, id, true),
+    emptyDay(profile),
+  );
+  const target = plan.target;
+  const next = balance(plan, profile, target, false);
+  assert.ok(
+    distance(sum(next.meals), target) < distance(sum(plan.meals), target),
+  );
+  assert.deepEqual(
+    next.meals.map((m) => m.id),
+    [47, 48, 49],
+  );
+  const full = [47, 48, 49].reduce(
+    (v, id, i) => editMeal(v, i * 2, id),
+    emptyDay(profile),
+  );
+  full.meals[0].eaten = true;
+  const suggestions = snackPlans(full, profile, target, [], 3, true);
+  assert.ok(suggestions.length);
+  for (const s of suggestions) {
+    assert.equal(s.plan.meals.length, 4);
+    assert.deepEqual(s.plan.meals[0], full.meals[0]);
+    assert.deepEqual(s.after, sum(s.plan.meals));
+    assert.ok(distance(s.after, target) < distance(sum(full.meals), target));
+  }
+});

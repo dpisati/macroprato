@@ -56,39 +56,45 @@ export function calculate(x: Profile) {
   const p = weight * protein,
     f = (kcal * 0.25) / 9,
     c = (kcal - 4 * p - 9 * f) / 4;
-  let error = "";
+  let error = "",
+    reason = "";
   if (
     x.risk !== 0 ||
     age < 20 ||
     age > 64 ||
     bmi < 18.5 ||
-    bmi >= 30 ||
+    bmi >= 35 ||
     height < 130 ||
     height > 225 ||
     weight < 35 ||
     weight > 200 ||
     !Number.isFinite(bmi)
-  )
+  ) {
+    reason = "profile";
     error =
-      "Perfil fora do escopo deste planejador para adultos saudáveis de 20 a 64 anos e IMC de 18,5 a menos de 30. Consulte nutricionista para metas individuais.";
-  else if ((goal < 0 && bmi < 20) || (goal > 0 && bmi >= 25))
+      "Perfil fora do escopo deste planejador para adultos saudáveis de 20 a 64 anos e IMC de 18,5 a menos de 35. Consulte nutricionista para metas individuais.";
+  } else if ((goal < 0 && bmi < 20) || (goal > 0 && bmi >= 25)) {
+    reason = "goal";
     error =
       "Este objetivo exige orientação individual para o seu IMC. Escolha manter ou consulte nutricionista.";
-  else if (
+  } else if (
     kcal < Math.max(rest, sex ? 1500 : 1200) ||
     kcal > 4000 ||
     Math.abs(kcal - tdee) > 500
-  )
+  ) {
+    reason = "energy";
     error =
       "Meta fora dos limites do app. Reduza o ritmo ou procure orientação profissional.";
-  else if (
+  } else if (
     (protein > 1.2 && activity < 1.55) ||
     (p * 4) / kcal > 0.3 ||
     (p * 4) / kcal < 0.1
-  )
+  ) {
+    reason = "protein";
     error =
       "Revise a proteína. Use até 1,2 g/kg com pouca atividade e mantenha 10–30% das calorias em proteína.";
-  return { rest, tdee, target: [kcal, p, c, f], error };
+  }
+  return { rest, tdee, target: [kcal, p, c, f], reason, error };
 }
 export function day(x: Profile, d: number, swaps: Record<string, number> = {}) {
   const { target } = calculate(x);

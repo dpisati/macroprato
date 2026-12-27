@@ -2,9 +2,9 @@ import { useMemo, useState } from "react";
 import { Plate } from "./Plate";
 import { Button, DialogActions, Select } from "./ui";
 import { recipes } from "./food";
-import { labels, type Profile } from "./plan";
+import { sum, labels, type Profile } from "./plan";
 import { translator } from "./i18n";
-import { snackIdeas, snackSlots, addSnack } from "./snacks";
+import { snackPlans, snackSlots } from "./snacks";
 import type { Schedule } from "./calendar";
 export function SnackDialog({
   pt,
@@ -27,13 +27,30 @@ export function SnackDialog({
     slots = snackSlots(plan);
   const [slot, choose] = useState(slots[0]),
     [index, pick] = useState(0);
+  const current = sum(plan.meals);
+  const [adjust, setAdjust] = useState(current[0] > target[0] - 60);
   const ideas = useMemo(
-    () => snackIdeas(plan, x, target, favs),
-    [plan, x, favs, target],
+    () => snackPlans(plan, x, target, favs, slot, adjust),
+    [plan, x, target, favs, slot, adjust],
   );
   const selected = ideas[index];
   return (
     <div className="balance snacks">
+      {slots.length > 0 && plan.meals.some((m) => m.id >= 0 && !m.eaten) && (
+        <label className="snack-adjust">
+          <input
+            type="checkbox"
+            checked={adjust}
+            onChange={(e) => {
+              setAdjust(e.target.checked);
+              pick(0);
+            }}
+          />
+          {pt
+            ? "Ajustar também as porções não consumidas"
+            : "Also adjust uneaten portions"}
+        </label>
+      )}
       {!selected ? (
         <p role="status">
           {!slots.length
@@ -49,7 +66,10 @@ export function SnackDialog({
           <Select
             aria-label={pt ? "Horário do lanche" : "Snack slot"}
             value={slot}
-            onChange={(e) => choose(Number(e.target.value))}
+            onChange={(e) => {
+              choose(Number(e.target.value));
+              pick(0);
+            }}
           >
             {slots.map((i) => (
               <option key={i} value={i}>
@@ -89,6 +109,37 @@ export function SnackDialog({
               </div>
             ))}
           </details>
+          {adjust &&
+            selected.plan.meals.map((m) => {
+              const old = plan.meals.find((v) => v.i === m.i);
+              if (
+                m.i === slot ||
+                !old ||
+                m.id < 0 ||
+                m.eaten ||
+                JSON.stringify(old.ingredients) ===
+                  JSON.stringify(m.ingredients)
+              )
+                return null;
+              return (
+                <details key={m.i}>
+                  <summary>
+                    {t(recipes[m.id].title)}
+                    <small>
+                      {Math.round(old.total[0])} → {Math.round(m.total[0])} kcal
+                    </small>
+                  </summary>
+                  {Object.entries(m.ingredients).map(([key, v]) => (
+                    <div className="spread" key={key}>
+                      {t(key)}
+                      <b>
+                        {old.ingredients[key]} → {v} g
+                      </b>
+                    </div>
+                  ))}
+                </details>
+              );
+            })}
           <table>
             <thead>
               <tr>
@@ -103,11 +154,7 @@ export function SnackDialog({
                 (label, i) => (
                   <tr key={label}>
                     <th data-nutrient={i}>{label}</th>
-                    {[
-                      selected.after[i] - selected.total[i],
-                      selected.after[i],
-                      target[i],
-                    ].map((v, k) => (
+                    {[current[i], selected.after[i], target[i]].map((v, k) => (
                       <td key={k}>
                         {Math.round(v)}
                         {i ? " g" : ""}
@@ -125,8 +172,14 @@ export function SnackDialog({
           {pt ? "Cancelar" : "Cancel"}
         </button>
         {selected && (
-          <Button onClick={() => save(addSnack(plan, slot, selected))}>
-            {pt ? "Adicionar lanche" : "Add snack"}
+          <Button onClick={() => save(selected.plan)}>
+            {adjust
+              ? pt
+                ? "Adicionar e ajustar"
+                : "Add and adjust"
+              : pt
+                ? "Adicionar lanche"
+                : "Add snack"}
           </Button>
         )}
       </DialogActions>

@@ -10,7 +10,11 @@ export const metadata = {
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icon192.png?v=3", apple: "/apple-touch-icon.png?v=3" },
 };
-export const viewport = { themeColor: "#ffffff", colorScheme: "light" };
+export const viewport = {
+  themeColor: "#ffffff",
+  viewportFit: "cover",
+  colorScheme: "light",
+};
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-US">

@@ -146,9 +146,14 @@ export default function Page() {
   const [today, clock] = useState(""),
     [consumed, track] = useState(false);
   const [returnSettings, returnToSettings] = useState(false);
-  const [pendingAction, resumeAction] = useState("");
+  function openSavedDay() {
+    returnToSettings(false);
+    show("");
+    view(false);
+    go(0);
+    window.scrollTo(0, 0);
+  }
   function dismiss() {
-    resumeAction("");
     if (returnSettings) {
       returnToSettings(false);
       show("settings");
@@ -273,12 +278,9 @@ export default function Page() {
     ].every(Number.isFinite);
   const past = keys[d] < today;
   const macroTarget = past ? selected.target : calculation.target;
+  const adjusting = ["adjust", "suggest", "snack"].includes(modal);
+  const review = adjusting && (!complete || !!blocked);
   function requestAdjustment(action: string) {
-    if (!complete) {
-      resumeAction(action);
-      show("profile");
-      return;
-    }
     show(action);
   }
   function saveAdjustment(plan: Schedule) {
@@ -1036,7 +1038,8 @@ export default function Page() {
             className={
               modal === "settings" ||
               modal === "identity" ||
-              modal === "profile"
+              modal === "profile" ||
+              review
                 ? "dialog profile-dialog"
                 : "dialog"
             }
@@ -1175,28 +1178,9 @@ export default function Page() {
                 </section>
               </Options>
             )}
-            {["adjust", "suggest", "snack"].includes(modal) &&
-              ((!past && blocked) ||
-              x.risk !== 0 ||
-              x.age < 20 ||
-              x.age > 64 ? (
-                <div className="balance">
-                  <p>
-                    {pt
-                      ? "Metas automáticas indisponíveis para este perfil."
-                      : "Automatic targets are unavailable for this profile."}
-                  </p>
-                  <Button
-                    onClick={() => show(x.risk !== 0 ? "settings" : "profile")}
-                  >
-                    {x.risk !== 0
-                      ? settingsLabel
-                      : pt
-                        ? "Perfil nutricional"
-                        : "Nutrition profile"}
-                  </Button>
-                </div>
-              ) : modal === "snack" ? (
+            {adjusting &&
+              !review &&
+              (modal === "snack" ? (
                 <SnackDialog
                   pt={pt}
                   x={x}
@@ -1294,17 +1278,27 @@ export default function Page() {
                 failure={fail}
                 cancel={() => show("")}
                 save={(person) => {
-                  if (set({ ...data, person }, true)) show("");
+                  if (set({ ...data, person }, true)) openSavedDay();
                 }}
                 nutrition={() => show("profile")}
               />
             )}
-            {modal === "profile" && (
+            {(modal === "profile" || review) && (
               <ProfileForm
+                review={review}
+                health={review && x.risk !== 0}
+                missing={!complete}
                 pt={pt}
                 fields={
                   data.draft
-                    ? { ...demo, ...data.draft.fields, ...preferences }
+                    ? {
+                        ...demo,
+                        ...data.draft.fields,
+                        ...preferences,
+                        ...(review && x.risk !== 0
+                          ? { risk: data.draft.fields.risk }
+                          : {}),
+                      }
                     : { ...x, ...preferences }
                 }
                 raw={data.draft?.raw ?? {}}
@@ -1320,6 +1314,7 @@ export default function Page() {
                       {
                         ...data,
                         draft: undefined,
+                        preferences: { ...preferences, risk: profile.risk },
                         weekly: profile.weekly,
                         counts: profile.counts,
                         calendar: revise(
@@ -1341,14 +1336,7 @@ export default function Page() {
                     )
                   )
                     return;
-                  if (pendingAction) {
-                    show(pendingAction);
-                    resumeAction("");
-                    return;
-                  }
-                  dismiss();
-                  if (!returnSettings)
-                    go(calculate(profile).error && profile.risk !== -1 ? 1 : 0);
+                  openSavedDay();
                 }}
               />
             )}
@@ -1356,7 +1344,6 @@ export default function Page() {
             {modal === "swap" && (
               <Swap
                 editDiet={() => {
-                  resumeAction("swap");
                   show("profile");
                 }}
                 x={x}

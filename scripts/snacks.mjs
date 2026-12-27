@@ -27,6 +27,7 @@ try {
     await click(".adjustments button");
     await p.locator(".nutrition-fields select[name=count]").selectOption("3");
     await click(".profile-actions button[type=submit]");
+    await click(".adjustments button");
     await p.locator(".balance table").waitFor();
     assert.equal(await p.locator(".balance input").count(), 0);
     await click(".balance [data-ui=toggle]:last-child");

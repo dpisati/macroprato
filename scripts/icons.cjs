@@ -29,6 +29,9 @@ const svg = (w, h) =>
   "</g></svg>";
 async function build() {
   for (const [name, size, view] of [
+    ["mealmate-192", 192, "-6 -6 76 76"],
+    ["mealmate-512", 512, "-6 -6 76 76"],
+    ["mealmate-maskable", 512, "-9 -9 82 82"],
     ["icon192", 192, "-6 -6 76 76"],
     ["icon512", 512, "-6 -6 76 76"],
     ["apple-touch-icon", 180, "-6 -6 76 76"],

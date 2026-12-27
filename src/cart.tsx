@@ -2,7 +2,6 @@ import { HelpNote } from "./ui";
 import { Quantity } from "./Quantity";
 import { measure } from "./measure";
 import { InfoButton, Checkbox, Segmented, ToggleButton } from "./ui";
-import { Info } from "lucide-react";
 import { useState } from "react";
 import { translator } from "./i18n";
 import {
@@ -224,15 +223,14 @@ export function Cart({
                       />
                     </b>
                   </label>
-                  <details>
-                    <summary
-                      aria-label={
-                        (pt ? "Ver cálculo de " : "Show calculation for ") +
-                        t(r.ingredient)
-                      }
-                    >
-                      <Info size={17} aria-hidden />
-                    </summary>
+                  <InfoButton
+                    inline
+                    pt={pt}
+                    label={
+                      (pt ? "Ver cálculo de " : "Show calculation for ") +
+                      t(r.ingredient)
+                    }
+                  >
                     <div>
                       <strong>{pt ? "Por receita" : "By recipe"}</strong>
                       {r.units && (
@@ -267,7 +265,7 @@ export function Cart({
                             measure(r.ingredient, r.buy, pt, false)}
                       </b>
                     </div>
-                  </details>
+                  </InfoButton>
                 </div>
               ))}
             </fieldset>

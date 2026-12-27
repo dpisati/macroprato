@@ -280,15 +280,14 @@ body button.info-trigger {
   background: none;
   flex: none;
 }
-body button.info-trigger svg {
-  opacity: 0.3;
-  transition: opacity 0.15s;
+body .info-trigger > svg {
+  opacity: 0.2;
 }
-body button.info-trigger:is(:hover, :focus, :active, [data-state="open"]) svg,
-:is(.cart-heading h2, .prep-note h2, .source-line):hover .info-trigger svg {
+body .info-trigger:is(:hover, :focus, :active, [data-state="open"]) > svg,
+details[open] > summary.info-trigger > svg {
   opacity: 1;
 }
-body button.info-trigger:focus-visible {
+body .info-trigger:focus-visible {
   outline: 2px solid var(--accent);
 }
 .help-backdrop {
@@ -1782,7 +1781,6 @@ body .dialog .context-note,
   z-index: 1;
 }
 .balance-help button.info-trigger svg {
-  opacity: 1;
   color: var(--accent-text, var(--accent));
 }
 
@@ -3415,9 +3413,7 @@ body .balance .quantity-pair {
   width: 28px;
   height: 30px;
 }
-.nutrition-fields .field-title .info-trigger svg {
-  opacity: 0.78;
-}
+
 .nutrition-fields .pair {
   align-items: end;
 }
@@ -3625,4 +3621,19 @@ body
 }
 .help-panel .help-note p {
   margin: 4px 0;
+}
+
+/* Keep the three daily nutrient values together across screen sizes. */
+.plan .daily-card .meal .mini {
+  --pill-space: clamp(5px, 1.6vw, 8px);
+  gap: var(--pill-space);
+  flex-wrap: nowrap;
+}
+.plan .daily-card .meal .mini span {
+  padding-inline: calc(var(--pill-space) + 2px);
+}
+@media screen and (max-width: 350px) {
+  .plan .daily-card .meal .mini span {
+    padding-inline: var(--pill-space);
+  }
 }

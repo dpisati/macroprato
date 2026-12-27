@@ -4784,14 +4784,7 @@ button {
   width: 40px;
   height: 44px;
 }
-.buy-row summary svg {
-  opacity: 0.3;
-  transition: opacity 0.15s;
-}
-.buy-row:is(:hover, :focus-within) svg,
-.buy-row details[open] svg {
-  opacity: 1;
-}
+
 .buy-row,
 .food-stage,
 .recipe-stage {

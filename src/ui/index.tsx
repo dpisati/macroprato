@@ -113,23 +113,33 @@ export function HelpNote({
   );
 }
 export function InfoButton({
+  inline = false,
   label,
   pt,
   children,
 }: {
+  inline?: boolean;
   label: string;
   pt: boolean;
   children: ReactNode;
 }) {
+  const trigger = {
+    className: "info-trigger",
+    "aria-label": label,
+    title: label,
+  };
+  const icon = <Info size={17} aria-hidden />;
+  if (inline)
+    return (
+      <details>
+        <summary {...trigger}>{icon}</summary>
+        {children}
+      </details>
+    );
   return (
     <Dialog.Root>
-      <Dialog.Trigger
-        type="button"
-        className="info-trigger"
-        aria-label={label}
-        title={label}
-      >
-        <Info size={17} aria-hidden />
+      <Dialog.Trigger type="button" {...trigger}>
+        {icon}
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="help-backdrop" />

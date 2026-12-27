@@ -11,6 +11,7 @@ import {
   Badge,
 } from "../ui";
 
+import { SnackDialog } from "../SnackDialog";
 import { BalanceDialog } from "../BalanceDialog";
 import { Directions } from "../Directions";
 import { Timing, useAlerts } from "../timing";
@@ -117,6 +118,18 @@ export default function Page() {
   ];
   const settingsLabel = pt ? "Configurações" : "Settings";
 
+  useEffect(() => {
+    const bar = document.querySelector("header")!;
+    const resize = () =>
+      document.documentElement.style.setProperty(
+        "--header-height",
+        bar.getBoundingClientRect().height + "px",
+      );
+    const observer = new ResizeObserver(resize);
+    resize();
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, []);
   const selection = data.prepSelection;
   const setSelection = (prepSelection: Selection) =>
     set({ ...data, prepSelection });
@@ -133,7 +146,9 @@ export default function Page() {
   const [today, clock] = useState(""),
     [consumed, track] = useState(false);
   const [returnSettings, returnToSettings] = useState(false);
+  const [pendingAction, resumeAction] = useState("");
   function dismiss() {
+    resumeAction("");
     if (returnSettings) {
       returnToSettings(false);
       show("settings");
@@ -242,7 +257,38 @@ export default function Page() {
   const plans = keys.map((k) => calendar[k] ?? emptyDay(x, k));
   const selected = plans[d];
   const { target, tdee, meals } = selected;
-  const blocked = calculate(x).error;
+  const calculation = calculate(x);
+  const blocked = calculation.error;
+  const complete =
+    profile &&
+    [
+      profile.weight,
+      profile.height,
+      profile.age,
+      profile.sex,
+      profile.activity,
+      profile.goal,
+      profile.pace,
+      profile.protein,
+    ].every(Number.isFinite);
+  const past = keys[d] < today;
+  const macroTarget = past ? selected.target : calculation.target;
+  function requestAdjustment(action: string) {
+    if (!complete) {
+      resumeAction(action);
+      show("profile");
+      return;
+    }
+    show(action);
+  }
+  function saveAdjustment(plan: Schedule) {
+    if (
+      !past &&
+      !blocked &&
+      set({ ...data, calendar: { ...calendar, [keys[d]]: plan } }, true)
+    )
+      show("");
+  }
   const tab = requestedTab === -1 ? (blocked ? 1 : 0) : requestedTab;
   const totals = sum(meals.filter((m) => !consumed || m.eaten));
   const delta = Math.round(totals[0]) - Math.round(target[0]);
@@ -362,6 +408,102 @@ export default function Page() {
     update(editMeal(selected, slot, id, !!blocked));
     show("");
   }
+  function mealActions(m: (typeof meals)[number]) {
+    const favorite = favs.includes(m.id);
+    const actions = [
+      {
+        key: "eaten",
+        label: m.eaten
+          ? pt
+            ? "Desmarcar consumo"
+            : "Undo eaten"
+          : pt
+            ? "Marcar consumido"
+            : "Mark eaten",
+        icon: <Check size={17} />,
+        disabled: keys[d] > today,
+        pressed: !!m.eaten,
+        run: () => eat(m.i),
+      },
+      {
+        key: "fav-action",
+        label: favorite
+          ? pt
+            ? "Retirar dos favoritos"
+            : "Unfavorite"
+          : pt
+            ? "Favoritar"
+            : "Favorite",
+        icon: <Heart size={17} fill={favorite ? "currentColor" : "none"} />,
+        pressed: favorite,
+        run: () => toggleFav(m.id),
+      },
+      {
+        key: "switch-meal",
+        label: pt ? "Trocar prato" : "Swap meal",
+        icon: <ArrowRightLeft size={17} />,
+        disabled: !!m.eaten,
+        run: () => {
+          swap(m.i);
+          show("swap");
+        },
+      },
+      {
+        key: "discard",
+        label: pt ? "Remover" : "Remove",
+        icon: <Trash2 size={17} />,
+        disabled: !!m.eaten,
+        run: () => remove(m.i),
+      },
+    ];
+    return (
+      <>
+        <div role="group" className="row-actions" aria-label={t(labels[m.i])}>
+          {actions.map((a) => (
+            <ActionButton
+              key={a.key}
+              className={a.key}
+              title={a.label}
+              aria-label={a.label}
+              disabled={a.disabled}
+              aria-pressed={a.pressed}
+              onClick={a.run}
+            >
+              {a.icon}
+            </ActionButton>
+          ))}
+        </div>
+        <Menu.Root modal={false}>
+          <Menu.Trigger
+            className="more-meal"
+            aria-label={(pt ? "Opções" : "Options") + " · " + t(labels[m.i])}
+          >
+            <Ellipsis size={16} />
+          </Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Content
+              className="meal-menu"
+              align="end"
+              sideOffset={4}
+              collisionPadding={12}
+            >
+              {actions.map((a) => (
+                <Menu.Item
+                  key={a.key}
+                  className={a.key}
+                  disabled={a.disabled}
+                  onSelect={a.run}
+                >
+                  {a.icon}
+                  {a.label}
+                </Menu.Item>
+              ))}
+            </Menu.Content>
+          </Menu.Portal>
+        </Menu.Root>
+      </>
+    );
+  }
   const switcher = (
     <Segmented
       className="view-switch"
@@ -430,7 +572,7 @@ export default function Page() {
           <span>{pt ? "Hoje" : "Today"}</span>
         </button>
       </div>
-      <div className="modebar">{!blocked && switcher}</div>
+      <div className="modebar">{switcher}</div>
     </div>
   );
   const fillButton = (
@@ -453,7 +595,13 @@ export default function Page() {
     <>
       <header>
         <div className="wrap">
-          <button className="logo" onClick={() => go(0)}>
+          <button
+            className="logo"
+            onClick={() => {
+              window.scrollTo(0, 0);
+              go(0);
+            }}
+          >
             <img src="/icon.svg?heart=2" width="40" alt="" />
             MealMate
           </button>
@@ -470,6 +618,7 @@ export default function Page() {
                       freeze: false,
                       eaten: false,
                     });
+                  window.scrollTo(0, 0);
                   go(i);
                 }}
               >
@@ -521,7 +670,7 @@ export default function Page() {
             checks={data.checks ?? {}}
             saveChecks={(checks) => set({ ...data, checks })}
           />
-        ) : tab === 0 && weekly && !blocked ? (
+        ) : tab === 0 && weekly ? (
           <Week
             fillButton={
               <div className="week-tools">
@@ -662,37 +811,39 @@ export default function Page() {
                 ))}
                 {!consumed && (
                   <div className="adjustments">
-                    {!profile ? (
-                      <button onClick={() => show("profile")}>
-                        {pt ? "Completar perfil" : "Complete profile"}
-                      </button>
-                    ) : x.risk !== 0 || x.age < 20 || x.age > 64 ? (
-                      <button onClick={() => show("settings")}>
-                        {settingsLabel}
-                      </button>
-                    ) : meals.some((m) => m.id < 0) ? (
+                    {meals.some((m) => m.id >= 0 && !m.eaten) && (
+                      <>
+                        <Button
+                          size="sm"
+                          onClick={() => requestAdjustment("adjust")}
+                        >
+                          {pt ? "Bater macros" : "Hit macros"}
+                        </Button>
+                        <Button
+                          size="sm"
+                          onClick={() => requestAdjustment("suggest")}
+                        >
+                          {pt ? "Sugerir trocas" : "Suggest swaps"}
+                        </Button>
+                      </>
+                    )}
+                    {!past && meals.some((m) => m.id >= 0) && (
+                      <Button
+                        size="sm"
+                        onClick={() => requestAdjustment("snack")}
+                      >
+                        {pt ? "Sugerir lanche" : "Suggest snack"}
+                      </Button>
+                    )}
+                    {!past && meals.every((m) => m.id < 0) && (
                       <button
                         onClick={() => {
-                          const open = meals.find((m) => m.id < 0);
-                          if (open) {
-                            swap(open.i);
-                            show("swap");
-                          }
+                          swap(meals[0].i);
+                          show("swap");
                         }}
                       >
                         {pt ? "Escolher refeições" : "Choose meals"}
                       </button>
-                    ) : (
-                      meals.some((m) => !m.eaten) && (
-                        <>
-                          <Button size="sm" onClick={() => show("adjust")}>
-                            {pt ? "Bater macros" : "Hit macros"}
-                          </Button>
-                          <Button size="sm" onClick={() => show("suggest")}>
-                            {pt ? "Sugerir trocas" : "Suggest swaps"}
-                          </Button>
-                        </>
-                      )
                     )}
                   </div>
                 )}
@@ -762,7 +913,7 @@ export default function Page() {
                 <div className="spread">
                   <h2>{t("Refeições do dia")}</h2>
                   <div className="day-actions">
-                    {!blocked && keys[d] >= today && (
+                    {keys[d] >= today && (
                       <button
                         className="repeat-from"
                         onClick={() => show("copy")}
@@ -834,71 +985,7 @@ export default function Page() {
                           {round(m.total[0])} <em>kcal</em>
                         </strong>
                       </button>
-                      <Menu.Root modal={false}>
-                        <Menu.Trigger
-                          className="more-meal"
-                          aria-label={
-                            (pt ? "Opções" : "Options") + " · " + t(labels[m.i])
-                          }
-                        >
-                          <Ellipsis size={16} />
-                        </Menu.Trigger>
-                        <Menu.Portal>
-                          <Menu.Content
-                            className="meal-menu"
-                            align="end"
-                            sideOffset={4}
-                            collisionPadding={12}
-                          >
-                            <Menu.Item
-                              className="eaten"
-                              disabled={keys[d] > today}
-                              onSelect={() => eat(m.i)}
-                            >
-                              <Check size={16} />
-                              {m.eaten
-                                ? pt
-                                  ? "Desmarcar consumo"
-                                  : "Undo eaten"
-                                : pt
-                                  ? "Marcar consumido"
-                                  : "Mark eaten"}
-                            </Menu.Item>
-                            <Menu.Item
-                              className="fav-action"
-                              onSelect={() => toggleFav(m.id)}
-                            >
-                              <Heart size={16} />
-                              {favs.includes(m.id)
-                                ? pt
-                                  ? "Retirar dos favoritos"
-                                  : "Unfavorite"
-                                : pt
-                                  ? "Favoritar"
-                                  : "Favorite"}
-                            </Menu.Item>
-                            <Menu.Item
-                              className="switch-meal"
-                              disabled={!!m.eaten}
-                              onSelect={() => {
-                                swap(m.i);
-                                show("swap");
-                              }}
-                            >
-                              <ArrowRightLeft size={16} />
-                              {pt ? "Trocar prato" : "Swap meal"}
-                            </Menu.Item>
-                            <Menu.Item
-                              className="discard"
-                              disabled={!!m.eaten}
-                              onSelect={() => remove(m.i)}
-                            >
-                              <Trash2 size={16} />
-                              {pt ? "Remover" : "Remove"}
-                            </Menu.Item>
-                          </Menu.Content>
-                        </Menu.Portal>
-                      </Menu.Root>
+                      {mealActions(m)}
                     </article>
                   ),
                 )}
@@ -987,6 +1074,7 @@ export default function Page() {
                         : pt
                           ? "Escolher dia"
                           : "Choose day",
+                      snack: pt ? "Sugerir lanche" : "Suggest snack",
                       adjust: pt ? "Bater macros" : "Hit macros",
                       suggest: pt ? "Sugerir trocas" : "Suggest swaps",
                       schedule: pt ? "Adicionar ao plano" : "Add to plan",
@@ -999,6 +1087,7 @@ export default function Page() {
                   )[modal]
                 }
               </Dialog.Title>
+              {modal === "swap" && timing}
               <CloseButton label={t("Fechar")} />
             </div>
             {(modal === "settings" || returnSettings) && (
@@ -1086,28 +1175,50 @@ export default function Page() {
                 </section>
               </Options>
             )}
-            {(modal === "adjust" || modal === "suggest") && (
-              <BalanceDialog
-                pt={pt}
-                x={x}
-                plan={selected}
-                manual={!!blocked}
-                past={keys[d] < today}
-                swap={modal === "suggest"}
-                favs={favs}
-                close={() => show("")}
-                save={(plan) => {
-                  if (
-                    keys[d] >= today &&
-                    set(
-                      { ...data, calendar: { ...calendar, [keys[d]]: plan } },
-                      true,
-                    )
-                  )
-                    show("");
-                }}
-              />
-            )}
+            {["adjust", "suggest", "snack"].includes(modal) &&
+              ((!past && blocked) ||
+              x.risk !== 0 ||
+              x.age < 20 ||
+              x.age > 64 ? (
+                <div className="balance">
+                  <p>
+                    {pt
+                      ? "Metas automáticas indisponíveis para este perfil."
+                      : "Automatic targets are unavailable for this profile."}
+                  </p>
+                  <Button
+                    onClick={() => show(x.risk !== 0 ? "settings" : "profile")}
+                  >
+                    {x.risk !== 0
+                      ? settingsLabel
+                      : pt
+                        ? "Perfil nutricional"
+                        : "Nutrition profile"}
+                  </Button>
+                </div>
+              ) : modal === "snack" ? (
+                <SnackDialog
+                  pt={pt}
+                  x={x}
+                  plan={selected}
+                  target={macroTarget}
+                  favs={favs}
+                  close={() => show("")}
+                  save={saveAdjustment}
+                />
+              ) : (
+                <BalanceDialog
+                  pt={pt}
+                  x={x}
+                  plan={selected}
+                  target={macroTarget}
+                  past={past}
+                  swap={modal === "suggest"}
+                  favs={favs}
+                  close={() => show("")}
+                  save={saveAdjustment}
+                />
+              ))}
             {modal === "schedule" && (
               <AddRecipe
                 id={item}
@@ -1139,6 +1250,7 @@ export default function Page() {
             )}
             {modal === "copy" && (
               <CopyDay
+                keepPortions={!!blocked}
                 calendar={calendar}
                 destination={weekly ? undefined : d}
                 plans={plans}
@@ -1229,6 +1341,11 @@ export default function Page() {
                     )
                   )
                     return;
+                  if (pendingAction) {
+                    show(pendingAction);
+                    resumeAction("");
+                    return;
+                  }
                   dismiss();
                   if (!returnSettings)
                     go(calculate(profile).error && profile.risk !== -1 ? 1 : 0);
@@ -1236,9 +1353,12 @@ export default function Page() {
               />
             )}
 
-            {modal === "swap" && meal?.id === -1 && timing}
             {modal === "swap" && (
               <Swap
+                editDiet={() => {
+                  resumeAction("swap");
+                  show("profile");
+                }}
                 x={x}
                 pt={pt}
                 favs={favs}

@@ -33,3 +33,17 @@ test("Vegan plans ignore incompatible saved choices, including in repeat mode", 
   assert.deepEqual(matching(1, 0, [6, 7]), [0, 50]);
   assert.deepEqual(matching(2, -1, [6]), []);
 });
+
+test("Everything, no beef and no seafood use the correct ingredient exclusions", () => {
+  assert.equal(matching(0, -1).length, recipes.length);
+  for (const [diet, banned] of [
+    [4, /Patinho/],
+    [5, /Salmão|Tilápia|Atum|Camarão/],
+  ]) {
+    for (const [id, r] of recipes.entries())
+      assert.equal(
+        compatible(id, diet),
+        !banned.test(Object.keys(r.ingredients).join(" ")),
+      );
+  }
+});

@@ -11,6 +11,17 @@ try {
     let p = await c.newPage();
     const url = process.env.APP_URL || "http://127.0.0.1:5184";
     const errors = [];
+    const chooseFilters = async (...names) => {
+      await p.locator(".swap-controls .multi-select").last().click();
+      if (names.includes("Banana"))
+        assert.equal(
+          await p.getByRole("menuitemcheckbox", { name: "Ovos" }).count(),
+          0,
+        );
+      for (const name of names)
+        await p.getByRole("menuitemcheckbox", { name, exact: true }).click();
+      await p.locator(".multi-options [role=menuitem]").click();
+    };
     const watch = () => {
       p.setDefaultTimeout(6500);
       p.on("pageerror", (e) => errors.push(e.message));
@@ -273,17 +284,15 @@ try {
     );
     await click("Remover");
     await p.locator(".add").first().click();
-    await p.selectOption(".swap-controls select", {
-      label: "Panquecas",
-    });
-    await p.selectOption(".swap-controls select", {
-      label: "Ovos",
-    });
+    await chooseFilters("Panquecas", "Ovos");
     await p.locator(".dialog .library article button").first().click();
-    await p.locator(".more-meal").first().click();
-    await p.locator(".fav-action").click();
-    await p.locator(".more-meal").first().click();
-    await p.locator(".meal-menu .eaten").click();
+    if (width < 1000) await p.locator(".more-meal").first().click();
+    await p.locator(".fav-action:visible").first().click();
+    if (width < 1000) await p.locator(".more-meal").first().click();
+    await p
+      .locator(".meal-menu .eaten, .row-actions .eaten:visible")
+      .first()
+      .click();
     await click("Consumido");
     assert.notEqual(await p.locator(".ring strong").innerText(), "0");
     await click("Planejado");
@@ -294,12 +303,7 @@ try {
     assert.ok(original.eaten && original.manual);
     await click("Próxima semana");
     await p.locator(".add").first().click();
-    await p.selectOption(".swap-controls select", {
-      label: "Panquecas",
-    });
-    await p.selectOption(".swap-controls select", {
-      label: "Ovos",
-    });
+    await chooseFilters("Panquecas", "Ovos");
     await p.locator(".dialog .library article button").first().click();
     const futureKey = (
       await p.locator(".date-select").getAttribute("aria-label")
@@ -444,19 +448,7 @@ try {
     await p.locator(".intro .icon").click();
     await p.locator(".swap-link").first().click();
 
-    assert.equal(
-      await p
-        .locator(".swap-controls option")
-        .filter({ hasText: "Ovos" })
-        .count(),
-      0,
-    );
-    await p.selectOption(".swap-controls select", {
-      label: "Panquecas",
-    });
-    await p.selectOption(".swap-controls select", {
-      label: "Banana",
-    });
+    await chooseFilters("Panquecas", "Banana");
     assert.equal(await p.locator(".dialog .library article").count(), 1);
     await p.locator(".dialog .library article button").first().click();
     assert.equal((await stored()).profile.diet, 2);

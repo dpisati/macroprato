@@ -55,6 +55,16 @@ try {
         (await p.locator(".finder-row label").boundingBox()).width <= 480,
       );
       await click(".filter-toggle");
+      const [field, mode] = await Promise.all(
+        [".filter-rule input", ".filter-rule .match-mode"].map((s) =>
+          p.locator(s).boundingBox(),
+        ),
+      );
+      assert.ok(
+        field.x + field.width < mode.x &&
+          Math.abs(field.y + field.height / 2 - mode.y - mode.height / 2) < 1 &&
+          mode.x + mode.width <= width,
+      );
       const tags = p.locator("#recipe-filters .chips button");
       for (const name of [/^(Rice|Arroz)$/, /^(Lentils|Lentilha)$/])
         await tags.filter({ hasText: name }).click();
@@ -118,7 +128,13 @@ try {
             el.getBoundingClientRect().height / 2;
           return Math.abs(
             center(n) -
-              center(n.closest("article").querySelector(".more-meal svg")),
+              center(
+                n
+                  .closest("article")
+                  .querySelector(
+                    innerWidth >= 1000 ? ".row-actions" : ".more-meal svg",
+                  ),
+              ),
           );
         }),
       );

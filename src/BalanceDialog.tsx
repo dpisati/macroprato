@@ -3,13 +3,13 @@ import { balance } from "./balance";
 import { sum, type Profile, labels } from "./plan";
 import { recipes } from "./food";
 import { translator } from "./i18n";
-import { Button, DialogActions, ControlGroup, Input } from "./ui";
+import { Segmented, ToggleButton, Button, DialogActions } from "./ui";
 import type { Schedule } from "./calendar";
 export function BalanceDialog({
   pt,
   plan,
   x,
-  manual,
+  target,
   past,
   swap,
   favs,
@@ -19,7 +19,7 @@ export function BalanceDialog({
   pt: boolean;
   plan: Schedule;
   x: Profile;
-  manual: boolean;
+  target: number[];
   past: boolean;
   swap: boolean;
   favs: number[];
@@ -27,52 +27,49 @@ export function BalanceDialog({
   save: (plan: Schedule) => void;
 }) {
   const t = translator(pt);
-  const [grams, setGrams] = useState(["", "", ""]);
-  const [p, c, f] = grams.map((v) => Number(v.replace(",", ".")));
-  const target = manual ? [4 * p + 4 * c + 9 * f, p, c, f] : plan.target;
+  const [proportional, scaleOnly] = useState(false);
   const valid =
     target.every((v) => Number.isFinite(v) && v > 0) &&
     target[0] >= 1200 &&
     target[0] <= 4000;
   const next = useMemo(
-    () => (valid ? balance(plan, x, target, swap, favs) : plan),
-    [plan, x, valid, swap, favs, ...target],
+    () => (valid ? balance(plan, x, target, swap, favs, proportional) : plan),
+    [plan, x, valid, swap, favs, proportional, ...target],
   );
   const before = sum(plan.meals),
     after = sum(next.meals);
   const names = ["kcal", t("Proteínas"), t("Carboidratos"), t("Gorduras")];
   return (
     <div className="balance">
-      {manual && (
+      {!swap && (
         <>
+          <Segmented
+            fullWidth
+            aria-label={pt ? "Como ajustar" : "Adjustment method"}
+            uiSize="sm"
+          >
+            <ToggleButton
+              aria-pressed={!proportional}
+              onClick={() => scaleOnly(false)}
+            >
+              {pt ? "Ingredientes" : "Ingredients"}
+            </ToggleButton>
+            <ToggleButton
+              aria-pressed={proportional}
+              onClick={() => scaleOnly(true)}
+            >
+              {pt ? "Só porções" : "Portions only"}
+            </ToggleButton>
+          </Segmented>
           <p>
-            {pt
-              ? "Informe suas metas diárias em gramas."
-              : "Enter your daily targets in grams."}
+            {proportional
+              ? pt
+                ? "Mantém a proporção dos ingredientes de cada prato."
+                : "Keep ingredient ratios within each dish."
+              : pt
+                ? "Ajusta os gramas de cada ingrediente sem trocar os pratos."
+                : "Adjust ingredient weights without changing dishes."}
           </p>
-          <ControlGroup uiSize="sm" className="macro-inputs">
-            {grams.map((v, i) => (
-              <label key={i}>
-                {names[i + 1]}
-                <Input
-                  inputMode="decimal"
-                  value={v}
-                  onChange={(e) =>
-                    setGrams(
-                      grams.map((g, j) => (j === i ? e.target.value : g)),
-                    )
-                  }
-                />
-              </label>
-            ))}
-          </ControlGroup>
-          {!valid && grams.every(Boolean) && (
-            <p role="alert">
-              {pt
-                ? "Revise suas metas. Faixa do app de 1.200 a 4.000 kcal."
-                : "Check targets. The app supports 1,200 to 4,000 kcal."}
-            </p>
-          )}
         </>
       )}
       {valid && (
@@ -100,11 +97,22 @@ export function BalanceDialog({
               ))}
             </tbody>
           </table>
-          {next === plan ? (
+          {plan.meals.some((m) => m.id < 0) && (
             <p>
               {pt
-                ? "Não encontramos uma combinação mais próxima."
-                : "No closer match found."}
+                ? "Os horários vazios continuarão livres."
+                : "Empty slots will stay open."}
+            </p>
+          )}
+          {next === plan ? (
+            <p>
+              {before.every((n, i) => Math.round(n) === Math.round(target[i]))
+                ? pt
+                  ? "Os totais já batem com a meta."
+                  : "Totals already match the target."
+                : pt
+                  ? "Não encontramos uma combinação mais próxima."
+                  : "No closer match found."}
             </p>
           ) : (
             next.meals.map((m, i) => {
@@ -122,6 +130,9 @@ export function BalanceDialog({
                     {t(labels[m.i])} ·{" "}
                     {old.id !== m.id ? t(recipes[old.id].title) + " → " : ""}
                     {t(recipes[m.id].title)}
+                    <small>
+                      {Math.round(old.total[0])} → {Math.round(m.total[0])} kcal
+                    </small>
                   </summary>
                   {Object.entries(m.ingredients).map(([k, v]) => (
                     <div className="spread" key={k}>
@@ -153,7 +164,13 @@ export function BalanceDialog({
           disabled={past || !valid || next === plan}
           onClick={() => save(next)}
         >
-          {pt ? "Aplicar" : "Apply"}
+          {swap
+            ? pt
+              ? "Aplicar trocas"
+              : "Apply swaps"
+            : pt
+              ? "Ajustar porções"
+              : "Apply portions"}
         </Button>
       </DialogActions>
     </div>

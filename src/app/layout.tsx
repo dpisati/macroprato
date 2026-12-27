@@ -1,3 +1,4 @@
+import screens from "./screens.json";
 import "@fontsource-variable/dm-sans/index.css";
 import "@fontsource-variable/manrope/index.css";
 import "../ui/palette.css";
@@ -7,13 +8,26 @@ export const metadata = {
   title: "MealMate • Meal planner",
   description: "Plan your meals and track weekly targets.",
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/icon.svg?heart=2", apple: "/icon192.png" },
+  icons: { icon: "/icon192.png?v=3", apple: "/apple-touch-icon.png?v=3" },
 };
-export const viewport = { themeColor: "#143c31" };
+export const viewport = { themeColor: "#ffffff", colorScheme: "light" };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-US">
-      <body>{children}</body>
+      <head>
+        {screens.map(([w, h, d]) => (
+          <link
+            key={[w, h, d].join("-")}
+            rel="apple-touch-startup-image"
+            media={`(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${d}) and (orientation: portrait)`}
+            href={`/launch/${w}-${h}-${d}.png`}
+          />
+        ))}
+      </head>
+      <body>
+        <div id="launch" aria-hidden="true" />
+        {children}
+      </body>
     </html>
   );
 }

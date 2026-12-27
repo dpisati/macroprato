@@ -142,6 +142,7 @@ export function EmptyState({
 export function MultiSelect({
   label,
   all,
+  compact = false,
   options,
   value,
   onChange,
@@ -149,23 +150,28 @@ export function MultiSelect({
 }: {
   label: string;
   all: string;
+  compact?: boolean;
   options: string[];
   value: number[];
   onChange: (value: number[]) => void;
   pt: boolean;
 }) {
+  const every = options.length > 0 && value.length === options.length;
   const text =
-    value.length === 0
-      ? all
-      : value.length === 1
-        ? options[value[0]]
-        : value.length + (pt ? " tipos" : " types");
+    compact && value.length && !every
+      ? all + " · " + value.length
+      : value.length === 0 || every
+        ? all
+        : value.length === 1
+          ? options[value[0]]
+          : value.length + (pt ? " tipos" : " types");
   return (
     <Menu.Root modal={false}>
       <Menu.Trigger className="multi-select" aria-label={label + " · " + text}>
         <span>{text}</span>
         <ChevronDown size={15} />
       </Menu.Trigger>
+
       <Menu.Content
         className="multi-options"
         align="start"
@@ -174,7 +180,7 @@ export function MultiSelect({
       >
         {[all, ...options].map((title, n) => {
           const i = n - 1,
-            active = i === -1 ? value.length === 0 : value.includes(i);
+            active = i === -1 ? every : value.includes(i);
           return (
             <Menu.CheckboxItem
               key={i}
@@ -183,7 +189,9 @@ export function MultiSelect({
               onCheckedChange={() =>
                 onChange(
                   i < 0
-                    ? []
+                    ? every
+                      ? []
+                      : options.map((_, k) => k)
                     : active
                       ? value.filter((k) => k !== i)
                       : [...value, i],
@@ -191,7 +199,7 @@ export function MultiSelect({
               }
             >
               <span>{active && <Check size={14} />}</span>
-              {title}
+              {i === -1 ? (pt ? "Selecionar tudo" : "Select all") : title}
             </Menu.CheckboxItem>
           );
         })}

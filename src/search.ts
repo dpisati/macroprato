@@ -12,6 +12,14 @@ const searchText = recipes.map((a) =>
   ),
 );
 export function recipeQuery(query: string) {
-  const terms = normalize(query).split(/\s+/);
+  const terms = normalize(query)
+    .split(/[^a-z0-9]+/)
+    .filter(
+      (word) =>
+        word && !["de", "do", "da", "com", "e", "and", "with"].includes(word),
+    )
+    .map((word) =>
+      word === "potatoes" ? "potato" : word.replace(/([aeiou])s$/, "$1"),
+    );
   return (id: number) => terms.every((term) => searchText[id].includes(term));
 }

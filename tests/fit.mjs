@@ -75,3 +75,51 @@ test("Source, credits, macros and photo files for each recipe", () => {
     assert.ok(photos[i].link && photos[i].credit);
   });
 });
+import { snackSlots, snackIdeas, addSnack } from "../src/snacks.ts";
+test("Snacks improve the daily match without replacing food or changing times", () => {
+  for (const diet of [0, 1, 2, 3]) {
+    const profile = { ...demo, diet };
+    const plan = editMeal(emptyDay(profile), 0, matching(diet, 0)[0]);
+    plan.meals.find((m) => m.i === 3).time = "15:25";
+    const ideas = snackIdeas(plan, profile, plan.target, []);
+    assert.ok(ideas.length);
+    assert.equal(snackSlots(plan)[0], 3);
+    for (const idea of ideas) {
+      assert.ok(compatible(idea.id, diet));
+      assert.ok(
+        distance(idea.after, plan.target) <
+          distance(sum(plan.meals), plan.target),
+      );
+      assert.ok(idea.after[0] <= plan.target[0] + 0.5);
+      const next = addSnack(plan, 3, idea);
+      assert.equal(next.meals.find((m) => m.i === 3).time, "15:25");
+      assert.deepEqual(next.meals[0], plan.meals[0]);
+      assert.equal(addSnack(next, 3, idea), next);
+    }
+    assert.deepEqual(snackIdeas(plan, profile, sum(plan.meals), []), []);
+  }
+});
+test("Proportional fit keeps recipes, ingredient ratios and eaten meals", () => {
+  const plan = [47, 48, 49].reduce(
+    (v, id, i) => editMeal(v, i * 2, id, true),
+    emptyDay(x),
+  );
+  plan.meals[0].eaten = true;
+  const next = balance(plan, x, plan.target, false, [], true);
+  assert.ok(
+    distance(sum(next.meals), plan.target) <
+      distance(sum(plan.meals), plan.target),
+  );
+  assert.deepEqual(next.meals[0], plan.meals[0]);
+  next.meals.forEach((m, i) => {
+    const old = plan.meals[i];
+    assert.equal(m.id, old.id);
+    assert.ok(
+      Array.from({ length: 126 }, (_, j) => j + 50).some((scale) =>
+        Object.entries(old.ingredients).every(
+          ([k, v]) => Math.abs(m.ingredients[k] - (v * scale) / 100) <= 0.51,
+        ),
+      ),
+    );
+  });
+});

@@ -11,6 +11,7 @@ export function balance(
   target: number[],
   swap: boolean,
   favs: number[] = [],
+  proportional = false,
 ) {
   if (target.length !== 4 || target.some((v) => !Number.isFinite(v) || v <= 0))
     return plan;
@@ -24,8 +25,47 @@ export function balance(
   const remaining = target.map((v, i) => v - fixed[i]);
   if (remaining[0] <= 0) return plan;
   let totals = sum(meals);
-  const weight = active.reduce((n, m) => n + m.percent, 0);
+  // Do not enlarge one recipe to cover several empty slots.
+  const weight = meals
+    .filter((m) => active.includes(m) || m.id < 0)
+    .reduce((n, m) => n + m.percent, 0);
+  if (weight <= 0) return plan;
   const baseLoss = distance(totals, target);
+  if (!swap && proportional) {
+    // One multiplier per existing dish. Round only when evaluating displayed grams.
+    const sources = active.map((m) => Object.entries(m.ingredients));
+    const scales = active.map(() => 100);
+    for (const step of [20, 5, 1]) {
+      for (let pass = 0; pass < 30; pass++) {
+        let changed = false;
+        active.forEach((m, index) => {
+          const rest = totals.map((v, i) => v - m.total[i]);
+          const current = scales[index];
+          for (const percent of [current - step, current + step]) {
+            if (percent < 50 || percent > 175) continue;
+            const ingredients = Object.fromEntries(
+              sources[index].map(([key, value]) => [
+                key,
+                Math.max(1, Math.round((value * percent) / 100)),
+              ]),
+            );
+            const total = nutrients(ingredients);
+            const next = rest.map((v, i) => v + total[i]);
+            if (distance(next, target) + 1e-12 >= distance(totals, target))
+              continue;
+            totals = next;
+            Object.assign(m, { ingredients, total, manual: true });
+            scales[index] = percent;
+            changed = true;
+          }
+        });
+        if (!changed) break;
+      }
+    }
+    return distance(totals, target) + 1e-10 < baseLoss
+      ? { ...plan, meals }
+      : plan;
+  }
   if (swap) {
     // Compare replacements at the same meal share, scoring the whole day.
     for (const m of active) {

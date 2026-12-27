@@ -10,6 +10,7 @@ import { recipes } from "./food";
 import { translator } from "./i18n";
 import { copyDay, type Schedule, type Calendar } from "./calendar";
 export function CopyDay({
+  keepPortions,
   calendar,
   destination,
   plans,
@@ -22,6 +23,7 @@ export function CopyDay({
   confirm,
 }: {
   calendar: Calendar;
+  keepPortions: boolean;
   destination?: number;
   plans: Schedule[];
   keys: string[];
@@ -81,7 +83,7 @@ export function CopyDay({
     total = 0;
   const targets = plans.map((plan, i) => {
     if (!from || source === keys[i] || keys[i] < today) return false;
-    const result = copyDay(from, plan, diet);
+    const result = copyDay(from, plan, diet, keepPortions);
     if (dest.includes(i) && result.count) {
       changes[keys[i]] = result.plan;
       replacing += result.replaced;

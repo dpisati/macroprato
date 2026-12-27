@@ -3,10 +3,11 @@ import { RecipeSearch } from "./ui";
 import { MatchMode } from "./MatchMode";
 import { matchesTags } from "./catalog";
 import { MultiSelect } from "./ui";
-import { InfoButton, Pill, Select, ToggleButton } from "./ui";
+import { InfoButton, Pill, ToggleButton } from "./ui";
 import type { Meal } from "./calendar";
 import { useState, type ReactNode } from "react";
 import {
+  Pencil,
   Apple,
   Utensils,
   Fish,
@@ -255,6 +256,7 @@ export function Week({
   );
 }
 export function Swap({
+  editDiet,
   pt,
   x,
   favs,
@@ -262,6 +264,7 @@ export function Swap({
   favorite,
   apply,
 }: Common & {
+  editDiet: () => void;
   slot: number;
   favorite: (id: number) => ReactNode;
   apply: (id: number) => void;
@@ -280,15 +283,22 @@ export function Swap({
     .filter((id) => !only || favs.includes(id));
   const [query, search] = useState("");
   const matches = recipeQuery(query);
+  const available = tags.flatMap((_, i) =>
+    matching(x.diet, -1, [i]).length ? [i] : [],
+  );
+  const applied = selected.length === available.length ? [] : selected;
   const results = pool.filter(
-    (id) => matches(id) && matchesTags(id, selected, any),
+    (id) => matches(id) && matchesTags(id, applied, any),
   );
   return (
     <>
       <div className="filterbox">
         <div className="spread">
           <b role="status">
-            {diets[x.diet][lang]} · {results.length}
+            <button className="diet-edit" onClick={editDiet}>
+              {diets[x.diet][lang]} <Pencil size={13} />
+            </button>{" "}
+            · {results.length}
           </b>
           <button
             className="link"
@@ -313,22 +323,18 @@ export function Swap({
             value={group}
             onChange={filter}
           />
-          <Select
-            aria-label={pt ? "Ingredientes e pratos" : "Ingredients and dishes"}
-            value=""
-            onChange={(e) => change([...selected, Number(e.target.value)])}
-          >
-            <option value="" disabled>
-              {pt ? "Filtros" : "Filters"}
-            </option>
-            {tags.map((tag, i) =>
-              !selected.includes(i) && matching(x.diet, -1, [i]).length > 0 ? (
-                <option key={i} value={i}>
-                  {tag[lang]}
-                </option>
-              ) : null,
-            )}
-          </Select>
+          <MultiSelect
+            compact
+            label={pt ? "Ingredientes e pratos" : "Ingredients and dishes"}
+            all={pt ? "Filtros" : "Filters"}
+            pt={pt}
+            options={available.map((i) => tags[i][lang])}
+            value={selected.map((i) => available.indexOf(i))}
+            onChange={(values) => {
+              if (values.length === available.length) setAny(true);
+              change(values.map((i) => available[i]));
+            }}
+          />
           <ToggleButton
             className="favorites-only"
             aria-label={t("Favoritos")}
@@ -341,21 +347,21 @@ export function Swap({
             <Heart size={17} fill={only ? "currentColor" : "none"} />
           </ToggleButton>
         </div>
-        {selected.length > 1 && <MatchMode pt={pt} any={any} change={setAny} />}
-        {!!selected.length && (
-          <div className="chips applied">
-            {selected.map((i) => (
-              <Pill
-                key={i}
-                aria-label={(pt ? "Remover " : "Remove ") + tags[i][lang]}
-                onClick={() => change(selected.filter((a) => a !== i))}
-              >
-                {tags[i][lang]} <span aria-hidden>×</span>
-              </Pill>
-            ))}
-          </div>
-        )}
       </div>
+      {applied.length > 1 && <MatchMode pt={pt} any={any} change={setAny} />}
+      {!!applied.length && (
+        <div className="chips applied">
+          {selected.map((i) => (
+            <Pill
+              key={i}
+              aria-label={(pt ? "Remover " : "Remove ") + tags[i][lang]}
+              onClick={() => change(selected.filter((a) => a !== i))}
+            >
+              {tags[i][lang]} <span aria-hidden>×</span>
+            </Pill>
+          ))}
+        </div>
+      )}
       {!results.length && (
         <p>
           {!only

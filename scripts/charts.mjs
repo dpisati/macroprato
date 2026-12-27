@@ -91,7 +91,7 @@ try {
           .first()
           .getAttribute("src");
         await click(".more-meal");
-        await click(".switch-meal");
+        await click(".switch-meal:visible");
         await p
           .locator(".dialog .library article button:first-child")
           .nth(
@@ -108,10 +108,10 @@ try {
         await click(".total-switch button:last-child");
         await read(true);
         await click(".more-meal");
-        await click(".meal-menu .eaten");
+        await click(".meal-menu .eaten, .row-actions .eaten:visible");
         await read(true);
         await click(".more-meal");
-        await click(".meal-menu .eaten");
+        await click(".meal-menu .eaten, .row-actions .eaten:visible");
         await click(".total-switch button:first-child");
         console.log(width, lang, before, after);
       }

@@ -1,32 +1,67 @@
-const sharp = require("sharp");
-const fs = require("fs");
-const svg = fs.readFileSync("public/icon.svg", "utf8");
-const mask = svg.replace('viewBox="4 4 56 56"', 'viewBox="-4 -4 72 72"');
+const sharp = require("sharp"),
+  fs = require("node:fs");
+const green = "#09634f";
+const logo = fs
+  .readFileSync("public/icon.svg", "utf8")
+  .replace('fill="#09634f"', 'fill="#ffffff"');
+fs.writeFileSync("public/logo-white.svg", logo);
+const mark = logo.replace(
+  'width="512" height="512" viewBox="4 4 56 56"',
+  'width="110" height="110" x="-55" y="-55" viewBox="4 4 56 56"',
+);
+const art =
+  '<g fill="none" stroke="white"><circle r="76" opacity=".18"/><circle r="86" opacity=".08"/><path d="M-76 0A76 76 0 0 1 -38 -65.82 M38 65.82A76 76 0 0 0 76 0" stroke-width="2" stroke-linecap="round" opacity=".6"/></g><circle cy="-76" r="3.5" fill="#ffb18d"/><circle cx="65.82" cy="38" r="3.5" fill="#f4dc78"/><circle cx="-65.82" cy="38" r="3.5" fill="#cdb4ff"/>' +
+  mark +
+  '<text text-anchor="middle" y="145" font-family="Helvetica Neue,Arial,sans-serif" font-weight="bold" font-size="38" letter-spacing="-2" fill="white">MealMate</text>';
+const svg = (w, h) =>
+  '<svg xmlns="http://www.w3.org/2000/svg" width="' +
+  w +
+  '" height="' +
+  h +
+  '"><rect width="100%" height="100%" fill="' +
+  green +
+  '"/><g transform="translate(' +
+  w / 2 +
+  " " +
+  (h / 2 - 34) +
+  ')">' +
+  art +
+  "</g></svg>";
 async function build() {
-  for (const size of [192, 512])
-    await sharp(Buffer.from(svg))
+  for (const [name, size, view] of [
+    ["icon192", 192, "-6 -6 76 76"],
+    ["icon512", 512, "-6 -6 76 76"],
+    ["apple-touch-icon", 180, "-6 -6 76 76"],
+    ["maskable", 512, "-9 -9 82 82"],
+  ]) {
+    await sharp(Buffer.from(logo.replace("4 4 56 56", view)))
       .resize(size)
+      .flatten({ background: green })
       .png()
-      .toFile("public/icon" + size + ".png");
-  await sharp(Buffer.from(mask))
-    .resize(512)
-    .png()
-    .toFile("public/maskable.png");
-  const manifest = JSON.parse(
-    fs.readFileSync("public/manifest.webmanifest", "utf8"),
-  );
-  manifest.icons = [
-    ...manifest.icons.filter((i) => i.purpose !== "maskable"),
-    {
-      src: "/maskable.png",
-      sizes: "512x512",
-      type: "image/png",
-      purpose: "maskable",
-    },
+      .toFile("public/" + name + ".png");
+  }
+  fs.writeFileSync("public/launch.svg", svg(320, 340));
+  const screens = [
+    [320, 568, 2],
+    [375, 667, 2],
+    [375, 812, 3],
+    [390, 844, 3],
+    [393, 852, 3],
+    [402, 874, 3],
+    [414, 896, 2],
+    [414, 896, 3],
+    [428, 926, 3],
+    [430, 932, 3],
+    [440, 956, 3],
+    [768, 1024, 2],
+    [820, 1180, 2],
+    [1024, 1366, 2],
   ];
-  fs.writeFileSync(
-    "public/manifest.webmanifest",
-    JSON.stringify(manifest, null, 2) + "\n",
-  );
+  fs.mkdirSync("public/launch", { recursive: true });
+  for (const [w, h, d] of screens)
+    await sharp(Buffer.from(svg(w, h)), { density: 72 * d })
+      .png({ palette: true })
+      .toFile("public/launch/" + w + "-" + h + "-" + d + ".png");
+  fs.writeFileSync("src/app/screens.json", JSON.stringify(screens));
 }
 build();

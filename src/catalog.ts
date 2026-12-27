@@ -18,10 +18,12 @@ export const groups = [
 export const groupFor = (slot: number) =>
   slot === 0 ? 0 : slot === 2 ? 2 : slot === 4 ? 3 : 1;
 export const diets = [
-  ["Omnivore", "Onívora"],
+  ["Everything · Omnivore", "Tudo · Onívora"],
   ["Vegetarian", "Vegetariana"],
   ["Vegan", "Vegana"],
   ["Pescatarian", "Pescetariana"],
+  ["No beef", "Sem carne bovina"],
+  ["No seafood", "Sem peixes e frutos do mar"],
 ];
 const kind = [
   0, 0, 1, 0, 4, 4, 4, 2, 4, 4, 3, 4, 0, 5, 0, 5, 5, 5, 5, 5, 6, 0, 5, 5, 5, 4,
@@ -181,6 +183,13 @@ export const catalog = recipes.map(({ ingredients }, id) => {
   return {
     id,
     level,
+    beef: contains("Patinho magro cozido"),
+    seafood: contains(
+      "Tilápia assada",
+      "Atum em água escorrido",
+      "Camarão cozido",
+      "Salmão assado",
+    ),
     primary,
     groups: mealGroups[id].split("").map(Number),
     tags: flags.flatMap((v, i) => (v ? [i] : [])),
@@ -189,9 +198,13 @@ export const catalog = recipes.map(({ ingredients }, id) => {
 export function compatible(id: number, diet = 0) {
   return (
     !!catalog[id] &&
-    (diet === 3
-      ? catalog[id].level > 0 || catalog[id].primary === 2
-      : catalog[id].level >= diet)
+    (diet === 4
+      ? !catalog[id].beef
+      : diet === 5
+        ? !catalog[id].seafood
+        : diet === 3
+          ? catalog[id].level > 0 || catalog[id].primary === 2
+          : catalog[id].level >= diet)
   );
 }
 export function matching(diet: number, group: number, filters: number[] = []) {

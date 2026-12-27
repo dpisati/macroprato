@@ -367,26 +367,36 @@ export function Library({
           </button>
         </div>
         <div id="recipe-filters" hidden={!expanded}>
-          <label>
-            {pt ? "Proteína mínima por porção" : "Min protein per serving"}
-            <input
-              type="number"
-              min={0}
-              step="any"
-              inputMode="decimal"
-              placeholder="0"
-              value={min}
-              onChange={(e) =>
-                minimum(
-                  e.target.value === ""
-                    ? ""
-                    : String(Math.max(0, Number(e.target.value))),
-                )
-              }
-            />{" "}
-            g
-          </label>
-          <MatchMode pt={pt} any={any} change={setAny} />
+          <div className="filter-rule">
+            <label>
+              <span className="wide-label">
+                {pt ? "Proteína mínima por porção" : "Min protein per serving"}
+              </span>
+              <span className="short-label" aria-hidden>
+                {pt ? "Prot. mín." : "Min protein"}
+              </span>
+              <input
+                aria-label={
+                  pt ? "Proteína mínima por porção" : "Min protein per serving"
+                }
+                type="number"
+                min={0}
+                step="any"
+                inputMode="decimal"
+                placeholder="0"
+                value={min}
+                onChange={(e) =>
+                  minimum(
+                    e.target.value === ""
+                      ? ""
+                      : String(Math.max(0, Number(e.target.value))),
+                  )
+                }
+              />{" "}
+              g
+            </label>
+            <MatchMode pt={pt} any={any} change={setAny} />
+          </div>
           <div className="chips elements">
             {tags.map((pair, i) =>
               chosen.includes(i) || matching(diet, -1, [i]).length > 0 ? (

@@ -1,0 +1,98 @@
+import { sum, type Profile, portion } from "./plan.ts";
+import { matching, catalog } from "./catalog.ts";
+import { recipes, nutrients } from "./food.ts";
+import { distance } from "./balance.ts";
+import type { Schedule } from "./calendar.ts";
+
+export function snackSlots(plan: Schedule) {
+  const ids = [3, 1, 5];
+  const occupied = new Set(
+    plan.meals.filter((m) => m.id >= 0 || m.eaten).map((m) => m.i),
+  );
+  const exists = (i: number) => plan.meals.some((m) => m.i === i);
+  return ids
+    .filter((i) => !occupied.has(i))
+    .sort((a, b) => Number(exists(b)) - Number(exists(a)));
+}
+export function snackIdeas(
+  plan: Schedule,
+  x: Profile,
+  target: number[],
+  favs: number[],
+) {
+  const now = sum(plan.meals);
+  const remaining = target.map((v, i) => v - now[i]);
+  const max = Math.min(350, remaining[0]);
+  if (
+    !snackSlots(plan).length ||
+    max < 60 ||
+    target.some((n) => n <= 0 || !Number.isFinite(n))
+  )
+    return [];
+  const initial = distance(now, target);
+  return matching(x.diet, 1)
+    .flatMap((id) => {
+      if (plan.meals.some((m) => m.id === id)) return [];
+      const base = nutrients(recipes[id].ingredients)[0];
+      const limit = Math.min(max, base * 1.25);
+      let best = initial,
+        idea:
+          | {
+              id: number;
+              total: number[];
+              ingredients: Record<string, number>;
+              after: number[];
+              score: number;
+            }
+          | undefined;
+      for (let k = 0; k < 6; k++) {
+        const kcal = limit - (k * (limit - 60)) / 5;
+        if (kcal < base * 0.25 || kcal < 60) continue;
+        const fit = portion(id, [
+          kcal,
+          ...remaining
+            .slice(1)
+            .map((v, i) => Math.max(v, target[i + 1] * 0.04)),
+        ]);
+        if (fit.total[0] > remaining[0] + 0.5) continue;
+        const after = now.map((v, i) => v + fit.total[i]);
+        const loss = distance(after, target);
+        if (loss >= best) continue;
+        best = loss;
+        const affinity =
+          Number(favs.includes(id)) +
+          Number(x.likes?.some((t) => catalog[id].tags.includes(t)));
+        idea = { ...fit, id, after, score: loss * (1 - affinity * 0.02) };
+      }
+      return idea ? [idea] : [];
+    })
+    .sort((a, b) => a.score - b.score)
+    .slice(0, 4);
+}
+export function addSnack(
+  plan: Schedule,
+  i: number,
+  idea: ReturnType<typeof snackIdeas>[number],
+): Schedule {
+  if (!snackSlots(plan).includes(i)) return plan;
+  const existing = plan.meals.find((m) => m.i === i);
+  const { id, ingredients, total } = idea;
+  const snack = {
+    key: String(i),
+    percent: Math.max(1, Math.round((total[0] * 100) / plan.target[0])),
+    aim: total,
+    ...existing,
+    i,
+    id,
+    ingredients,
+    total,
+    manual: true,
+    eaten: false,
+  };
+  return {
+    ...plan,
+    meals: [...plan.meals.filter((m) => m.i !== i), snack].sort(
+      (a, b) => a.i - b.i,
+    ),
+  };
+}

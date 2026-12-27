@@ -222,7 +222,12 @@ export function fillPlan(
   return { ...plan, meals };
 }
 
-export function copyDay(source: Schedule, dest: Schedule, diet: number) {
+export function copyDay(
+  source: Schedule,
+  dest: Schedule,
+  diet: number,
+  keepPortions = false,
+) {
   let count = 0,
     replaced = 0;
   const meals = dest.meals.map((m) => {
@@ -233,7 +238,11 @@ export function copyDay(source: Schedule, dest: Schedule, diet: number) {
     return {
       ...structuredClone(match),
       ...(match.percent !== m.percent
-        ? { percent: m.percent, aim: m.aim, ...portion(match.id, m.aim) }
+        ? {
+            percent: m.percent,
+            aim: m.aim,
+            ...(!keepPortions ? portion(match.id, m.aim) : {}),
+          }
         : {}),
       time: m.time,
       remind: m.remind,

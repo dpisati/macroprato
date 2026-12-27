@@ -152,7 +152,7 @@ try {
         await tap(prep);
         await tap(cart);
         assert.ok(await p.locator(row + " input").isChecked());
-        const group = '[data-dept="0"]',
+        const group = '.cart-grid [data-dept="0"]',
           header = group + " legend input";
         const single = group + " .buy-row";
         const items = p.locator(group + " .buy-row input");
@@ -186,6 +186,25 @@ try {
             .width >= 56,
         );
         assert.ok((await p.locator(".unit-estimate").count()) > 0);
+        assert.ok(
+          await p.locator(".unit-estimate").evaluateAll((els) =>
+            els.every((e) => {
+              const b = e.parentElement;
+              const range = document.createRange();
+              range.selectNodeContents(
+                b.firstChild.textContent.trim()
+                  ? b.firstChild
+                  : b.childNodes[1],
+              );
+              const text = range.getBoundingClientRect();
+              return (
+                getComputedStyle(e).fontSize === getComputedStyle(b).fontSize &&
+                e.getBoundingClientRect().right < text.left &&
+                Math.abs(text.top - e.getBoundingClientRect().top) < 5
+              );
+            }),
+          ),
+        );
         const icon = p.locator(single + " summary svg").first();
         await p.mouse.move(1, 1);
         await p.waitForTimeout(200);

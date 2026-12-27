@@ -3935,3 +3935,65 @@ body .dialog .nutrition-fields .split-actions button {
   border: none;
   font-weight: 700;
 }
+body > header .wrap .logo {
+  display: inline-flex;
+  align-items: center;
+  font-size: clamp(24px, 2.3vw, 30px);
+  line-height: 1;
+  font-weight: 800;
+  white-space: nowrap;
+  min-width: 0;
+}
+body > header .wrap .logo img {
+  flex: none;
+}
+@media screen and (max-width: 420px) {
+  body > header .wrap .logo {
+    font-size: clamp(21px, 6.5vw, 26px);
+    gap: 6px;
+  }
+}
+
+.summary .energy .ring {
+  position: relative;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+}
+.summary .energy .ring > div {
+  background: transparent;
+}
+.summary .energy .ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(
+    var(--energy-light) var(--progress),
+    transparent 0
+  );
+  mask: radial-gradient(closest-side, transparent 84%, black 86%);
+}
+
+body > header .wrap .logo > span {
+  display: block;
+  line-height: 1.08;
+}
+@media screen and (max-width: 420px) {
+  body > header .wrap .logo[data-long="true"] {
+    font-size: clamp(18px, 5.7vw, 23px);
+  }
+}
+@media screen and (min-width: 761px) and (max-width: 850px) {
+  body > header .wrap .logo {
+    font-size: 22px;
+    gap: 6px;
+  }
+  body > header .wrap .logo[data-long="true"] {
+    font-size: 19px;
+  }
+  body > header .wrap nav[aria-label] button {
+    padding-inline: 6px;
+  }
+}

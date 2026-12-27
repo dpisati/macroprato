@@ -196,6 +196,7 @@ export default function Page() {
     } else show("");
   }
   const [weekly, view] = useState(false);
+  const [cart, shop] = useState(false);
   const [requestedTab, go] = useState(-1),
     [d, choose] = useState(0),
     [monday, start] = useState(new Date(2026, 0, 5)),
@@ -382,6 +383,24 @@ export default function Page() {
     }
   }
   const tab = requestedTab === -1 ? (blocked ? 1 : 0) : requestedTab;
+  const sectionTitle =
+    tab === 0
+      ? weekly
+        ? pt
+          ? "Plano semanal"
+          : "Week plan"
+        : pt
+          ? "Plano do dia"
+          : "Day plan"
+      : tab === 3
+        ? cart
+          ? pt
+            ? "Lista de compras"
+            : "Shopping list"
+          : pt
+            ? "Preparo"
+            : "Meal prep"
+        : nav[tab];
   const planned = sum(meals);
   const eaten = sum(meals.filter((m) => m.eaten));
   const totals = consumed ? eaten : planned;
@@ -741,13 +760,19 @@ export default function Page() {
         <div className="wrap">
           <button
             className="logo"
+            data-long={sectionTitle.length > 12}
+            aria-label={
+              sectionTitle +
+              " · MealMate · " +
+              (pt ? "Voltar ao meu plano" : "Return to My plan")
+            }
             onClick={() => {
               window.scrollTo(0, 0);
               go(0);
             }}
           >
             <img src="/icon.svg?heart=2" width="40" alt="" />
-            MealMate
+            <span aria-live="polite">{sectionTitle}</span>
           </button>
           <nav aria-label={pt ? "Principal" : "Main"}>
             {[LayoutDashboard, BookOpen, Heart, Wrench].map((Icon, i) => (
@@ -756,6 +781,7 @@ export default function Page() {
                 aria-current={tab === i ? "page" : undefined}
                 onClick={() => {
                   if (i === 3 && tab !== 3) {
+                    shop(false);
                     const now = new Date();
                     const week = dateKey(
                       offsetDate(now, -((now.getDay() + 6) % 7)),
@@ -819,6 +845,8 @@ export default function Page() {
         {tab === 0 && toolbar}
         {tab === 3 && selection ? (
           <MealPrep
+            cart={cart}
+            shop={shop}
             pt={pt}
             calendar={calendar}
             x={x}
@@ -889,12 +917,12 @@ export default function Page() {
                 <div className="energy">
                   <div
                     className="ring"
-                    style={{
-                      background:
-                        "conic-gradient(var(--energy-light) " +
-                        Math.min(100, progress(0)) +
-                        "%,#ffffff26 0)",
-                    }}
+                    style={
+                      {
+                        "--progress":
+                          Math.max(0, Math.min(100, progress(0))) + "%",
+                      } as React.CSSProperties
+                    }
                   >
                     <div>
                       {hasTarget && <Flame size={24} />}

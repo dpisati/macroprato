@@ -36,6 +36,8 @@ export type Selection = {
   defaultWeek?: string;
 };
 export function MealPrep({
+  cart,
+  shop,
   calendar,
   x,
   pt,
@@ -44,6 +46,8 @@ export function MealPrep({
   checks,
   saveChecks,
 }: {
+  cart: boolean;
+  shop: (value: boolean) => void;
   calendar: Calendar;
   x: Profile;
   pt: boolean;
@@ -104,7 +108,6 @@ export function MealPrep({
     available?.boxes.find((b) => boxKey(b.date, b.meal) === detail) ??
     available?.boxes[0];
 
-  const [cart, shop] = useState(false);
   const [focus, pick] = useState("");
   const operations = stages(report?.batches ?? [], pt);
   const op = operations.find((r) => "food:" + r.food === focus);
@@ -166,7 +169,6 @@ export function MealPrep({
         />
       )}
       <div className="prep-heading">
-        <h1>{pt ? "Ferramentas" : "Tools"}</h1>
         <Segmented
           className="subnav"
           role="group"

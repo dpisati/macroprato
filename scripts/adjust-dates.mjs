@@ -51,6 +51,13 @@ try {
           );
           await p.waitForSelector('time[datetime="' + key + '"]');
           if (snack) await click(".snack-option");
+          const trigger = p
+            .locator(".balance [data-slot=accordion-trigger]")
+            .first();
+          await trigger.press("Enter");
+          assert.equal(await trigger.getAttribute("aria-expanded"), "true");
+          await trigger.press("Space");
+          assert.equal(await trigger.getAttribute("aria-expanded"), "false");
           await click(".balance [data-ui=dialog-actions] button:last-child");
           await p.locator(".balance").waitFor({ state: "hidden" });
           const after = await read();

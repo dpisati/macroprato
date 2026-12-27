@@ -1,3 +1,4 @@
+import { AccordionRow } from "./ui";
 import { useMemo, useState } from "react";
 import { Plate } from "./Plate";
 import { Button, DialogActions, Select } from "./ui";
@@ -98,17 +99,16 @@ export function SnackDialog({
               </span>
             </button>
           ))}
-          <details>
-            <summary>
-              {pt ? "Ingredientes da porção" : "Serving ingredients"}
-            </summary>
+          <AccordionRow
+            label={<>{pt ? "Ingredientes da porção" : "Serving ingredients"}</>}
+          >
             {Object.entries(selected.ingredients).map(([name, v]) => (
               <div className="spread" key={name}>
                 {t(name)}
                 <b>{v} g</b>
               </div>
             ))}
-          </details>
+          </AccordionRow>
           {adjust &&
             selected.plan.meals.map((m) => {
               const old = plan.meals.find((v) => v.i === m.i);
@@ -122,13 +122,18 @@ export function SnackDialog({
               )
                 return null;
               return (
-                <details key={m.i}>
-                  <summary>
-                    {t(recipes[m.id].title)}
-                    <small>
-                      {Math.round(old.total[0])} → {Math.round(m.total[0])} kcal
-                    </small>
-                  </summary>
+                <AccordionRow
+                  key={m.i}
+                  label={
+                    <>
+                      {t(recipes[m.id].title)}
+                      <small>
+                        {Math.round(old.total[0])} → {Math.round(m.total[0])}{" "}
+                        kcal
+                      </small>
+                    </>
+                  }
+                >
                   {Object.entries(m.ingredients).map(([key, v]) => (
                     <div className="spread" key={key}>
                       {t(key)}
@@ -137,7 +142,7 @@ export function SnackDialog({
                       </b>
                     </div>
                   ))}
-                </details>
+                </AccordionRow>
               );
             })}
           <table>

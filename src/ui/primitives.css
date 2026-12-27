@@ -3,6 +3,7 @@
   --control-inset: 3px;
   --control-bg: var(--primary-50);
   --control-text: #38574e;
+  --field-height: 40px;
   --control-height: 32px;
   --control-font: 14px;
   --control-active: var(--primary-700);
@@ -11,6 +12,7 @@
 @media (max-width: 760px) {
   :root {
     --control-font: 13px;
+    --field-height: 42px;
     --control-height: 30px;
   }
 }
@@ -1474,11 +1476,6 @@ body
     width: 18px;
     height: 18px;
   }
-  .dialog .filterbox [data-ui="recipe-search"],
-  body .multi-select,
-  body .swap-controls .favorites-only {
-    height: 41px;
-  }
 }
 @media screen and (min-width: 360px) and (max-width: 760px) {
   .plan .daily-card .meal .dish-title,
@@ -2183,7 +2180,7 @@ body
   .dialog .balance > table {
     margin-block: var(--stack-gap);
   }
-  .dialog .balance > details {
+  .dialog .balance > .accordion-row {
     padding-block: 5px;
   }
   .dialog .recipe-video {
@@ -2317,9 +2314,10 @@ body
 }
 .summary .summary-footer button:is(.burn, .summary-goal) {
   margin: 0;
-  padding: var(--summary-gap) 0 0;
+  padding: 0;
   min-height: 0;
-  border-top: 1px solid rgb(255 255 255 / 20%);
+  border: 0;
+  background: transparent;
   border-radius: 0;
 }
 .summary .summary-footer .summary-goal span:first-child {
@@ -2640,4 +2638,75 @@ body
   .plan .daily-card {
     --tile-size: 48px;
   }
+}
+
+/* Icon-only disclosures use their own indicator in every browser. */
+summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+.accordion-row [data-slot="accordion-trigger"] {
+  width: 100%;
+  text-align: left;
+  justify-content: space-between;
+  padding: 8px 0;
+  color: var(--ink);
+  font-size: 14px;
+  min-height: 40px;
+}
+.accordion-row [data-slot="accordion-trigger"] > svg:last-child {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  transition: transform 0.2s ease;
+}
+.accordion-row
+  [data-slot="accordion-trigger"][data-state="open"]
+  > svg:last-child {
+  transform: rotate(180deg);
+  rotate: none;
+}
+.accordion-row [data-slot="accordion-content"] {
+  overflow: hidden;
+}
+.accordion-row [data-slot="accordion-content"] > div {
+  padding: 0 0 8px;
+}
+.screening [data-slot="accordion-content"] {
+  grid-column: 1/-1;
+}
+.balance .accordion-row .spread {
+  gap: 12px;
+  color: var(--muted);
+}
+.balance .accordion-row .spread b {
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .accordion-row [data-slot="accordion-trigger"] > svg:last-child {
+    transition: none;
+  }
+}
+@media screen and (max-width: 760px) {
+  .summary .energy-copy {
+    flex: 0 1 158px;
+    min-width: 0;
+  }
+  .summary .energy-copy :is(.status, .energy-target) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+body .finder-row > :is(button, select, [data-ui="recipe-search"]),
+body .dialog .filterbox [data-ui="recipe-search"],
+body .dialog .swap-controls > button {
+  box-sizing: border-box;
+  height: var(--field-height);
+  min-height: var(--field-height);
+  margin-block: 0;
+  border-radius: var(--control-radius);
+  align-items: center;
 }

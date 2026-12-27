@@ -321,8 +321,10 @@ export default function Page() {
         },
         true,
       )
-    )
+    ) {
+      track(false);
       show("");
+    }
   }
   const tab = requestedTab === -1 ? (blocked ? 1 : 0) : requestedTab;
   const totals = sum(meals.filter((m) => !consumed || m.eaten));
@@ -860,46 +862,44 @@ export default function Page() {
                 ))}
                 <div className="summary-footer">
                   {" "}
-                  {!consumed && (
-                    <div className="adjustments">
-                      {meals.some((m) => m.id >= 0 && !m.eaten) && (
-                        <>
-                          <Button
-                            size="sm"
-                            onClick={() => requestAdjustment("adjust")}
-                          >
-                            <Target size={16} aria-hidden="true" />{" "}
-                            {pt ? "Bater macros" : "Hit macros"}
-                          </Button>
-                          <Button
-                            size="sm"
-                            onClick={() => requestAdjustment("suggest")}
-                          >
-                            <ArrowRightLeft size={16} aria-hidden="true" />{" "}
-                            {pt ? "Sugerir trocas" : "Suggest swaps"}
-                          </Button>
-                        </>
-                      )}
-                      <Button
-                        size="sm"
-                        onClick={() => requestAdjustment("snack")}
-                      >
-                        <Apple size={16} aria-hidden="true" />{" "}
-                        {pt ? "Sugerir lanche" : "Suggest snack"}
-                      </Button>
-                      {meals.every((m) => m.id < 0) && (
-                        <button
-                          onClick={() => {
-                            swap(meals[0].i);
-                            show("swap");
-                          }}
+                  <div className="adjustments">
+                    {meals.some((m) => m.id >= 0 && !m.eaten) && (
+                      <>
+                        <Button
+                          size="sm"
+                          onClick={() => requestAdjustment("adjust")}
                         >
-                          <Plus size={16} aria-hidden="true" />{" "}
-                          {pt ? "Escolher refeições" : "Choose meals"}
-                        </button>
-                      )}
-                    </div>
-                  )}
+                          <Target size={16} aria-hidden="true" />{" "}
+                          {pt ? "Bater macros" : "Hit macros"}
+                        </Button>
+                        <Button
+                          size="sm"
+                          onClick={() => requestAdjustment("suggest")}
+                        >
+                          <ArrowRightLeft size={16} aria-hidden="true" />{" "}
+                          {pt ? "Sugerir trocas" : "Suggest swaps"}
+                        </Button>
+                      </>
+                    )}
+                    <Button
+                      size="sm"
+                      onClick={() => requestAdjustment("snack")}
+                    >
+                      <Apple size={16} aria-hidden="true" />{" "}
+                      {pt ? "Sugerir lanche" : "Suggest snack"}
+                    </Button>
+                    {meals.every((m) => m.id < 0) && (
+                      <button
+                        onClick={() => {
+                          swap(meals[0].i);
+                          show("swap");
+                        }}
+                      >
+                        <Plus size={16} aria-hidden="true" />{" "}
+                        {pt ? "Escolher refeições" : "Choose meals"}
+                      </button>
+                    )}
+                  </div>
                   <button
                     type="button"
                     className="spread burn"

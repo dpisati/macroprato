@@ -60,6 +60,15 @@ try {
       const before = await measure();
       const emptyCols = await columns();
       if (width < 760) {
+        assert.ok(
+          await p
+            .locator(".daily-card")
+            .evaluate(
+              (el) =>
+                getComputedStyle(el).padding === "0px" &&
+                getComputedStyle(el).borderTopWidth === "0px",
+            ),
+        );
         const today = await p.locator(".toolbar .today").boundingBox();
         assert.ok(Math.abs(today.x + today.width / 2 - width / 2) < 1);
       }
@@ -123,10 +132,19 @@ try {
           actions.top - box(".macro.color2 .track").bottom,
           burn.top - actions.bottom,
           goal.top - burn.bottom,
-          box(".burn span").top - burn.top - 1,
-          box(".summary-goal span").top - goal.top - 1,
         ];
       });
+      if (width >= 768) await p.locator(".burn").hover();
+      for (const item of [".burn", ".summary-goal"])
+        assert.ok(
+          await p.locator(item).evaluate((el) => {
+            const css = getComputedStyle(el);
+            return (
+              css.borderTopWidth === "0px" &&
+              css.backgroundColor === "rgba(0, 0, 0, 0)"
+            );
+          }),
+        );
       console.log(width, gaps);
       assert.ok(gaps.every((v) => Math.abs(v - 16) < 1));
       if (process.env.PREVIEW)
@@ -165,7 +183,24 @@ try {
         await p.screenshot({
           path: process.env.PREVIEW + "/slots" + width + ".png",
         });
+      const positions = () =>
+        p.evaluate(() =>
+          [
+            ".summary",
+            ".summary .ring",
+            ".energy-copy",
+            ".macro",
+            ".adjustments",
+            ".burn",
+            ".summary-goal",
+          ].map((sel) => {
+            const r = document.querySelector(sel).getBoundingClientRect();
+            return [r.left, r.top + scrollY, r.height].map(Math.round);
+          }),
+        );
+      const planned = await positions();
       await p.locator(".total-switch button").last().click();
+      assert.deepEqual(await positions(), planned);
       assert.ok(await p.locator(".summary .summary-goal").isVisible());
       if (process.env.PREVIEW)
         await p.screenshot({

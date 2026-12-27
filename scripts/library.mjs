@@ -56,6 +56,12 @@ try {
       assert.ok(
         (await p.locator(".finder-row label").boundingBox()).width <= 480,
       );
+      const fieldHeights = await p
+        .locator(".finder-row > :is(button,label)")
+        .evaluateAll((els) =>
+          els.map((el) => el.getBoundingClientRect().height),
+        );
+      assert.deepEqual(fieldHeights, Array(3).fill(width < 761 ? 42 : 40));
       await click(".filter-toggle");
       const [field, mode] = await Promise.all(
         [".filter-rule input", ".filter-rule .match-mode"].map((s) =>

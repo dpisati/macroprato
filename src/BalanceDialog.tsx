@@ -1,3 +1,4 @@
+import { AccordionRow } from "./ui";
 import { useState, useMemo } from "react";
 import { balance } from "./balance";
 import { sum, type Profile, labels } from "./plan";
@@ -150,15 +151,20 @@ export function BalanceDialog({
               )
                 return null;
               return (
-                <details key={m.i}>
-                  <summary>
-                    {t(labels[m.i])} ·{" "}
-                    {old.id !== m.id ? t(recipes[old.id].title) + " → " : ""}
-                    {t(recipes[m.id].title)}
-                    <small>
-                      {Math.round(old.total[0])} → {Math.round(m.total[0])} kcal
-                    </small>
-                  </summary>
+                <AccordionRow
+                  key={m.i}
+                  label={
+                    <>
+                      {t(labels[m.i])} ·{" "}
+                      {old.id !== m.id ? t(recipes[old.id].title) + " → " : ""}
+                      {t(recipes[m.id].title)}
+                      <small>
+                        {Math.round(old.total[0])} → {Math.round(m.total[0])}{" "}
+                        kcal
+                      </small>
+                    </>
+                  }
+                >
                   {Object.entries(m.ingredients).map(([k, v]) => (
                     <div className="spread" key={k}>
                       {t(k)}
@@ -168,7 +174,7 @@ export function BalanceDialog({
                       </b>
                     </div>
                   ))}
-                </details>
+                </AccordionRow>
               );
             })
           )}

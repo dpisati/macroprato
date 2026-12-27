@@ -1,3 +1,4 @@
+import { AccordionRow } from "./ui";
 import { PrintReport } from "./PrintReport";
 import { DateField } from "./ui";
 import {
@@ -615,18 +616,21 @@ export function MealPrep({
               </p>
             )}
             {report.gaps.length > 0 && (
-              <details>
-                <summary>
-                  {pt ? "Horários sem prato" : "Open slots"} ·{" "}
-                  {report.gaps.length}
-                </summary>
+              <AccordionRow
+                label={
+                  <>
+                    {pt ? "Horários sem prato" : "Open slots"} ·{" "}
+                    {report.gaps.length}
+                  </>
+                }
+              >
                 {report.gaps.map((a) => (
                   <span key={a.date + a.i}>
                     {date(a.date)} · {t(labels[a.i])}
                     <br />
                   </span>
                 ))}
-              </details>
+              </AccordionRow>
             )}
             {!report.boxes.length ? (
               <p>

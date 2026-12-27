@@ -24,6 +24,12 @@ try {
       const input = p.getByRole("searchbox"),
         items = p.locator(".dialog .library article");
       await input.waitFor();
+      const heights = await p
+        .locator(".filterbox [data-ui=recipe-search], .swap-controls > button")
+        .evaluateAll((els) =>
+          els.map((el) => el.getBoundingClientRect().height),
+        );
+      assert.deepEqual(heights, Array(4).fill(width < 761 ? 42 : 40));
       assert.deepEqual(
         await p
           .locator(

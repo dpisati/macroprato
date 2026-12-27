@@ -69,6 +69,15 @@ try {
         assert.equal(await full.getAttribute("aria-pressed"), "false");
         await tap(".full-week");
         assert.notEqual(await bg(), initial);
+        assert.ok(
+          await p
+            .locator(".prep-controls")
+            .evaluate(
+              (el) =>
+                getComputedStyle(el).padding === "0px" &&
+                getComputedStyle(el).borderTopWidth === "0px",
+            ),
+        );
         await tap(".prep-dates button:last-child");
         assert.equal(await bg(), initial);
         await tap(".prep-dates button:last-child");

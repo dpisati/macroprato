@@ -63,3 +63,22 @@ function AccordionContent({
 }
 
 export { Accordion, AccordionItem, AccordionTrigger, AccordionContent };
+
+export function AccordionRow({
+  label,
+  children,
+}: {
+  label: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <Accordion type="single" collapsible className="accordion-row">
+      <AccordionItem value="detail">
+        <AccordionTrigger>
+          <span>{label}</span>
+        </AccordionTrigger>
+        <AccordionContent>{children}</AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+}

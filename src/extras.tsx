@@ -1,3 +1,4 @@
+import { AccordionRow } from "./ui";
 import * as Dialog from "@radix-ui/react-dialog";
 import { CloseButton } from "./ui";
 import { AlertSetting, type Alerts } from "./timing";
@@ -567,6 +568,9 @@ export function Options({
   );
   const [pause, setPause] = useState(initial?.paused ?? paused);
   const [language, setLanguage] = useState(initial?.language ?? pt);
+  const conditions = pt
+    ? "Gestação, lactação, diabetes, doença renal, transtorno alimentar ou dieta médica."
+    : "Pregnancy, nursing, diabetes, kidney disease, an eating disorder or a prescribed diet.";
   const [section, openSection] = useState(0);
   const names = pt
     ? ["Geral", "Alimentação", "Saúde", "Sobre"]
@@ -809,18 +813,13 @@ export function Options({
             <label htmlFor="health">
               {pt ? "Alguma condição de saúde?" : "Any health conditions?"}
             </label>
-            <details>
-              <summary>{pt ? "Ver lista" : "View list"}</summary>
-              <p id="conditions">
-                {pt
-                  ? "Gestação, lactação, diabetes, doença renal, transtorno alimentar ou dieta médica."
-                  : "Pregnancy, nursing, diabetes, kidney disease, an eating disorder or a prescribed diet."}
-              </p>
-            </details>
+            <AccordionRow label={pt ? "Ver lista" : "View list"}>
+              <p>{conditions}</p>
+            </AccordionRow>
           </div>
           <Select
             id="health"
-            aria-describedby="conditions"
+            aria-description={conditions}
             name="risk"
             value={prefs.risk}
             onChange={(e) => update({ ...prefs, risk: Number(e.target.value) })}

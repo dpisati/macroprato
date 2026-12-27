@@ -112,6 +112,7 @@ export function CloseButton({ label }: { label: string }) {
 }
 
 export {
+  AccordionRow,
   Accordion,
   AccordionItem,
   AccordionTrigger,

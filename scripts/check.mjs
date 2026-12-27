@@ -83,7 +83,7 @@ try {
     await acc.click();
     await click("Oats");
     await p.locator("#tab-2").click();
-    await p.locator(".screening summary").click();
+    await p.locator(".screening [data-slot=accordion-trigger]").click();
     await p.getByText(/Pregnancy/).waitFor();
 
     await click("Save");

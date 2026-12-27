@@ -2816,7 +2816,6 @@ button {
 .prep .spread {
   gap: 8px;
 }
-.prep-controls,
 .prep-grid > section,
 .prep-note,
 .batch {
@@ -2885,7 +2884,7 @@ button {
   background: var(--primary-150);
 }
 .prep p,
-.prep-note details {
+.prep-note .accordion-row {
   font-size: 14px;
   color: #425f56;
   margin-top: 8px;
@@ -2967,7 +2966,6 @@ button {
   .prep-line {
     gap: 10px;
   }
-  .prep-controls,
   .prep-grid > section,
   .prep-note,
   .batch {
@@ -3069,10 +3067,10 @@ button {
   margin: 0;
   font-weight: 650;
 }
-.screening details {
+.screening .accordion-row, .screening [data-slot="accordion-item"] {
   display: contents;
 }
-.screening summary {
+.screening [data-slot="accordion-trigger"] {
   cursor: pointer;
   color: var(--primary-800);
   font-size: 13px;
@@ -3083,7 +3081,7 @@ button {
 }
 @media (max-width: 360px) {
   .screening label,
-  .screening summary {
+  .screening [data-slot="accordion-trigger"] {
     font-size: 11px;
   }
 }
@@ -3603,7 +3601,6 @@ button {
     font-size: 12px;
     padding: 7px 10px;
   }
-  .prep-controls,
   .prep-grid > section,
   .prep-note,
   .batch,
@@ -3639,7 +3636,7 @@ button {
     height: 16px;
   }
   .prep p,
-  .prep-note details {
+  .prep-note .accordion-row {
     font-size: 13px;
   }
   .prep-note h2 {
@@ -3810,10 +3807,7 @@ button {
   }
   .daily-card {
     display: block;
-    background: white;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 13px 10px;
+    min-width: 0;
   }
   .plan .days {
     gap: 4px;
@@ -5331,10 +5325,6 @@ a:focus-visible {
   .plan .days button b {
     font-size: 16px;
   }
-  .daily-card {
-    padding: 12px 12px 5px;
-    border-radius: 18px;
-  }
   .daily-card .spread .fill {
     background: transparent;
     color: var(--accent);
@@ -5502,7 +5492,6 @@ a:focus-visible {
     font-size: 12px;
   }
   .prep .prep-controls {
-    padding: 10px 9px 6px;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: center;
@@ -5596,7 +5585,7 @@ a:focus-visible {
     font-size: 14px;
   }
   .prep .prep-note p,
-  .prep .prep-note details {
+  .prep .prep-note .accordion-row {
     font-size: 12px;
   }
 }
@@ -6383,10 +6372,6 @@ button.bmi-link:hover {
   .plan .days button b {
     font-size: 16px;
   }
-  .plan .daily-card {
-    padding: 9px 11px 4px;
-    border-radius: 15px;
-  }
   .plan .daily-card h2 {
     font-size: 15px;
     letter-spacing: -0.3px;
@@ -6643,8 +6628,9 @@ button.bmi-link:hover {
   text-align: right;
   color: white;
 }
-.summary button.spread.burn:hover {
-  background: #ffffff12;
+.summary button.spread.burn:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
 }
 .summary .macro .spread > span {
   color: var(--tone);
@@ -6720,16 +6706,16 @@ button.bmi-link:hover {
 .balance tr th:first-child {
   text-align: left;
 }
-.balance details {
+.balance .accordion-row {
   padding: 10px 0;
   border-bottom: 1px solid var(--line);
   font-size: 13px;
 }
-.balance summary {
+.balance [data-slot="accordion-trigger"] {
   font-weight: 600;
   cursor: pointer;
 }
-.balance details .spread {
+.balance .accordion-row .spread {
   padding: 4px 0;
 }
 .balance [data-ui="dialog-actions"] {
@@ -6973,10 +6959,10 @@ button.bmi-link:hover {
   }
 }
 
-.balance summary small {
+.balance .accordion-row small {
   display: block;
   color: var(--accent);
-  margin: 4px 0 0 16px;
+  margin: 4px 0 0;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }

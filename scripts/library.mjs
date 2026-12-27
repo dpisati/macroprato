@@ -117,6 +117,18 @@ try {
       await click(".apply-filters");
       await photo("filtered");
       await click(".schedule-add");
+      await click('.add-recipe [data-ui="date-field"]');
+      const picker = p.locator(".date-dialog");
+      const header = picker.locator(".spread").first();
+      assert.equal(
+        await header.evaluate((e) => getComputedStyle(e).paddingTop),
+        "12px",
+      );
+      assert.equal(
+        await picker.evaluate((e) => getComputedStyle(e).paddingTop),
+        "0px",
+      );
+      await click(".date-dialog .ui-close");
       const slots = p.locator(".add-recipe fieldset input");
       await slots.nth(0).check();
       await slots.nth(1).check();

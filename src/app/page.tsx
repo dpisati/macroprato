@@ -201,6 +201,8 @@ export default function Page() {
   const { target, tdee, meals } = selected;
   const blocked = calculate(x).error;
   const totals = sum(meals.filter((m) => !consumed || m.eaten));
+  const delta = Math.round(totals[0]) - Math.round(target[0]);
+  const progress = (i: number) => Math.round((100 * totals[i]) / target[i]);
   const short = (n: number) =>
     date(n)
       .toLocaleDateString(locale, { day: "numeric", month: "short" })
@@ -343,7 +345,9 @@ export default function Page() {
               )
               .join("–")}
           </b>
-          ⌄
+          <span className="date-chevron" aria-hidden="true">
+            ⌄
+          </span>
         </button>
         <button
           aria-label={pt ? "Próxima semana" : "Next week"}
@@ -511,37 +515,64 @@ export default function Page() {
                     <Info size={19} />
                   </button>
                 </div>
-                <div
-                  className="ring"
-                  style={{
-                    background:
-                      "conic-gradient(#d9fa8d " +
-                      Math.min(100, (totals[0] / target[0]) * 100) +
-                      "%,#ffffff26 0)",
-                  }}
-                >
-                  <div>
-                    <Flame size={24} />
-                    <strong>{round(totals[0])}</strong>
-                    <small>
-                      {t("de ")}
-                      {round(target[0])} kcal
-                    </small>
+                <div className="energy">
+                  <div
+                    className="ring"
+                    style={{
+                      background:
+                        "conic-gradient(#d9fa8d " +
+                        Math.min(100, (totals[0] / target[0]) * 100) +
+                        "%,#ffffff26 0)",
+                    }}
+                  >
+                    <div>
+                      <Flame size={24} />
+                      <span className="percentage">{progress(0)}%</span>
+                      <strong>{round(totals[0])}</strong>
+                      <small>
+                        {t("de ")}
+                        {round(target[0])} kcal
+                      </small>
+                    </div>
+                  </div>
+                  <div className="energy-copy">
+                    <div className="energy-number">
+                      <b>{round(totals[0])}</b> kcal
+                    </div>
+                    <span className="energy-target">
+                      {pt ? "Meta" : "Target"} · {round(target[0])} kcal
+                    </span>
+                    <p className="status">
+                      {delta === 0
+                        ? pt
+                          ? "Meta atingida"
+                          : "Target reached"
+                        : round(Math.abs(delta)) +
+                          " kcal " +
+                          (delta > 0
+                            ? pt
+                              ? "acima"
+                              : "over"
+                            : pt
+                              ? "restantes"
+                              : "remaining")}
+                    </p>
                   </div>
                 </div>
-                <p className="status">
-                  {Math.abs(Math.round(totals[0]) - Math.round(target[0]))}
-                  {t(" kcal de diferença")}
-                </p>
                 {macros.slice(1).map((a, i) => (
                   <div className={"macro color" + i} key={a}>
                     <div className="spread">
                       <span>{a}</span>
                       <span>
-                        <b>{round(totals[i + 1])}</b> / {round(target[i + 1])} g
+                        <b>{round(totals[i + 1])}</b> / {round(target[i + 1])} g{" "}
+                        <em>{progress(i + 1)}%</em>
                       </span>
                     </div>
-                    <div className="track">
+                    <div
+                      className="track"
+                      role="img"
+                      aria-label={a + " · " + progress(i + 1) + "%"}
+                    >
                       <div
                         style={{
                           width:
@@ -562,25 +593,25 @@ export default function Page() {
                   </b>
                 </div>
               </section>
-              <div className="notice">
-                <span>
-                  <b>
-                    {profile
-                      ? [t("Perder peso"), t("Manter peso"), t("Ganhar peso")][
+              {profile && (
+                <div className="notice">
+                  <span>
+                    <b>
+                      {
+                        [t("Perder peso"), t("Manter peso"), t("Ganhar peso")][
                           x.goal + 1
                         ]
-                      : t("Perfil de exemplo")}
-                  </b>
-                  <small>
-                    {profile
-                      ? x.count +
+                      }
+                    </b>
+                    <small>
+                      {x.count +
                         (pt ? " refeições por dia" : " meals per day") +
                         " · " +
-                        diets[x.diet][+pt]
-                      : t("Personalize suas metas para começar.")}
-                  </small>
-                </span>
-              </div>
+                        diets[x.diet][+pt]}
+                    </small>
+                  </span>
+                </div>
+              )}
             </aside>
             <section className="plan">
               <div className="days">

@@ -3907,3 +3907,152 @@ button {
     gap: 2px;
   }
 }
+
+@media (max-width: 760px) {
+  .date-select .date-chevron {
+    display: none;
+  }
+}
+.energy,
+.energy-copy {
+  display: contents;
+}
+.percentage,
+.energy-number,
+.energy-target,
+.macro em {
+  display: none;
+}
+@media (max-width: 760px) {
+  .summary {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 15px clamp(16px, 5vw, 26px);
+    font-variant-numeric: tabular-nums;
+  }
+  .summary .energy {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: clamp(18px, 7vw, 42px);
+    margin: 15px 0 8px;
+  }
+  .summary .ring {
+    display: block;
+    width: clamp(103px, 29vw, 134px);
+    padding: 8px;
+    flex: none;
+    margin: 0;
+  }
+  .summary .ring div {
+    gap: 2px;
+  }
+  .summary .ring svg {
+    width: 19px;
+    height: 19px;
+  }
+  .ring .percentage {
+    display: block;
+    color: white;
+    font:
+      800 clamp(20px, 5.7vw, 27px) "Manrope Variable",
+      sans-serif;
+    letter-spacing: -0.8px;
+  }
+  .summary .ring small,
+  .summary .ring strong {
+    display: none;
+  }
+  .summary .energy-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .energy-number {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .energy-number b {
+    font:
+      800 clamp(28px, 8vw, 39px) "Manrope Variable",
+      sans-serif;
+    letter-spacing: -1.3px;
+  }
+  .energy-target,
+  .summary .status {
+    display: block;
+    font-size: 13px;
+    margin: 0;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+  .energy-target {
+    color: #d0e4dc;
+  }
+  .summary .macro {
+    margin: 8px 0;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .macro .spread {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .macro .spread > span:last-child {
+    white-space: nowrap;
+    margin-left: auto;
+    font-size: 13px;
+  }
+  .macro em {
+    display: inline-block;
+    min-width: 45px;
+    margin-left: 5px;
+    text-align: right;
+    font-size: 13px;
+    font-weight: 700;
+    font-style: normal;
+    color: var(--tone);
+  }
+  .summary .track {
+    height: 7px;
+    margin-top: 6px;
+  }
+  .summary .burn {
+    margin-top: 11px;
+    padding-top: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .summary .total-switch button {
+    font-size: 12px;
+    padding: 6px 11px;
+  }
+}
+@media (max-width: 350px) {
+  .summary .macro {
+    font-size: 13px;
+  }
+  .macro .spread > span:last-child,
+  .macro em {
+    font-size: 12px;
+  }
+  .macro em {
+    min-width: 34px;
+    margin-left: 3px;
+  }
+  .summary .burn,
+  .energy-target,
+  .summary .status {
+    font-size: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .columns aside:not(:has(.notice)) {
+    margin-bottom: 10px;
+  }
+}

@@ -51,6 +51,16 @@ try {
       }
       await tap("nav button");
       await check("overview");
+      assert.equal(await p.locator(".notice").count(), 0);
+      assert.ok(await p.locator(".myprofile").isVisible());
+      if (width < 761) {
+        const summary = await p.locator(".summary").boundingBox(),
+          days = await p.locator(".days").boundingBox();
+        assert.ok(
+          days.y - summary.y - summary.height < 13 &&
+            days.y - summary.y - summary.height >= 8,
+        );
+      }
       if (width < 761) {
         const sizes = await p
           .locator(".days button")

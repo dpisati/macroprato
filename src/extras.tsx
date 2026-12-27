@@ -472,11 +472,13 @@ export function Library({
                   <b>{t(a.title)}</b>
                   <small>
                     {a.min} min ·{" "}
-                    {nutrients(a.ingredients)[1].toLocaleString(
-                      pt ? "pt-BR" : "en-US",
-                      { maximumFractionDigits: 1 },
-                    )}
-                    {t(" g de proteína")}
+                    <strong data-nutrient="1">
+                      {nutrients(a.ingredients)[1].toLocaleString(
+                        pt ? "pt-BR" : "en-US",
+                        { maximumFractionDigits: 1 },
+                      )}
+                      {t(" g de proteína")}
+                    </strong>
                   </small>
                 </span>
               </button>

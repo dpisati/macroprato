@@ -33,7 +33,10 @@ try {
       await p.locator(".identity-actions button[type=submit]").click();
     };
     await p.goto(url);
-    await p.getByText(/Available offline/).waitFor();
+    await p.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    await p.locator(".date-select").waitFor();
     const nutrition = async () => {
       await p.locator(".myprofile").click();
       await p.locator(".nutrition-link").click();

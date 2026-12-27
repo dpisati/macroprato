@@ -10,7 +10,10 @@ try {
     });
     p.setDefaultTimeout(6000);
     await p.goto(process.env.APP_URL || "http://127.0.0.1:5184");
-    await p.getByText(/Available offline/).waitFor();
+    await p.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    await p.locator(".date-select").waitFor();
     const manifest = await p.evaluate(async () =>
       (await fetch(document.querySelector("link[rel=manifest]").href)).json(),
     );

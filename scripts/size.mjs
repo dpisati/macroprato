@@ -22,7 +22,10 @@ try {
       await p.locator(".identity-actions button[type=submit]").click();
     };
     await p.goto(process.env.APP_URL || "http://127.0.0.1:5184");
-    await p.getByText(/Available offline/).waitFor();
+    await p.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    await p.locator(".date-select").waitFor();
     await p.locator(".myprofile").click();
     await p.locator("select[name=risk]").selectOption("0");
     await p.locator(".identity-actions button[type=submit]").click();

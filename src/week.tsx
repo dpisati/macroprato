@@ -191,7 +191,7 @@ export function Week({
             </tr>
           ))}
         </tbody>
-        <tfoot>
+        <tfoot data-nutrient="0">
           <tr>
             <th scope="row">kcal</th>
             {plans.map((list, n) => (
@@ -210,12 +210,12 @@ export function Week({
               </small>
               <b>{t(active.title)}</b>
               <small>
-                {current.total
-                  .map(
-                    (v, i) =>
-                      amount(v) + [" kcal", "g P", "g C", "g " + t("G")][i],
-                  )
-                  .join(" · ")}
+                {current.total.map((v, i) => (
+                  <span key={i} data-nutrient={i}>
+                    {i > 0 ? " · " : ""}
+                    {amount(v) + [" kcal", "g P", "g C", "g " + t("G")][i]}
+                  </span>
+                ))}{" "}
               </small>
             </div>
           </>
@@ -354,8 +354,11 @@ export function Swap({
                 <span>
                   <b>{t(a.title)}</b>
                   <small>
-                    {a.min} min · {Math.round(nutrients(a.ingredients)[1])}
-                    {t(" g de proteína")}
+                    {a.min} min ·{" "}
+                    <strong data-nutrient="1">
+                      {Math.round(nutrients(a.ingredients)[1])}
+                      {t(" g de proteína")}
+                    </strong>
                   </small>
                 </span>
               </button>

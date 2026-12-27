@@ -34,7 +34,7 @@ import {
   BookOpen,
   X,
   Repeat2,
-  Info,
+  Settings,
   LayoutDashboard,
   CookingPot,
 } from "lucide-react";
@@ -85,6 +85,8 @@ export default function Page() {
     t("Favoritos"),
     pt ? "Marmitas" : "Meal Prep",
   ];
+  const settingsLabel = pt ? "Configurações" : "Settings";
+  const [previous, remember] = useState(0);
   const selection = data.prepSelection;
   const setSelection = (prepSelection: Selection) =>
     set({ ...data, prepSelection });
@@ -413,6 +415,21 @@ export default function Page() {
             ))}
           </nav>
           <div className="tools">
+            <button
+              className="settings-link"
+              aria-label={settingsLabel}
+              title={settingsLabel}
+              aria-current={tab === 4 ? "page" : undefined}
+              onClick={() => {
+                if (tab === 4) go(previous);
+                else {
+                  remember(tab);
+                  go(4);
+                }
+              }}
+            >
+              <Settings size={19} />
+            </button>
             <button className="myprofile" onClick={() => show("identity")}>
               <Avatar index={data.person?.avatar} photo={data.person?.photo} />
               {pt ? "Meu perfil" : "My Profile"}
@@ -427,7 +444,24 @@ export default function Page() {
           </p>
         )}
         {tab === 0 && !blocked && toolbar}
-        {tab === 3 && selection ? (
+        {tab === 4 ? (
+          <section className="settings-page">
+            <button className="return-link" onClick={() => go(previous)}>
+              <ChevronLeft size={16} />
+              {nav[previous]}
+            </button>
+            <h1>{settingsLabel}</h1>
+            <div className="device-status">
+              <Check size={18} />
+              {offline ? t("Disponível offline") : t("Dados neste navegador")}
+              {t(" · Sem login")}
+            </div>
+            <div className="sources">
+              <h2>{t("Como calculamos · Fontes científicas")}</h2>
+              <Science pt={pt} />
+            </div>
+          </section>
+        ) : tab === 3 && selection ? (
           <MealPrep
             pt={pt}
             calendar={calendar}
@@ -508,19 +542,13 @@ export default function Page() {
                       {pt ? "Consumido" : "Eaten"}
                     </button>
                   </div>
-                  <button
-                    aria-label={t("Entenda os cálculos")}
-                    onClick={() => show("info")}
-                  >
-                    <Info size={19} />
-                  </button>
                 </div>
                 <div className="energy">
                   <div
                     className="ring"
                     style={{
                       background:
-                        "conic-gradient(#d9fa8d " +
+                        "conic-gradient(var(--energy-light) " +
                         Math.min(100, (totals[0] / target[0]) * 100) +
                         "%,#ffffff26 0)",
                     }}
@@ -644,7 +672,7 @@ export default function Page() {
                       >
                         <Plus size={18} />
                         {t(labels[m.i])}
-                        <small>{round(m.aim[0])} kcal</small>
+                        <small data-nutrient="0">{round(m.aim[0])} kcal</small>
                       </button>
                     </article>
                   ) : (
@@ -664,13 +692,17 @@ export default function Page() {
                           </b>
                           <small className="mini">
                             {["P", "C", t("G")].map((a, i) => (
-                              <span key={a} className={"color" + i}>
+                              <span
+                                key={a}
+                                data-nutrient={i + 1}
+                                className={"color" + i}
+                              >
                                 {round(m.total[i + 1])}g {a}
                               </span>
                             ))}
                           </small>
                         </span>
-                        <strong>
+                        <strong data-nutrient="0">
                           {round(m.total[0])} <em>kcal</em>
                         </strong>
                       </button>
@@ -733,15 +765,6 @@ export default function Page() {
             )}
           </>
         )}
-        <footer>
-          <button onClick={() => show("info")}>
-            {t("Como calculamos · Fontes científicas")}
-          </button>
-          <span>
-            {offline ? t("Disponível offline") : t("Dados neste navegador")}
-            {t(" · Sem login")}
-          </span>
-        </footer>
       </main>
       <Dialog.Root open={!!modal} onOpenChange={(v) => !v && show("")}>
         <Dialog.Portal>
@@ -776,7 +799,7 @@ export default function Page() {
                       copy: t("Repetir dia"),
                       identity: pt ? "Meu perfil" : "My Profile",
                       profile: pt ? "Perfil nutricional" : "Nutrition profile",
-                      info: t("Método e fontes"),
+
                       week: t("Minha semana"),
                     } as Record<string, string>
                   )[modal]
@@ -905,7 +928,7 @@ export default function Page() {
                 }}
               />
             )}
-            {modal === "info" && <Science pt={pt} />}
+
             {modal === "swap" && (
               <Swap
                 x={x}
@@ -931,20 +954,24 @@ export default function Page() {
                     {meal && (
                       <>
                         <button
+                          aria-label={pt ? "Trocar" : "Swap"}
+                          title={pt ? "Trocar" : "Swap"}
                           className="swap-link"
                           disabled={meal.eaten}
                           onClick={() => show("swap")}
                         >
                           <ArrowRightLeft size={15} />
-                          {pt ? "Trocar" : "Swap"}
+                          <span>{pt ? "Trocar" : "Swap"}</span>
                         </button>
                         <button
+                          aria-label={pt ? "Remover" : "Remove"}
+                          title={pt ? "Remover" : "Remove"}
                           disabled={meal.eaten}
                           className="swap-link remove"
                           onClick={() => remove(meal.i)}
                         >
                           <Trash2 size={15} />
-                          {pt ? "Remover" : "Remove"}
+                          <span>{pt ? "Remover" : "Remove"}</span>
                         </button>
                       </>
                     )}
@@ -976,7 +1003,7 @@ export default function Page() {
                 )}
                 <div className="facts">
                   {nutrients(ingredients).map((v, k) => (
-                    <span key={k}>
+                    <span key={k} data-nutrient={k}>
                       {macros[k]}
                       <b>
                         {round(v)} {k ? "g" : "kcal"}
@@ -985,15 +1012,15 @@ export default function Page() {
                   ))}
                 </div>
                 {meal && (
-                  <p>
-                    {t("Meta desta refeição · ")}
-                    {meal.aim
-                      .map(
-                        (v, k) =>
-                          round(v) + [" kcal", " g P", " g C", t(" g G")][k],
-                      )
-                      .join(" · ")}
-                  </p>
+                  <div className="meal-target">
+                    <strong>{pt ? "Meta" : "Target"}</strong>
+                    {meal.aim.map((v, k) => (
+                      <span key={k} data-nutrient={k}>
+                        {round(v)}
+                        {[" kcal", "g P", "g C", "g " + t("G")][k]}
+                      </span>
+                    ))}
+                  </div>
                 )}
                 <h3>{t("Ingredientes")}</h3>
 
@@ -1001,9 +1028,14 @@ export default function Page() {
                   <thead>
                     <tr>
                       <th>{pt ? "Quantidade" : "Amount"}</th>
-                      <th>kcal</th>
+                      <th data-nutrient="0">kcal</th>
                       {macros.slice(1).map((a, i) => (
-                        <th key={i} aria-label={a + " (g)"} title={a}>
+                        <th
+                          data-nutrient={i + 1}
+                          key={i}
+                          aria-label={a + " (g)"}
+                          title={a}
+                        >
                           {["P", "C", t("G")][i]} (g)
                         </th>
                       ))}
@@ -1018,7 +1050,7 @@ export default function Page() {
                           {t(a).toLocaleLowerCase(locale)}
                         </td>
                         {nutrients({ [a]: g }).map((v, i) => (
-                          <td key={i}>
+                          <td key={i} data-nutrient={i}>
                             {v.toLocaleString(locale, {
                               maximumFractionDigits: i ? 1 : 0,
                             })}

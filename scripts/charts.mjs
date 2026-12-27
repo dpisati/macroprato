@@ -10,7 +10,10 @@ try {
         hasTouch: true,
       });
       await p.goto(process.env.APP_URL || "http://127.0.0.1:5184");
-      await p.getByText(/Available offline/).waitFor();
+      await p.evaluate(async () => {
+        await navigator.serviceWorker.ready;
+      });
+      await p.locator(".date-select").waitFor();
       const click = async (selector) => p.locator(selector).first().click();
       await click(".myprofile");
       await p.locator("select[name=risk]").selectOption("0");

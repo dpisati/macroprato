@@ -4056,3 +4056,163 @@ button {
     margin-bottom: 10px;
   }
 }
+
+.settings-link,
+.return-link,
+.device-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 650;
+  font-size: 14px;
+}
+.settings-link {
+  justify-content: center;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+}
+.settings-link:hover,
+.settings-link[aria-current],
+.device-status {
+  background: #e4f1de;
+  color: #184b38;
+}
+.settings-page {
+  max-width: 760px;
+  margin: 12px auto 32px;
+}
+.settings-page h1 {
+  font-size: clamp(24px, 3vw, 32px);
+  margin: 12px 0;
+}
+.device-status {
+  padding: 12px 16px;
+  border-radius: 14px;
+}
+.sources {
+  margin-top: 14px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: clamp(16px, 3vw, 30px);
+  line-height: 1.65;
+}
+.sources h2 {
+  font-size: 18px;
+  line-height: 1.35;
+}
+.sources h3 {
+  margin: 18px 0 6px;
+}
+.sources a {
+  text-decoration: underline;
+  color: #09634b;
+  text-underline-offset: 3px;
+}
+@media (min-width: 761px) {
+  main.wrap:has(> .toolbar) {
+    padding-bottom: 14px;
+  }
+}
+:root {
+  --energy-light: #d9fa8d;
+  --energy: #41650d;
+  --protein: #a73d19;
+  --carbs: #805600;
+  --fat: #6144ad;
+}
+[data-nutrient="0"] {
+  --value: var(--energy);
+}
+[data-nutrient="1"] {
+  --value: var(--protein);
+}
+[data-nutrient="2"] {
+  --value: var(--carbs);
+}
+[data-nutrient="3"] {
+  --value: var(--fat);
+}
+[data-nutrient],
+.ingredient-table [data-nutrient],
+.plan [data-nutrient],
+.meal strong em,
+.matrix tfoot :is(td, th) {
+  color: var(--value);
+}
+.mini [data-nutrient]:before {
+  background: var(--value);
+}
+.summary
+  :is(
+    .ring svg,
+    .status,
+    .energy-number b,
+    .percentage,
+    .ring strong,
+    .burn b
+  ) {
+  color: var(--energy-light);
+}
+.summary .macro b {
+  color: var(--tone);
+}
+.dialog .facts {
+  background: #f6f7f3;
+  gap: 4px;
+  padding: 10px 6px;
+  text-align: center;
+  grid-template-columns: auto auto auto auto;
+}
+.facts span,
+.meal-target > * {
+  white-space: nowrap;
+  font-weight: 650;
+}
+.meal-target {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 13px;
+  margin: 10px 0;
+  flex-wrap: wrap;
+}
+@media (max-width: 760px) {
+  .dialog .intro .quick-actions button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 13px;
+    gap: 0;
+  }
+  .quick-actions button span {
+    display: none;
+  }
+  .quick-actions svg {
+    width: 18px;
+    height: 18px;
+  }
+  .quick-actions .icon {
+    background: #f2f5ef;
+  }
+  .meal-target {
+    font-size: clamp(11px, 3.15vw, 13px);
+  }
+}
+@media (max-width: 374px) {
+  .dialog .facts {
+    grid-template-columns: 1fr 1fr;
+    font-size: 12px;
+    row-gap: 8px;
+  }
+  .dialog .facts b {
+    font-size: 14px;
+  }
+  header .tools {
+    gap: 1px;
+  }
+}

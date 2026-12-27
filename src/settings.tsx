@@ -435,11 +435,6 @@ export function ProfileForm({
     >
       <ControlGroup uiSize="sm" className="profile-body nutrition-fields">
         <div className="nutrition-inputs">
-          <p className="context-note">
-            {pt
-              ? "Planejamento para adultos. As metas são estimativas. O perfil é opcional e os rascunhos ficam neste navegador enquanto você digita. Veja Privacidade em Configurações → Sobre."
-              : "For adult meal planning. Targets are estimates. Your profile is optional. Drafts save in this browser as you type. See Privacy in Settings → About."}
-          </p>
           {review && (
             <div className="target-review">
               <strong>{tr("Nutrition profile", "Perfil nutricional")}</strong>
@@ -485,11 +480,6 @@ export function ProfileForm({
               [1, t("Masculino")],
             ])}
           </div>
-          {field(
-            "diet",
-            pt ? "Alimentação" : "Diet",
-            diets.map((d, i) => [i, d[+pt]]),
-          )}
           {field(
             "activity",
             t("Atividade habitual"),
@@ -546,7 +536,14 @@ export function ProfileForm({
               )
             )}
           </div>
+        </div>
+        <div className="nutrition-targets">
           <div className="pattern-fields">
+            {field(
+              "diet",
+              pt ? "Alimentação" : "Diet",
+              diets.map((d, i) => [i, d[+pt]]),
+            )}
             {field("pattern", tr("Eating pattern", "Padrão alimentar"), [
               [0, tr("Standard", "Padrão")],
               [1, tr("Mediterranean", "Mediterrânea")],
@@ -570,65 +567,65 @@ export function ProfileForm({
               </small>
             )}
           </div>
-        </div>
-        <section className="daily-preview" aria-live="polite">
-          <div className="preview-heading">
-            <strong>
-              {tr("Estimated daily targets", "Metas diárias estimadas")}
-            </strong>
-            {x.weight > 0 && x.height > 0 && Number.isFinite(bmi) && (
-              <span>
-                {t("IMC")}{" "}
-                {bmi.toLocaleString(pt ? "pt-BR" : "en-US", {
-                  minimumFractionDigits: 1,
-                  maximumFractionDigits: 1,
-                })}
-              </span>
-            )}
-          </div>
-          {previewOnly && canPlot && (
-            <p className="preview-only">
-              {tr(
-                "Preview only · These inputs are outside the planner’s limits. Automatic targets are off.",
-                "Simulação dos valores informados · Fora dos limites do app. Metas automáticas desativadas.",
-              )}
-            </p>
-          )}
-          {canPlot ? (
-            <MacroChart
-              key={x.pattern ?? 0}
-              target={target}
-              pt={pt}
-              profile={x}
-              edit={(macroShares) =>
-                change({ ...x, macroShares }, drafts, imperial)
-              }
-            />
-          ) : (
-            <div className="empty-chart">
-              <span aria-hidden="true" />
-              {tr(
-                "Chart unavailable for these inputs.",
-                "Gráfico indisponível para estes dados.",
+          <section className="daily-preview" aria-live="polite">
+            <div className="preview-heading">
+              <strong>
+                {tr("Estimated daily targets", "Metas diárias estimadas")}
+              </strong>
+              {x.weight > 0 && x.height > 0 && Number.isFinite(bmi) && (
+                <span>
+                  {t("IMC")}{" "}
+                  {bmi.toLocaleString(pt ? "pt-BR" : "en-US", {
+                    minimumFractionDigits: 1,
+                    maximumFractionDigits: 1,
+                  })}
+                </span>
               )}
             </div>
-          )}
-          {(issue || reason) && <p className="preview-warning">{note}</p>}
-          {x.macroShares && (
-            <button
-              className="split-reset"
-              type="button"
-              onClick={() =>
-                change({ ...x, macroShares: undefined }, drafts, imperial)
-              }
-            >
-              {tr(
-                "Restore protein and pattern settings",
-                "Restaurar proteína e padrão alimentar",
-              )}
-            </button>
-          )}
-        </section>
+            {previewOnly && canPlot && (
+              <p className="preview-only">
+                {tr(
+                  "Preview only · These inputs are outside the planner’s limits. Automatic targets are off.",
+                  "Simulação dos valores informados · Fora dos limites do app. Metas automáticas desativadas.",
+                )}
+              </p>
+            )}
+            {canPlot ? (
+              <MacroChart
+                key={x.pattern ?? 0}
+                target={target}
+                pt={pt}
+                profile={x}
+                edit={(macroShares) =>
+                  change({ ...x, macroShares }, drafts, imperial)
+                }
+              />
+            ) : (
+              <div className="empty-chart">
+                <span aria-hidden="true" />
+                {tr(
+                  "Chart unavailable for these inputs.",
+                  "Gráfico indisponível para estes dados.",
+                )}
+              </div>
+            )}
+            {(issue || reason) && <p className="preview-warning">{note}</p>}
+            {x.macroShares && (
+              <button
+                className="split-reset"
+                type="button"
+                onClick={() =>
+                  change({ ...x, macroShares: undefined }, drafts, imperial)
+                }
+              >
+                {tr(
+                  "Restore protein and pattern settings",
+                  "Restaurar proteína e padrão alimentar",
+                )}
+              </button>
+            )}
+          </section>
+        </div>
       </ControlGroup>
       <DialogActions className="profile-actions">
         <div aria-live="polite">

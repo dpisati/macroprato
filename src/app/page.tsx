@@ -1386,6 +1386,18 @@ export default function Page() {
                   )[modal]
                 }
               </Dialog.Title>
+              {modal === "profile" && (
+                <InfoButton
+                  pt={pt}
+                  label={pt ? "Perfil e privacidade" : "Profile and privacy"}
+                >
+                  <p>
+                    {pt
+                      ? "Planejamento para adultos. As metas são estimativas. O perfil é opcional e os rascunhos ficam neste navegador enquanto você digita. Veja Privacidade em Configurações → Sobre."
+                      : "For adult meal planning. Targets are estimates. Your profile is optional. Drafts save in this browser as you type. See Privacy in Settings → About."}
+                  </p>
+                </InfoButton>
+              )}
               {modal === "swap" && timing}
               <CloseButton label={t("Fechar")} />
             </div>

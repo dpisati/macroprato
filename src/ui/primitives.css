@@ -3489,7 +3489,7 @@ body .balance .quantity-pair {
   color: var(--muted);
 }
 @media (min-width: 761px) {
-  .pattern-fields:has(input) {
+  .pattern-fields {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -3788,6 +3788,7 @@ body
     outline: none;
   }
 }
+.nutrition-targets,
 .nutrition-inputs {
   display: contents;
 }
@@ -3799,30 +3800,35 @@ body
   body .dialog .nutrition-fields {
     --field-gap: 16px;
     display: grid;
-    grid-template-columns: minmax(0, 1.23fr) minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
     gap: 24px;
     padding-block: 20px;
   }
+  .pattern-fields > .profile-field:has(input) {
+    grid-column: 1/-1;
+  }
+  .nutrition-targets,
   .nutrition-inputs {
     display: grid;
     gap: var(--field-gap);
     min-width: 0;
   }
+  .nutrition-inputs {
+    --field-gap: 22px;
+  }
   .nutrition-fields .daily-preview {
     padding: 20px;
     background: var(--surface);
     min-width: 0;
-    position: sticky;
-    top: 0;
   }
   .nutrition-fields .macro-chart {
     grid-template-columns: 1fr;
-    gap: 16px;
-    margin-top: 24px;
+    gap: 12px;
+    margin-top: 16px;
   }
   .nutrition-fields .macro-pie {
-    width: clamp(144px, 21vh, 204px);
+    width: clamp(156px, 21vh, 174px);
     justify-self: center;
   }
   .nutrition-fields .macro-pie b {
@@ -3835,18 +3841,26 @@ body
     margin-top: 16px;
   }
 }
-@media screen and (min-width: 900px) and (max-height: 840px) {
-  .nutrition-fields .daily-preview {
-    position: static;
-  }
-  .nutrition-fields .macro-chart {
+@media screen and (min-width: 900px) {
+  .nutrition-fields .daily-preview:has(.preview-warning) .macro-chart {
     grid-template-columns: 30% 1fr;
     gap: 4%;
   }
-  .nutrition-fields .macro-pie {
+  .nutrition-fields .daily-preview:has(.preview-warning) .macro-pie {
     width: 100%;
   }
-  .nutrition-fields .macro-pie b {
+  .nutrition-fields .daily-preview:has(.preview-warning) .macro-pie b {
     font-size: 18px;
   }
+}
+
+.dialog.profile-dialog:has(.nutrition-fields) > .spread:first-child {
+  justify-content: flex-start;
+  gap: 6px;
+}
+.dialog.profile-dialog:has(.nutrition-fields)
+  > .spread:first-child
+  > .info-trigger {
+  margin-right: auto;
+  flex: none;
 }

@@ -2351,21 +2351,18 @@ body
     margin-bottom: 20px;
   }
   .plan .daily-card {
-    --meal-height: 88px;
+    --meal-height: 104px;
   }
-  body .plan .daily-card article:is(:has(.add), :has(.meal)) {
-    padding-block: 4px;
-  }
-  body .plan .daily-card article .add {
-    min-height: calc(var(--meal-height) - 10px);
+  body .plan .daily-card article > button:is(.meal, .add) {
+    --meal-inset: 12px;
   }
   body .plan .daily-card .meal {
-    row-gap: 2px;
+    row-gap: 5px;
     column-gap: 7px;
   }
   body .plan .daily-card .meal .dish-title {
     font-size: 15px;
-    line-height: 1.14;
+    line-height: 1.22;
   }
   body .plan .daily-card .meal .mini {
     grid-column: 2/4;
@@ -2373,11 +2370,11 @@ body
 }
 @media screen and (max-width: 360px) {
   .plan .daily-card {
-    --meal-height: 96px;
+    --meal-height: 112px;
   }
   body .plan .daily-card .meal .dish-title {
     font-size: 14px;
-    line-height: 1.08;
+    line-height: 1.22;
   }
 }
 
@@ -3923,7 +3920,7 @@ body .dialog .nutrition-fields .split-editor > label {
     align-self: stretch;
     align-content: center;
     height: auto;
-    padding-block: 4px;
+    padding-block: var(--meal-inset, 4px);
     background: transparent;
     box-shadow: none;
     border: 0;

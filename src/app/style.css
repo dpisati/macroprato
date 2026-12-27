@@ -5081,3 +5081,144 @@ button {
     font-size: 11px;
   }
 }
+
+.dialog.profile-dialog:has(.settings-tabs) {
+  top: clamp(8px, 14dvh, 145px) !important;
+  transform: translateX(-50%);
+  max-height: calc(100dvh - clamp(8px, 14dvh, 145px) - 10px) !important;
+}
+.dialog.profile-dialog .options-body {
+  height: auto;
+  max-height: min(58dvh, 520px);
+  padding-block: 12px 20px;
+}
+.options-body .option-line {
+  display: grid;
+  grid-template-columns: 1fr minmax(315px, 48%);
+  gap: 15px;
+  align-items: center;
+  padding: 15px 0;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+}
+.option-line > span,
+.settings-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.option-line svg,
+.settings-profile svg {
+  color: #2f7459;
+  flex: none;
+}
+.options-body .units,
+.option-line select,
+.options-body .meal-count select {
+  margin: 0;
+}
+.options-body .settings-profile {
+  width: 100%;
+  margin: 14px 0 0;
+  padding: 14px;
+  background: #eff6ec;
+  justify-content: flex-start;
+  border-radius: 14px;
+}
+.settings-profile span {
+  flex: 1;
+  text-align: left;
+}
+.settings-profile small {
+  font-size: 13px;
+  line-height: 1.45;
+}
+.options-body .meal-count {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.options-body .meal-count select {
+  width: 84px;
+}
+.distribution {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin: 12px 0 6px;
+}
+.distribution span {
+  font-size: 12px;
+  background: #eef4eb;
+  text-align: center;
+  border-radius: 9px;
+  padding: 6px 0;
+  color: #47635a;
+}
+.distribution b {
+  display: block;
+  font-size: 16px;
+  color: #143f35;
+}
+.options-body .screening {
+  margin: 6px 0 12px;
+}
+@media (max-width: 640px) {
+  .dialog.profile-dialog:has(.settings-tabs) {
+    top: 7dvh !important;
+    max-height: 90dvh !important;
+  }
+  .options-body .option-line {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 12px 0;
+  }
+  .option-line > span,
+  .settings-profile {
+    font-size: 14px;
+    gap: 8px;
+  }
+  .option-line:first-child {
+    padding-top: 2px;
+  }
+  .options-body .settings-profile {
+    padding: 12px 10px;
+    gap: 8px;
+  }
+}
+@media (max-height: 520px) {
+  .dialog.profile-dialog:has(.settings-tabs) {
+    top: 6px !important;
+    max-height: calc(100dvh - 12px) !important;
+  }
+}
+
+.ingredient-table tr > :last-child {
+  padding-right: 12px;
+}
+@media (max-width: 560px) {
+  .ingredient-table tr > :last-child {
+    padding-right: 6px;
+  }
+}
+
+.directions {
+  list-style: disc outside;
+  padding-inline-start: 20px;
+  margin: 10px 0 15px;
+  line-height: 1.5;
+  color: #324f46;
+}
+.directions li {
+  margin-block: 7px;
+  padding-left: 3px;
+}
+.directions li::marker {
+  color: #297551;
+}
+.cook-body .directions {
+  font-size: 16px;
+}

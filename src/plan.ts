@@ -15,7 +15,17 @@ export const demo = {
   risk: 0,
   protein: 1.6,
 };
-export type Profile = typeof demo;
+export type Profile = typeof demo & { weekly?: number };
+export const weekCounts = (weekly: number) =>
+  Array.from(
+    { length: 7 },
+    (_, i) => Math.floor(weekly / 7) + Number(i < weekly % 7),
+  );
+export const dayCount = (x: Profile, i: number) =>
+  x.weekly && Number.isInteger(x.weekly) && x.weekly >= 21 && x.weekly <= 42
+    ? weekCounts(x.weekly)[i]
+    : x.count;
+
 export const labels = [
   "Café da manhã",
   "Lanche da manhã",
@@ -78,7 +88,7 @@ export function calculate(x: Profile) {
 export function day(x: Profile, d: number, swaps: Record<string, number> = {}) {
   const { target } = calculate(x);
   const n = x.repeat ? 0 : d;
-  return splits[x.count].flatMap((percent, i) => {
+  return splits[dayCount(x, d % 7)].flatMap((percent, i) => {
     if (!percent) return [];
     const ids = matching(x.diet, groupFor(i));
     const key = n + "-" + i;

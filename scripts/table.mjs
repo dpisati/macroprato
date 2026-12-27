@@ -24,12 +24,14 @@ try {
         }
         const read = async () => {
           await p.locator(".ingredient-table").waitFor();
+          assert.ok((await p.locator(".directions li").count()) >= 2);
           const result = await p.evaluate(() => {
             const nums = Array.from(
               document.querySelectorAll(".ingredient-table tr"),
               (row) =>
                 Array.from(row.querySelectorAll("[data-nutrient]"), (e) => [
-                  e.getBoundingClientRect().right,
+                  e.getBoundingClientRect().right -
+                    parseFloat(getComputedStyle(e).paddingRight),
                   e.scrollWidth - e.clientWidth,
                   getComputedStyle(e).textAlign,
                 ]),

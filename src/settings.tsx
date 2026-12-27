@@ -117,7 +117,15 @@ export function ProfileForm({
     const props = {
       value: Number(x[k]) || (options ? 0 : ""),
       onChange: (e: { target: { value: string } }) =>
-        change({ ...x, [k]: Number(e.target.value) }, drafts, imperial),
+        change(
+          {
+            ...x,
+            [k]: Number(e.target.value),
+            ...(k === "count" ? { weekly: undefined } : {}),
+          },
+          drafts,
+          imperial,
+        ),
     };
     return (
       <label>
@@ -210,11 +218,21 @@ export function ProfileForm({
               [10, "10%"],
               [15, "15%"],
             ])}
-          {field(
-            "count",
-            t("Refeições por dia"),
-            [3, 4, 5, 6].map((i) => [i, String(i)]),
-          )}
+          <div>
+            {field(
+              "count",
+              t("Refeições por dia"),
+              [3, 4, 5, 6].map((i) => [i, String(i)]),
+            )}
+            {x.weekly && x.weekly % 7 !== 0 ? (
+              <small>
+                {x.weekly}
+                {pt
+                  ? " por semana · dias variáveis"
+                  : " per week · varies by day"}
+              </small>
+            ) : null}
+          </div>
           {field(
             "protein",
             t("Proteína (g/kg/dia)"),

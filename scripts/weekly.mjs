@@ -1,0 +1,95 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+const browser = await chromium.launch({ channel: "chrome" });
+try {
+  await Promise.all(
+    [320, 390, 1366].map(async (width) => {
+      const p = await browser.newPage({
+        viewport: { width, height: 768 },
+        isMobile: width < 760,
+        hasTouch: width < 760,
+      });
+      p.setDefaultTimeout(5500);
+      await p.goto(process.env.APP_URL || "http://127.0.0.1:5184");
+      await p.evaluate(async () => {
+        await navigator.serviceWorker.ready;
+      });
+      const click = (s) => p.locator(s).first().click();
+      const config = ".settings-link",
+        save = ".identity-actions [type=submit]",
+        weekly = "[name=weekly]";
+      const store = () =>
+        p.evaluate(() => JSON.parse(localStorage.getItem("plateplan.v1")));
+      const shot = async (name) => {
+        if (process.env.PREVIEW)
+          await p.screenshot({
+            path: process.env.PREVIEW + "/" + name + width + ".png",
+          });
+      };
+      for (const pt of [false, true]) {
+        await click(config);
+        if (pt) {
+          await p.selectOption("[name=language]", "pt");
+          await click(save);
+          await click(config);
+        }
+        const bar = () => p.locator(".settings-tabs").boundingBox();
+        const initial = await bar();
+        if (pt) await shot("general");
+        await click("#tab-2");
+        assert.deepEqual(initial, await bar());
+        await p.selectOption("[name=risk]", "0");
+        if (pt) await shot("health");
+        await click("#tab-1");
+        const prev = await p.inputValue(weekly);
+        assert.equal(prev, pt ? "30" : "28");
+        const n = pt ? 33 : 30;
+        await p.selectOption(weekly, String(n));
+        if (pt) await shot("food");
+        await click(".identity-actions .cancel");
+        await click(config);
+        await click("#tab-1");
+        assert.equal(await p.inputValue(weekly), prev);
+        await p.selectOption(weekly, String(n));
+        await click("#tab-2");
+        await p.selectOption("[name=risk]", "0");
+        await click("#tab-0");
+        await click(".settings-profile");
+        assert.equal(await p.locator("[role=dialog]").count(), 1);
+        await p.fill("input[name=weight]", "75");
+        await click(".profile-actions [type=submit]");
+        await p.locator(".settings-tabs").waitFor();
+        await click("#tab-1");
+        assert.equal(await p.inputValue(weekly), String(n));
+        const dist = await p.locator(".distribution b").allTextContents();
+        assert.equal(
+          dist.reduce((a, b) => a + Number(b), 0),
+          n,
+        );
+        await click("#tab-0");
+        await click(".settings-profile");
+        await p.keyboard.press("Escape");
+        await click("#tab-1");
+        assert.equal(await p.inputValue(weekly), String(n));
+        await click(save);
+        await p.reload();
+        await p.locator(".plan").waitFor();
+        assert.equal((await store()).profile.weekly, n);
+        await click(".calnav>button:nth-child(3)");
+        await click(".view-switch button:last-child");
+        assert.equal(await p.locator(".tile").count(), n);
+        await click(".fill");
+        assert.equal(await p.locator(".tile:not(.vacant)").count(), n);
+        await click(".view-switch button:first-child");
+        for (let i = 0; i < 7; i++) {
+          await click(".days button:nth-child(" + (i + 1) + ")");
+          assert.equal(await p.locator(".meal").count(), Number(dist[i]));
+        }
+        console.log(width, pt, n, dist.join(","), "OK");
+      }
+      await p.close();
+    }),
+  );
+} finally {
+  await browser.close();
+}

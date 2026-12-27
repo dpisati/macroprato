@@ -1,3 +1,4 @@
+import { Directions } from "./Directions";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Check, X, ChefHat } from "lucide-react";
 import { Cart } from "./cart";
@@ -56,7 +57,7 @@ export function MealPrep({
       ? prep(
           calendar,
           days.map((i) => list[i]),
-          emptyDay(x).meals,
+          (date) => emptyDay(x, date).meals,
           eaten,
         )
       : null;
@@ -66,7 +67,7 @@ export function MealPrep({
       ? prep(
           calendar,
           days.map((i) => list[i]),
-          emptyDay(x).meals,
+          (date) => emptyDay(x, date).meals,
           eaten,
           excluded,
         )
@@ -335,13 +336,7 @@ export function MealPrep({
                       </div>
                     ))}
                   </div>
-                  <ol>
-                    {t(recipes[dish.id].steps)
-                      .split(/(?<=\.)\s+/)
-                      .map((step, i) => (
-                        <li key={i}>{step}</li>
-                      ))}
-                  </ol>
+                  <Directions steps={t(recipes[dish.id].steps)} />
                   {dish.boxes.map(({ date: k, meal, weight }) => (
                     <section key={k + meal.i}>
                       <b>
@@ -611,7 +606,7 @@ export function MealPrep({
                           </span>
                         </summary>
                         <div className="batch-body">
-                          <p>{t(recipes[id].steps)}</p>
+                          <Directions steps={t(recipes[id].steps)} />
                           {freeze && !cart && (
                             <p className="ice">
                               {perishable.includes(id)

@@ -7,41 +7,41 @@ const english: Record<string, string> = {
   "Soja texturizada hidratada": "Rehydrated textured soy protein",
   "Ervilha seca cozida": "Cooked split peas",
   "Panqueca de aveia e soja": "Oat and soy pancakes",
-  "Amasse a banana e misture com aveia, proteína e bebida de soja. Doure pequenas porções dos dois lados em frigideira antiaderente. Cubra com a pasta.":
-    "Mash the banana and mix with oats, soy protein and soy milk. Cook small pancakes on both sides in a nonstick pan. Top with peanut butter.",
+  "Amasse a banana. Misture com aveia, proteína e bebida de soja. Doure pequenas porções dos dois lados em frigideira antiaderente. Cubra com pasta de amendoim.":
+    "Mash the banana. Mix with oats, soy protein and soy milk. Cook small pancakes on both sides in a nonstick pan. Top with peanut butter.",
   "Tofu mexido na torrada": "Scrambled tofu toast",
-  "Esmigalhe o tofu e refogue com tomate e espinafre em uma frigideira antiaderente. Tempere e distribua nas torradas.":
-    "Crumble tofu into a nonstick pan with tomato and spinach. Sauté, season and spoon onto toast.",
+  "Esmigalhe o tofu. Refogue com tomate e espinafre em uma frigideira antiaderente. Tempere a gosto. Distribua nas torradas.":
+    "Crumble the tofu. Sauté with tomato and spinach in a nonstick pan. Season to taste. Spoon onto toast.",
   "Vitamina de banana e soja": "Banana soy shake",
-  "Bata a banana gelada com bebida de soja, proteína e aveia. Adicione a pasta e bata novamente.":
-    "Blend chilled banana with soy milk, protein and oats. Add peanut butter and blend again.",
+  "Bata a banana gelada com bebida de soja, proteína e aveia. Adicione a pasta de amendoim. Bata novamente.":
+    "Blend chilled banana with soy milk, protein and oats. Add peanut butter. Blend again.",
   "Homus com tofu e cenoura": "Tofu hummus and carrots",
   "Bata grão-de-bico, tofu, limão e um pouco de água até obter uma pasta lisa. Sirva com palitos de cenoura.":
     "Blend chickpeas, tofu, lime juice and a splash of water until smooth. Serve with carrot sticks.",
   "Arroz com lentilha e soja": "Lentil and soy rice",
-  "Doure a cebola em azeite. Junte a soja escorrida e refogue. Misture a lentilha e o arroz e aqueça por inteiro.":
-    "Brown the onion in oil. Add drained soy crumbles and sauté. Fold in lentils and rice and heat through.",
+  "Doure a cebola no azeite. Junte a soja escorrida. Refogue a mistura. Incorpore a lentilha e o arroz. Aqueça por inteiro.":
+    "Brown the onion in olive oil. Add drained soy crumbles. Sauté the mixture. Fold in lentils and rice. Heat through.",
   "Estrogonofe de soja": "Soy stroganoff",
-  "Refogue a soja no azeite com tomate picado. Bata o tofu com água até formar um creme, incorpore e aqueça. Sirva com arroz.":
-    "Sauté soy crumbles with tomatoes in oil. Blend tofu with water until creamy, stir into the sauce and heat through. Serve with rice.",
+  "Refogue a soja no azeite com tomate picado. Bata o tofu com água até formar um creme. Incorpore ao refogado. Aqueça por inteiro. Sirva com arroz.":
+    "Sauté soy crumbles with chopped tomatoes in olive oil. Blend tofu with water until creamy. Stir into the sauce. Heat through. Serve with rice.",
   "Soja com batata e pimentão": "Soy and pepper skillet",
-  "Refogue cebola e pimentão em tiras no azeite. Acrescente a soja e as batatas em cubos e doure mexendo.":
-    "Sauté sliced onion and pepper in oil. Add soy crumbles and diced potatoes. Stir until golden.",
+  "Refogue cebola e pimentão em tiras no azeite. Acrescente a soja e as batatas em cubos. Doure mexendo.":
+    "Sauté sliced onion and pepper in olive oil. Add soy crumbles and diced potatoes. Stir until golden.",
   "Hambúrguer de lentilha": "Lentil burger",
-  "Amasse a lentilha e misture com aveia e soja bem espremida. Modele discos, doure no azeite dos dois lados e sirva no pão com tomate.":
-    "Mash lentils and mix with oats and squeezed soy crumbles. Shape into patties, brown both sides in oil and serve on bread with tomato.",
+  "Amasse a lentilha. Misture com aveia e soja bem espremida. Modele discos. Doure no azeite dos dois lados. Sirva no pão com tomate.":
+    "Mash lentils. Mix with oats and squeezed soy crumbles. Shape into patties. Brown both sides in olive oil. Serve on bread with tomato.",
   "Omelete de espinafre": "Spinach omelet",
-  "Murche o espinafre, adicione os ovos batidos e cozinhe até firmar. Recheie com cottage e acompanhe com batata.":
-    "Wilt spinach, pour in beaten eggs and cook until fully set. Fill with cottage cheese and serve with potatoes.",
+  "Murche o espinafre. Adicione os ovos batidos. Cozinhe até firmar. Recheie com cottage. Sirva com batata.":
+    "Wilt the spinach. Pour in beaten eggs. Cook until fully set. Fill with cottage cheese. Serve with potatoes.",
   "Mingau de morango": "Strawberry porridge",
-  "Cozinhe aveia e bebida de soja até engrossar. Retire do fogo, misture a proteína dissolvida em água e finalize com morango e chia.":
-    "Simmer oats in soy milk until thick. Off the heat, stir in soy protein dissolved in water and top with strawberries and chia.",
+  "Cozinhe aveia e bebida de soja até engrossar. Retire do fogo. Misture a proteína dissolvida em água. Finalize com morango e chia.":
+    "Simmer oats in soy milk until thick. Remove from the heat. Stir in soy protein dissolved in water. Top with strawberries and chia.",
   "Tofu grelhado com brócolis": "Grilled tofu and broccoli",
-  "Seque o tofu, corte em fatias e grelhe em frigideira antiaderente. Sirva com brócolis e arroz aquecidos e tempere com limão.":
-    "Pat tofu dry, slice and grill in a nonstick pan. Serve with warm broccoli and rice and a squeeze of lime.",
+  "Seque o tofu. Corte em fatias. Grelhe em frigideira antiaderente. Sirva com brócolis e arroz aquecidos. Tempere com limão.":
+    "Pat tofu dry. Slice the tofu. Grill in a nonstick pan. Serve with warm broccoli and rice. Finish with a squeeze of lime.",
   "Creme de ervilha e tofu": "Pea and tofu soup",
-  "Doure a cebola no azeite. Adicione ervilha e água quente, bata até ficar cremoso e aqueça com cubos de tofu.":
-    "Brown onion in oil. Add split peas and hot water, blend until creamy and heat with diced tofu.",
+  "Doure a cebola no azeite. Adicione ervilha e água quente. Bata até ficar cremoso. Aqueça com cubos de tofu.":
+    "Brown onion in olive oil. Add split peas and hot water. Blend until creamy. Heat with diced tofu.",
   Energia: "Energy",
   Proteínas: "Protein",
   Carboidratos: "Carbs",
@@ -228,41 +228,41 @@ const english: Record<string, string> = {
   "Grão-de-bico cozido": "Cooked chickpeas",
   Limão: "Lime",
   "Panqueca de banana": "Banana pancakes",
-  "Amasse a banana e misture com ovo e aveia. Doure em frigideira antiaderente dos dois lados até firmar por dentro. Misture o whey com um pouco de água e cubra com o creme e a pasta.":
-    "Mash the banana and stir in the egg and oats. Brown both sides in a nonstick pan until cooked through. Blend whey with a little water and spoon over the pancakes with peanut butter.",
+  "Amasse a banana. Misture com ovo e aveia. Doure dos dois lados em frigideira antiaderente até firmar por dentro. Misture o whey com um pouco de água. Cubra as panquecas com o creme e a pasta de amendoim.":
+    "Mash the banana. Stir in the egg and oats. Brown both sides in a nonstick pan until cooked through. Mix whey with a little water. Top the pancakes with the cream and peanut butter.",
   "Aveia com morangos": "Strawberry overnight oats",
-  "Misture a aveia, a chia e o iogurte em um pote. Tampe e leve à geladeira por 6 horas. Finalize com morangos lavados e a pasta.":
-    "Mix oats, chia and yogurt in a jar. Cover and refrigerate for 6 hours. Finish with washed strawberries and peanut butter.",
+  "Misture a aveia, a chia e o iogurte em um pote. Tampe o pote. Leve à geladeira por 6 horas. Finalize com morangos lavados e pasta de amendoim.":
+    "Mix oats, chia and yogurt in a jar. Cover the jar. Refrigerate for 6 hours. Top with washed strawberries and peanut butter.",
   "Crepioca com cottage": "Cottage cheese tapioca wrap",
-  "Bata os ovos com a goma. Cozinhe em fogo baixo em frigideira antiaderente, virando até o centro ficar firme. Recheie com cottage e cubinhos de tomate.":
-    "Beat eggs with hydrated starch. Cook over low heat in a nonstick pan, turning until set. Fill with cottage cheese and diced tomato.",
+  "Bata os ovos com a goma hidratada. Cozinhe em fogo baixo em frigideira antiaderente. Vire até o centro ficar firme. Recheie com cottage e cubinhos de tomate.":
+    "Beat eggs with hydrated tapioca starch. Cook over low heat in a nonstick pan. Flip until the center is set. Fill with cottage cheese and diced tomato.",
   "Smoothie de morango": "Strawberry smoothie",
-  "Bata as frutas higienizadas com iogurte, pasta e whey até ficar cremoso. Ajuste com gelo e sirva na hora.":
-    "Blend washed fruit with yogurt, peanut butter and whey until creamy. Add ice to taste and serve immediately.",
+  "Bata as frutas higienizadas com iogurte, pasta de amendoim e whey até ficar cremoso. Acrescente gelo a gosto. Sirva na hora.":
+    "Blend washed fruit with yogurt, peanut butter and whey until creamy. Add ice to taste. Serve immediately.",
   "Sanduíche de frango": "Chicken sandwich",
-  "Amasse o abacate com limão. Misture ao frango desfiado e à cenoura ralada. Recheie o pão e sirva fresco.":
-    "Mash avocado with lime juice. Fold in shredded chicken and grated carrot. Fill the bread and serve fresh.",
+  "Amasse o abacate com limão. Misture com o frango desfiado e a cenoura ralada. Recheie o pão. Sirva fresco.":
+    "Mash avocado with lime juice. Fold in shredded chicken and grated carrot. Fill the bread. Serve fresh.",
   "Omelete de legumes": "Vegetable omelet",
-  "Aqueça as rodelas de batata, o tomate e o frango desfiado. Junte os ovos batidos, tampe e cozinhe em fogo baixo até o centro firmar.":
-    "Heat sliced potatoes, tomato and shredded chicken. Pour in beaten eggs, cover and cook over low heat until set throughout.",
+  "Aqueça as rodelas de batata, o tomate e o frango desfiado. Junte os ovos batidos. Tampe a frigideira. Cozinhe em fogo baixo até o centro firmar.":
+    "Heat sliced potatoes, tomato and shredded chicken. Pour in beaten eggs. Cover the pan. Cook over low heat until set throughout.",
   "Frango xadrez com arroz": "Chicken stir-fry with rice",
-  "Doure a cebola em cubos no azeite. Junte pimentão e frango em pedaços. Pingue água e refogue até aquecer bem. Sirva sobre o arroz.":
-    "Brown diced onion in oil. Add chopped bell pepper and chicken. Add a splash of water and stir until hot throughout. Serve over rice.",
+  "Doure a cebola em cubos no azeite. Junte pimentão e frango em pedaços. Pingue um pouco de água. Refogue até aquecer bem. Sirva sobre o arroz.":
+    "Brown diced onion in olive oil. Add chopped bell pepper and chicken. Add a splash of water. Stir until hot throughout. Serve over rice.",
   "Tilápia com legumes": "Tilapia with vegetables",
-  "Salteie batata, cenoura ralada e brócolis no azeite. Junte o peixe já assado, aqueça bem e esprema o limão ao servir.":
-    "Sauté potatoes, grated carrot and broccoli in oil. Add the baked fish, heat through and finish with lime juice.",
+  "Salteie batata, cenoura ralada e brócolis no azeite. Junte o peixe já assado. Aqueça bem. Esprema o limão ao servir.":
+    "Sauté potatoes, grated carrot and broccoli in olive oil. Add the baked fish. Heat through. Finish with lime juice.",
   "Penne com frango": "Chicken penne",
   "Refogue o tomate picado no azeite até formar um molho rústico. Acrescente o brócolis, o frango e a massa. Misture até aquecer por igual.":
-    "Soften chopped tomato in oil until saucy. Stir in broccoli, chicken and penne and heat evenly.",
+    "Soften chopped tomato in olive oil until saucy. Stir in broccoli, chicken and penne. Heat evenly.",
   "Escondidinho de frango": "Sweet potato chicken bake",
-  "Refogue espinafre e frango no azeite. Espalhe no refratário e cubra com a batata amassada e o cottage. Asse a 200 °C até aquecer o centro e dourar.":
-    "Sauté spinach and chicken in oil. Transfer to a baking dish and top with mashed sweet potato and cottage cheese. Bake at 200 °C until hot in the middle and golden on top.",
+  "Refogue espinafre e frango no azeite. Espalhe no refratário. Cubra com a batata-doce amassada e o cottage. Asse a 200 °C até aquecer o centro e dourar.":
+    "Sauté spinach and chicken in olive oil. Transfer to a baking dish. Top with mashed sweet potato and cottage cheese. Bake at 200 °C until hot in the middle and golden on top.",
   "Creme de abóbora e patinho": "Pumpkin and beef soup",
-  "Bata a abóbora e a batata com água quente até obter um creme. Doure a cebola no azeite, adicione a carne moída pronta e junte o creme. Ferva mexendo.":
-    "Blend pumpkin and potato with hot water until smooth. Brown onion in oil, add cooked ground beef and pour in the soup. Bring to a boil, stirring.",
+  "Bata a abóbora e a batata com água quente até obter um creme. Doure a cebola no azeite. Adicione a carne moída pronta. Junte o creme. Ferva mexendo.":
+    "Blend pumpkin and potato with hot water until smooth. Brown onion in olive oil. Add cooked ground beef. Pour in the soup. Bring to a boil, stirring.",
   "Salada de grão-de-bico": "Chickpea salad",
-  "Escorra os grãos frios. Misture com o frango desfiado, o tomate picado e a cenoura ralada. Tempere com azeite e limão e mantenha refrigerado.":
-    "Drain the chilled chickpeas. Toss with shredded chicken, diced tomato and grated carrot. Dress with oil and lime juice and keep chilled.",
+  "Escorra o grão-de-bico frio. Misture com o frango desfiado, o tomate picado e a cenoura ralada. Tempere com azeite e limão. Mantenha refrigerado.":
+    "Drain the chilled chickpeas. Toss with shredded chicken, diced tomato and grated carrot. Dress with olive oil and lime juice. Keep chilled.",
 };
 export const translator = (pt: boolean) => (text: string) =>
   pt ? text : (english[text] ?? text);

@@ -40,3 +40,7 @@ Open a calendar meal in Day or Week and use Set time. Times use local wall time 
 For reminders outside the app, import the .ics event and verify the alarm. This exports a local-time, 30-minute event with a display alarm at its start. Calendar clients can ignore imported alarms. Imported copies are independent. Edit or delete them in the calendar and avoid enabling two alarms for the same meal.
 
 Run `node scripts/reminders.mjs` for isolated Chrome tests with simulated permissions and notifications. Regenerate PNGs from the sprout SVG with `node scripts/icons.cjs`.
+
+## Week structure
+
+Settings → Food sets 21–42 meals per week. Each day gets the same base count, with one more meal on the first remaining weekdays starting Monday. Changing the daily count in the nutrition profile returns to uniform days. Past records stay fixed. Existing timed, manual or eaten meals take priority if reducing the number of slots. A day with more protected meals than requested retains those meals. Run `node scripts/weekly.mjs` and `node scripts/table.mjs` to check weekly settings and the shared nutrition columns.

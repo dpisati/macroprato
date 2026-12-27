@@ -65,7 +65,7 @@ export const recipes = [
       Whey: 15,
       "Pasta de amendoim": 8,
     },
-    "Amasse a banana e misture com ovo e aveia. Doure em frigideira antiaderente dos dois lados até firmar por dentro. Misture o whey com um pouco de água e cubra com o creme e a pasta.",
+    "Amasse a banana. Misture com ovo e aveia. Doure dos dois lados em frigideira antiaderente até firmar por dentro. Misture o whey com um pouco de água. Cubra as panquecas com o creme e a pasta de amendoim.",
   ),
   dish(
     "Aveia com morangos",
@@ -78,14 +78,14 @@ export const recipes = [
       Chia: 12,
       "Pasta de amendoim": 10,
     },
-    "Misture a aveia, a chia e o iogurte em um pote. Tampe e leve à geladeira por 6 horas. Finalize com morangos lavados e a pasta.",
+    "Misture a aveia, a chia e o iogurte em um pote. Tampe o pote. Leve à geladeira por 6 horas. Finalize com morangos lavados e pasta de amendoim.",
   ),
   dish(
     "Crepioca com cottage",
     "crepioca",
     10,
     { "Goma hidratada": 85, "Ovo sem casca": 100, Cottage: 95, Tomate: 70 },
-    "Bata os ovos com a goma. Cozinhe em fogo baixo em frigideira antiaderente, virando até o centro ficar firme. Recheie com cottage e cubinhos de tomate.",
+    "Bata os ovos com a goma hidratada. Cozinhe em fogo baixo em frigideira antiaderente. Vire até o centro ficar firme. Recheie com cottage e cubinhos de tomate.",
   ),
   dish(
     "Smoothie de morango",
@@ -98,7 +98,7 @@ export const recipes = [
       Whey: 10,
       "Pasta de amendoim": 14,
     },
-    "Bata as frutas higienizadas com iogurte, pasta e whey até ficar cremoso. Ajuste com gelo e sirva na hora.",
+    "Bata as frutas higienizadas com iogurte, pasta de amendoim e whey até ficar cremoso. Acrescente gelo a gosto. Sirva na hora.",
   ),
   dish(
     "Sanduíche de frango",
@@ -111,7 +111,7 @@ export const recipes = [
       Abacate: 55,
       Limão: 8,
     },
-    "Amasse o abacate com limão. Misture ao frango desfiado e à cenoura ralada. Recheie o pão e sirva fresco.",
+    "Amasse o abacate com limão. Misture com o frango desfiado e a cenoura ralada. Recheie o pão. Sirva fresco.",
   ),
   dish(
     "Omelete de legumes",
@@ -123,7 +123,7 @@ export const recipes = [
       Tomate: 60,
       "Batata cozida": 175,
     },
-    "Aqueça as rodelas de batata, o tomate e o frango desfiado. Junte os ovos batidos, tampe e cozinhe em fogo baixo até o centro firmar.",
+    "Aqueça as rodelas de batata, o tomate e o frango desfiado. Junte os ovos batidos. Tampe a frigideira. Cozinhe em fogo baixo até o centro firmar.",
   ),
   dish(
     "Frango xadrez com arroz",
@@ -136,7 +136,7 @@ export const recipes = [
       Cebola: 45,
       Azeite: 11,
     },
-    "Doure a cebola em cubos no azeite. Junte pimentão e frango em pedaços. Pingue água e refogue até aquecer bem. Sirva sobre o arroz.",
+    "Doure a cebola em cubos no azeite. Junte pimentão e frango em pedaços. Pingue um pouco de água. Refogue até aquecer bem. Sirva sobre o arroz.",
   ),
   dish(
     "Tilápia com legumes",
@@ -150,7 +150,7 @@ export const recipes = [
       Azeite: 11,
       Limão: 15,
     },
-    "Salteie batata, cenoura ralada e brócolis no azeite. Junte o peixe já assado, aqueça bem e esprema o limão ao servir.",
+    "Salteie batata, cenoura ralada e brócolis no azeite. Junte o peixe já assado. Aqueça bem. Esprema o limão ao servir.",
   ),
   dish(
     "Penne com frango",
@@ -176,7 +176,7 @@ export const recipes = [
       Cottage: 50,
       Azeite: 10,
     },
-    "Refogue espinafre e frango no azeite. Espalhe no refratário e cubra com a batata amassada e o cottage. Asse a 200 °C até aquecer o centro e dourar.",
+    "Refogue espinafre e frango no azeite. Espalhe no refratário. Cubra com a batata-doce amassada e o cottage. Asse a 200 °C até aquecer o centro e dourar.",
   ),
   dish(
     "Creme de abóbora e patinho",
@@ -189,7 +189,7 @@ export const recipes = [
       Cebola: 40,
       Azeite: 6,
     },
-    "Bata a abóbora e a batata com água quente até obter um creme. Doure a cebola no azeite, adicione a carne moída pronta e junte o creme. Ferva mexendo.",
+    "Bata a abóbora e a batata com água quente até obter um creme. Doure a cebola no azeite. Adicione a carne moída pronta. Junte o creme. Ferva mexendo.",
   ),
   dish(
     "Salada de grão-de-bico",
@@ -203,7 +203,7 @@ export const recipes = [
       Azeite: 7,
       Limão: 15,
     },
-    "Escorra os grãos frios. Misture com o frango desfiado, o tomate picado e a cenoura ralada. Tempere com azeite e limão e mantenha refrigerado.",
+    "Escorra o grão-de-bico frio. Misture com o frango desfiado, o tomate picado e a cenoura ralada. Tempere com azeite e limão. Mantenha refrigerado.",
   ),
   dish(
     "Panqueca de aveia e soja",
@@ -216,14 +216,14 @@ export const recipes = [
       "Bebida de soja": 90,
       "Pasta de amendoim": 10,
     },
-    "Amasse a banana e misture com aveia, proteína e bebida de soja. Doure pequenas porções dos dois lados em frigideira antiaderente. Cubra com a pasta.",
+    "Amasse a banana. Misture com aveia, proteína e bebida de soja. Doure pequenas porções dos dois lados em frigideira antiaderente. Cubra com pasta de amendoim.",
   ),
   dish(
     "Tofu mexido na torrada",
     "tofu-mexido",
     12,
     { "Tofu firme": 145, "Pão integral vegano": 75, Tomate: 60, Espinafre: 35 },
-    "Esmigalhe o tofu e refogue com tomate e espinafre em uma frigideira antiaderente. Tempere e distribua nas torradas.",
+    "Esmigalhe o tofu. Refogue com tomate e espinafre em uma frigideira antiaderente. Tempere a gosto. Distribua nas torradas.",
   ),
   dish(
     "Vitamina de banana e soja",
@@ -236,7 +236,7 @@ export const recipes = [
       Aveia: 20,
       "Pasta de amendoim": 8,
     },
-    "Bata a banana gelada com bebida de soja, proteína e aveia. Adicione a pasta e bata novamente.",
+    "Bata a banana gelada com bebida de soja, proteína e aveia. Adicione a pasta de amendoim. Bata novamente.",
   ),
   dish(
     "Homus com tofu e cenoura",
@@ -256,7 +256,7 @@ export const recipes = [
       Cebola: 35,
       Azeite: 10,
     },
-    "Doure a cebola em azeite. Junte a soja escorrida e refogue. Misture a lentilha e o arroz e aqueça por inteiro.",
+    "Doure a cebola no azeite. Junte a soja escorrida. Refogue a mistura. Incorpore a lentilha e o arroz. Aqueça por inteiro.",
   ),
   dish(
     "Estrogonofe de soja",
@@ -269,7 +269,7 @@ export const recipes = [
       "Arroz cozido": 150,
       Azeite: 7,
     },
-    "Refogue a soja no azeite com tomate picado. Bata o tofu com água até formar um creme, incorpore e aqueça. Sirva com arroz.",
+    "Refogue a soja no azeite com tomate picado. Bata o tofu com água até formar um creme. Incorpore ao refogado. Aqueça por inteiro. Sirva com arroz.",
   ),
   dish(
     "Soja com batata e pimentão",
@@ -282,7 +282,7 @@ export const recipes = [
       Cebola: 40,
       Azeite: 12,
     },
-    "Refogue cebola e pimentão em tiras no azeite. Acrescente a soja e as batatas em cubos e doure mexendo.",
+    "Refogue cebola e pimentão em tiras no azeite. Acrescente a soja e as batatas em cubos. Doure mexendo.",
   ),
   dish(
     "Hambúrguer de lentilha",
@@ -296,14 +296,14 @@ export const recipes = [
       Tomate: 50,
       Azeite: 8,
     },
-    "Amasse a lentilha e misture com aveia e soja bem espremida. Modele discos, doure no azeite dos dois lados e sirva no pão com tomate.",
+    "Amasse a lentilha. Misture com aveia e soja bem espremida. Modele discos. Doure no azeite dos dois lados. Sirva no pão com tomate.",
   ),
   dish(
     "Omelete de espinafre",
     "omelete-de-espinafre-simples",
     12,
     { "Ovo sem casca": 100, Espinafre: 65, Cottage: 100, "Batata cozida": 170 },
-    "Murche o espinafre, adicione os ovos batidos e cozinhe até firmar. Recheie com cottage e acompanhe com batata.",
+    "Murche o espinafre. Adicione os ovos batidos. Cozinhe até firmar. Recheie com cottage. Sirva com batata.",
   ),
   dish(
     "Mingau de morango",
@@ -316,7 +316,7 @@ export const recipes = [
       "Proteína isolada de soja": 15,
       Chia: 8,
     },
-    "Cozinhe aveia e bebida de soja até engrossar. Retire do fogo, misture a proteína dissolvida em água e finalize com morango e chia.",
+    "Cozinhe aveia e bebida de soja até engrossar. Retire do fogo. Misture a proteína dissolvida em água. Finalize com morango e chia.",
   ),
   dish(
     "Tofu grelhado com brócolis",
@@ -328,14 +328,14 @@ export const recipes = [
       "Arroz cozido": 180,
       Limão: 12,
     },
-    "Seque o tofu, corte em fatias e grelhe em frigideira antiaderente. Sirva com brócolis e arroz aquecidos e tempere com limão.",
+    "Seque o tofu. Corte em fatias. Grelhe em frigideira antiaderente. Sirva com brócolis e arroz aquecidos. Tempere com limão.",
   ),
   dish(
     "Creme de ervilha e tofu",
     "creme-de-ervilha",
     15,
     { "Ervilha seca cozida": 220, "Tofu firme": 110, Cebola: 45, Azeite: 5 },
-    "Doure a cebola no azeite. Adicione ervilha e água quente, bata até ficar cremoso e aqueça com cubos de tofu.",
+    "Doure a cebola no azeite. Adicione ervilha e água quente. Bata até ficar cremoso. Aqueça com cubos de tofu.",
   ),
 ];
 export function nutrients(ingredients: Record<string, number>) {

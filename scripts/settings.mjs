@@ -106,6 +106,21 @@ try {
         await click(".meal");
         const buttons = p.locator(".quick-actions button");
         assert.equal(await buttons.count(), 3);
+        assert.equal(
+          await buttons.first().evaluate((b) => b.classList.contains("icon")),
+          true,
+        );
+        const centers = await buttons.evaluateAll((bs) =>
+          bs.map((b) => {
+            const r = b.getBoundingClientRect();
+            return [r.x, r.y + r.height / 2];
+          }),
+        );
+        assert.ok(
+          centers[0][0] < centers[1][0] &&
+            centers[1][0] < centers[2][0] &&
+            centers.every((r) => Math.abs(r[1] - centers[0][1]) < 1),
+        );
         for (const name of pt ? ["Trocar", "Remover"] : ["Swap", "Remove"])
           assert.equal(
             await p
@@ -152,7 +167,10 @@ try {
         assert.equal(details[3], 0);
         assert.ok(details[4] < 25);
         await click(".quick-actions .icon");
-        assert.equal(await buttons.last().getAttribute("aria-pressed"), "true");
+        assert.equal(
+          await buttons.first().getAttribute("aria-pressed"),
+          "true",
+        );
         await click(".quick-actions .icon");
         await p.keyboard.press("Escape");
         await p.locator(".dialog").waitFor({ state: "hidden" });

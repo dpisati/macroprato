@@ -11,7 +11,7 @@ function add(totals: Weights, weights: Weights) {
 export function prep(
   calendar: Calendar,
   dates: string[],
-  empty: Meal[],
+  empty: Meal[] | ((date: string) => Meal[]),
   includeEaten = false,
   excluded: string[] = [],
 ) {
@@ -23,7 +23,8 @@ export function prep(
     gaps: { date: string; i: number }[] = [];
   let eaten = 0;
   for (const date of keys) {
-    for (const meal of calendar[date]?.meals ?? empty) {
+    for (const meal of calendar[date]?.meals ??
+      (typeof empty === "function" ? empty(date) : empty)) {
       if (meal.id < 0) {
         gaps.push({ date, i: meal.i });
         continue;

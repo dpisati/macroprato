@@ -1,3 +1,5 @@
+import { weekCounts, calculate } from "./plan";
+import { Languages, Ruler, HeartPulse } from "lucide-react";
 import {
   Accordion,
   AccordionTrigger,
@@ -412,6 +414,10 @@ export function Library({
 
 type Preferences = { risk: number; likes: number[] };
 export function Options({
+  weekly,
+  profile,
+  edit,
+  editing,
   pt,
   diet,
   preferences,
@@ -423,9 +429,13 @@ export function Options({
 }: {
   pt: boolean;
   diet: number;
+  weekly: number;
+  profile: Profile | null;
+  edit: () => void;
+  editing: boolean;
   preferences: Preferences;
   imperial: boolean;
-  save: (p: Preferences, i: boolean, language: boolean) => void;
+  save: (p: Preferences, i: boolean, language: boolean, weekly: number) => void;
   cancel: () => void;
   failure: boolean;
   children: ReactNode;
@@ -436,15 +446,23 @@ export function Options({
   const names = pt
     ? ["Geral", "Alimentação", "Saúde", "Sobre"]
     : ["General", "Food", "Health", "About"];
-  const [units, choose] = useState(imperial);
+  const [pendingUnits, choose] = useState<boolean>();
+  const units = pendingUnits ?? imperial;
+  const [pendingCount, setCount] = useState<number>();
+  const total = pendingCount ?? weekly;
+  const fmt = (v: number) =>
+    v.toLocaleString(pt ? "pt-BR" : "en-US", { maximumFractionDigits: 1 });
+  const nutrition = profile ? calculate(profile) : null;
+
   const form = useFormViewport();
   const t = translator(pt);
+  if (editing) return null;
   return (
     <form
       ref={form}
       onSubmit={(e) => {
         e.preventDefault();
-        save(prefs, units, language);
+        save(prefs, units, language, total);
       }}
     >
       <div
@@ -490,8 +508,11 @@ export function Options({
           tabIndex={0}
         >
           {" "}
-          <label>
-            {pt ? "Idioma" : "Language"}
+          <label className="option-line">
+            <span>
+              <Languages size={19} />
+              {pt ? "Idioma" : "Language"}
+            </span>
             <select
               name="language"
               value={language ? "pt" : "en"}
@@ -501,7 +522,46 @@ export function Options({
               <option value="pt">Português</option>
             </select>
           </label>
-          <Units pt={pt} imperial={units} choose={choose} />
+          <div className="option-line">
+            <span>
+              <Ruler size={19} />
+              {pt ? "Sistema de medidas" : "Measurement system"}
+            </span>
+            <Units pt={pt} imperial={units} choose={choose} />
+          </div>
+          <button
+            type="button"
+            className="nutrition-link settings-profile"
+            onClick={edit}
+          >
+            <HeartPulse size={19} />
+            <span>
+              {pt ? "Perfil nutricional" : "Nutrition profile"}
+              <small>
+                {profile ? (
+                  <>
+                    {fmt(profile.weight / (units ? 0.45359237 : 1))}{" "}
+                    {units ? "lb" : "kg"} ·{" "}
+                    {fmt(profile.height / (units ? 2.54 : 1))}{" "}
+                    {units ? (pt ? "pol" : "in") : "cm"} ·{" "}
+                    {
+                      [t("Perder peso"), t("Manter peso"), t("Ganhar peso")][
+                        profile.goal + 1
+                      ]
+                    }
+                    {nutrition && !nutrition.error
+                      ? " · " + fmt(nutrition.target[0]) + t(" kcal/dia")
+                      : ""}
+                  </>
+                ) : pt ? (
+                  "Definir medidas e metas"
+                ) : (
+                  "Set measurements and goals"
+                )}
+              </small>
+            </span>
+            <ChevronRight size={18} />
+          </button>
         </div>
         <div
           role="tabpanel"
@@ -511,6 +571,33 @@ export function Options({
           tabIndex={0}
         >
           {" "}
+          <label className="meal-count">
+            {pt ? "Refeições por semana" : "Meals per week"}
+            <select
+              name="weekly"
+              value={total}
+              onChange={(e) => setCount(Number(e.target.value))}
+            >
+              {Array.from({ length: 22 }, (_, i) => (
+                <option key={i} value={i + 21}>
+                  {i + 21}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="distribution">
+            {weekCounts(total).map((n, i) => (
+              <span key={i}>
+                {t(["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"][i])}
+                <b>{n}</b>
+              </span>
+            ))}
+          </div>
+          <small>
+            {pt
+              ? "Horários manuais e refeições consumidas são preservados."
+              : "Manual slots and eaten meals are kept."}
+          </small>
           <Accordion
             className="likes"
             type="single"

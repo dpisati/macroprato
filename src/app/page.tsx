@@ -1,4 +1,5 @@
 "use client";
+import { Directions } from "../Directions";
 import { Timing, useAlerts } from "../timing";
 import { MealPrep, type Selection } from "../mealprep";
 import { CopyDay } from "../copy";
@@ -47,6 +48,7 @@ import { day, calculate, demo, sum, labels, type Profile } from "../plan";
 import { ProfileForm, switchRaw, Science } from "../settings";
 const key = "plateplan.v1";
 type Data = {
+  weekly?: number;
   prepSelection?: Selection;
   checks?: Record<string, number>;
   preferences?: { risk: number; likes: number[] };
@@ -104,6 +106,13 @@ export default function Page() {
   ];
   const [today, clock] = useState(""),
     [consumed, track] = useState(false);
+  const [returnSettings, returnToSettings] = useState(false);
+  function dismiss() {
+    if (returnSettings) {
+      returnToSettings(false);
+      show("settings");
+    } else show("");
+  }
   const [weekly, view] = useState(false);
   const [tab, go] = useState(0),
     [d, choose] = useState(0),
@@ -178,10 +187,12 @@ export default function Page() {
     return true;
   }
   const { profile, favs } = data,
-    x = profile
+    x: Profile = profile
       ? { ...demo, ...profile }
       : {
           ...demo,
+          weekly: data.weekly,
+          count: data.weekly ? Math.floor(data.weekly / 7) : demo.count,
           likes: data.preferences?.likes ?? [],
           risk: data.preferences?.risk === 1 ? 1 : 0,
           repeat: data.sampleRepeat ?? false,
@@ -201,7 +212,7 @@ export default function Page() {
         sessionStorage.setItem("plateplan.view", keys[d]);
       } catch {}
   }, [monday, d, today]);
-  const plans = keys.map((k) => calendar[k] ?? emptyDay(x));
+  const plans = keys.map((k) => calendar[k] ?? emptyDay(x, k));
   const selected = plans[d];
   const { target, tdee, meals } = selected;
   const blocked = calculate(x).error;
@@ -625,7 +636,7 @@ export default function Page() {
                       }
                     </b>
                     <small>
-                      {x.count +
+                      {meals.length +
                         (pt ? " refeições por dia" : " meals per day") +
                         " · " +
                         diets[x.diet][+pt]}
@@ -767,7 +778,7 @@ export default function Page() {
           </>
         )}
       </main>
-      <Dialog.Root open={!!modal} onOpenChange={(v) => !v && show("")}>
+      <Dialog.Root open={!!modal} onOpenChange={(v) => !v && dismiss()}>
         <Dialog.Portal>
           <Dialog.Overlay className="overlay" />
           <Dialog.Content
@@ -813,16 +824,29 @@ export default function Page() {
                 <X />
               </Dialog.Close>
             </div>
-            {modal === "settings" && (
+            {(modal === "settings" || returnSettings) && (
               <Options
+                profile={profile}
+                editing={returnSettings}
+                edit={() => {
+                  returnToSettings(true);
+                  show("profile");
+                }}
+                weekly={x.weekly ?? 7 * x.count}
                 pt={pt}
                 preferences={preferences}
                 diet={x.diet}
                 imperial={!!data.imperial}
                 cancel={() => show("")}
                 failure={fail}
-                save={(prefs, imperial, language) => {
-                  const confirmed = profile ? { ...x, ...prefs } : null;
+                save={(prefs, imperial, language, weekly) => {
+                  const resized = weekly !== (x.weekly ?? x.count * 7);
+                  const distribution = resized
+                    ? { weekly, count: Math.floor(weekly / 7) }
+                    : {};
+                  const configured = { ...x, ...prefs, ...distribution };
+
+                  const confirmed = profile ? configured : null;
                   const draft = data.draft
                     ? {
                         ...data.draft,
@@ -831,7 +855,11 @@ export default function Page() {
                           !!data.imperial,
                           imperial,
                         ),
-                        fields: { ...data.draft.fields, ...prefs },
+                        fields: {
+                          ...data.draft.fields,
+                          ...prefs,
+                          ...distribution,
+                        },
                       }
                     : undefined;
                   if (
@@ -840,13 +868,21 @@ export default function Page() {
                         ...data,
                         imperial,
                         preferences: prefs,
+                        weekly: configured.weekly,
                         pt: language,
 
                         profile: confirmed,
                         draft,
                         calendar:
-                          confirmed && x.risk !== prefs.risk
-                            ? revise(calendar, confirmed, today)
+                          resized || preferences.risk !== prefs.risk
+                            ? revise(
+                                calendar,
+                                confirmed ?? {
+                                  ...configured,
+                                  risk: prefs.risk === 1 ? 1 : 0,
+                                },
+                                today,
+                              )
                             : calendar,
                       },
                       true,
@@ -940,6 +976,7 @@ export default function Page() {
                       {
                         ...data,
                         draft: undefined,
+                        weekly: profile.weekly,
                         calendar: revise(
                           calendar,
                           { ...demo, ...profile },
@@ -959,8 +996,8 @@ export default function Page() {
                     )
                   )
                     return;
-                  show("");
-                  go(0);
+                  dismiss();
+                  if (!returnSettings) go(0);
                 }}
               />
             )}
@@ -988,6 +1025,7 @@ export default function Page() {
                     </small>
                   </span>
                   <div className="quick-actions">
+                    {favorite(item)}
                     {meal && (
                       <>
                         <button
@@ -1012,7 +1050,6 @@ export default function Page() {
                         </button>
                       </>
                     )}
-                    {favorite(item)}
                   </div>
                 </div>
                 {meal && (
@@ -1119,7 +1156,7 @@ export default function Page() {
                   </tbody>
                 </table>
                 <h3>{t("Preparo")}</h3>
-                <p>{t(r.steps)}</p>
+                <Directions steps={t(r.steps)} />
                 <p>
                   {catalog[item].level === 2
                     ? pt

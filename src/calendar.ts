@@ -1,4 +1,11 @@
-import { calculate, day, splits, portion, type Profile } from "./plan.ts";
+import {
+  calculate,
+  dayCount,
+  day,
+  splits,
+  portion,
+  type Profile,
+} from "./plan.ts";
 import { catalog, compatible, matching, groupFor } from "./catalog.ts";
 export type Meal = ReturnType<typeof day>[number] & {
   time?: string;
@@ -16,12 +23,15 @@ export const dateKey = (date: Date) =>
   ].join("-");
 export const offsetDate = (date: Date, n: number) =>
   new Date(date.getFullYear(), date.getMonth(), date.getDate() + n, 12);
-export function emptyDay(x: Profile): Schedule {
+export function emptyDay(x: Profile, date?: string): Schedule {
+  const count = date
+    ? dayCount(x, (new Date(date + "T12:00:00").getDay() + 6) % 7)
+    : x.count;
   const { target, tdee } = calculate(x);
   return {
     target,
     tdee,
-    meals: splits[x.count].flatMap((percent, i) =>
+    meals: splits[count].flatMap((percent, i) =>
       percent
         ? [
             {
@@ -51,7 +61,7 @@ export function migrate(
     const key = dateKey(offsetDate(monday, i));
     if (key < today && !legacy) continue;
     calendar[key] = {
-      ...emptyDay(x),
+      ...emptyDay(x, key),
       meals: day(x, i, swaps).map((m) => ({
         ...m,
         manual: Object.hasOwn(swaps, m.key),
@@ -66,13 +76,55 @@ export function revise(calendar: Calendar, x: Profile, today: string) {
   if (calculate(x).error) return updated;
   for (const [key, old] of Object.entries(calendar)) {
     if (key < today) continue;
-    const next = emptyDay(x);
+    const next = emptyDay(x, key);
+    const requested = next.meals.length;
+    // Preserve selected and timed slots, replacing unassigned slots first.
+    const pinned = old.meals.filter(
+      (m) => m.eaten || m.time || (m.manual && compatible(m.id, x.diet)),
+    );
+    const protectedSlots = new Set(pinned.map((m) => m.i));
+    for (const prior of pinned) {
+      if (next.meals.some((m) => m.i === prior.i)) continue;
+      const replace = next.meals
+        .filter((m) => !protectedSlots.has(m.i))
+        .sort((a, b) => a.percent - b.percent)[0];
+      if (replace) {
+        replace.i = prior.i;
+        replace.key = String(prior.i);
+      } else next.meals.push({ ...prior });
+    }
+    if (next.meals.length > requested) {
+      const shares = splits[next.meals.length].filter(Boolean);
+      next.meals
+        .sort((a, b) => a.i - b.i)
+        .forEach((m, i) => (m.percent = shares[i]));
+    }
+    const eaten = pinned.filter((m) => m.eaten);
+    const left = next.target.map((v, j) =>
+      Math.max(0, v - eaten.reduce((sum, m) => sum + m.aim[j], 0)),
+    );
+    const remain = next.meals.filter((m) => !eaten.some((e) => e.i === m.i));
+    const weight = remain.reduce((s, m) => s + m.percent, 0);
+    for (const m of remain) {
+      if (left[0] <= 0) continue;
+      m.aim = left.map((v) => (v * m.percent) / weight);
+      m.percent = Math.round((m.aim[0] * 100) / next.target[0]);
+    }
+
     next.meals = next.meals.map((m) => {
       const prior = old.meals.find((a) => a.i === m.i);
       if (prior?.eaten) return prior;
       if (!prior) return m;
       if (prior.time) m.time = prior.time;
-      if (!compatible(prior.id, x.diet)) return m;
+      if (!compatible(prior.id, x.diet))
+        return {
+          ...m,
+          id: -1,
+          manual: false,
+          remind: false,
+          total: [0, 0, 0, 0],
+          ingredients: {},
+        };
       return {
         ...m,
         id: prior.id,
@@ -81,9 +133,7 @@ export function revise(calendar: Calendar, x: Profile, today: string) {
         ...portion(prior.id, m.aim),
       };
     });
-    for (const prior of old.meals)
-      if (prior.eaten && !next.meals.some((m) => m.i === prior.i))
-        next.meals.push(prior);
+
     next.meals.sort((a, b) => a.i - b.i);
     updated[key] = next;
   }
@@ -170,6 +220,9 @@ export function copyDay(source: Schedule, dest: Schedule, diet: number) {
     if (m.id >= 0) replaced++;
     return {
       ...structuredClone(match),
+      ...(match.percent !== m.percent
+        ? { percent: m.percent, aim: m.aim, ...portion(match.id, m.aim) }
+        : {}),
       time: m.time,
       remind: m.remind,
       manual: true,

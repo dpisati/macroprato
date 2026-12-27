@@ -52,6 +52,7 @@ import {
   extraSlot,
   addExtra,
   duplicateMeal,
+  reorderMeal,
   fillPlan,
   clearMeals,
   type FillMode,
@@ -70,6 +71,7 @@ import {
   Apple,
   Target,
   ArrowRightLeft,
+  ArrowUpDown,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
@@ -736,6 +738,20 @@ export default function Page() {
         },
       },
       {
+        key: "reorder-meal",
+        label: pt ? "Reordenar" : "Reorder",
+        icon: <ArrowUpDown size={17} />,
+        disabled:
+          !!m.eaten ||
+          keys[day] < today ||
+          !plans[day].meals.some((other) => other.i !== m.i && !other.eaten),
+        run: () => {
+          choose(day);
+          swap(m.i);
+          show("reorder");
+        },
+      },
+      {
         key: "duplicate-meal",
         label: pt ? "Duplicar refeição" : "Duplicate meal",
         icon: <Copy size={17} />,
@@ -754,7 +770,9 @@ export default function Page() {
       },
     ];
     const buttons = (
-      cell ? actions.filter((a) => a.key !== "eaten") : actions
+      cell
+        ? actions.filter((a) => a.key !== "eaten" && a.key !== "reorder-meal")
+        : actions
     ).map((a) => (
       <ActionButton
         key={a.key}
@@ -1688,6 +1706,7 @@ export default function Page() {
                             </span>
                           </>
                         ),
+                        reorder: pt ? "Reordenar refeição" : "Reorder meal",
                         fill: fillLabel,
                         clear: clearLabel,
                         settings: settingsLabel,
@@ -1753,6 +1772,62 @@ export default function Page() {
                 {modal === "swap" && timing}
                 <CloseButton label={t("Fechar")} />
               </div>
+              {modal === "reorder" && meal && meal.id >= 0 && (
+                <div className="fill-choices reorder-choices">
+                  <div>
+                    <strong>{t(recipes[meal.id].title)}</strong>
+                    <p>
+                      {short(d)} · {t(labels[meal.i])}
+                    </p>
+                  </div>
+                  <p>
+                    {pt
+                      ? "Escolha onde colocar esta refeição. As porções são mantidas e os horários e lembretes ficam no lugar."
+                      : "Choose a new slot. Portions stay with each meal. Times and reminders stay in place."}
+                  </p>
+                  {meals
+                    .filter((other) => other.i !== meal.i)
+                    .map((other) => (
+                      <ChoiceButton
+                        key={other.i}
+                        data-destination={other.i}
+                        disabled={!!other.eaten}
+                        label={
+                          t(labels[other.i]) +
+                          (other.time ? " · " + other.time : "")
+                        }
+                        icon={
+                          other.id >= 0 ? (
+                            <Plate id={other.id} />
+                          ) : (
+                            <Plus size={20} aria-hidden />
+                          )
+                        }
+                        onClick={() => {
+                          update(reorderMeal(plans[d], meal.i, other.i));
+                          show("");
+                        }}
+                      >
+                        {other.id < 0
+                          ? pt
+                            ? "Mover para esta vaga"
+                            : "Move to this empty slot"
+                          : (other.eaten
+                              ? pt
+                                ? "Já consumida"
+                                : "Already eaten"
+                              : pt
+                                ? "Trocar com"
+                                : "Swap with") +
+                            " · " +
+                            t(recipes[other.id].title)}
+                      </ChoiceButton>
+                    ))}
+                  <Button variant="secondary" type="button" onClick={dismiss}>
+                    {pt ? "Cancelar" : "Cancel"}
+                  </Button>
+                </div>
+              )}
               {modal === "fill" && (
                 <div className="fill-choices">
                   <p>

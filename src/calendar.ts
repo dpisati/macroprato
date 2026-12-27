@@ -154,6 +154,38 @@ export function extraSlot(plan: Schedule) {
   return [3, 1, 5, 0, 2, 4].find((i) => !plan.meals.some((m) => m.i === i));
 }
 
+// Keep slot identity, calorie guide, time and reminder attached to the schedule.
+// Move the actual servings intact so changing their order never recalculates portions.
+export function reorderMeal(
+  plan: Schedule,
+  source: number,
+  destination: number,
+): Schedule {
+  const from = plan.meals.find((m) => m.i === source);
+  const to = plan.meals.find((m) => m.i === destination);
+  if (!from || !to || from === to || from.id < 0 || from.eaten || to.eaten)
+    return plan;
+  return {
+    ...plan,
+    meals: plan.meals
+      .map((slot) => {
+        const content = slot === from ? to : slot === to ? from : null;
+        if (!content) return slot;
+        return {
+          ...slot,
+          id: content.id,
+          ingredients: content.ingredients,
+          total: content.total,
+          manual: content.manual,
+        };
+      })
+      .filter(
+        (slot) =>
+          !(slot.i === source && slot.id < 0 && slot.extra && !slot.time),
+      ),
+  };
+}
+
 export function duplicateMeal(plan: Schedule, source: number): Schedule {
   const meal = plan.meals.find((m) => m.i === source && m.id >= 0);
   const i = extraSlot(plan) ?? plan.meals.find((m) => m.id < 0)?.i;

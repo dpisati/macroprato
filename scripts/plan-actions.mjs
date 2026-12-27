@@ -154,7 +154,7 @@ try {
       }
       assert.equal(
         await p.locator(".peek .row-actions button:visible").count(),
-        width >= 1000 ? 5 : 0,
+        width >= 1000 ? 6 : 0,
       );
       assert.equal(
         await p.locator(".peek .more-meal:visible").count(),

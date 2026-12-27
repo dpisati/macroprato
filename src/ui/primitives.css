@@ -2698,7 +2698,7 @@ body
     --tile-size: 66px;
     --tile-gap: 20px;
     --tile-radius: 17px;
-    --action-space: 196px;
+    --action-space: 233px;
   }
   body .plan .daily-card article:has(.add) {
     padding-inline: var(--meal-gutter);
@@ -4367,6 +4367,21 @@ button[data-ui="choice"] strong {
   color: var(--ink);
   font-size: 16px;
   margin-bottom: 4px;
+}
+.reorder-choices button[data-ui="choice"] {
+  padding: 10px 12px;
+  overflow-wrap: anywhere;
+}
+.reorder-choices button[data-ui="choice"] > :is(.plate-photo, svg) {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.reorder-choices button[data-ui="choice"] > svg {
+  padding: 9px;
+  background: var(--primary-100);
 }
 .clear-period label {
   display: flex;

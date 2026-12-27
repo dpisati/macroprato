@@ -3630,10 +3630,5 @@ body
   flex-wrap: nowrap;
 }
 .plan .daily-card .meal .mini span {
-  padding-inline: calc(var(--pill-space) + 2px);
-}
-@media screen and (max-width: 350px) {
-  .plan .daily-card .meal .mini span {
-    padding-inline: var(--pill-space);
-  }
+  padding-inline: clamp(7px, calc(5vw - 9px), 12px);
 }

@@ -5098,9 +5098,9 @@ button {
 }
 .options-body .meal-count {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
-  gap: 6px;
+  gap: 12px;
 }
 .option-line select,
 .options-body .units {

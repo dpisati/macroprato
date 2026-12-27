@@ -74,7 +74,10 @@ body [data-ui="segmented"][role] button[data-ui="toggle"] {
 }
 body
   [data-ui="segmented"][role]
-  button[data-ui="toggle"]:enabled:is(:hover, :active, :focus-visible),
+  button[data-ui="toggle"]:enabled:not(
+    [aria-pressed="true"],
+    [aria-selected="true"]
+  ):is(:hover, :active, :focus-visible),
 body button[data-ui="choice"]:enabled:is(:hover, :active, :focus-visible) {
   background: var(--button-secondary);
   color: var(--button-secondary-text);
@@ -2351,10 +2354,10 @@ body
     margin-bottom: 20px;
   }
   .plan .daily-card {
-    --meal-height: 104px;
+    --meal-height: 112px;
   }
   body .plan .daily-card article > button:is(.meal, .add) {
-    --meal-inset: 12px;
+    --meal-inset: 16px;
   }
   body .plan .daily-card .meal {
     row-gap: 5px;
@@ -2370,7 +2373,7 @@ body
 }
 @media screen and (max-width: 360px) {
   .plan .daily-card {
-    --meal-height: 112px;
+    --meal-height: 120px;
   }
   body .plan .daily-card .meal .dish-title {
     font-size: 14px;
@@ -2479,14 +2482,16 @@ body
 @media screen and (max-width: 760px) {
   main.wrap > .toolbar.spread:has(.view-switch) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 38px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 46px minmax(0, 1fr);
     align-items: center;
   }
   .toolbar:has(.view-switch) .calnav {
     display: contents;
   }
   .toolbar:has(.view-switch) .calnav .today {
-    width: 38px;
+    width: 46px;
+    gap: 1px;
+    align-content: center;
     height: 38px;
     display: grid;
     place-items: center;
@@ -4278,6 +4283,17 @@ body :is(.plan .days, .matrix thead) button[aria-current="date"] .today-badge {
   background: var(--primary-150);
   box-shadow: inset 0 0 0 1px var(--primary-200);
 }
+.toolbar .today .today-short {
+  display: none;
+}
+@media (max-width: 760px) {
+  .toolbar .calnav .today .today-short {
+    display: block;
+    font-size: 10px;
+    line-height: 1.1;
+    font-weight: 700;
+  }
+}
 body .toolbar .calnav button.today span {
   color: inherit;
 }
@@ -4864,19 +4880,21 @@ body .dialog:has(.clear-period) {
   font: inherit;
   font-weight: 500;
 }
-.week-meter > i,
-.week-meter > i > i {
+.week-track,
+.week-track > i {
   display: block;
   height: 5px;
   border-radius: 8px;
   background: currentColor;
 }
-.week-meter > i > i {
+.week-track > i {
   opacity: 0.65;
 }
-.week-meter > i {
+.week-meter > .week-track {
   position: absolute;
   bottom: 0;
+}
+.week-track {
   width: 100%;
   background: color-mix(in srgb, currentColor 14%, transparent);
 }
@@ -4898,23 +4916,32 @@ body .dialog:has(.clear-period) {
   }
 }
 @media (max-width: 760px) {
-  .week-meter {
-    width: 94%;
-    text-align: center;
+  .week-nutrition {
+    grid-template-rows: 72px;
   }
-  .week-meter em {
-    display: none;
+  .week-disc {
+    width: min(34px, 100%);
+    height: auto;
+    aspect-ratio: 1;
   }
-  .week-modes {
-    font-size: 11px;
-    justify-content: space-between;
-  }
-  .week-modes [data-ui="segmented"] {
-    max-width: 60%;
-  }
-  .week-modes [data-ui="toggle"] {
+  .week-breakdown > small {
+    display: block;
+    margin-top: 6px;
+    color: var(--muted);
     font-size: 12px;
-    padding-inline: 3px;
+  }
+  .week-breakdown > div {
+    grid-template-columns: 1fr auto auto;
+    gap: 6px 8px;
+    margin-top: 12px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .week-breakdown .week-track {
+    grid-column: 1 / -1;
+  }
+  .week-breakdown .week-track > i {
+    opacity: 1;
   }
 }
 .transfer {

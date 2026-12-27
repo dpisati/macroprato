@@ -193,6 +193,14 @@ try {
     await p.keyboard.press("Escape");
     await p.click("button.fill:visible");
     await p.click('[data-fill="variety"]');
+    if (width <= 760) {
+      const heights = await p
+        .locator(".daily-card article")
+        .evaluateAll((items) => items.map((item) => item.offsetHeight));
+      assert.ok(
+        heights.length && heights.every((h) => h >= (width <= 360 ? 120 : 112)),
+      );
+    }
     await p.locator(".daily-card button.meal strong").first().click();
     await p.waitForSelector(".recipe-scroll");
     const [frame] = await columns(".dialog:has(.recipe-scroll)");

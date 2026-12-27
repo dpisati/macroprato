@@ -1,8 +1,8 @@
 import { useTabState, indexList } from "./navigation";
 import { SegmentedChoice } from "./ui";
-import { macroLegend, inMacroOrder } from "./macroLegend";
+import { macroLegend, inMacroOrder, progressPie } from "./macroLegend";
 import { Directions } from "./Directions";
-import { useId, useSyncExternalStore } from "react";
+import { useId, useRef, useSyncExternalStore } from "react";
 import { Quantity } from "./Quantity";
 
 import videos from "./videos.json";
@@ -60,19 +60,24 @@ export function SymbolMark({ kind, pt }: { kind: number; pt: boolean }) {
 }
 type Common = { pt: boolean; x: Profile; favs: number[] };
 function DayNutrition({
+  compact,
   target,
   total,
   pt,
   date,
 }: {
+  compact: boolean;
   target?: number[];
   total: number[];
   pt: boolean;
   date: string;
 }) {
   const { energy, gradient, labels, shares } = macroLegend(total, pt);
+  const progress = compact ? progressPie(total, target) : null;
+  const available = !!energy || !!progress;
   const [offset, show] = useState<number | null>(null);
   const id = useId();
+  const dismissOnClick = useRef(false);
   const kcal = Math.round(energy);
   const title = date + " · " + kcal + " kcal";
   function reveal(el: HTMLButtonElement) {
@@ -85,13 +90,30 @@ function DayNutrition({
       <button
         type="button"
         className="week-pie"
-        disabled={!energy}
-        aria-label={title}
+        disabled={!available}
+        aria-label={
+          compact
+            ? title +
+              (pt ? " · Ver macros planejados" : " · View planned macros")
+            : title
+        }
         aria-describedby={offset !== null ? id : undefined}
-        onMouseEnter={(e) => reveal(e.currentTarget)}
-        onMouseLeave={() => show(null)}
+        onPointerDown={() => {
+          dismissOnClick.current = compact && offset !== null;
+        }}
+        onMouseEnter={(e) => {
+          if (!compact) reveal(e.currentTarget);
+        }}
+        onMouseLeave={() => {
+          if (!compact) show(null);
+        }}
         onFocus={(e) => reveal(e.currentTarget)}
         onClick={(e) => {
+          if (e.detail && dismissOnClick.current) {
+            dismissOnClick.current = false;
+            show(null);
+            return;
+          }
           e.currentTarget.focus({ preventScroll: true });
           reveal(e.currentTarget);
         }}
@@ -102,7 +124,7 @@ function DayNutrition({
       >
         <span
           className="week-disc"
-          style={{ background: gradient }}
+          style={{ background: progress?.gradient ?? gradient }}
           aria-hidden
         />
         <b className="week-calories">
@@ -110,40 +132,43 @@ function DayNutrition({
           <small> kcal</small>
         </b>
       </button>
-      {inMacroOrder(labels, (label, i) => {
-        const grams = total[i + 1],
-          goal = target?.[i + 1],
-          pct = goal && goal > 0 ? Math.round((100 * grams) / goal) : null;
-        const text =
-          label +
-          " · " +
-          Math.round(grams) +
-          " g" +
-          (pct === null ? "" : " / " + Math.round(goal!) + " g · " + pct + "%");
-        return (
-          <span
-            className="week-meter"
-            key={i}
-            data-nutrient={i + 1}
-            title={text}
-            aria-label={text}
-            role="img"
-          >
-            <small>{label[0]}</small>
-            {Math.round(grams)}
-            <small>g</small>
-            {pct !== null && (
-              <>
-                <em>{pct}%</em>
-                <i>
-                  <i style={{ width: Math.min(100, pct) + "%" }} />
-                </i>
-              </>
-            )}
-          </span>
-        );
-      })}
-      {offset !== null && energy > 0 && (
+      {!compact &&
+        inMacroOrder(labels, (label, i) => {
+          const grams = total[i + 1],
+            goal = target?.[i + 1],
+            pct = goal && goal > 0 ? Math.round((100 * grams) / goal) : null;
+          const text =
+            label +
+            " · " +
+            Math.round(grams) +
+            " g" +
+            (pct === null
+              ? ""
+              : " / " + Math.round(goal!) + " g · " + pct + "%");
+          return (
+            <span
+              className="week-meter"
+              key={i}
+              data-nutrient={i + 1}
+              title={text}
+              aria-label={text}
+              role="img"
+            >
+              <small>{label[0]}</small>
+              {Math.round(grams)}
+              <small>g</small>
+              {pct !== null && (
+                <>
+                  <em>{pct}%</em>
+                  <i className="week-track">
+                    <i style={{ width: Math.min(100, pct) + "%" }} />
+                  </i>
+                </>
+              )}
+            </span>
+          );
+        })}
+      {offset !== null && available && (
         <div
           id={id}
           role="tooltip"
@@ -151,13 +176,38 @@ function DayNutrition({
           style={{ marginLeft: offset }}
         >
           <strong>{title}</strong>
-          {inMacroOrder(labels, (label, i) => (
-            <div key={i} data-nutrient={i + 1}>
-              <span>{label}</span>
-              <b>{Math.round(total[i + 1])} g</b>
-              <b>{shares[i]}%</b>
-            </div>
-          ))}
+          {compact && (
+            <small>
+              {progress
+                ? pt
+                  ? "Planejado · % da meta diária"
+                  : "Planned · % of daily target"
+                : pt
+                  ? "Planejado · % das calorias"
+                  : "Planned · % of calories"}
+            </small>
+          )}
+          {inMacroOrder(labels, (label, i) => {
+            const pct = progress?.percentages[i] ?? shares[i];
+            return (
+              <div key={i} data-nutrient={i + 1}>
+                <span>{label}</span>
+                <b>
+                  {Math.round(total[i + 1])}
+                  {progress && target
+                    ? " / " + Math.round(target[i + 1])
+                    : ""}{" "}
+                  g
+                </b>
+                <b>{pct}%</b>
+                {progress && (
+                  <i className="week-track" aria-hidden>
+                    <i style={{ width: Math.min(100, pct) + "%" }} />
+                  </i>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
     </div>
@@ -430,8 +480,11 @@ export function Week({
             {plans.map((list, n) => (
               <td key={n}>
                 <DayNutrition
+                  compact={!inline}
                   target={targets?.[n]}
-                  total={sum(eatenOnly ? list.filter((m) => m.eaten) : list)}
+                  total={sum(
+                    inline && eatenOnly ? list.filter((m) => m.eaten) : list,
+                  )}
                   pt={pt}
                   date={dates[n] + " " + date(n).getDate()}
                 />
@@ -440,26 +493,28 @@ export function Week({
           </tr>
         </tfoot>
       </table>
-      <div className="week-modes">
-        <span>
-          {targets
-            ? pt
-              ? "Barras · % da meta diária"
-              : "Bars · % of daily target"
-            : pt
-              ? "Totais do dia"
-              : "Daily totals"}
-        </span>
-        <SegmentedChoice<boolean>
-          label={pt ? "Totais da semana" : "Weekly totals"}
-          value={eatenOnly}
-          onChange={setEatenOnly}
-          options={[
-            [false, pt ? "Planejado" : "Planned"],
-            [true, pt ? "Consumido" : "Eaten"],
-          ]}
-        />
-      </div>
+      {inline && (
+        <div className="week-modes">
+          <span>
+            {targets
+              ? pt
+                ? "Barras · % da meta diária"
+                : "Bars · % of daily target"
+              : pt
+                ? "Totais do dia"
+                : "Daily totals"}
+          </span>
+          <SegmentedChoice<boolean>
+            label={pt ? "Totais da semana" : "Weekly totals"}
+            value={eatenOnly}
+            onChange={setEatenOnly}
+            options={[
+              [false, pt ? "Planejado" : "Planned"],
+              [true, pt ? "Consumido" : "Eaten"],
+            ]}
+          />
+        </div>
+      )}
       <div className="week-preview" data-columns={beside ? 2 : 1}>
         <div className="week-copy">
           <div className="peek" aria-live="polite">

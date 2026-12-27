@@ -8,6 +8,7 @@ try {
       const p = await b.newPage({
         viewport: { width, height: 820 },
         locale: !pt ? "en-US" : "pt-BR",
+        hasTouch: width <= 760,
         reducedMotion: "reduce",
       });
       p.setDefaultTimeout(4000);
@@ -25,7 +26,10 @@ try {
           pt: pt,
         },
       );
-      await p.goto("http://127.0.0.1:5184/");
+      await p.goto(process.env.BASE_URL ?? "http://127.0.0.1:5184/");
+      await p.waitForFunction(
+        () => !!sessionStorage.getItem("plateplan.navigation"),
+      );
       const click = (s) => p.click(s);
 
       await click(".date-select");
@@ -34,6 +38,21 @@ try {
       await click("[data-fill=variety]");
       await click(".view-switch button:first-child");
       await p.waitForSelector(".matrix");
+      const active = p.locator('.view-switch [aria-pressed="true"]');
+      const color = () =>
+        active.evaluate((e) => getComputedStyle(e).backgroundColor);
+      await p.mouse.move(0, 0);
+      const selected = await color();
+      await active.hover();
+      assert.equal(await color(), selected);
+      if (width <= 760) {
+        await active.tap();
+        assert.equal(await color(), selected);
+        assert.equal(
+          await p.innerText(".today .today-short"),
+          pt ? "Hoje" : "Today",
+        );
+      }
       await p.waitForTimeout(200);
       const rects = await p
         .locator(".week-tools button")
@@ -80,23 +99,50 @@ try {
           );
       const planned = await calorieBoxes();
       assert.equal(planned.length, 28);
-      await click(".week-modes button:last-child");
-      assert.deepEqual(await calorieBoxes(), planned);
-      await click(".week-modes button:first-child");
-      assert.deepEqual(await calorieBoxes(), planned);
+      if (width <= 760) {
+        assert.equal(await p.locator(".week-modes,.week-meter").count(), 0);
+        assert.ok(
+          await p
+            .locator(".week-disc")
+            .first()
+            .evaluate((el) =>
+              getComputedStyle(el).backgroundImage.includes("rgba"),
+            ),
+        );
+      } else {
+        await click(".week-modes button:last-child");
+        assert.deepEqual(await calorieBoxes(), planned);
+        await click(".week-modes button:first-child");
+        assert.deepEqual(await calorieBoxes(), planned);
+      }
       for (const i of [0, 6]) {
         const pie = pies.nth(i);
-        await pie.hover();
+        if (width <= 760) await pie.tap();
+        else await pie.hover();
         const tip = p.locator(".week-breakdown");
         await tip.waitFor();
+        if (width <= 760) {
+          await p.waitForTimeout(450);
+          assert.ok(await tip.isVisible());
+        }
         const box = await tip.boundingBox();
         assert.ok(box.x >= 0 && box.x + box.width <= width);
-        assert.equal(
-          (await tip.innerText())
-            .match(/\d+%/g)
-            .reduce((n, s) => n + parseInt(s), 0),
-          100,
-        );
+        if (width <= 760) {
+          assert.equal(await tip.locator(".week-track").count(), 3);
+          assert.deepEqual(
+            await tip.locator("div > span").allTextContents(),
+            pt
+              ? ["Proteína", "Gordura", "Carboidratos"]
+              : ["Protein", "Fat", "Carbs"],
+          );
+        } else {
+          assert.equal(
+            (await tip.innerText())
+              .match(/\d+%/g)
+              .reduce((n, s) => n + parseInt(s), 0),
+            100,
+          );
+        }
         await pie.focus();
         await p.keyboard.press("Escape");
         assert.equal(await tip.count(), 0);

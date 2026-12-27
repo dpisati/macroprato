@@ -35,7 +35,7 @@ try {
     await p.goto(process.env.BASE_URL ?? "http://127.0.0.1:5184/");
     const click = (s) => p.click(s);
     await click(".view-switch button:first-child");
-    await p.waitForSelector(".week-meter");
+    await p.waitForSelector(".week-pie");
     if (width <= 760) await click(".legend-trigger");
     const fruit = p.locator(".keyline button.k7");
     const count = () => p.locator(".tile[data-highlight=on]").count();

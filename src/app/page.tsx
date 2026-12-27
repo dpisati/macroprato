@@ -899,6 +899,7 @@ export default function Page() {
         >
           <CalendarCheck aria-hidden />
           <span>{todayText}</span>
+          <span className="today-short">{pt ? "Hoje" : "Today"}</span>
         </Button>
       </div>
       <div className="modebar">{switcher}</div>

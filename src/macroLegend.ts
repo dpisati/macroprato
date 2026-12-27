@@ -31,3 +31,43 @@ export function macroLegend(target: number[], pt: boolean) {
       : "transparent";
   return { energy, first, second, exact, labels, shares, colors, gradient };
 }
+
+// Each wedge spans its target's energy share. Only the achieved portion is saturated.
+export function progressPie(total: number[], target?: number[]) {
+  if (
+    !target ||
+    ![1, 2, 3].every((i) => Number.isFinite(target[i]) && target[i] > 0)
+  )
+    return null;
+  const weights = [target[1] * 4, target[2] * 4, target[3] * 9];
+  const energy = weights.reduce((a, b) => a + b, 0);
+  const { colors } = macroLegend(target, false);
+  let cursor = 0;
+  const stops = macroOrder.map((i, n) => {
+    const start = cursor;
+    cursor = n === 2 ? 100 : start + (weights[i] * 100) / energy;
+    const fraction = Math.max(0, total[i + 1] / target[i + 1]);
+    const end = start + (cursor - start) * Math.min(1, fraction);
+    const color = colors[i];
+    return (
+      color +
+      " " +
+      start +
+      "% " +
+      end +
+      "%, " +
+      color +
+      "52 " +
+      end +
+      "% " +
+      cursor +
+      "%"
+    );
+  });
+  return {
+    gradient: "conic-gradient(" + stops.join(", ") + ")",
+    percentages: weights.map((_, i) =>
+      Math.round((total[i + 1] * 100) / target[i + 1]),
+    ),
+  };
+}

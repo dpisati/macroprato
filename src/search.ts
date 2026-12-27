@@ -62,14 +62,14 @@ const fruit = new Set([
   "Uva",
   "Kiwi",
 ]);
+export const containsFruit = (ingredients: object) =>
+  Object.keys(ingredients).some((key) => fruit.has(key));
 const textFor = (a: (typeof recipes)[number], id: number) =>
   normalize(
     [
       a.title,
       aliases[id] ?? "",
-      Object.keys(a.ingredients).some((k) => fruit.has(k))
-        ? "fruit fruits fruta frutas"
-        : "",
+      containsFruit(a.ingredients) ? "fruit fruits fruta frutas" : "",
       ...Object.keys(a.ingredients),
       ...(a.sources ?? []),
     ]

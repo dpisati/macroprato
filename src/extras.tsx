@@ -385,39 +385,6 @@ export function Library({
   );
   return (
     <>
-      {!favs && (
-        <div className="create-tools">
-          <CreateMeal
-            pt={pt}
-            meals={custom}
-            diet={diet}
-            save={(meal) => {
-              if (!create(meal)) return false;
-              reset();
-              setOwn(true);
-              setSaved(meal.title);
-              return true;
-            }}
-          />
-          {!!custom.length && (
-            <Button
-              variant="secondary"
-              aria-pressed={own}
-              onClick={() => {
-                setOwn(!own);
-                setSaved("");
-              }}
-            >
-              {own ? (pt ? "Todas" : "Show all") : pt ? "Minhas" : "My meals"}
-            </Button>
-          )}
-          {saved && (
-            <small role="status">
-              {pt ? "Salvo" : "Saved"} · {saved}
-            </small>
-          )}
-        </div>
-      )}
       <section className="search-panel finder">
         <div className="finder-row">
           <RecipeSearch pt={pt} value={q} onChange={search} />
@@ -524,7 +491,46 @@ export function Library({
               </Dialog.Content>
             </Dialog.Portal>
           </Dialog.Root>
+          {!favs && (
+            <div className="create-tools">
+              {!!custom.length && (
+                <Button
+                  variant="secondary"
+                  aria-pressed={own}
+                  onClick={() => {
+                    setOwn(!own);
+                    setSaved("");
+                  }}
+                >
+                  {own
+                    ? pt
+                      ? "Todas"
+                      : "Show all"
+                    : pt
+                      ? "Minhas"
+                      : "My meals"}
+                </Button>
+              )}
+              <CreateMeal
+                pt={pt}
+                meals={custom}
+                diet={diet}
+                save={(meal) => {
+                  if (!create(meal)) return false;
+                  reset();
+                  setOwn(true);
+                  setSaved(meal.title);
+                  return true;
+                }}
+              />
+            </div>
+          )}
         </div>
+        {!favs && saved && (
+          <small role="status">
+            {pt ? "Salvo" : "Saved"} · {saved}
+          </small>
+        )}
         {(active > 0 || q || group.length > 0) && (
           <button className="link reset-search" onClick={reset}>
             {pt ? "Limpar filtros" : "Clear filters"}

@@ -1119,6 +1119,10 @@ h1 {
   --fg: var(--primary-800);
   --bg: var(--primary-100);
 }
+.keyline .k7 {
+  --fg: #386418;
+  --bg: #e9f6d7;
+}
 .k6 {
   --fg: #694796;
   --bg: #f0e7fc;
@@ -7235,7 +7239,7 @@ body .dialog:has(.filterbox) {
   background: var(--surface, white);
   padding: 14px;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  gap: 9px;
   border: 1px solid var(--line);
   border-radius: 16px;
   box-shadow: 0 12px 36px #0f41272b;
@@ -7337,13 +7341,13 @@ body .dialog:has(.filterbox) {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 5px;
+    gap: 8px;
     margin: 0;
   }
   #weekly-highlights button {
     min-height: var(--plan-control-height);
     gap: 5px;
-    padding: 4px clamp(3px, 1.5vw - 15px, 8px);
+    padding: 4px clamp(2px, 4vw - 53px, 8px);
     font-size: 13px;
     white-space: nowrap;
   }

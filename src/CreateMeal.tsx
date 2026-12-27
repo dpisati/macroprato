@@ -220,9 +220,16 @@ export function CreateMeal({
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>
-        <Button>
+        <Button
+          className="create-trigger"
+          aria-label={pt ? "Criar refeição · Beta" : "Create meal · Beta"}
+        >
           <Plus aria-hidden />
-          {pt ? "Criar refeição" : "Create meal"} <Badge>Beta</Badge>
+          <span>
+            {pt ? "Criar" : "Create"}
+            <span className="create-suffix">{pt ? " refeição" : " meal"}</span>
+          </span>
+          <Badge>Beta</Badge>
         </Button>
       </Dialog.Trigger>
       <Dialog.Portal>
@@ -565,6 +572,7 @@ function MealEditor({
                   </Button>
                 </Dialog.Close>
                 <Button
+                  variant="default"
                   disabled={!valid}
                   onClick={() => setFailed(!save(meal))}
                 >

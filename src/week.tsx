@@ -7,7 +7,7 @@ import { Quantity } from "./Quantity";
 
 import videos from "./videos.json";
 import { RecipeVideo } from "./Video";
-import { recipeQuery } from "./search";
+import { containsFruit, recipeQuery } from "./search";
 import { RecipeSearch } from "./ui";
 import { MatchMode } from "./MatchMode";
 import { selectable, proteinFirst, matchesTags } from "./catalog";
@@ -22,6 +22,7 @@ import {
   Plus,
   Pencil,
   Apple,
+  Citrus,
   Utensils,
   Fish,
   Beef,
@@ -43,11 +44,16 @@ import { labels, sum, type Profile } from "./plan";
 import { allRecipes as recipes, nutrients } from "./food";
 import { translator } from "./i18n";
 import { Plate } from "./Plate";
-const symbols = [Apple, Utensils, Fish, Beef, Drumstick, Leaf, Egg];
+const highlightLabels = [...kinds, ["Fruit", "Fruta"]];
+const symbols = [Apple, Utensils, Fish, Beef, Drumstick, Leaf, Egg, Citrus];
 export function SymbolMark({ kind, pt }: { kind: number; pt: boolean }) {
   const Icon = symbols[kind];
   return (
-    <span className={"mark k" + kind} role="img" aria-label={kinds[kind][+pt]}>
+    <span
+      className={"mark k" + kind}
+      role="img"
+      aria-label={highlightLabels[kind][+pt]}
+    >
       <Icon size={17} aria-hidden />
     </span>
   );
@@ -181,7 +187,7 @@ export function Week({
   select,
 }: Common & {
   fillButton: ReactNode;
-  actions: (m: Meal, day: number) => ReactNode;
+  actions: (m: Meal, day: number, cell?: boolean) => ReactNode;
   today: string;
   showVideo: boolean;
   plans: Meal[][];
@@ -204,6 +210,8 @@ export function Week({
     () => false,
   );
   const [highlight, accent] = useTabState<number[]>("highlight", [], indexList);
+  const [preview, previewTag] = useState<number | null>(null);
+  const visibleTags = preview === null ? highlight : [...highlight, preview];
   const [hover, inspect] = useState<[number, number] | null>(null);
   const [pin, pinMeal] = useState<[number, number] | null>(null);
   const [col, which] = pin ??
@@ -241,19 +249,30 @@ export function Week({
           {!inline && (
             <strong>{pt ? "Destacar pratos" : "Highlight meals"}</strong>
           )}
-          {kinds.map((pair, i) => (
+          {highlightLabels.map((pair, i) => (
             <Pill
               key={i}
               aria-label={pair[lang]}
               aria-pressed={highlight.includes(i)}
               className={"k" + i}
-              onClick={() =>
+              onPointerEnter={(e) => {
+                if (inline && e.pointerType === "mouse") previewTag(i);
+              }}
+              onPointerLeave={() => previewTag(null)}
+              onPointerCancel={() => previewTag(null)}
+              onFocus={(e) => {
+                if (inline && e.currentTarget.matches(":focus-visible"))
+                  previewTag(i);
+              }}
+              onBlur={() => previewTag(null)}
+              onClick={() => {
+                previewTag(null);
                 accent(
                   highlight.includes(i)
                     ? highlight.filter((v) => v !== i)
                     : [...highlight, i],
-                )
-              }
+                );
+              }}
             >
               <SymbolMark kind={i} pt={pt} />
               {pair[lang]}
@@ -339,14 +358,16 @@ export function Week({
                   title = t(a.title),
                   fav = favs.includes(m.id);
                 return (
-                  <td key={n}>
+                  <td key={n} className="meal-cell">
                     <button
                       className={"tile k" + catalog[m.id].primary}
                       data-highlight={
-                        !highlight.length
+                        !visibleTags.length
                           ? undefined
-                          : highlight.some((tag) =>
-                                catalog[m.id].tags.includes(tag),
+                          : visibleTags.some((tag) =>
+                                tag === kinds.length
+                                  ? containsFruit(a.ingredients)
+                                  : catalog[m.id].tags.includes(tag),
                               )
                             ? "on"
                             : "off"
@@ -384,6 +405,7 @@ export function Week({
                         <Heart className="pin" size={12} fill="currentColor" />
                       )}
                     </button>
+                    {inline && actions(m, n, true)}
                   </td>
                 );
               })}

@@ -365,7 +365,7 @@ try {
       assert.equal(await p.locator(".legend-trigger").count(), 0);
       assert.equal(
         await p.locator("#weekly-highlights [aria-pressed]:visible").count(),
-        7,
+        8,
       );
     }
     assert.ok(await p.locator(".reset-highlights").isHidden());

@@ -688,7 +688,7 @@ export default function Page() {
     update(editMeal(selected, slot, id, !!blocked));
     show("");
   }
-  function mealActions(m: (typeof meals)[number], day = d) {
+  function mealActions(m: (typeof meals)[number], day = d, cell = false) {
     const favorite = favs.includes(m.id);
     const actions = [
       {
@@ -747,24 +747,31 @@ export default function Page() {
         run: () => remove(m.i, day),
       },
     ];
+    const buttons = (
+      cell ? actions.filter((a) => a.key !== "eaten") : actions
+    ).map((a) => (
+      <ActionButton
+        key={a.key}
+        className={a.key === "fav-action" ? "fav-action favorite-heart" : a.key}
+        title={a.label}
+        aria-label={a.label}
+        disabled={a.disabled}
+        aria-pressed={a.pressed}
+        onClick={a.run}
+      >
+        {a.icon}
+      </ActionButton>
+    ));
+    if (cell)
+      return (
+        <div className="cell-actions" role="group" aria-label={t(labels[m.i])}>
+          {buttons}
+        </div>
+      );
     return (
       <>
         <div role="group" className="row-actions" aria-label={t(labels[m.i])}>
-          {actions.map((a) => (
-            <ActionButton
-              key={a.key}
-              className={
-                a.key === "fav-action" ? "fav-action favorite-heart" : a.key
-              }
-              title={a.label}
-              aria-label={a.label}
-              disabled={a.disabled}
-              aria-pressed={a.pressed}
-              onClick={a.run}
-            >
-              {a.icon}
-            </ActionButton>
-          ))}
+          {buttons}
         </div>
         <Menu.Root modal={false}>
           <Menu.Trigger

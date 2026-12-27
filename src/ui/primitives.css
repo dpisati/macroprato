@@ -2979,6 +2979,10 @@ body .segmented-choice[data-ui="segmented"][role] button[data-ui="toggle"] {
     --bg: #492e20;
     --fg: #ffb374;
   }
+  html[data-theme="dark"] .keyline .k7 {
+    --bg: #2c4324;
+    --fg: #c5eaa1;
+  }
   html[data-theme="dark"] .k6 {
     --bg: #382e50;
     --fg: #ceb1ff;
@@ -3014,6 +3018,11 @@ body .segmented-choice[data-ui="segmented"][role] button[data-ui="toggle"] {
     --cta-active: #143c32;
     --cta-text: white;
   }
+  body button[data-slot="button"][data-variant="default"]:disabled {
+    --disabled-bg: color-mix(in srgb, var(--primary-700) 50%, #637571);
+    --disabled-ink: white;
+    cursor: not-allowed;
+  }
   body button[data-slot="button"][data-variant="secondary"] {
     --cta: var(--button-secondary);
     --cta-hover: var(--primary-200);
@@ -3044,8 +3053,8 @@ body .segmented-choice[data-ui="segmented"][role] button[data-ui="toggle"] {
     }
     &:disabled {
       opacity: 1;
-      background: var(--primary-100) !important;
-      color: var(--control-text) !important;
+      background: var(--disabled-bg, var(--primary-100)) !important;
+      color: var(--disabled-ink, var(--control-text)) !important;
     }
   }
 }
@@ -4323,8 +4332,13 @@ body button[data-slot="button"][data-size="plan"] {
   font-size: 13px;
   line-height: 1.2;
   font-weight: 650;
-  padding: 0 12px;
+  padding: 0 var(--plan-inset, 12px);
   margin: 0;
+}
+@media (min-width: 761px) and (max-width: 1450px) {
+  .week-tools {
+    --plan-inset: 6px;
+  }
 }
 body button[data-size="plan"][data-variant="ghost"] {
   background: var(--primary-50);
@@ -5243,5 +5257,74 @@ body .dialog .transfer .transfer-buttons button[data-slot="button"] {
 @media (max-width: 355px) {
   body .transfer-buttons button[data-slot="button"] {
     font-size: 12px;
+  }
+}
+
+@media (min-width: 761px) {
+  .matrix .meal-cell {
+    position: relative;
+  }
+  .cell-actions {
+    position: absolute;
+    top: 4px;
+    inset-inline: 3px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2px;
+    max-width: 134px;
+    min-width: 102px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: calc(100% - 6px);
+    visibility: hidden;
+    opacity: 0;
+    z-index: 1;
+    border-radius: 9px;
+    background: var(--surface, white);
+    box-shadow: 0 1px 5px #102a231c;
+  }
+  .matrix .meal-cell:is(:hover, :focus-within) .cell-actions {
+    visibility: visible;
+    opacity: 1;
+  }
+  .matrix
+    .meal-cell:is(:hover, :focus-within)
+    .tile
+    :is(.mark, .tick, .pin, time) {
+    visibility: hidden;
+  }
+  .matrix .cell-actions button[data-ui="action"] {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    height: 28px;
+    border-radius: 8px;
+    color: var(--muted);
+  }
+  .matrix .cell-actions button svg {
+    width: 15px;
+    height: 15px;
+  }
+  .matrix .cell-actions button:enabled:is(:hover, :focus-visible) {
+    background: var(--button-secondary);
+    color: var(--accent-text);
+  }
+  .matrix
+    .cell-actions
+    button:is(.discard:enabled:hover, .fav-action[aria-pressed="true"]) {
+    color: #a73744;
+    background: #ffeff2;
+  }
+  .matrix .cell-actions button:disabled {
+    opacity: 0.4;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cell-actions {
+    transition: opacity 120ms ease;
   }
 }

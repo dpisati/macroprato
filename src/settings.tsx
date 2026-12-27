@@ -4,6 +4,7 @@ import {
   AccordionContent,
   AccordionItem,
   DialogActions,
+  InfoButton,
   Input,
   ControlGroup,
   Select,
@@ -190,6 +191,34 @@ export function ProfileForm({
   }
   const mixed =
     x.counts?.some((n) => n !== x.counts?.[0]) || !!(x.weekly && x.weekly % 7);
+  const fmt = (n: number) =>
+    n.toLocaleString(pt ? "pt-BR" : "en-US", { maximumFractionDigits: 2 });
+  const help: Partial<Record<keyof Profile, string>> = {
+    activity: tr(
+      "Choose a typical week, including everyday movement. The app multiplies estimated resting energy by this activity factor to estimate daily energy use.",
+      "Considere uma semana típica, incluindo os movimentos do dia a dia. O app multiplica a energia estimada em repouso por esse fator para calcular o gasto diário.",
+    ),
+    pace:
+      tr(
+        "This percentage reduces estimated daily energy use for weight loss or increases it for weight gain. It changes the calorie target, not the speed of weight change.",
+        "O percentual reduz o gasto diário estimado para perda de peso ou o aumenta para ganho. Ele ajusta a meta de calorias e não prevê a velocidade da mudança de peso.",
+      ) +
+      (issue || reason
+        ? ""
+        : ` ${fmt(tdee)} kcal ${x.goal < 0 ? "−" : "+"} ${x.pace}% ≈ ${fmt(target[0])} kcal.`),
+    protein:
+      tr(
+        "Grams of protein per kilogram of body weight per day. Multiply by your weight in kg to get the daily amount across all meals.",
+        "Gramas de proteína por quilo de peso corporal por dia. Multiplique pelo peso em kg para obter o total de todas as refeições do dia.",
+      ) +
+      (issue || reason
+        ? ""
+        : ` ${fmt(x.weight)} kg × ${fmt(x.protein)} ≈ ${fmt(Math.round(target[1]))} g.`),
+    pattern: tr(
+      "Standard allocates 25% of energy to fat. Mediterranean keeps that split and prioritizes fish and legumes when allowed. Keto and Custom use your carb entry and assign remaining energy to fat.",
+      "O padrão reserva 25% da energia para gordura. O mediterrâneo mantém a divisão e prioriza peixes e leguminosas quando permitidos. Cetogênico e personalizado usam a meta de carboidratos informada e destinam a energia restante à gordura.",
+    ),
+  };
   function field(
     k: keyof Profile,
     title: string,
@@ -209,10 +238,22 @@ export function ProfileForm({
         ),
     };
     return (
-      <label>
-        {title}
+      <div className="profile-field">
+        <div className="field-title">
+          <label htmlFor={"nutrition-" + k}>{title}</label>
+          {help[k] && (
+            <InfoButton label={title} pt={pt}>
+              <p>{help[k]}</p>
+            </InfoButton>
+          )}
+        </div>
         {options ? (
-          <Select name={k} aria-invalid={issue?.[0] === k} {...props}>
+          <Select
+            id={"nutrition-" + k}
+            name={k}
+            aria-invalid={issue?.[0] === k}
+            {...props}
+          >
             {k === "count" && mixed && (
               <option disabled value="">
                 {pt ? "Por dia" : "Custom"}
@@ -226,6 +267,7 @@ export function ProfileForm({
           </Select>
         ) : (
           <Input
+            id={"nutrition-" + k}
             name={k}
             aria-invalid={issue?.[0] === k}
             required
@@ -246,7 +288,7 @@ export function ProfileForm({
             }}
           />
         )}
-      </label>
+      </div>
     );
   }
   return (
@@ -387,21 +429,7 @@ export function ProfileForm({
           {issue || reason ? (
             <p>{note}</p>
           ) : (
-            <dl>
-              {[
-                tr("Energy", "Energia"),
-                tr("Protein", "Proteína"),
-                tr("Carbs", "Carboidratos"),
-                tr("Fat", "Gordura"),
-              ].map((label, i) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>
-                    {Math.round(target[i])} {i ? "g" : "kcal"}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <MacroChart target={target} pt={pt} />
           )}
         </section>
       </ControlGroup>
@@ -711,4 +739,46 @@ export function switchRaw(
     delete next[restore];
   }
   return next;
+}
+
+function MacroChart({ target, pt }: { target: number[]; pt: boolean }) {
+  const [energy, protein, carbs] = target;
+  const first = (100 * protein * 4) / energy;
+  const second = first + (100 * carbs * 4) / energy;
+  const shares = [
+    Math.round(first),
+    Math.round(second) - Math.round(first),
+    100 - Math.round(second),
+  ];
+  const labels = pt
+    ? ["Proteína", "Carboidratos", "Gordura"]
+    : ["Protein", "Carbs", "Fat"];
+  const colors = ["#f47e53", "#edb731", "#9870dc"];
+  return (
+    <div className="macro-chart">
+      <div
+        className="macro-pie"
+        style={{
+          background: `conic-gradient(${colors[0]} 0 ${first}%, ${colors[1]} ${first}% ${second}%, ${colors[2]} ${second}% 100%)`,
+        }}
+      >
+        <div>
+          <b>{energy.toLocaleString(pt ? "pt-BR" : "en-US")}</b>
+          <span>{pt ? "kcal/dia" : "kcal/day"}</span>
+        </div>
+      </div>
+      <dl aria-label={pt ? "Distribuição das calorias" : "Share of calories"}>
+        {labels.map((label, i) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{Math.round(target[i + 1])} g</dd>
+            <dd>{shares[i]}%</dd>
+            <div aria-hidden="true" className="share-track">
+              <span style={{ background: colors[i], width: shares[i] + "%" }} />
+            </div>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
 }

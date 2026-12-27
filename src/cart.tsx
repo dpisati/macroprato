@@ -1,3 +1,4 @@
+import { Quantity } from "./Quantity";
 import { measure } from "./measure";
 import { InfoButton, Checkbox, Segmented, ToggleButton } from "./ui";
 import { Info } from "lucide-react";
@@ -196,11 +197,13 @@ export function Cart({
                       )}
                     </span>
                     <b>
-                      {r.factor ? "≈ " : ""}
-                      {measure(r.ingredient, r.buy, pt, false)}
-                      {r.units && (
-                        <small className="unit-estimate">{r.units.text}</small>
-                      )}
+                      <Quantity
+                        food={r.ingredient}
+                        grams={r.buy}
+                        units={r.units?.text ?? ""}
+                        approx={!!r.factor}
+                        pt={pt}
+                      />
                     </b>
                   </label>
                   <details>

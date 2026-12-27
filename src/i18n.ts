@@ -1,4 +1,25 @@
 const english: Record<string, string> = {
+  "Leite integral": "Whole milk",
+  "Café espresso": "Espresso",
+  "Granola tostada de aveia e sementes": "Toasted oat and seed granola",
+  "Separe a porção indicada. Confira os ingredientes e alérgenos com a cafeteria ou no rótulo.":
+    "Measure the serving shown. Check ingredients and allergens with the café or on the label.",
+  "Granola de amêndoas com banana e mirtilos":
+    "Almond granola with banana and blueberries",
+  "Fatie a banana. Junte os mirtilos lavados, a granola e as amêndoas.":
+    "Slice the banana. Add rinsed blueberries, granola and almonds.",
+  "Granola com iogurte grego": "Greek yoghurt and granola",
+  "Sirva o iogurte gelado. Misture a granola ao servir para manter a crocância.":
+    "Spoon the chilled yoghurt into a bowl. Add the granola just before serving for crunch.",
+  "Granola de cacau e framboesa": "Cocoa and raspberry granola",
+  "Scone de queijo": "Cheese scone",
+  "Pão de banana": "Banana bread",
+  "Muffin de mirtilo": "Blueberry muffin",
+  "Croissant de manteiga": "Butter croissant",
+  "Flat white com leite integral": "Flat white with whole milk",
+  "Prepare o espresso. Aqueça o leite e faça uma espuma fina. Despeje sobre o café.":
+    "Brew the espresso. Steam the milk to a fine foam. Pour it over the coffee.",
+  "Lamington de chocolate e coco": "Chocolate coconut lamington",
   "Lave a fruta em água corrente. Separe a porção comestível indicada.":
     "Rinse the fruit under running water. Measure the edible portion shown.",
   "Confira os ingredientes e os alérgenos no rótulo. Separe a porção indicada.":

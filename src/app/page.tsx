@@ -1,5 +1,7 @@
 "use client";
-import { measure } from "../measure";
+import { planHint } from "../planHint";
+import { Quantity } from "../Quantity";
+
 import {
   DateButton,
   EmptyState,
@@ -208,7 +210,10 @@ export default function Page() {
       if (icon && icon.getAttribute("href") !== href) icon.href = href;
       document.querySelector<HTMLMetaElement>(
         'meta[name="theme-color"]',
-      )!.content = dark ? "#162622" : "#ffffff";
+      )!.content =
+        getComputedStyle(document.documentElement)
+          .getPropertyValue("--surface")
+          .trim() || (dark ? "#162622" : "#ffffff");
       document.querySelector<HTMLMetaElement>(
         'meta[name="color-scheme"]',
       )!.content = mode;
@@ -999,6 +1004,22 @@ export default function Page() {
                     ))}
                   </div>
                 )}
+                <div className="macro-help">
+                  <p>
+                    {pt
+                      ? "Macros são proteínas, carboidratos e gorduras. Os valores em gramas mostram quanto há nas refeições."
+                      : "Macros are protein, carbs and fat. Grams show how much of each is in your meals."}
+                  </p>
+                  <p>
+                    {planHint(
+                      selected,
+                      pt,
+                      !!hasTarget,
+                      consumed,
+                      keys[d] > today,
+                    )}
+                  </p>
+                </div>
                 <div className="summary-footer">
                   {" "}
                   <div className="adjustments">
@@ -1812,9 +1833,8 @@ export default function Page() {
                     {Object.entries(ingredients).map(([a, g]) => (
                       <tr key={a}>
                         <td>
-                          <b>{measure(a, g, pt)}</b>
-                          {pt ? " de " : " "}
-                          {t(a).toLocaleLowerCase(locale)}
+                          {t(a)}
+                          <Quantity food={a} grams={g} pt={pt} />
                         </td>
                         {nutrients({ [a]: g }).map((v, i) => (
                           <td key={i} data-nutrient={i}>

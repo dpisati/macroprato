@@ -1,5 +1,14 @@
 // Proteína, carboidratos e gordura em g por 100 g. Valores típicos arredondados.
 export const foods: Record<string, number[]> = {
+  "Leite integral": [3.2, 4.8, 3.3],
+  "Café espresso": [0.1, 1.7, 0.2],
+  "Granola tostada de aveia e sementes": [11, 62, 17],
+  "Granola de cacau e framboesa": [10, 61, 18],
+  "Scone de queijo": [10, 41, 14],
+  "Pão de banana": [4.3, 55, 11],
+  "Muffin de mirtilo": [5, 52, 16],
+  "Croissant de manteiga": [8, 46, 21],
+  "Lamington de chocolate e coco": [4, 54, 15],
   Maçã: [0.3, 14, 0.2],
   Amêndoas: [21, 22, 50],
   "Barra de cereal com chocolate ao leite": [7, 68, 15],
@@ -95,6 +104,7 @@ export const foods: Record<string, number[]> = {
 };
 type Recipe = {
   simple?: boolean;
+  groups?: number[];
   title: string;
   slug: string;
   min: number;
@@ -1720,6 +1730,114 @@ export const recipes: Recipe[] = [
     steps:
       "Confira os ingredientes e os alérgenos no rótulo. Separe a porção indicada.",
     slug: "https://fdc.nal.usda.gov/food-search?query=Roasted%20peanuts",
+  },
+  {
+    simple: true,
+    groups: [0, 1],
+    title: "Granola tostada de aveia e sementes",
+    ingredients: { "Granola tostada de aveia e sementes": 50 },
+    min: 1,
+    steps:
+      "Separe a porção indicada. Confira os ingredientes e alérgenos com a cafeteria ou no rótulo.",
+    slug: "https://fdc.nal.usda.gov/food-search?query=Toasted%20oat%20and%20seed%20granola",
+  },
+  {
+    simple: true,
+    groups: [0, 1],
+    title: "Granola de amêndoas com banana e mirtilos",
+    ingredients: {
+      "Granola tostada de aveia e sementes": 45,
+      Amêndoas: 12,
+      Banana: 60,
+      Mirtilo: 30,
+    },
+    min: 3,
+    steps:
+      "Fatie a banana. Junte os mirtilos lavados, a granola e as amêndoas.",
+    slug: "https://fdc.nal.usda.gov/food-search?query=Almond%20granola%20with%20banana%20and%20blueberries",
+  },
+  {
+    simple: true,
+    groups: [0, 1],
+    title: "Granola com iogurte grego",
+    ingredients: {
+      "Granola tostada de aveia e sementes": 40,
+      "Iogurte grego natural zero": 160,
+    },
+    min: 3,
+    steps:
+      "Sirva o iogurte gelado. Misture a granola ao servir para manter a crocância.",
+    slug: "https://fdc.nal.usda.gov/food-search?query=Greek%20yoghurt%20and%20granola",
+  },
+  {
+    simple: true,
+    groups: [0, 1],
+    title: "Granola de cacau e framboesa",
+    ingredients: { "Granola de cacau e framboesa": 50 },
+    min: 1,
+    steps:
+      "Separe a porção indicada. Confira os ingredientes e alérgenos com a cafeteria ou no rótulo.",
+    slug: "https://fdc.nal.usda.gov/food-search?query=Cocoa%20and%20raspberry%20granola",
+  },
+  {
+    simple: true,
+    groups: [0, 1, 2],
+    title: "Scone de queijo",
+    ingredients: { "Scone de queijo": 95 },
+    min: 1,
+    steps:
+      "Separe a porção indicada. Confira os ingredientes e alérgenos com a cafeteria ou no rótulo.",
+    slug: "https://fdc.nal.usda.gov/food-search?query=Cheese%20scone",
+  },
+  {
+    simple: true,
+    groups: [0, 1],
+    title: "Pão de banana",
+    ingredients: { "Pão de banana": 85 },
+    min: 1,
+    steps:
+      "Separe a porção indicada. Confira os ingredientes e alérgenos com a cafeteria ou no rótulo.",
+    slug: "https://fdc.nal.usda.gov/food-search?query=Banana%20bread",
+  },
+  {
+    simple: true,
+    groups: [0, 1],
+    title: "Muffin de mirtilo",
+    ingredients: { "Muffin de mirtilo": 100 },
+    min: 1,
+    steps:
+      "Separe a porção indicada. Confira os ingredientes e alérgenos com a cafeteria ou no rótulo.",
+    slug: "https://fdc.nal.usda.gov/food-search?query=Blueberry%20muffin",
+  },
+  {
+    simple: true,
+    groups: [0, 1, 2],
+    title: "Croissant de manteiga",
+    ingredients: { "Croissant de manteiga": 65 },
+    min: 1,
+    steps:
+      "Separe a porção indicada. Confira os ingredientes e alérgenos com a cafeteria ou no rótulo.",
+    slug: "https://fdc.nal.usda.gov/food-search?query=Butter%20croissant",
+  },
+  {
+    simple: true,
+    groups: [0, 1],
+    title: "Flat white com leite integral",
+    ingredients: { "Leite integral": 155, "Café espresso": 30 },
+    min: 3,
+    steps:
+      "Prepare o espresso. Aqueça o leite e faça uma espuma fina. Despeje sobre o café.",
+    slug: "https://fdc.nal.usda.gov/food-search?query=Flat%20white%20with%20whole%20milk",
+  },
+  {
+    simple: true,
+    groups: [0, 1],
+    title: "Lamington de chocolate e coco",
+    ingredients: { "Lamington de chocolate e coco": 70 },
+    min: 1,
+    steps:
+      "Separe a porção indicada. Confira os ingredientes e alérgenos com a cafeteria ou no rótulo.",
+    slug: "https://fdc.nal.usda.gov/food-search?query=Chocolate%20coconut%20lamington",
   },
 ];
 export function nutrients(ingredients: Record<string, number>) {

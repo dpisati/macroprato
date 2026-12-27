@@ -63,7 +63,7 @@ try {
     await p.getByRole("spinbutton").fill("99");
     await p.getByText(/No recipes found/).waitFor();
     await click("Clear filters");
-    assert.equal(await p.locator(".library article").count(), 129);
+    assert.equal(await p.locator(".library article").count(), 139);
     await p.locator(".library article button").first().click();
     await p.getByText("Directions", { exact: true }).waitFor();
     const row = p.locator(".ingredient-table tbody tr").first();

@@ -26,13 +26,13 @@ function department(k: string) {
     return 0;
   if (/hoki|Frango|Tilápia|Patinho|Atum|Camarão|Salmão/.test(k)) return 1;
   if (
-    /Manteiga|Creme de leite|Massa folhada|Queijo|Edamame|Tofu|Iogurte|Cottage|Bebida|Clara de ovo|Ovo/.test(
+    /Leite integral|Manteiga|Creme de leite|Massa folhada|Queijo|Edamame|Tofu|Iogurte|Cottage|Bebida|Clara de ovo|Ovo/.test(
       k,
     )
   )
     return 2;
   if (
-    /Macarrão|Aveia|Pão|Arroz|Penne|Lentilha|Grão|Ervilha|Tortilha|Quinoa|Feijão/.test(
+    /Granola|Scone|Muffin|Croissant|Lamington|Macarrão|Aveia|Pão|Arroz|Penne|Lentilha|Grão|Ervilha|Tortilha|Quinoa|Feijão/.test(
       k,
     )
   )
@@ -41,7 +41,12 @@ function department(k: string) {
 }
 // Edible portion, not whole untrimmed produce. FDA references and
 // explicit kitchen assumptions are described alongside the list.
-const unitWeights: Record<string, number> = {
+export const unitWeights: Record<string, number> = {
+  "Scone de queijo": 95,
+  "Pão de banana": 85,
+  "Muffin de mirtilo": 100,
+  "Croissant de manteiga": 65,
+  "Lamington de chocolate e coco": 70,
   Maçã: 182,
   Laranja: 130,
   Kiwi: 75,
@@ -55,6 +60,7 @@ const unitWeights: Record<string, number> = {
   Cenoura: 78,
   "Batata cozida": 148,
   "Ovo sem casca": 50,
+  "Clara de ovo": 33,
   "Pão integral": 28,
   "Pão integral vegano": 28,
   "Tortilha integral vegana": 50,

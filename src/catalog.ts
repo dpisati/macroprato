@@ -30,7 +30,8 @@ const kind = [
   2, 5, 2, 4, 5, 6, 4, 5, 2, 4, 0, 6, 0, 0, 5, 3, 2, 2, 4, 4, 0, 6, 4, 3, 0, 0,
   4, 6, 4, 5, 5, 5, 5, 5, 5, 0, 1, 0, 0, 5, 5, 4, 3, 5, 5, 5, 6, 5, 4, 5, 5, 3,
   2, 6, 5, 4, 4, 6, 3, 1, 2, 6, 6, 6, 0, 6, 5, 1, 5, 5, 5, 5, 5, 3, 2, 3, 4, 4,
-  4, 0, 0, 0, 1, 6, 4, 5, 4, 2, 3, 2, 3, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1,
+  4, 0, 0, 0, 1, 6, 4, 5, 4, 2, 3, 2, 3, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0,
+  0, 0, 0, 1, 0, 0, 1, 1, 0,
 ];
 const mealGroups = [
   "01",
@@ -172,11 +173,19 @@ export const tags = [
   ["Beans", "Feijão"],
   ["Soups", "Sopas"],
   ["Wraps", "Wraps"],
+  ["Granola", "Granola"],
+  ["NZ café", "Café NZ"],
 ];
 export const catalog = recipes.map(({ ingredients }, id) => {
   const contains = (...keys: string[]) =>
     keys.some((k) => Object.hasOwn(ingredients, k));
   const dairy = contains(
+    "Leite integral",
+    "Scone de queijo",
+    "Pão de banana",
+    "Muffin de mirtilo",
+    "Croissant de manteiga",
+    "Lamington de chocolate e coco",
     "Chocolate ao leite",
     "Barra de cereal com chocolate ao leite",
     "Queijo cheddar",
@@ -189,7 +198,13 @@ export const catalog = recipes.map(({ ingredients }, id) => {
     "Whey",
     "Iogurte grego natural zero",
   );
-  const egg = contains("Ovo sem casca", "Clara de ovo");
+  const egg = contains(
+    "Pão de banana",
+    "Muffin de mirtilo",
+    "Lamington de chocolate e coco",
+    "Ovo sem casca",
+    "Clara de ovo",
+  );
   const level = contains(
     "Filé de hoki cru",
     "Frango cozido",
@@ -213,8 +228,8 @@ export const catalog = recipes.map(({ ingredients }, id) => {
     level === 2,
     egg,
     [0, 12, 50].includes(id),
-    contains("Aveia"),
-    contains("Banana"),
+    contains("Aveia", "Granola tostada de aveia e sementes"),
+    contains("Banana", "Pão de banana"),
     contains("Tofu firme"),
     contains("Arroz cozido"),
     contains("Lentilha cozida"),
@@ -241,6 +256,8 @@ export const catalog = recipes.map(({ ingredients }, id) => {
     ),
     [10, 23, 24, 32, 33, 44, 59, 69, 75, 96].includes(id),
     [25, 35, 42, 49, 65, 89].includes(id),
+    recipes[id].title.includes("Granola"),
+    !!recipes[id].groups,
   ];
   return {
     id,
@@ -254,7 +271,9 @@ export const catalog = recipes.map(({ ingredients }, id) => {
       "Salmão assado",
     ),
     primary,
-    groups: recipes[id].simple ? [1] : mealGroups[id].split("").map(Number),
+    groups:
+      recipes[id].groups ??
+      (recipes[id].simple ? [1] : mealGroups[id].split("").map(Number)),
     tags: flags.flatMap((v, i) => (v ? [i] : [])),
   };
 });

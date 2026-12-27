@@ -1,3 +1,4 @@
+import { Quantity, PortionList } from "./Quantity";
 import { measure } from "./measure";
 import {
   shopping,
@@ -89,17 +90,26 @@ export function PrintReport({
                         <i>{status.done ? "✓" : ""}</i>
                         <span>
                           {r.factor ? r.factor[pt ? 2 : 1] : t(r.ingredient)}
-                          {units && <small> {units.text}</small>}
+
                           {!!status.more && (
                             <small>
                               {pt ? " Faltam " : " Need "}
-                              {measure(r.ingredient, status.more, pt, false)}
+                              <Quantity
+                                food={r.ingredient}
+                                grams={status.more}
+                                pt={pt}
+                              />
                             </small>
                           )}
                         </span>
                         <b>
-                          {r.factor ? "≈ " : ""}
-                          {measure(r.ingredient, r.buy, pt, false)}
+                          <Quantity
+                            food={r.ingredient}
+                            grams={r.buy}
+                            pt={pt}
+                            units={units?.text ?? ""}
+                            approx={!!r.factor}
+                          />
                         </b>
                       </div>
                     );
@@ -117,7 +127,9 @@ export function PrintReport({
               <section key={op.food}>
                 <h3>
                   {t(op.food)}
-                  <b>{measure(op.food, op.total, pt, false)}</b>
+                  <b>
+                    <Quantity food={op.food} grams={op.total} pt={pt} />
+                  </b>
                 </h3>
 
                 {op.parts.map((part) => (
@@ -132,7 +144,9 @@ export function PrintReport({
                       <div className="paper-line" key={u.id}>
                         <span>{t(recipes[u.id].title)}</span>
                         {part.uses.length > 1 && (
-                          <b>{measure(op.food, u.g, pt, false)}</b>
+                          <b>
+                            <Quantity food={op.food} grams={u.g} pt={pt} />
+                          </b>
                         )}
                       </div>
                     ))}
@@ -164,9 +178,7 @@ export function PrintReport({
                     <strong>
                       {date(key)} · {t(labels[meal.i])}
                     </strong>
-                    {Object.entries(meal.ingredients)
-                      .map(([k, v]) => measure(k, v, pt, false) + " " + t(k))
-                      .join(" · ")}
+                    <PortionList items={meal.ingredients} pt={pt} />
                   </span>
                   <b>{g(weight)}</b>
                 </div>

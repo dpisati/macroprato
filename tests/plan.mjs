@@ -56,13 +56,13 @@ test("Display measures cover the catalog and preserve weights", () => {
     const before = nutrients(recipe.ingredients);
     for (const [key, g] of Object.entries(recipe.ingredients)) {
       for (const pt of [true, false])
-        assert.match(measure(key, g, pt), /^\d+[.,]?\d* (g|mL)/);
+        assert.match(measure(key, g, pt), /^(?:≈ .* · )?\d+[.,]?\d* (g|mL)/);
     }
     assert.deepEqual(nutrients(recipe.ingredients), before);
   }
   assert.equal(measure("Bebida de soja", 204, true), "200 mL");
   assert.equal(measure("Azeite", 91, false), "100 mL");
-  assert.equal(measure("Pão integral", 56, true), "56 g (≈ 2 fatias)");
+  assert.equal(measure("Pão integral", 56, true), "≈ 2 fatias · 56 g");
 });
 test("Profile macro split preserves energy and existing restrictions", () => {
   const { target } = calculate(demo);
@@ -75,4 +75,20 @@ test("Profile macro split preserves energy and existing restrictions", () => {
     assert.equal(calculate({ ...x, carbGrams: 800 }).reason, "carbs");
     assert.equal(calculate({ ...x, risk: 1 }).reason, "profile");
   }
+});
+
+test("Plan guidance reflects the selected day and available actions", async () => {
+  const { planHint } = await import("../src/planHint.ts");
+  const { emptyDay, editMeal } = await import("../src/calendar.ts");
+  const plan = emptyDay({ ...demo, count: 3 });
+  assert.match(planHint(plan, true, true, false, false), /primeira/);
+  const one = editMeal(plan, 0, 0);
+  assert.match(planHint(one, false, true, true, false), /Mark only/);
+  assert.match(planHint(one, false, true, true, true), /future/);
+  assert.match(planHint(one, true, false, false, false), /perfil/);
+  const full = editMeal(editMeal(one, 2, 7), 4, 10);
+  const hint = (k) =>
+    planHint({ ...full, target: [k, 120, 300, 65] }, false, true, false, false);
+  assert.match(hint(3000), /Add snack/);
+  assert.match(hint(1900), /smaller/);
 });

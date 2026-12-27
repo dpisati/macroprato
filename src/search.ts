@@ -5,6 +5,26 @@ const normalize = (value: string) =>
 
 const english = translator(false);
 const aliases: Record<number, string> = {
+  "129":
+    "nz new zealand nova zelândia café cafeteria coffee shop brunch toasted muesli seeds aveia sementes",
+  "130":
+    "nz new zealand nova zelândia café cafeteria coffee shop brunch nuts berries almond muesli castanhas",
+  "131":
+    "nz new zealand nova zelândia café cafeteria coffee shop brunch yogurt muesli dairy",
+  "132":
+    "nz new zealand nova zelândia café cafeteria coffee shop brunch chocolate muesli berries",
+  "133":
+    "nz new zealand nova zelândia café cafeteria coffee shop brunch scones savoury",
+  "134":
+    "nz new zealand nova zelândia café cafeteria coffee shop brunch banana loaf",
+  "135":
+    "nz new zealand nova zelândia café cafeteria coffee shop brunch muffins berries",
+  "136":
+    "nz new zealand nova zelândia café cafeteria coffee shop brunch pastry",
+  "137":
+    "nz new zealand nova zelândia café cafeteria coffee shop brunch coffee espresso",
+  "138":
+    "nz new zealand nova zelândia café cafeteria coffee shop brunch lamingtons cake",
   "118": "snack lanche apples",
   "119": "snack lanche bananas",
   "120": "snack lanche nuts nut castanhas almonds",
@@ -31,6 +51,9 @@ const fruit = new Set([
   "Manga",
   "Limão",
   "Abacate",
+  "Granola de cacau e framboesa",
+  "Pão de banana",
+  "Muffin de mirtilo",
   "Maçã",
   "Laranja",
   "Uva",

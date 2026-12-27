@@ -1956,8 +1956,8 @@ body .dialog .context-note,
   padding: 0;
 }
 @media (min-width: 761px) {
-  .details-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(280px, min(38%, 356px));
+  .details-layout:has(.recipe-video) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
   }
   .week-detail .recipe-video {
@@ -1966,10 +1966,7 @@ body .dialog .context-note,
   .week-detail .recipe-video iframe {
     margin: 0;
   }
-  .week-ingredients {
-    max-height: 238px;
-    overflow: auto;
-  }
+
 }
 @media screen and (max-width: 760px) {
   body > header nav[aria-label] {
@@ -2056,13 +2053,18 @@ body
   color: var(--accent-text, var(--accent));
   border-radius: 10px;
 }
-@media screen and (display-mode: standalone) {
+@media screen and (display-mode: standalone),
+  screen and (display-mode: fullscreen),
+  screen and (display-mode: minimal-ui) {
   /* Keep the exposed system inset independent of nav visibility, dialogs and orientation. */
   html::after {
     content: "";
     position: fixed;
     inset: auto 0 0;
-    height: env(safe-area-inset-bottom, 0px);
+    height: max(
+      env(safe-area-inset-bottom, 0px),
+      env(safe-area-max-inset-bottom, 0px)
+    );
     background: var(--surface, white);
     pointer-events: none;
     z-index: 2147483647;
@@ -2813,6 +2815,9 @@ body .dialog .swap-controls > button {
     color-scheme: dark;
     background: var(--primary-25);
   }
+  html[data-theme] {
+    background-color: var(--surface, white);
+  }
   html[data-theme="dark"] .logo img {
     filter: brightness(0) invert(1);
   }
@@ -3218,4 +3223,129 @@ body .dialog .swap-controls > button {
 }
 .install-guide h4:not(:first-child) {
   margin-top: 6px;
+}
+.summary .macro-help {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #d4eee5;
+}
+.summary .macro-help p {
+  margin: 0;
+}
+.summary .macro-help p:last-child {
+  font-weight: 600;
+  color: white;
+}
+@media (min-width: 761px) {
+  .daily-card .add-extra {
+    width: fit-content;
+    justify-self: start;
+    align-self: flex-start;
+    padding-inline: 18px;
+  }
+}
+body .quantity-pair {
+  display: inline-grid;
+  grid-template-columns: auto minmax(5.2em, auto);
+  align-items: baseline;
+  column-gap: 10px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  white-space: nowrap;
+  flex: none;
+}
+body .quantity-pair > .unit-estimate {
+  grid-column: 1;
+  grid-row: 1;
+  color: var(--muted);
+  font: inherit;
+}
+body .quantity-pair > .metric-amount {
+  grid-column: 2;
+  grid-row: 1;
+}
+body .quantity-pair:not(:has(.unit-estimate)) {
+  grid-template-columns: 0 auto;
+  column-gap: 0;
+}
+body .cart .cart-grid .buy-row label b:has(.unit-estimate) {
+  display: block;
+}
+body .ingredient-table td:first-child .quantity-pair {
+  display: grid;
+  font-size: 12px;
+  grid-template-columns: 1fr 4.4em;
+  gap: 4px;
+  margin-top: 3px;
+}
+body .ingredient-table .quantity-pair .unit-estimate {
+  text-align: left;
+}
+body .portion-list {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  margin-top: 6px;
+}
+body .portion-list > span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+body .balance .quantity-pair {
+  font-size: 12px;
+}
+@media (max-width: 380px) {
+  body .ingredient-table td:first-child .quantity-pair {
+    font-size: 11px;
+  }
+  body .quantity-pair {
+    column-gap: 5px;
+  }
+}
+
+@media screen and (min-width: 761px) {
+  .matrix table tbody td .tile {
+    min-height: clamp(84px, 10vh, 108px);
+    gap: 6px;
+    padding: 9px 6px;
+  }
+  .matrix table {
+    border-spacing: 6px 8px;
+  }
+}
+@media screen and (max-width: 760px) {
+  .matrix table tbody td .tile {
+    min-height: 56px;
+  }
+}
+.matrix table tfoot td {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.week-ingredients > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 5em;
+  align-items: baseline;
+  overflow-wrap: anywhere;
+}
+.week-ingredients .ingredient-kcal {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .week-ingredients > div {
+    font-size: 13px;
+    gap: 4px;
+    grid-template-columns: minmax(0, 1fr) auto 4.5em;
+  }
+  .week-ingredients .quantity-pair {
+    grid-template-columns: auto 4em;
+  }
 }

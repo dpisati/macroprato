@@ -1,4 +1,5 @@
-import { measure } from "./measure";
+import { Quantity } from "./Quantity";
+
 import { RecipeVideo } from "./Video";
 import { recipeQuery } from "./search";
 import { RecipeSearch } from "./ui";
@@ -298,8 +299,13 @@ export function Week({
             <div className="week-ingredients">
               {Object.entries(current.ingredients).map(([name, g]) => (
                 <div key={name}>
-                  {t(name)}
-                  <strong>{measure(name, g, pt)}</strong>
+                  <span>{t(name)}</span>
+                  <strong>
+                    <Quantity food={name} grams={g} pt={pt} />
+                  </strong>
+                  <span className="ingredient-kcal" data-nutrient="0">
+                    {amount(nutrients({ [name]: g })[0])} kcal
+                  </span>
                 </div>
               ))}
             </div>

@@ -144,3 +144,13 @@ Later versions were uploaded by Ericd at en.wikipedia., [Public domain](https://
 - [127. Kiwi](https://commons.wikimedia.org/wiki/File:Kiwifruit.jpg) — Krish Dulal, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0)
 
 - [128. Amendoim torrado](https://commons.wikimedia.org/wiki/File:Peanuts.jpg) — USDA Photo by: Alice Welch, [Public domain](https://creativecommons.org/publicdomain/mark/1.0/)
+- [129. Granola tostada de aveia e sementes](https://commons.wikimedia.org/wiki/File:Toasted_muesli.jpg) — Siobhan Leachman, [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+- [130. Granola de amêndoas com banana e mirtilos](https://commons.wikimedia.org/wiki/File:Granola.jpg) — LironOmri12, [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+- [131. Granola com iogurte grego](https://commons.wikimedia.org/wiki/File:Yogurt_with_granola.jpg) — Fatimah Bello, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
+- [132. Granola de cacau e framboesa](https://commons.wikimedia.org/wiki/File:M%C3%BCsli.jpg) — Dezidor, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0)
+- [133. Scone de queijo](https://commons.wikimedia.org/wiki/File:Cheese_scones.jpg) — jemsweb, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0)
+- [134. Pão de banana](https://commons.wikimedia.org/wiki/File:Banana_bread.jpg) — Sarah, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0)
+- [135. Muffin de mirtilo](https://commons.wikimedia.org/wiki/File:Blueberry_muffins.jpg) — Rob Pongsajapan from Arlington, VA, USA, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0)
+- [136. Croissant de manteiga](https://commons.wikimedia.org/wiki/File:Croissant.jpg) — JidGom, [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/)
+- [137. Flat white com leite integral](https://commons.wikimedia.org/wiki/File:Flat_white.jpg) — Ashley Van Haeften, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0)
+- [138. Lamington de chocolate e coco](https://commons.wikimedia.org/wiki/File:Lamingtons.jpg) — jules, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0)

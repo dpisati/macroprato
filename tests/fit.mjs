@@ -211,7 +211,7 @@ test("Ready-to-eat snacks keep their serving and match search and diet", async (
   const { recipeQuery } = await import("../src/search.ts");
   const { portion } = await import("../src/plan.ts");
   const ids = matching(0, 1).filter((id) => recipes[id].simple);
-  assert.equal(ids.length, 11);
+  assert.equal(ids.length, 21);
   for (const q of [
     "apples",
     "banana",

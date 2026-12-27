@@ -1,4 +1,5 @@
-import { measure } from "./measure";
+import { Quantity } from "./Quantity";
+
 import { AccordionRow } from "./ui";
 import { useMemo, useState } from "react";
 import { Plate } from "./Plate";
@@ -106,7 +107,9 @@ export function SnackDialog({
             {Object.entries(selected.ingredients).map(([name, v]) => (
               <div className="spread" key={name}>
                 {t(name)}
-                <b>{measure(name, v, pt)}</b>
+                <b>
+                  <Quantity food={name} grams={v} pt={pt} />
+                </b>
               </div>
             ))}
           </AccordionRow>
@@ -139,8 +142,12 @@ export function SnackDialog({
                     <div className="spread" key={key}>
                       {t(key)}
                       <b>
-                        {measure(key, old.ingredients[key], pt, false)} →{" "}
-                        {measure(key, v, pt, false)}
+                        <Quantity
+                          food={key}
+                          grams={v}
+                          previous={old.ingredients[key]}
+                          pt={pt}
+                        />
                       </b>
                     </div>
                   ))}

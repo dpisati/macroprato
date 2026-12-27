@@ -1,3 +1,4 @@
+import { Quantity, PortionList } from "./Quantity";
 import { measure } from "./measure";
 import { AccordionRow } from "./ui";
 import { PrintReport } from "./PrintReport";
@@ -333,7 +334,9 @@ export function MealPrep({
             <div className="cook-body">
               {op && (
                 <>
-                  <h2>{measure(op.food, op.total, pt)}</h2>
+                  <h2>
+                    <Quantity food={op.food} grams={op.total} pt={pt} />
+                  </h2>
                   <p>
                     {op.start
                       ? op.start +
@@ -352,13 +355,15 @@ export function MealPrep({
                             ? "Dividir"
                             : "Divide"
                           : part.action}{" "}
-                        · {measure(op.food, part.total, pt)}
+                        · <Quantity food={op.food} grams={part.total} pt={pt} />
                       </h3>
                       {part.uses.map((u) => (
                         <div key={u.id}>
                           <b>
                             <span>{t(recipes[u.id].title)}</span>
-                            <span>{measure(op.food, u.g, pt)}</span>
+                            <span>
+                              <Quantity food={op.food} grams={u.g} pt={pt} />
+                            </span>
                           </b>
                           {report?.batches
                             .find((b) => b.id === u.id)
@@ -368,11 +373,11 @@ export function MealPrep({
                                   {date(k)} · {t(labels[meal.i])}
                                 </span>
                                 <span>
-                                  {measure(
-                                    op.food,
-                                    meal.ingredients[op.food],
-                                    pt,
-                                  )}
+                                  <Quantity
+                                    food={op.food}
+                                    grams={meal.ingredients[op.food]}
+                                    pt={pt}
+                                  />
                                 </span>
                               </p>
                             ))}
@@ -392,7 +397,9 @@ export function MealPrep({
                     {Object.entries(dish.totals).map(([name, g]) => (
                       <div key={name}>
                         <span>{t(name)}</span>
-                        <b>{measure(name, g, pt)}</b>
+                        <b>
+                          <Quantity food={name} grams={g} pt={pt} />
+                        </b>
                       </div>
                     ))}
                   </div>
@@ -403,11 +410,7 @@ export function MealPrep({
                         {date(k)} · {t(labels[meal.i])} · {f(weight)}
                       </b>
                       <p>
-                        {Object.entries(meal.ingredients)
-                          .map(
-                            ([name, g]) => measure(name, g, pt) + " " + t(name),
-                          )
-                          .join(" · ")}
+                        <PortionList items={meal.ingredients} pt={pt} />
                       </p>
                     </section>
                   ))}
@@ -729,7 +732,9 @@ export function MealPrep({
                           }
                         >
                           {" "}
-                          <b>{measure(food, total, pt)}</b>
+                          <b>
+                            <Quantity food={food} grams={total} pt={pt} />
+                          </b>
                         </summary>
                         {parts.map(({ method, action, uses, total: g }) => (
                           <div key={method}>
@@ -738,13 +743,16 @@ export function MealPrep({
                                 method !== "portion" &&
                                 method !== "hydrate")) && (
                               <b>
-                                {action} · {measure(food, g, pt)}
+                                {action} ·{" "}
+                                <Quantity food={food} grams={g} pt={pt} />
                               </b>
                             )}
                             {uses.map((u) => (
                               <div key={u.id}>
                                 <span>{t(recipes[u.id].title)}</span>
-                                <b>{measure(food, u.g, pt)}</b>
+                                <b>
+                                  <Quantity food={food} grams={u.g} pt={pt} />
+                                </b>
                               </div>
                             ))}
                           </div>
@@ -817,14 +825,7 @@ export function MealPrep({
                                 {date(key)} · {t(labels[meal.i])} · {f(weight)}
                               </b>
                               <p>
-                                {Object.entries(meal.ingredients)
-                                  .map(
-                                    ([k, v]) =>
-                                      measure(k, v, pt) +
-                                      " " +
-                                      t(k).toLocaleLowerCase(locale),
-                                  )
-                                  .join(" · ")}
+                                <PortionList items={meal.ingredients} pt={pt} />
                               </p>
                             </section>
                           ))}

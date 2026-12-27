@@ -446,7 +446,7 @@ body .ui-close:hover {
   color: var(--ink);
 }
 body .dialog:has(.intro) > .spread:first-child {
-  padding: 14px 0 10px;
+  padding-block: 14px 10px;
   margin: 0;
   gap: 6px;
   border-bottom: 1px solid var(--line);
@@ -527,7 +527,7 @@ body .dialog:has(.intro) > .spread:first-child {
 }
 @media (max-width: 760px) {
   body .dialog:has(.intro) > .spread:first-child {
-    padding: 9px 0;
+    padding-block: 9px;
   }
   .dialog:has(.intro) h2 {
     font-size: 16px;

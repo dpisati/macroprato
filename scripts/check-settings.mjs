@@ -165,6 +165,25 @@ try {
     assert.equal(savedProfile.pattern, 1);
     assert.equal(savedProfile.risk, 1);
     assert.equal(savedProfile.weekly, 35);
+    await p.keyboard.press("Escape");
+    await p.click(".settings-link");
+    await p.click("#tab-2");
+    await p.selectOption("#health", "0");
+    await p.keyboard.press("Escape");
+    await p.click("button.fill:visible");
+    await p.click('[data-fill="variety"]');
+    await p.locator(".daily-card button.meal strong").first().click();
+    await p.waitForSelector(".recipe-scroll");
+    const [frame] = await columns(".dialog:has(.recipe-scroll)");
+    const [thumb] = await columns(".dialog h2 .plate-photo");
+    const [exit] = await columns(
+      ".dialog:has(.recipe-scroll) > .spread > .ui-close",
+    );
+    const pad = await p
+      .locator(".recipe-scroll")
+      .evaluate((e) => parseFloat(getComputedStyle(e).paddingLeft));
+    assert.ok(Math.abs(thumb[0] - frame[0] - pad) < 1);
+    assert.ok(Math.abs(frame[0] + frame[1] - exit[0] - exit[1] - pad) < 1);
     console.log(width, pt ? "PT" : "EN", "OK");
     await p.close();
   }

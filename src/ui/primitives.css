@@ -2015,6 +2015,16 @@ body
   border-radius: 10px;
 }
 @media screen and (display-mode: standalone) {
+  /* Keep the exposed system inset independent of nav visibility, dialogs and orientation. */
+  html::after {
+    content: "";
+    position: fixed;
+    inset: auto 0 0;
+    height: env(safe-area-inset-bottom, 0px);
+    background: #fff;
+    pointer-events: none;
+    z-index: 2147483647;
+  }
   html,
   body {
     color-scheme: only light;

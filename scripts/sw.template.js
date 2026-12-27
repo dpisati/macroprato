@@ -11,12 +11,10 @@ self.addEventListener("install", (e) =>
         "/icon.svg?heart=2",
 
         "/logo-white.svg",
-        "/apple-touch-icon.png?v=8",
+        "/apple-touch-icon.png?v=9",
         "/icon192.png?v=8",
         "/icon512.png?v=8",
-        "/mealmate-maskable.png?v=8",
-        "/mealmate-192.png?v=8",
-        "/mealmate-512.png?v=8",
+        "__INSTALL_ICONS__",
         "/manifest.webmanifest",
       ]);
       for (const [, url] of html.matchAll(

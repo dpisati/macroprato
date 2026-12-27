@@ -28,7 +28,11 @@ const svg = (w, h) =>
   art +
   "</g></svg>";
 async function build() {
+  fs.mkdirSync("public/launch", { recursive: true });
   for (const [name, size] of [
+    ["launch/android-192", 192],
+    ["launch/android-512", 512],
+    ["launch/android-maskable", 512],
     ["mealmate-192", 192],
     ["mealmate-512", 512],
     ["mealmate-maskable", 512],
@@ -43,10 +47,10 @@ async function build() {
     const utensils = logo.match(/fill="black" d="([^"]+)"/)[1];
     const launchIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-100 -100 200 200">
         <defs>
-          <linearGradient id="brand" x2=".8" y2="1"><stop stop-color="#10745c"/><stop offset="1" stop-color="#063b31"/></linearGradient>
+          <radialGradient id="brand"><stop stop-color="#137c60"/><stop offset="1" stop-color="${green}"/></radialGradient>
           <clipPath id="heart"><path d="${heart}"/></clipPath>
         </defs>
-        <rect x="-100" y="-100" width="200" height="200" rx="${maskable ? 0 : 100}" fill="url(#brand)"/>
+        <rect x="-100" y="-100" width="200" height="200" fill="url(#brand)"/>
         <g transform="scale(${maskable ? 0.87 : 1})">
           <circle r="84" stroke="#a6ebd2" stroke-opacity=".34" stroke-width="2" fill="none"/>
           <circle r="84" stroke="#dafcef" stroke-width="3" stroke-linecap="round" stroke-dasharray="101 427" transform="rotate(-163)" fill="none"/>
@@ -55,13 +59,13 @@ async function build() {
           <circle cx="-72.75" cy="42" r="5" fill="#ccb5ff"/>
         </g>
         <g transform="scale(${maskable ? 2.12 : 2.42}) translate(-32 -32)">
-          <path d="${heart}" fill="#0a8866" stroke="#96ead0" stroke-width="1.6"/>
+          <path d="${heart}" fill="#075743" stroke="#c1f4df" stroke-width="1.6"/>
           <path d="${utensils}" clip-path="url(#heart)" fill="white"/>
         </g>
       </svg>`;
     await sharp(Buffer.from(launchIcon))
       .resize(size)
-      .flatten({ background: maskable ? green : "#fff" })
+      .flatten({ background: green })
       .png()
       .toFile("public/" + name + ".png");
   }
@@ -83,7 +87,6 @@ async function build() {
     [820, 1180, 2],
     [1024, 1366, 2],
   ];
-  fs.mkdirSync("public/launch", { recursive: true });
   for (const [w, h, d] of screens)
     await sharp(Buffer.from(svg(w, h)), { density: 72 * d })
       .png({ palette: true })

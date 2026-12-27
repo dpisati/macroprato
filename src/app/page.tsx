@@ -81,6 +81,7 @@ import {
 import { ProfileForm, switchRaw, Science } from "../settings";
 const key = "plateplan.v1";
 type Data = {
+  alertsPaused?: boolean;
   weekly?: number;
   counts?: number[];
   prepSelection?: Selection;
@@ -265,7 +266,7 @@ export default function Page() {
     risk: data.draft?.fields.risk ?? profile?.risk ?? 0,
     likes: data.draft?.fields.likes ?? profile?.likes ?? [],
   };
-  useAlerts(key, data.calendar);
+  const alerts = useAlerts(key, data.calendar, data.alertsPaused);
   const calendar = data.calendar ?? {};
   const date = (n: number) => offsetDate(monday, n);
   const keys = dates.map((_, i) => dateKey(date(i)));
@@ -419,6 +420,8 @@ export default function Page() {
   const meal = meals.find((m) => m.i === slot);
   const timing = meal && (
     <Timing
+      alerts={alerts}
+      paused={!!data.alertsPaused}
       key={keys[d] + meal.i}
       date={keys[d]}
       pt={pt}
@@ -550,11 +553,11 @@ export default function Page() {
       role="group"
       aria-label={pt ? "Visualização" : "View"}
     >
-      <ToggleButton aria-pressed={!weekly} onClick={() => view(false)}>
-        {pt ? "Dia" : "Day"}
-      </ToggleButton>
       <ToggleButton aria-pressed={weekly} onClick={() => view(true)}>
         {pt ? "Semana" : "Week"}
+      </ToggleButton>
+      <ToggleButton aria-pressed={!weekly} onClick={() => view(false)}>
+        {pt ? "Dia" : "Day"}
       </ToggleButton>
     </Segmented>
   );
@@ -916,26 +919,40 @@ export default function Page() {
                     ›
                   </b>
                 </button>
+
+                {profile && !blocked && (
+                  <button
+                    type="button"
+                    className="summary-goal"
+                    onClick={() => show("profile")}
+                  >
+                    <span>
+                      <b>
+                        {
+                          [
+                            t("Perder peso"),
+                            t("Manter peso"),
+                            t("Ganhar peso"),
+                          ][x.goal + 1]
+                        }
+                      </b>
+                      <small>
+                        {meals.length +
+                          (meals.length === 1
+                            ? pt
+                              ? " refeição por dia"
+                              : " meal per day"
+                            : pt
+                              ? " refeições por dia"
+                              : " meals per day") +
+                          " · " +
+                          diets[x.diet][+pt]}
+                      </small>
+                    </span>
+                    <span aria-hidden="true">›</span>
+                  </button>
+                )}
               </section>
-              {profile && !blocked && (
-                <div className="notice">
-                  <span>
-                    <b>
-                      {
-                        [t("Perder peso"), t("Manter peso"), t("Ganhar peso")][
-                          x.goal + 1
-                        ]
-                      }
-                    </b>
-                    <small>
-                      {meals.length +
-                        (pt ? " refeições por dia" : " meals per day") +
-                        " · " +
-                        diets[x.diet][+pt]}
-                    </small>
-                  </span>
-                </div>
-              )}
             </aside>
             <section className="plan">
               <div className="days">
@@ -1002,7 +1019,9 @@ export default function Page() {
                             {favs.includes(m.id) && (
                               <Heart size={12} fill="currentColor" />
                             )}
-                            {m.remind && !m.eaten && <Bell size={11} />}
+                            {alerts.active && m.remind && !m.eaten && (
+                              <Bell size={11} />
+                            )}
                           </small>
                           <b className="dish-title">{t(recipes[m.id].title)}</b>
                           <small className="mini">
@@ -1141,6 +1160,8 @@ export default function Page() {
             </div>
             {(modal === "settings" || returnSettings) && (
               <Options
+                alerts={alerts}
+                paused={!!data.alertsPaused}
                 initial={pendingSettings}
                 profile={profile}
                 editing={returnSettings}
@@ -1159,7 +1180,7 @@ export default function Page() {
                   show("");
                 }}
                 failure={fail}
-                save={(prefs, imperial, language, counts) => {
+                save={(prefs, imperial, language, counts, alertsPaused) => {
                   const weekly = counts.reduce((a, b) => a + b, 0);
                   const resized = counts.some((n, i) => n !== dayCount(x, i));
                   const distribution = resized
@@ -1188,6 +1209,7 @@ export default function Page() {
                       {
                         ...data,
                         imperial,
+                        alertsPaused,
                         preferences: prefs,
                         weekly: configured.weekly,
                         counts: configured.counts,

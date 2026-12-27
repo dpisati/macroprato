@@ -14,7 +14,7 @@ try {
       await navigator.serviceWorker.ready;
     });
     await p.locator(".date-select").waitFor();
-    await p.locator(".view-switch button").last().tap();
+    await p.locator(".view-switch button").first().tap();
     for (const lang of ["en", "pt"]) {
       if (lang === "pt") {
         await p.locator(".settings-link").tap();

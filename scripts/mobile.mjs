@@ -79,7 +79,7 @@ try {
         assert.ok(sizes.every(([w, h]) => w >= 40 && h >= 48));
         console.log("day strip", width, lang, sizes[0]);
       }
-      await tap(".view-switch button:last-child");
+      await tap(".view-switch button:first-child");
       await check("grid");
       const columns = await p
         .locator(".matrix thead th")
@@ -91,7 +91,7 @@ try {
       await tap(".date-select");
       await check("picker");
       await tap(".dialog>div:first-child button");
-      await tap(".view-switch button:first-child");
+      await tap(".view-switch button:last-child");
       await tap(".myprofile");
       await p.waitForTimeout(250);
       await check("identity");

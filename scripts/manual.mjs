@@ -56,11 +56,11 @@ try {
       assert.equal(await p.locator("[name=weight]").inputValue(), "115");
       if (pt) assert.equal(await p.locator("[name=risk]").count(), 1);
       await p.keyboard.press("Escape");
-      await click(".view-switch button:last-child");
+      await click(".view-switch button:first-child");
       assert.equal(await p.locator(".matrix tfoot td").count(), 7);
       assert.equal(await p.locator(".tile:not(.vacant)").count(), 1);
       assert.equal(await p.locator(".fill").count(), 0);
-      await click(".view-switch button:first-child");
+      await click(".view-switch button:last-child");
       await click(".total-switch button:last-child");
       assert.equal(await p.locator(".energy-number").innerText(), "0 kcal");
       assert.equal(await p.locator(".macro .track").count(), 3);

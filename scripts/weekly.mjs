@@ -99,11 +99,11 @@ try {
         assert.equal((await store()).profile.weekly, n);
         await click(".date-select");
         await click(".next-week");
-        await click(".view-switch button:last-child");
+        await click(".view-switch button:first-child");
         assert.equal(await p.locator(".tile").count(), n);
         await click(".fill");
         assert.equal(await p.locator(".tile:not(.vacant)").count(), n);
-        await click(".view-switch button:first-child");
+        await click(".view-switch button:last-child");
         for (let i = 0; i < 7; i++) {
           await click(".days button:nth-child(" + (i + 1) + ")");
           assert.equal(await p.locator(".meal").count(), Number(dist[i]));

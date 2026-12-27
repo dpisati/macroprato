@@ -5,9 +5,51 @@ import { dateKey, type Calendar, type Meal } from "./calendar";
 import { calendarFile, caption, due, timeStamp } from "./reminders";
 
 // Read the most recent persisted schedule inside the lock, including edits from other tabs.
-export function useAlerts(key: string, calendar?: Calendar) {
+export function useAlerts(key: string, calendar?: Calendar, paused = false) {
+  const [permission, setPermission] = useState<
+    NotificationPermission | "unsupported"
+  >("unsupported");
   useEffect(() => {
     if (
+      !window.Notification ||
+      !navigator.serviceWorker ||
+      !window.ServiceWorkerRegistration?.prototype.showNotification
+    )
+      return;
+    const refresh = () => setPermission(Notification.permission);
+    refresh();
+    let handle: PermissionStatus | undefined;
+    let alive = true;
+    navigator.permissions
+      ?.query({ name: "notifications" })
+      .then((result) => {
+        if (!alive) return;
+        handle = result;
+        handle.addEventListener("change", refresh);
+        refresh();
+      })
+      .catch(() => {});
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      alive = false;
+      handle?.removeEventListener("change", refresh);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
+  const request = async () => {
+    const result =
+      Notification.permission === "default"
+        ? await Notification.requestPermission()
+        : Notification.permission;
+    setPermission(result);
+    return result === "granted";
+  };
+  useEffect(() => {
+    if (
+      paused ||
+      permission !== "granted" ||
       !calendar ||
       !("Notification" in window) ||
       !("serviceWorker" in navigator)
@@ -20,6 +62,7 @@ export function useAlerts(key: string, calendar?: Calendar) {
       const reg = await navigator.serviceWorker.getRegistration();
       if (!reg?.active || !active) return;
       const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
+      if (saved.alertsPaused) return;
       const now = new Date(),
         date = dateKey(now);
       const logKey = "mealmate.sent." + date;
@@ -55,15 +98,96 @@ export function useAlerts(key: string, calendar?: Calendar) {
       document.removeEventListener("visibilitychange", tick);
       window.removeEventListener("storage", tick);
     };
-  }, [key, calendar]);
+  }, [key, calendar, paused, permission]);
+  return { permission, request, active: !paused && permission === "granted" };
 }
 
+export type Alerts = ReturnType<typeof useAlerts>;
+export function AlertSetting({
+  alerts,
+  paused,
+  change,
+  pt,
+}: {
+  alerts: Alerts;
+  paused: boolean;
+  change: (v: boolean) => void;
+  pt: boolean;
+}) {
+  const [busy, wait] = useState(false);
+  const [failed, problem] = useState(false);
+  const on = alerts.permission === "granted" && !paused;
+  const blocked = alerts.permission === "denied";
+  const unsupported = alerts.permission === "unsupported";
+  const label = pt ? "Avisos de refeições" : "Meal reminders";
+  const hint = unsupported
+    ? pt
+      ? "Indisponíveis neste navegador. Use o calendário da refeição."
+      : "Unavailable in this browser. Use the meal’s calendar export."
+    : blocked
+      ? pt
+        ? "Permita notificações nas configurações deste site no navegador."
+        : "Allow notifications in your browser’s site settings."
+      : failed
+        ? pt
+          ? "Não foi possível ativar. Confira a permissão do navegador."
+          : "Couldn’t enable reminders. Check browser permissions."
+        : paused
+          ? pt
+            ? "Pausados. Seus horários e alarmes do calendário continuam salvos."
+            : "Paused. Your schedules and calendar alarms are unchanged."
+          : pt
+            ? "Ative o aviso em cada refeição. Funciona com o app aberto e ativo."
+            : "Set alerts on individual meals. Keep the app open and active.";
+  return (
+    <div className="alert-setting">
+      <Bell size={18} />
+      <div>
+        <strong>{label}</strong>
+        <small id="alert-note" role="status">
+          {hint}
+        </small>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-label={label}
+        aria-describedby="alert-note"
+        aria-checked={on}
+        disabled={busy || blocked || unsupported}
+        onClick={async () => {
+          if (on) {
+            change(true);
+            return;
+          }
+          wait(true);
+          try {
+            if (await alerts.request()) {
+              change(false);
+              problem(false);
+            } else problem(true);
+          } catch {
+            problem(true);
+          } finally {
+            wait(false);
+          }
+        }}
+      >
+        <span />
+      </button>
+    </div>
+  );
+}
 export function Timing({
+  alerts,
+  paused,
   date,
   meal,
   pt,
   save,
 }: {
+  alerts: Alerts;
+  paused: boolean;
   date: string;
   meal: Meal;
   pt: boolean;
@@ -87,11 +211,7 @@ export function Timing({
   const eligible = meal.id >= 0 && !meal.eaten;
   const stamp = timeStamp(date, time);
   const ready = eligible && stamp + 60000 > now;
-  const enabled =
-    !!meal.remind &&
-    eligible &&
-    "Notification" in window &&
-    Notification.permission === "granted";
+  const enabled = !!meal.remind && eligible && alerts.active;
   const toggle = async () => {
     if (enabled) {
       save(time, false);
@@ -100,18 +220,8 @@ export function Timing({
     wait(true);
     try {
       if (
-        !("Notification" in window) ||
-        !("serviceWorker" in navigator) ||
-        !("ServiceWorkerRegistration" in window) ||
-        !ServiceWorkerRegistration.prototype.showNotification
-      )
-        throw Error();
-      const answer =
-        Notification.permission === "default"
-          ? await Notification.requestPermission()
-          : Notification.permission;
-      if (
-        answer !== "granted" ||
+        alerts.permission === "unsupported" ||
+        !(await alerts.request()) ||
         !(await navigator.serviceWorker.getRegistration())?.active
       )
         throw Error();
@@ -168,23 +278,31 @@ export function Timing({
           <>
             <button
               className="notify"
-              disabled={busy}
+              disabled={busy || paused}
               aria-pressed={enabled}
               onClick={toggle}
             >
               <Bell size={15} />
-              {enabled
+              {paused
                 ? pt
-                  ? "Desativar aviso"
-                  : "Turn alert off"
-                : pt
-                  ? "Ativar aviso"
-                  : "Turn alert on"}
+                  ? "Avisos pausados"
+                  : "Alerts paused"
+                : enabled
+                  ? pt
+                    ? "Desativar aviso"
+                    : "Turn alert off"
+                  : pt
+                    ? "Ativar aviso"
+                    : "Turn alert on"}
             </button>
             <p>
-              {pt
-                ? "O aviso mostra o prato e depende do app aberto e ativo."
-                : "Alerts show the dish and require the app to stay open and active."}
+              {paused
+                ? pt
+                  ? "Retome em Configurações → Geral."
+                  : "Resume in Settings → General."
+                : pt
+                  ? "O aviso mostra o prato e depende do app aberto e ativo."
+                  : "Alerts show the dish and require the app to stay open and active."}
             </p>
             {error && (
               <p role="alert">

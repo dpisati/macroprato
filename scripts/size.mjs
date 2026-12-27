@@ -55,8 +55,8 @@ try {
         [
           ".toolbar",
           ".view-switch",
-          ".view-switch button:first-child",
           ".view-switch button:last-child",
+          ".view-switch button:first-child",
 
           ".date-select",
           ".date-select svg",
@@ -84,12 +84,12 @@ try {
       await setLang(lang);
       await measure(lang + "day");
       for (const selector of [
-        ".view-switch button:last-child",
-
         ".view-switch button:first-child",
 
         ".view-switch button:last-child",
+
         ".view-switch button:first-child",
+        ".view-switch button:last-child",
       ]) {
         await p.locator(selector).click();
         assert.deepEqual(await read(), initial);

@@ -2073,3 +2073,199 @@ body
   font-size: 14px;
   margin: 0 0 12px;
 }
+
+.dialog #panel-0 .settings-profile {
+  margin: 4px 0 10px;
+  padding: 12px;
+  gap: 10px;
+}
+.alert-setting {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 0 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.alert-setting svg {
+  color: var(--muted);
+}
+.alert-setting small {
+  display: block;
+  margin-top: 3px;
+  line-height: 1.4;
+  color: var(--muted);
+  font-size: 12px;
+  max-width: 48ch;
+}
+.alert-setting [role="switch"] {
+  display: grid;
+  align-items: center;
+  width: 48px;
+  height: 44px;
+  background: transparent;
+  padding: 2px;
+}
+.alert-setting [role="switch"] span {
+  background: #697c76;
+  padding: 3px;
+  border-radius: 20px;
+}
+.alert-setting [role="switch"] span:before {
+  content: "";
+  display: block;
+  background: white;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+.alert-setting [aria-checked="true"] span {
+  background: var(--accent);
+}
+.alert-setting [aria-checked="true"] span:before {
+  margin-left: auto;
+}
+.app-options .option-line:last-child {
+  border-bottom: 0;
+  padding-bottom: 2px;
+}
+.app-options .option-line > span {
+  gap: 10px;
+}
+@media (max-width: 760px) {
+  .dialog .app-options .option-line:first-child {
+    grid-template-columns: 1fr minmax(128px, 52%);
+  }
+  .dialog .app-options .option-line {
+    padding-block: 10px;
+  }
+}
+
+@media screen {
+  :root {
+    --stack-gap: clamp(16px, 2vw, 22px);
+    --list-gap: 14px;
+  }
+  .summary > .spread:first-child {
+    padding-top: 10px;
+  }
+  body .plan .daily-card article:has(.meal) {
+    padding-block: var(--list-gap);
+  }
+  .plan .daily-card article:first-of-type {
+    margin-top: 10px;
+  }
+
+  body main .library,
+  body .dialog .library {
+    row-gap: var(--list-gap);
+  }
+  body main .prep,
+  .prep .prep-grid,
+  .prep .cart-grid {
+    row-gap: var(--stack-gap);
+  }
+  .prep .cart .buy-row {
+    padding-block: 5px;
+  }
+  .prep .prep-dates {
+    margin-top: var(--stack-gap);
+  }
+  .options-body .distribution {
+    margin-block: var(--stack-gap);
+  }
+  .dialog .options-body .app-options .option-line {
+    padding-block: var(--list-gap);
+  }
+  .dialog #panel-0 .settings-profile {
+    margin-bottom: var(--list-gap);
+  }
+  .dialog .options-body .screening {
+    margin-bottom: var(--list-gap);
+  }
+  body .dialog .nutrition-fields {
+    row-gap: 24px;
+  }
+  .dialog .balance > table {
+    margin-block: var(--stack-gap);
+  }
+  .dialog .balance > details {
+    padding-block: 5px;
+  }
+  .dialog .recipe-video {
+    margin-top: var(--stack-gap);
+  }
+  .plan .days {
+    margin-bottom: var(--stack-gap);
+  }
+}
+
+@media screen {
+  body .columns > aside {
+    margin-top: 12px;
+  }
+  .plan .daily-card {
+    --meal-height: 116px;
+  }
+  body .plan .daily-card article:is(:has(.add), :has(.meal)) {
+    min-height: var(--meal-height);
+    padding-block: 10px;
+    align-items: center;
+    margin-block: 0;
+  }
+  body .plan .daily-card article:first-of-type {
+    margin-top: 10px;
+  }
+  body .plan .daily-card article .add {
+    height: auto;
+    min-height: calc(var(--meal-height) - 22px);
+    margin: 0;
+  }
+}
+@media screen and (max-width: 760px) {
+  body .plan .daily-card article:is(:has(.add), :has(.meal)) {
+    min-height: max(var(--meal-height), 7.4rem);
+  }
+  .plan .daily-card {
+    --meal-height: 120px;
+  }
+  body .plan .daily-card .meal .mini {
+    grid-column: 2/4;
+  }
+}
+@media screen and (max-width: 430px) {
+  .plan .daily-card {
+    --meal-height: 136px;
+  }
+}
+
+.summary .summary-goal {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0 2px;
+  margin-top: 12px;
+  border-top: 1px solid rgb(255 255 255 / 20%);
+  text-align: left;
+  background: transparent;
+  color: white;
+  line-height: 1.4;
+  font-size: 15px;
+}
+.summary .summary-goal small {
+  display: block;
+  font-size: 13px;
+  color: #d0e9e2;
+  margin-top: 3px;
+  font-weight: 500;
+}
+.summary .summary-goal:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+.summary .summary-goal:hover b {
+  text-decoration: underline;
+}

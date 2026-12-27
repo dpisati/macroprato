@@ -138,7 +138,7 @@ try {
         await close();
         await p.reload();
         await ready();
-        await click(".view-switch button:last-child");
+        await click(".view-switch button:first-child");
         assert.equal(
           await p.locator(".tile time").first().innerText(),
           "09:02",

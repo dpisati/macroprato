@@ -1,3 +1,4 @@
+import { AlertSetting, type Alerts } from "./timing";
 import { recipeQuery } from "./search";
 import { MatchMode } from "./MatchMode";
 import { matchesTags } from "./catalog";
@@ -484,12 +485,15 @@ export function Library({
 
 type Preferences = { risk: number; likes: number[] };
 export type SettingsDraft = {
+  paused?: boolean;
   prefs: Preferences;
   language: boolean;
   units?: boolean;
   counts?: number[];
 };
 export function Options({
+  alerts,
+  paused,
   initial,
   counts,
   profile,
@@ -508,6 +512,8 @@ export function Options({
   diet: number;
   counts: number[];
   profile: Profile | null;
+  alerts: Alerts;
+  paused: boolean;
   initial?: SettingsDraft;
   edit: (value: SettingsDraft) => void;
   editing: boolean;
@@ -518,6 +524,7 @@ export function Options({
     i: boolean,
     language: boolean,
     counts: number[],
+    paused: boolean,
   ) => void;
   cancel: () => void;
   failure: boolean;
@@ -529,6 +536,7 @@ export function Options({
       risk: preferences.risk === -1 ? 0 : preferences.risk,
     },
   );
+  const [pause, setPause] = useState(initial?.paused ?? paused);
   const [language, setLanguage] = useState(initial?.language ?? pt);
   const [section, openSection] = useState(0);
   const names = pt
@@ -558,7 +566,7 @@ export function Options({
       ref={form}
       onSubmit={(e) => {
         e.preventDefault();
-        save(prefs, units, language, days);
+        save(prefs, units, language, days, pause);
       }}
     >
       <Segmented
@@ -604,27 +612,6 @@ export function Options({
           tabIndex={0}
         >
           {" "}
-          <label className="option-line">
-            <span>
-              <Languages size={19} />
-              {pt ? "Idioma" : "Language"}
-            </span>
-            <Select
-              name="language"
-              value={language ? "pt" : "en"}
-              onChange={(e) => setLanguage(e.target.value === "pt")}
-            >
-              <option value="en">English</option>
-              <option value="pt">Português</option>
-            </Select>
-          </label>
-          <div className="option-line">
-            <span>
-              <Ruler size={19} />
-              {pt ? "Sistema de medidas" : "Measurement system"}
-            </span>
-            <Units pt={pt} imperial={units} choose={choose} />
-          </div>
           <button
             type="button"
             className="nutrition-link settings-profile"
@@ -632,6 +619,7 @@ export function Options({
               edit({
                 prefs,
                 language,
+                paused: pause,
                 units: pendingUnits,
                 counts: pendingCount,
               })
@@ -665,6 +653,35 @@ export function Options({
             </span>
             <ChevronRight size={18} />
           </button>
+          <AlertSetting
+            alerts={alerts}
+            paused={pause}
+            change={setPause}
+            pt={pt}
+          />
+          <div className="app-options">
+            <label className="option-line">
+              <span>
+                <Languages size={19} />
+                {pt ? "Idioma" : "Language"}
+              </span>
+              <Select
+                name="language"
+                value={language ? "pt" : "en"}
+                onChange={(e) => setLanguage(e.target.value === "pt")}
+              >
+                <option value="en">English</option>
+                <option value="pt">Português</option>
+              </Select>
+            </label>
+            <div className="option-line">
+              <span>
+                <Ruler size={19} />
+                {pt ? "Sistema de medidas" : "Measurement system"}
+              </span>
+              <Units pt={pt} imperial={units} choose={choose} />
+            </div>
+          </div>
         </div>
         <div
           role="tabpanel"

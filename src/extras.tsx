@@ -1,6 +1,7 @@
+import { recipeQuery } from "./search";
 import { MatchMode } from "./MatchMode";
 import { matchesTags } from "./catalog";
-import { DialogActions, MultiSelect } from "./ui";
+import { DialogActions, MultiSelect, RecipeSearch } from "./ui";
 import {
   ActionButton,
   Select,
@@ -26,7 +27,6 @@ import {
   Camera,
   Upload,
   ChevronRight,
-  Search,
   UserRound,
 } from "lucide-react";
 import { translator } from "./i18n";
@@ -296,8 +296,6 @@ export function Identity({
     </form>
   );
 }
-const normalize = (value: string) =>
-  value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 export function Library({
   pt,
   diet,
@@ -335,17 +333,11 @@ export function Library({
         !group.length || catalog[id].groups.some((g) => group.includes(g)),
     )
     .filter((id) => !favs || favs.includes(id));
+  const matches = recipeQuery(q);
   const results = pool.filter((id) => {
     const a = recipes[id];
-    const content = normalize(
-      [a.title, ...Object.keys(a.ingredients)]
-        .flatMap((s) => [s, translator(false)(s)])
-        .join(" "),
-    );
     return (
-      normalize(q)
-        .split(/\s+/)
-        .every((v) => content.includes(v)) &&
+      matches(id) &&
       nutrients(a.ingredients)[1] >= Number(min) &&
       matchesTags(id, chosen, any)
     );
@@ -354,18 +346,7 @@ export function Library({
     <>
       <section className="search-panel finder">
         <div className="finder-row">
-          <label>
-            <Search size={17} />
-            <input
-              type="search"
-              aria-label={pt ? "Nome ou ingrediente" : "Name or ingredient"}
-              placeholder={
-                pt ? "Receita ou ingrediente" : "Recipe or ingredient"
-              }
-              value={q}
-              onChange={(e) => search(e.target.value)}
-            />
-          </label>
+          <RecipeSearch pt={pt} value={q} onChange={search} />
           <MultiSelect
             label={pt ? "Tipo de refeição" : "Meal type"}
             all={pt ? "Todas" : "All meals"}

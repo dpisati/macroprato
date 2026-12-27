@@ -1,3 +1,5 @@
+import { recipeQuery } from "./search";
+import { RecipeSearch } from "./ui";
 import { MatchMode } from "./MatchMode";
 import { matchesTags } from "./catalog";
 import { MultiSelect } from "./ui";
@@ -276,17 +278,22 @@ export function Swap({
         !group.length || catalog[id].groups.some((g) => group.includes(g)),
     )
     .filter((id) => !only || favs.includes(id));
-  const results = pool.filter((id) => matchesTags(id, selected, any));
+  const [query, search] = useState("");
+  const matches = recipeQuery(query);
+  const results = pool.filter(
+    (id) => matches(id) && matchesTags(id, selected, any),
+  );
   return (
     <>
       <div className="filterbox">
         <div className="spread">
-          <b>
+          <b role="status">
             {diets[x.diet][lang]} · {results.length}
           </b>
           <button
             className="link"
             onClick={() => {
+              search("");
               filter([]);
               change([]);
               star(false);
@@ -296,6 +303,7 @@ export function Swap({
             {pt ? "Limpar" : "Reset"}
           </button>
         </div>
+        <RecipeSearch pt={pt} value={query} onChange={search} />
         <div className="swap-controls">
           <MultiSelect
             label={pt ? "Tipo de refeição" : "Meal type"}
@@ -350,9 +358,13 @@ export function Swap({
       </div>
       {!results.length && (
         <p>
-          {pt
-            ? "Nenhum favorito compatível. Limpe os filtros."
-            : "No matching favorites. Reset filters to see more."}
+          {!only
+            ? pt
+              ? "Nenhuma receita encontrada. Tente outro termo ou limpe os filtros."
+              : "No recipes found. Try another search or reset filters."
+            : pt
+              ? "Nenhum favorito compatível. Limpe os filtros."
+              : "No matching favorites. Reset filters to see more."}
         </p>
       )}
       <div className="library">

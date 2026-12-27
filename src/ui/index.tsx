@@ -2,7 +2,7 @@ export { Picker, DateField } from "./date";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { Check, ChevronDown } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Info, X } from "lucide-react";
+import { Info, X, Search } from "lucide-react";
 import type { ReactNode } from "react";
 import type { ComponentProps } from "react";
 export { Button } from "../button";
@@ -204,4 +204,28 @@ export function MultiSelect({
 
 export function DialogActions(props: ComponentProps<"div">) {
   return <div data-ui="dialog-actions" {...props} />;
+}
+
+export function RecipeSearch({
+  pt,
+  value,
+  onChange,
+}: {
+  pt: boolean;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <label data-ui="recipe-search">
+      <Search size={17} aria-hidden />
+      <Input
+        type="search"
+        aria-label={pt ? "Nome ou ingrediente" : "Name or ingredient"}
+        placeholder={pt ? "Receita ou ingrediente" : "Recipe or ingredient"}
+        value={value}
+        autoComplete="off"
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </label>
+  );
 }

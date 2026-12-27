@@ -18,7 +18,7 @@ export const groups = [
 export const groupFor = (slot: number) =>
   slot === 0 ? 0 : slot === 2 ? 2 : slot === 4 ? 3 : 1;
 export const diets = [
-  ["I eat everything", "Como de tudo"],
+  ["Omnivore", "Onívora"],
   ["Vegetarian", "Vegetariana"],
   ["Vegan", "Vegana"],
   ["Pescatarian", "Pescetariana"],

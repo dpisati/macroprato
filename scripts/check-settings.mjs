@@ -55,6 +55,13 @@ try {
       );
     };
     await checkLogo(pt);
+    const suggested = p.locator(".daily-card .add .energy-label");
+    assert.ok((await suggested.count()) > 0);
+    assert.equal(
+      (await suggested.first().innerText()).trim(),
+      pt ? "Sugestão" : "Suggested",
+    );
+
     const box = () => p.locator(".profile-dialog").boundingBox();
     await p.waitForSelector(".settings-profile");
     const before = await box();
@@ -240,6 +247,7 @@ try {
     }
     await p.locator(".daily-card button.meal strong").first().click();
     await p.waitForSelector(".recipe-scroll");
+    assert.equal(await p.locator(".meal .energy-label").count(), 0);
     const [frame] = await columns(".dialog:has(.recipe-scroll)");
     const [thumb] = await columns(".dialog h2 .plate-photo");
     const [exit] = await columns(

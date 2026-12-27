@@ -3901,6 +3901,21 @@ body .dialog .nutrition-fields .split-editor > label {
     margin: 0 0 0 auto;
     align-self: center;
   }
+  .daily-card .meal-energy:has(.energy-label) {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 0.25em;
+    align-items: baseline;
+    justify-content: end;
+  }
+  .daily-card .meal-energy .energy-label {
+    grid-column: 1 / -1;
+    font-size: 12px;
+    line-height: 1.25;
+    color: var(--muted);
+    font-weight: 500;
+    margin-bottom: 3px;
+  }
   body .plan .daily-card article button .meal-energy em {
     font-style: normal;
     font-weight: 500;

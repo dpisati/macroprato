@@ -4832,15 +4832,19 @@ button {
   transition: background-color 0.15s;
   border-radius: 10px;
 }
-.buy-row:is(:hover, :focus-within),
-.food-stage:is(:hover, :focus-within),
-.recipe-stage:is(:hover, :focus-within) {
+.buy-row:is(:hover, :focus-within) {
   background: var(--primary-50);
 }
 .food-stage,
 .recipe-stage {
   position: relative;
   cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .prep .prep-grid :is(.food-stage, .recipe-stage):hover {
+    background: var(--primary-50);
+    border-radius: 10px;
+  }
 }
 .cook-now:before {
   content: "";

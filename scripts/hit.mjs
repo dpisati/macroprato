@@ -45,6 +45,7 @@ try {
     await p.locator(".dish-title").first().waitFor();
     assert.equal(await p.locator(".meal").count(), 3);
     await click("nav button:last-child");
+    await p.locator(".prep-period [data-slot=accordion-trigger]").click();
     await p.locator(".full-week").waitFor();
     for (const name of ["prep", "cart"]) {
       if (name === "cart") await click(".subnav button:last-child");

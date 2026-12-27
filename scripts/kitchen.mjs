@@ -59,6 +59,7 @@ try {
           row = '[data-food="Frango cozido"]',
           item = ".food-stage:first-child .cook-now";
         await tap(prep);
+        await p.locator(".prep-period [data-slot=accordion-trigger]").click();
         const full = p.locator(".full-week");
         const bg = () =>
           full.evaluate(async (el) => {

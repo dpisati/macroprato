@@ -58,6 +58,7 @@ try {
       await p.keyboard.press("Escape");
       await click("nav button:nth-child(4)");
       await shot("tools");
+      await p.locator(".prep-period [data-slot=accordion-trigger]").click();
       const contrast = await p.locator(".full-week").evaluate((el) => {
         const css = getComputedStyle(el);
         function luminance(rgb) {

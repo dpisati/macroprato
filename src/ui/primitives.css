@@ -1310,8 +1310,7 @@ body .dialog .filterbox [data-ui="recipe-search"] {
       .daily-card article:has(.meal),
       .matrix .tile,
       .snack-option,
-      .nutrition-link,
-      .cook-now
+      .nutrition-link
     ) {
     transition:
       background-color 0.16s ease,
@@ -1325,8 +1324,7 @@ body .dialog .filterbox [data-ui="recipe-search"] {
       .daily-card article:has(.meal),
       .matrix .tile,
       .snack-option,
-      .nutrition-link,
-      .cook-now
+      .nutrition-link
     ):hover {
     background-color: var(--primary-50);
     box-shadow:
@@ -1343,8 +1341,7 @@ body
     .library article,
     .daily-card article,
     .snack-option,
-    .nutrition-link,
-    .cook-now
+    .nutrition-link
   ):has(:focus-visible) {
   background-color: var(--primary-50);
 }
@@ -1356,8 +1353,7 @@ body
       .daily-card article:has(.meal),
       .matrix .tile,
       .snack-option,
-      .nutrition-link,
-      .cook-now
+      .nutrition-link
     ) {
     transition: none;
   }
@@ -3003,17 +2999,17 @@ body .dialog .swap-controls > button {
 /* The calorie comparison stays visible when the macro view changes. */
 .summary .energy {
   container-type: inline-size;
-  display: grid;
-  grid-template-columns: clamp(88px, 30%, 125px) minmax(0, 1fr);
+  display: flex;
+  flex-flow: row nowrap;
   align-items: center;
   gap: clamp(14px, 6%, 26px);
   margin: 0;
   font-variant-numeric: tabular-nums;
 }
 .summary .energy .ring {
-  grid-area: 1 / 1;
+  flex: 0 0 clamp(84px, 30%, 125px);
   display: block;
-  width: 100%;
+  width: clamp(84px, 30%, 125px);
   margin: 0;
   padding: 7px;
 }
@@ -3036,6 +3032,7 @@ body .dialog .swap-controls > button {
   height: 16px;
 }
 .summary dl.energy-copy {
+  flex: 1 1 0%;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
@@ -3100,7 +3097,7 @@ body .dialog .swap-controls > button {
     display: none;
   }
   .summary dl.energy-copy {
-    grid-column: 1 / -1;
+    width: 100%;
   }
 }
 .daily-preview {
@@ -3150,4 +3147,35 @@ body .dialog .swap-controls > button {
 }
 .summary .energy .percentage {
   font-size: clamp(18px, 6.6cqi, 26px);
+}
+
+.prep-period [data-slot="accordion-trigger"] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+}
+.prep-period [data-slot="accordion-trigger"] > span {
+  flex: 1;
+}
+.period-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.period-label > span {
+  font-weight: 500;
+  color: var(--muted);
+  margin-left: auto;
+  font-size: 13px;
+}
+.prep-period [data-slot="accordion-content"] > div {
+  padding: 10px 0;
+}
+@media print {
+  .prep-period {
+    display: none;
+  }
 }

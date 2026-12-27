@@ -13,7 +13,7 @@ import {
 import { InfoButton, Checkbox, Segmented, ToggleButton } from "./ui";
 import { Directions } from "./Directions";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Check, X, ChefHat } from "lucide-react";
+import { Check, X, ChefHat, CalendarDays } from "lucide-react";
 import { Cart } from "./cart";
 import { useState } from "react";
 import { Printer } from "lucide-react";
@@ -188,102 +188,127 @@ export function MealPrep({
         </button>
       </div>
 
-      <div className="prep-controls" id="date-controls">
-        <div className="prep-line">
-          <label>
-            {pt ? "A partir de" : "Starting on"}
-            <DateField
-              label={pt ? "A partir de" : "Starting on"}
-              pt={pt}
-              value={first}
-              onChange={(v) => change({ ...selection, first: v, custom: true })}
-            />
-          </label>
-          <button
-            className="full-week"
-            aria-label={pt ? "Semana inteira" : "Full week"}
-            aria-pressed={full}
-            onClick={() =>
-              change({
-                ...selection,
-
-                custom: true,
-                days: [0, 1, 2, 3, 4, 5, 6],
-              })
-            }
-          >
-            {pt ? "Semana inteira" : "Full week"}
-          </button>
-          <label>
-            <Checkbox
-              checked={freeze}
-              onChange={(e) =>
-                change({ ...selection, freeze: e.target.checked })
-              }
-            />
-
-            {pt ? "Congelar" : "Freeze"}
-          </label>
-          <label>
-            <Checkbox
-              checked={eaten}
-              onChange={(e) =>
-                change({ ...selection, eaten: e.target.checked })
-              }
-            />
-            {pt ? "Incluir consumidas" : "Include eaten"}
-          </label>
-        </div>
-        <div
-          className="prep-dates"
-          role="group"
-          aria-label={pt ? "Selecione 2 a 7 dias" : "Choose 2 to 7 days"}
-        >
-          {list.map((key, i) => (
-            <button
-              key={key}
-              aria-pressed={days.includes(i)}
-              onClick={() =>
-                change({
-                  ...selection,
-                  days: days.includes(i)
-                    ? days.filter((n) => n !== i)
-                    : [...days, i],
-                })
-              }
-            >
-              <span className="prep-long">{date(key)}</span>
-              <span className="prep-short">
-                {new Date(key + "T12:00:00")
-                  .toLocaleDateString(locale, { weekday: "short" })
-                  .replace(".", "")}
-                <b>{Number(key.slice(-2))}</b>
+      <div className="prep-period">
+        <AccordionRow
+          label={
+            <span className="period-label">
+              <CalendarDays size={18} aria-hidden />
+              <strong>
+                {full
+                  ? pt
+                    ? "Semana inteira"
+                    : "Full week"
+                  : days.length + (pt ? " dias" : " days")}
+              </strong>
+              <span>
+                {new Intl.DateTimeFormat(locale, {
+                  month: "short",
+                  day: "numeric",
+                }).formatRange(start, offsetDate(start, 6))}
               </span>
-              <small>
-                {(() => {
-                  const n =
-                    calendar[key]?.meals.filter(
-                      (m) =>
-                        m.id >= 0 &&
-                        (eaten || !m.eaten) &&
-                        !excluded.includes(boxKey(key, m)),
-                    ).length ?? 0;
-                  return (
-                    n +
-                    " " +
-                    (pt
-                      ? n === 1
-                        ? "porção"
-                        : "porções"
-                      : n === 1
-                        ? "serving"
-                        : "servings")
-                  );
-                })()}
-              </small>
-            </button>
-          ))}
-        </div>
+            </span>
+          }
+        >
+          <div className="prep-controls" id="date-controls">
+            <div className="prep-line">
+              <label>
+                {pt ? "A partir de" : "Starting on"}
+                <DateField
+                  label={pt ? "A partir de" : "Starting on"}
+                  pt={pt}
+                  value={first}
+                  onChange={(v) =>
+                    change({ ...selection, first: v, custom: true })
+                  }
+                />
+              </label>
+              <button
+                className="full-week"
+                aria-label={pt ? "Semana inteira" : "Full week"}
+                aria-pressed={full}
+                onClick={() =>
+                  change({
+                    ...selection,
+
+                    custom: true,
+                    days: [0, 1, 2, 3, 4, 5, 6],
+                  })
+                }
+              >
+                {pt ? "Semana inteira" : "Full week"}
+              </button>
+              <label>
+                <Checkbox
+                  checked={freeze}
+                  onChange={(e) =>
+                    change({ ...selection, freeze: e.target.checked })
+                  }
+                />
+
+                {pt ? "Congelar" : "Freeze"}
+              </label>
+              <label>
+                <Checkbox
+                  checked={eaten}
+                  onChange={(e) =>
+                    change({ ...selection, eaten: e.target.checked })
+                  }
+                />
+                {pt ? "Incluir consumidas" : "Include eaten"}
+              </label>
+            </div>
+            <div
+              className="prep-dates"
+              role="group"
+              aria-label={pt ? "Selecione 2 a 7 dias" : "Choose 2 to 7 days"}
+            >
+              {list.map((key, i) => (
+                <button
+                  key={key}
+                  aria-pressed={days.includes(i)}
+                  onClick={() =>
+                    change({
+                      ...selection,
+                      days: days.includes(i)
+                        ? days.filter((n) => n !== i)
+                        : [...days, i],
+                    })
+                  }
+                >
+                  <span className="prep-long">{date(key)}</span>
+                  <span className="prep-short">
+                    {new Date(key + "T12:00:00")
+                      .toLocaleDateString(locale, { weekday: "short" })
+                      .replace(".", "")}
+                    <b>{Number(key.slice(-2))}</b>
+                  </span>
+                  <small>
+                    {(() => {
+                      const n =
+                        calendar[key]?.meals.filter(
+                          (m) =>
+                            m.id >= 0 &&
+                            (eaten || !m.eaten) &&
+                            !excluded.includes(boxKey(key, m)),
+                        ).length ?? 0;
+                      return (
+                        n +
+                        " " +
+                        (pt
+                          ? n === 1
+                            ? "porção"
+                            : "porções"
+                          : n === 1
+                            ? "serving"
+                            : "servings")
+                      );
+                    })()}
+                  </small>
+                </button>
+              ))}
+            </div>
+          </div>
+        </AccordionRow>
       </div>
       <Dialog.Root
         open={!!(dish || op)}

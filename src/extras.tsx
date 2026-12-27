@@ -15,7 +15,7 @@ import {
   Pill,
 } from "./ui";
 import { calculate } from "./plan";
-import { Plus, Languages, Ruler, HeartPulse } from "lucide-react";
+import { Sun, Moon, Plus, Languages, Ruler, HeartPulse } from "lucide-react";
 import {
   Accordion,
   AccordionTrigger,
@@ -515,6 +515,7 @@ export function Library({
 
 type Preferences = { risk: number; likes: number[] };
 export type SettingsDraft = {
+  dark?: boolean;
   paused?: boolean;
   prefs: Preferences;
   language: boolean;
@@ -522,6 +523,8 @@ export type SettingsDraft = {
   counts?: number[];
 };
 export function Options({
+  dark,
+  previewTheme,
   alerts,
   paused,
   initial,
@@ -543,6 +546,8 @@ export function Options({
   counts: number[];
   profile: Profile | null;
   alerts: Alerts;
+  dark: boolean;
+  previewTheme: (dark: boolean) => void;
   paused: boolean;
   initial?: SettingsDraft;
   edit: (value: SettingsDraft) => void;
@@ -555,6 +560,7 @@ export function Options({
     language: boolean,
     counts: number[],
     paused: boolean,
+    dark: boolean,
   ) => void;
   cancel: () => void;
   failure: boolean;
@@ -599,7 +605,7 @@ export function Options({
       ref={form}
       onSubmit={(e) => {
         e.preventDefault();
-        save(prefs, units, language, days, pause);
+        save(prefs, units, language, days, pause, dark);
       }}
     >
       <Segmented
@@ -653,6 +659,7 @@ export function Options({
                 prefs,
                 language,
                 paused: pause,
+                dark,
                 units: pendingUnits,
                 counts: pendingCount,
               })
@@ -707,6 +714,28 @@ export function Options({
                 <option value="pt">Português</option>
               </Select>
             </label>
+            <div className="option-line appearance">
+              <span>
+                {dark ? <Moon size={19} /> : <Sun size={19} />}
+                {pt ? "Aparência" : "Appearance"}
+              </span>
+              <Segmented fullWidth aria-label={pt ? "Aparência" : "Appearance"}>
+                <ToggleButton
+                  type="button"
+                  aria-pressed={!dark}
+                  onClick={() => previewTheme(false)}
+                >
+                  {pt ? "Claro" : "Light"}
+                </ToggleButton>
+                <ToggleButton
+                  type="button"
+                  aria-pressed={dark}
+                  onClick={() => previewTheme(true)}
+                >
+                  {pt ? "Escuro" : "Dark"}
+                </ToggleButton>
+              </Segmented>
+            </div>
             <div className="option-line">
               <span>
                 <Ruler size={19} />

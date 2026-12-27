@@ -14,9 +14,9 @@ self.addEventListener("install", (e) =>
         "/apple-touch-icon.png?v=3",
         "/icon192.png?v=3",
         "/icon512.png?v=3",
-        "/mealmate-maskable.png?v=6",
-        "/mealmate-192.png?v=6",
-        "/mealmate-512.png?v=6",
+        "/mealmate-maskable.png?v=7",
+        "/mealmate-192.png?v=7",
+        "/mealmate-512.png?v=7",
         "/manifest.webmanifest",
       ]);
       for (const [, url] of html.matchAll(

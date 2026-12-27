@@ -8,7 +8,7 @@ export const metadata = {
   title: "MealMate • Meal planner",
   description: "Plan your meals and track weekly targets.",
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/icon192.png?v=3", apple: "/apple-touch-icon.png?v=3" },
+  icons: { icon: "/mealmate-192.png?v=7", apple: "/apple-touch-icon.png?v=3" },
 };
 export const viewport = {
   themeColor: "#ffffff",
@@ -17,8 +17,13 @@ export const viewport = {
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-US">
+    <html lang="en-US" suppressHydrationWarning>
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(JSON.parse(localStorage.getItem("plateplan.v1"))?.dark===true)document.documentElement.dataset.theme="dark"}catch{}`,
+          }}
+        />
         {screens.map(([w, h, d]) => (
           <link
             key={[w, h, d].join("-")}

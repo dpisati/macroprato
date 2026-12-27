@@ -21,7 +21,7 @@ body [data-ui="select"] {
   border-radius: var(--control-radius);
   color: var(--ink);
   font-weight: 500;
-  background-color: #fff;
+  background-color: var(--surface, white);
   cursor: pointer;
 }
 body [data-ui="select"]:focus-visible,
@@ -88,7 +88,7 @@ body [data-ui="pill"] {
 }
 body .chips button[data-ui="pill"] {
   border: 1px solid var(--primary-200);
-  background: white;
+  background: var(--surface, white);
   color: var(--ink);
   padding: 6px 11px;
   font-size: 13px;
@@ -228,7 +228,7 @@ body .prep input[data-ui="checkbox"] {
   color: var(--check, var(--accent));
   border: 1.5px solid currentColor;
   border-radius: 4px;
-  background: white;
+  background: var(--surface, white);
   padding: 0;
   cursor: pointer;
   accent-color: currentColor;
@@ -241,7 +241,7 @@ body .prep input[data-ui="checkbox"]:after {
   display: block;
   width: 72%;
   height: 72%;
-  background: white;
+  background: var(--surface, white);
   visibility: hidden;
 }
 body .prep input[data-ui="checkbox"]:checked:after {
@@ -307,7 +307,7 @@ body button.info-trigger:focus-visible {
   max-height: 80dvh;
   overflow: auto;
   padding: 18px 20px;
-  background: white;
+  background: var(--surface, white);
   color: var(--ink);
   font-size: 14px;
   line-height: 1.55;
@@ -335,7 +335,7 @@ body button.info-trigger:focus-visible {
   margin: 8px 0;
 }
 .help-panel a {
-  color: var(--accent);
+  color: var(--accent-text, var(--accent));
   text-decoration: underline;
 }
 .dialog .source-line {
@@ -503,7 +503,7 @@ body .dialog:has(.intro) > .spread:first-child {
   align-items: center;
   gap: 5px;
   background: var(--primary-50);
-  color: var(--accent);
+  color: var(--accent-text, var(--accent));
   padding: 5px 9px;
   font-size: 12px;
   font-weight: 650;
@@ -678,7 +678,7 @@ body .market-tools [data-ui="segmented"][role] button[data-ui="toggle"] {
 }
 .prep .choice-tools button {
   font-size: 12px;
-  color: var(--accent);
+  color: var(--accent-text, var(--accent));
   padding: 6px 0;
 }
 .prep .choice-list fieldset {
@@ -717,7 +717,7 @@ section[data-ui="empty"] > span {
   display: grid;
   place-items: center;
   background: var(--primary-100);
-  color: var(--accent);
+  color: var(--accent-text, var(--accent));
   border-radius: 50%;
   margin-bottom: 4px;
 }
@@ -757,7 +757,7 @@ body .multi-select {
   gap: 5px;
   font-size: 14px;
   border: 1px solid #c9dbd3;
-  background: #fff;
+  background: var(--surface, white);
   padding: 0 12px;
   color: var(--ink);
   border-radius: var(--control-radius);
@@ -769,7 +769,7 @@ body .multi-select {
   color: var(--muted);
 }
 .multi-options {
-  background: white;
+  background: var(--surface, white);
   color: var(--ink);
   border-radius: 14px;
   border: 1px solid var(--line);
@@ -794,7 +794,7 @@ body .multi-select {
 .multi-options [role="menuitem"] {
   justify-content: center;
   font-weight: 650;
-  color: var(--accent);
+  color: var(--accent-text, var(--accent));
   border-top: 1px solid var(--line);
 }
 .multi-options [data-highlighted] {
@@ -833,7 +833,7 @@ body .multi-select {
   border-radius: 10px;
 }
 .schedule-add {
-  color: var(--accent);
+  color: var(--accent-text, var(--accent));
   background: var(--primary-100);
   border: 3px solid transparent;
   background-clip: padding-box;
@@ -1118,7 +1118,7 @@ body .dialog .add-recipe [data-ui="dialog-actions"] {
 }
 #recipe-filters .filter-rule input {
   margin: 0 0 0 5px;
-  background: white;
+  background: var(--surface, white);
 }
 @media (max-width: 640px) {
   #recipe-filters .filter-rule {
@@ -1197,13 +1197,13 @@ body
   :is(.swap-controls, .finder-row)
   :is(button.multi-select, select[data-ui="select"]),
 body .dialog .filterbox [data-ui="recipe-search"] {
-  background-color: white;
+  background-color: var(--surface, white);
 }
 
 .multi-options [role="menuitem"] {
   position: sticky;
   bottom: 0;
-  background: white;
+  background: var(--surface, white);
 }
 .multi-select > span {
   white-space: nowrap;
@@ -1214,7 +1214,7 @@ body .dialog .filterbox [data-ui="recipe-search"] {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--accent);
+  color: var(--accent-text, var(--accent));
   min-height: 32px;
   text-align: left;
 }
@@ -1239,7 +1239,7 @@ body .dialog .filterbox [data-ui="recipe-search"] {
   top: calc(100% - 4px);
   right: 0;
   width: min(100%, 330px);
-  background: white;
+  background: var(--surface, white);
   box-shadow: 0 10px 26px #143c3120;
   max-height: 56dvh;
   overflow: auto;
@@ -1284,7 +1284,7 @@ body .dialog .filterbox [data-ui="recipe-search"] {
   .row-actions
     button:is(:hover, :focus-visible, [aria-pressed="true"]):enabled {
     background: var(--primary-100);
-    color: var(--accent);
+    color: var(--accent-text, var(--accent));
   }
   .row-actions .fav-action[aria-pressed="true"],
   .row-actions .discard:hover:enabled {
@@ -1508,8 +1508,8 @@ body
   gap: 6px;
 }
 .toolbar .calnav button.date-select[data-ui="date-field"] {
-  background: white;
-  color: var(--primary-900);
+  background: var(--surface, white);
+  color: var(--accent-text, var(--primary-900));
   justify-content: center;
   height: 38px;
   padding: 0 12px;
@@ -1626,7 +1626,7 @@ body
 }
 .version-check button {
   width: min(210px, 100%);
-  color: var(--accent);
+  color: var(--accent-text, var(--accent));
   font-size: 14px;
   font-weight: 650;
   background: var(--primary-100);
@@ -1676,7 +1676,7 @@ body
 .recipe-video .source-line > a {
   font-size: inherit;
   font-weight: 650;
-  color: var(--accent);
+  color: var(--accent-text, var(--accent));
   background: transparent;
   text-decoration: none;
 }
@@ -1736,14 +1736,14 @@ body
   font-size: 13px;
   line-height: 1.35;
   padding: 5px 0;
-  background: white;
+  background: var(--surface, white);
   position: sticky;
   bottom: 0;
   z-index: 1;
 }
 .balance-help button.info-trigger svg {
   opacity: 1;
-  color: var(--accent);
+  color: var(--accent-text, var(--accent));
 }
 
 .matrix .peek .row-actions {
@@ -1839,7 +1839,7 @@ body
   padding: 6px 4px;
 }
 .week-detail summary {
-  color: var(--accent);
+  color: var(--accent-text, var(--accent));
   font-weight: 650;
   cursor: pointer;
   min-height: 36px;
@@ -1861,7 +1861,7 @@ body
   body {
     max-width: 100%;
     overflow-x: clip;
-    background: #fff;
+    background: var(--surface, white);
   }
   body main.wrap,
   body .matrix,
@@ -1888,8 +1888,8 @@ body
   }
   body > header nav[aria-label] button[aria-current="page"] {
     border-radius: 12px;
-    color: #075a47;
-    background: #fff;
+    color: var(--accent-text, #075a47);
+    background: var(--surface, white);
   }
   body > header nav[aria-label] {
     gap: 3px;
@@ -1930,7 +1930,7 @@ body
 }
 @media screen and (max-width: 760px) {
   body > header nav[aria-label] {
-    background: #fff;
+    background: var(--surface, white);
     isolation: isolate;
     padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
   }
@@ -1939,7 +1939,7 @@ body
     position: absolute;
     inset: 100% 0 auto;
     height: max(64px, env(safe-area-inset-bottom, 0px));
-    background: white;
+    background: var(--surface, white);
     pointer-events: none;
   }
 }
@@ -1988,7 +1988,7 @@ body
   background: transparent;
   border-color: transparent;
   box-shadow: none;
-  color: #526962;
+  color: var(--secondary-text, #526962);
 }
 body
   :is(.quick-actions, .library, .row-actions)
@@ -2006,14 +2006,14 @@ body
   :is(.dialog .intro .quick-actions, .library)
   button.schedule-add[data-ui="action"] {
   background: var(--primary-100);
-  color: var(--accent);
+  color: var(--accent-text, var(--accent));
   border-radius: 10px;
 }
 @media screen and (display-mode: standalone) {
   html,
   body {
     color-scheme: only light;
-    background: #fff;
+    background: var(--surface, white);
   }
 }
 @media screen and (max-width: 760px) {
@@ -2038,7 +2038,7 @@ body
 }
 @media screen and (max-width: 760px) {
   main.wrap .search-panel.finder:has(.finder-row) {
-    background: #fff;
+    background: var(--surface, white);
     padding: 10px 0;
     margin-top: 0;
     border-radius: 0;
@@ -2101,7 +2101,7 @@ body
 .alert-setting [role="switch"] span:before {
   content: "";
   display: block;
-  background: white;
+  background: var(--surface, white);
   width: 20px;
   height: 20px;
   border-radius: 50%;
@@ -2460,7 +2460,7 @@ body
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  background: white;
+  background: var(--surface, white);
   color: var(--ink);
   border-radius: 20px;
   display: grid;
@@ -2561,7 +2561,7 @@ body
 @media screen {
   .plan .daily-card {
     --tile-size: 66px;
-    --tile-gap: 17px;
+    --tile-gap: 20px;
     --tile-radius: 17px;
     --action-space: 160px;
   }
@@ -2591,7 +2591,7 @@ body
     aspect-ratio: 1;
     border-radius: var(--tile-radius);
     background: var(--primary-100);
-    color: var(--accent);
+    color: var(--accent-text, var(--accent));
   }
   .slot-name {
     overflow-wrap: anywhere;
@@ -2602,7 +2602,7 @@ body
   body .plan .daily-card .spread .day-actions .fill {
     border-radius: 10px;
     background: var(--primary-100);
-    color: var(--accent);
+    color: var(--accent-text, var(--accent));
     padding: 8px 12px;
     min-height: 36px;
     line-height: 1.25;
@@ -2614,7 +2614,7 @@ body
 }
 @media screen and (max-width: 1024px) {
   .plan .daily-card {
-    --tile-gap: 8px;
+    --tile-gap: 12px;
   }
 }
 @media screen and (max-width: 999px) {
@@ -2625,7 +2625,7 @@ body
 @media screen and (max-width: 760px) {
   .plan .daily-card {
     --tile-size: clamp(52px, 16vw, 74px);
-    --tile-gap: 7px;
+    --tile-gap: 12px;
     --tile-radius: 13px;
     --action-space: 29px;
   }
@@ -2709,4 +2709,181 @@ body .dialog .swap-controls > button {
   margin-block: 0;
   border-radius: var(--control-radius);
   align-items: center;
+}
+
+.dialog .app-options .option-line.appearance {
+  display: grid;
+  grid-template-columns: 1fr minmax(128px, 52%);
+  align-items: center;
+}
+.appearance [data-ui="toggle"] {
+  min-width: 0;
+  padding-inline: 6px;
+}
+@media screen {
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --surface: #162622;
+    --primary-25: #0e1917;
+    --primary-50: #20352f;
+    --primary-100: #294039;
+    --primary-150: #314f45;
+    --primary-200: #405e54;
+    --primary-300: #577f70;
+    --primary-800: #a5e6cd;
+    --primary-950: #f0f7f5;
+    --muted: #b0c5bd;
+    --control-text: #c0d7ce;
+    --control-active: #126d56;
+    --secondary-text: #bfd5cd;
+    --accent-text: #87e0c0;
+    --line: #304a41;
+    --energy: #87e0c0;
+    --protein: #ffb192;
+    --carbs: #f9d772;
+    --fat: #ccb5ff;
+  }
+  html[data-theme="dark"] body {
+    color-scheme: dark;
+    background: var(--primary-25);
+  }
+  html[data-theme="dark"] .logo img {
+    filter: brightness(0) invert(1);
+  }
+  html[data-theme="dark"]
+    :is(
+      .plan,
+      .dialog,
+      .filter-sheet,
+      .library article,
+      .buy-row,
+      .panel,
+      .prep-note,
+      .prep-grid > section
+    ) {
+    color: var(--ink);
+  }
+  html[data-theme="dark"] .summary {
+    background: linear-gradient(140deg, #124c40, #10352e);
+    color: white;
+    --primary-50: #20352f;
+    --primary-800: #a5e6cd;
+  }
+  html[data-theme="dark"] .summary .adjustments button {
+    background: #d9efe7;
+    color: #103d32;
+  }
+  html[data-theme="dark"] .summary .adjustments button:hover {
+    background: white;
+  }
+  html[data-theme="dark"] .summary .summary-goal {
+    color: white;
+  }
+  html[data-theme="dark"]
+    :is(
+      [data-ui="select"],
+      .multi-select,
+      input,
+      textarea,
+      select,
+      .finder-row label,
+      .filter-toggle
+    ) {
+    color: var(--ink);
+    border-color: var(--primary-200);
+  }
+  html[data-theme="dark"] :is(input, textarea)::placeholder {
+    color: #a4bdb4;
+  }
+  html[data-theme="dark"] .alert-setting [role="switch"] span:before {
+    background: white;
+  }
+  html[data-theme="dark"] button:focus-visible,
+  html[data-theme="dark"] a:focus-visible {
+    outline-color: var(--accent-text);
+  }
+}
+
+@media screen {
+  html[data-theme="dark"] .plan .mini .color0 {
+    background: #502d22;
+    color: var(--protein);
+    box-shadow: none;
+  }
+  html[data-theme="dark"] .plan .mini .color1 {
+    background: #41371e;
+    color: var(--carbs);
+  }
+  html[data-theme="dark"] .plan .mini .color2 {
+    background: #392e51;
+    color: var(--fat);
+  }
+  html[data-theme="dark"] .matrix button.tile.vacant {
+    background: var(--surface);
+    border-color: var(--line);
+    color: var(--muted);
+  }
+  html[data-theme="dark"] .matrix button.tile.vacant:hover {
+    background: var(--primary-100);
+  }
+  html[data-theme="dark"]
+    .prep
+    .prep-line
+    button.full-week[aria-pressed="true"] {
+    color: var(--accent-text);
+  }
+  html[data-theme="dark"] .k0 {
+    --bg: #462637;
+    --fg: #ffafd4;
+  }
+  html[data-theme="dark"] .k1 {
+    --bg: #42311f;
+    --fg: #ffd28b;
+  }
+  html[data-theme="dark"] .k2 {
+    --bg: #1e394b;
+    --fg: #84d5ff;
+  }
+  html[data-theme="dark"] .k3 {
+    --bg: #492926;
+    --fg: #ffada5;
+  }
+  html[data-theme="dark"] .k4 {
+    --bg: #492e20;
+    --fg: #ffb374;
+  }
+  html[data-theme="dark"] .k6 {
+    --bg: #382e50;
+    --fg: #ceb1ff;
+  }
+
+  html[data-theme="dark"] .prep [data-dept="0"] {
+    --dept: #203f32;
+    --check: #96e2a5;
+  }
+  html[data-theme="dark"] .prep [data-dept="1"] {
+    --dept: #492926;
+    --check: #ffada5;
+  }
+  html[data-theme="dark"] .prep [data-dept="2"] {
+    --dept: #1e394b;
+    --check: #84d5ff;
+  }
+  html[data-theme="dark"] .prep [data-dept="3"] {
+    --dept: #42311f;
+    --check: #ffd28b;
+  }
+  html[data-theme="dark"] .prep [data-dept="4"] {
+    --dept: #382e50;
+    --check: #ceb1ff;
+  }
+  html[data-theme="dark"] body .prep input[data-ui="checkbox"] {
+    color: var(--check, var(--accent-text));
+    border-color: currentColor;
+  }
+}
+@media screen and (min-width: 761px) {
+  body .plan .daily-card article .meal {
+    column-gap: var(--tile-gap);
+  }
 }

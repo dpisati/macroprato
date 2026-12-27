@@ -18,7 +18,7 @@ button {
   transition: 0.18s;
 }
 button:hover {
-  color: #425f56;
+  color: var(--secondary-text, #425f56);
 }
 button:focus-visible,
 a:focus-visible {
@@ -30,7 +30,7 @@ a:focus-visible {
   margin: auto;
 }
 header {
-  background: white;
+  background: var(--surface, white);
   border-bottom: 1px solid var(--line);
 }
 header .wrap,
@@ -82,7 +82,7 @@ nav button,
 .toggle {
   border-radius: 30px;
   padding: 10px 17px;
-  color: #425f56;
+  color: var(--secondary-text, #425f56);
   font-size: 14px;
   font-weight: 650;
 }
@@ -101,7 +101,7 @@ nav [aria-current],
   font-size: 11px;
   letter-spacing: 2px;
   font-weight: 800;
-  color: #425f56;
+  color: var(--secondary-text, #425f56);
 }
 h1 {
   font-size: 36px;
@@ -133,7 +133,7 @@ button[data-slot="button"]:hover {
 .library article,
 .empty {
   border-radius: 24px;
-  background: white;
+  background: var(--surface, white);
   border: 1px solid var(--line);
   padding: 26px;
   box-shadow: 0 5px 16px #24524604;
@@ -246,7 +246,7 @@ button[data-slot="button"]:hover {
 .toggle span:after {
   content: "";
   display: block;
-  background: white;
+  background: var(--surface, white);
   width: 10px;
   height: 10px;
   border-radius: 50%;
@@ -268,7 +268,7 @@ button[data-slot="button"]:hover {
   background: var(--primary-25);
   border-radius: 15px;
   font-size: 13px;
-  color: #425f56;
+  color: var(--secondary-text, #425f56);
 }
 .days b {
   display: block;
@@ -281,7 +281,7 @@ button[data-slot="button"]:hover {
 }
 .link {
   font-weight: 650;
-  color: #425f56;
+  color: var(--secondary-text, #425f56);
   font-size: 14px;
   gap: 2px;
 }
@@ -335,7 +335,7 @@ article {
 }
 .mini {
   gap: 13px;
-  color: #425f56;
+  color: var(--secondary-text, #425f56);
 }
 .mini span:before {
   content: "";
@@ -351,7 +351,7 @@ article {
   height: 38px;
   display: grid;
   place-items: center;
-  color: #536c63;
+  color: var(--secondary-text, #536c63);
   border-radius: 12px;
 }
 .icon:hover {
@@ -399,7 +399,7 @@ footer {
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  background: white;
+  background: var(--surface, white);
   z-index: 6;
   border-radius: 23px;
   width: min(530px, 94%);
@@ -411,12 +411,12 @@ footer {
   position: sticky;
   top: 0;
   padding: 22px 0 12px;
-  background: white;
+  background: var(--surface, white);
   z-index: 1;
 }
 .dialog p {
   font-size: 14px;
-  color: #425f56;
+  color: var(--secondary-text, #425f56);
   margin: 12px 0;
 }
 .dialog h3 {
@@ -548,7 +548,7 @@ select {
     left: 0;
     width: 100%;
     justify-content: space-evenly;
-    background: white;
+    background: var(--surface, white);
     padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--line);
     z-index: 4;
@@ -772,14 +772,14 @@ select {
   font-weight: 750;
   font-size: 11px;
   letter-spacing: 0.25px;
-  color: #526962;
+  color: var(--secondary-text, #526962);
   width: 32px;
   line-height: 26px;
   border-radius: 7px;
 }
 .lang button[aria-pressed="true"] {
   color: var(--primary-800);
-  background: white;
+  background: var(--surface, white);
   box-shadow: 0 1px 4px #24524620;
 }
 header .wrap {
@@ -998,7 +998,7 @@ h1 {
   gap: 10px;
   padding: 12px 20px max(12px, env(safe-area-inset-bottom));
   border-top: 1px solid var(--line);
-  background: #fff;
+  background: var(--surface, white);
   font-weight: 600;
   font-size: 13px;
 }
@@ -1014,14 +1014,14 @@ h1 {
 .units button {
   flex: 1;
   padding: 8px 2px;
-  color: #425f56;
+  color: var(--secondary-text, #425f56);
   font-weight: 650;
   font-size: 13px;
   border-radius: 10px;
 }
 .units button[aria-pressed="true"] {
-  background: white;
-  color: var(--primary-900);
+  background: var(--surface, white);
+  color: var(--accent-text, var(--primary-900));
   box-shadow: 0 1px 4px #24524620;
 }
 @media (max-width: 480px) {
@@ -1111,11 +1111,11 @@ h1 {
   font-size: 13px;
   font-weight: 650;
   border-radius: 8px;
-  color: #425f56;
+  color: var(--secondary-text, #425f56);
 }
 .view-switch [aria-pressed="true"] {
   color: var(--primary-800);
-  background: white;
+  background: var(--surface, white);
   box-shadow: 0 1px 5px #24524614;
 }
 .k0 {
@@ -1168,7 +1168,7 @@ h1 {
   height: 14px;
 }
 .matrix {
-  background: white;
+  background: var(--surface, white);
   padding: 22px;
   border: 1px solid var(--line);
   border-radius: 22px;
@@ -1184,14 +1184,14 @@ h1 {
   width: 94px;
   text-align: left;
   font-size: 12px;
-  color: #425f56;
+  color: var(--secondary-text, #425f56);
 }
 .matrix th button {
   width: 100%;
   padding: 5px;
   border-radius: 9px;
   font-weight: 500;
-  color: #425f56;
+  color: var(--secondary-text, #425f56);
 }
 .matrix th button[aria-pressed="true"] {
   background: var(--primary-700);
@@ -1232,7 +1232,7 @@ h1 {
 .keyline {
   gap: 13px;
   flex-wrap: wrap;
-  color: #425f56;
+  color: var(--secondary-text, #425f56);
   font-size: 12px;
   margin: 15px 0 10px;
 }
@@ -1298,7 +1298,7 @@ h1 {
   color: white;
 }
 .elements button {
-  background: white;
+  background: var(--surface, white);
   border: 1px solid var(--primary-200);
   border-radius: 24px;
   padding: 6px 9px;
@@ -1736,7 +1736,7 @@ header .tools button[data-slot="button"] {
   margin-top: 2px;
 }
 .search-panel {
-  background: white;
+  background: var(--surface, white);
   padding: 16px 20px;
   border-radius: 19px;
   border: 1px solid var(--line);
@@ -1768,7 +1768,7 @@ header .tools button[data-slot="button"] {
 }
 .count {
   margin: 16px 2px;
-  color: #425f56;
+  color: var(--secondary-text, #425f56);
   font-size: 14px;
 }
 .likes {
@@ -1839,7 +1839,7 @@ button.icon:disabled {
   padding: 2px;
   width: 19px;
   height: 19px;
-  color: #536c63;
+  color: var(--secondary-text, #536c63);
 }
 .eaten[aria-pressed="true"] svg {
   background: #425f56;
@@ -1853,7 +1853,7 @@ button.icon:disabled {
   width: 100%;
   font-size: 14px;
   font-weight: 600;
-  color: #425f56;
+  color: var(--secondary-text, #425f56);
 }
 .add small {
   margin-left: auto;
@@ -1874,12 +1874,12 @@ button.icon:disabled {
   color: #838b94;
 }
 .matrix button.tile.vacant time {
-  color: #535e66;
+  color: var(--secondary-text, #535e66);
 }
 .matrix button.tile.vacant:is(:hover, :focus-visible) {
   background: #edf1f3;
   border-color: #bcc5ca;
-  color: var(--accent);
+  color: var(--accent-text, var(--accent));
 }
 .tick {
   position: absolute;
@@ -2083,7 +2083,7 @@ button.icon:disabled {
   margin: 3px 0;
 }
 .pickrow small {
-  color: #536c63;
+  color: var(--secondary-text, #536c63);
 }
 .pickrow button,
 button.pickrow {
@@ -2585,7 +2585,7 @@ button {
 }
 .bio small {
   margin: 4px 0;
-  color: #425f56;
+  color: var(--secondary-text, #425f56);
 }
 .bio span {
   font-size: 13px;
@@ -2643,7 +2643,7 @@ button {
   outline: 2px solid var(--primary-800);
 }
 .photo-options small {
-  color: #425f56;
+  color: var(--secondary-text, #425f56);
 }
 @media (max-width: 430px) {
   .bio {
@@ -2819,7 +2819,7 @@ button {
 .prep-grid > section,
 .prep-note,
 .batch {
-  background: white;
+  background: var(--surface, white);
   border: 1px solid var(--line);
   border-radius: 18px;
   padding: 18px;
@@ -2886,7 +2886,7 @@ button {
 .prep p,
 .prep-note .accordion-row {
   font-size: 14px;
-  color: #425f56;
+  color: var(--secondary-text, #425f56);
   margin-top: 8px;
 }
 .prep summary {
@@ -3102,7 +3102,7 @@ button {
   color: white;
 }
 .cart {
-  background: white;
+  background: var(--surface, white);
   padding: 18px;
   border-radius: 18px;
   border: 1px solid var(--line);
@@ -3110,7 +3110,7 @@ button {
 .cart details {
   margin-top: 10px;
   font-size: 13px;
-  color: #425f56;
+  color: var(--secondary-text, #425f56);
 }
 .cart-grid {
   display: grid;
@@ -3820,7 +3820,7 @@ button {
     font-size: 12px;
     font-weight: 550;
     border-radius: 11px;
-    color: #425f56;
+    color: var(--secondary-text, #425f56);
     background: var(--primary-100);
   }
   .plan .days button[aria-pressed="true"] {
@@ -4049,7 +4049,7 @@ button {
 }
 .sources {
   margin-top: 14px;
-  background: white;
+  background: var(--surface, white);
   border: 1px solid var(--line);
   border-radius: 18px;
   padding: clamp(16px, 3vw, 30px);
@@ -4175,7 +4175,7 @@ button {
 }
 
 .prep-line .full-week {
-  background: white;
+  background: var(--surface, white);
   box-shadow: inset 0 0 0 1px var(--primary-200);
 }
 .prep-line .full-week[aria-pressed="true"] {
@@ -4190,7 +4190,7 @@ button {
 .choose-prep,
 .recipe-stage {
   border: 1px solid var(--line);
-  background: white;
+  background: var(--surface, white);
   border-radius: 14px;
   padding: 12px;
   margin: 10px 0;
@@ -5047,7 +5047,7 @@ button {
 }
 .option-line svg,
 .settings-profile svg {
-  color: #425f56;
+  color: var(--secondary-text, #425f56);
   flex: none;
 }
 .options-body .units,
@@ -5101,14 +5101,14 @@ button {
   display: grid;
   gap: 4px;
   text-align: center;
-  color: #425f56;
+  color: var(--secondary-text, #425f56);
   font-size: 12px;
   min-width: 0;
 }
 .options-body .distribution select {
   min-width: 0;
   width: 100%;
-  color: var(--primary-900);
+  color: var(--accent-text, var(--primary-900));
   font-weight: 700;
   font-size: 16px;
   height: 40px;
@@ -5166,7 +5166,7 @@ button {
   padding-left: 3px;
 }
 .directions li::marker {
-  color: #425f56;
+  color: var(--secondary-text, #425f56);
 }
 .cook-body .directions {
   font-size: 16px;
@@ -5184,7 +5184,7 @@ nav [aria-current],
 .settings-tabs button[aria-selected="true"],
 .units button[aria-pressed="true"],
 .prep .subnav button[aria-pressed="true"] {
-  color: var(--accent);
+  color: var(--accent-text, var(--accent));
   background: var(--primary-150);
 }
 .plan .days button[aria-pressed="true"],
@@ -5208,17 +5208,17 @@ a:focus-visible {
   height: 40px;
   display: grid;
   place-items: center;
-  color: #526962;
+  color: var(--secondary-text, #526962);
   border-radius: 10px;
   flex: none;
 }
 .more-meal:hover,
 .more-meal[data-state="open"] {
   background: var(--primary-150);
-  color: var(--accent);
+  color: var(--accent-text, var(--accent));
 }
 .meal-menu {
-  background: white;
+  background: var(--surface, white);
   padding: 5px;
   box-shadow: 0 8px 32px #142a2526;
   border: 1px solid var(--line);
@@ -5259,16 +5259,16 @@ a:focus-visible {
 .prep .subnav button {
   border-radius: 9px;
   background: none;
-  color: #526962;
+  color: var(--secondary-text, #526962);
 }
 .prep .subnav button[aria-pressed="true"] {
-  background: white;
+  background: var(--surface, white);
   box-shadow: 0 1px 4px #274a4115;
 }
 .prep .print {
-  background: white;
+  background: var(--surface, white);
   border: 1px solid var(--line);
-  color: #385a50;
+  color: var(--secondary-text, #385a50);
 }
 .prep .prep-line .full-week[aria-pressed="true"] {
   background: var(--primary-150);
@@ -5305,7 +5305,7 @@ a:focus-visible {
   }
   nav button[aria-current] {
     background: none;
-    color: var(--accent);
+    color: var(--accent-text, var(--accent));
   }
   nav button svg {
     width: 18px;
@@ -5316,7 +5316,7 @@ a:focus-visible {
   }
   .plan .days button {
     background: transparent;
-    color: #526962;
+    color: var(--secondary-text, #526962);
     border-radius: 11px;
     font-weight: 550;
     font-size: 11px;
@@ -5327,7 +5327,7 @@ a:focus-visible {
   }
   .daily-card .spread .fill {
     background: transparent;
-    color: var(--accent);
+    color: var(--accent-text, var(--accent));
     padding: 6px 2px;
     font-size: 11px;
   }
@@ -5363,7 +5363,7 @@ a:focus-visible {
     font-size: 11px;
     grid-column: 2;
     line-height: 1.3;
-    color: #526962;
+    color: var(--secondary-text, #526962);
   }
   .plan .daily-card .meal .dish-title {
     grid-column: 2/4;
@@ -5529,7 +5529,7 @@ a:focus-visible {
     white-space: nowrap;
   }
   .prep .prep-line button[data-ui="date-field"] {
-    background: white;
+    background: var(--surface, white);
   }
   .prep .prep-line button.full-week[aria-pressed="true"] {
     border: 1px solid var(--primary-200);
@@ -5636,7 +5636,7 @@ a:focus-visible {
   }
   .prep .prep-grid > :is(section, div) {
     border-radius: 16px;
-    background: white;
+    background: var(--surface, white);
     border: 1px solid var(--line);
     padding: 0 14px 5px;
     margin: 0;
@@ -5659,7 +5659,7 @@ a:focus-visible {
   }
   .prep .prep-grid .link {
     font-size: 12px;
-    color: var(--accent);
+    color: var(--accent-text, var(--accent));
   }
   .prep .prep-grid :is(.food-stage, .recipe-stage) {
     margin: 0;
@@ -5704,7 +5704,7 @@ a:focus-visible {
     flex: none;
   }
   .prep-grid .cook-now > svg {
-    color: var(--accent);
+    color: var(--accent-text, var(--accent));
     background: var(--primary-100);
     padding: 9px;
   }
@@ -5735,7 +5735,7 @@ a:focus-visible {
   .prep .prep-grid summary:after {
     font-size: 18px;
     font-weight: 500;
-    color: var(--accent);
+    color: var(--accent-text, var(--accent));
     width: 14px;
     text-align: center;
   }
@@ -5752,7 +5752,7 @@ a:focus-visible {
   }
   .prep .prep-grid details[open] {
     padding: 0 8px 12px;
-    background: white;
+    background: var(--surface, white);
   }
   @media (max-width: 860px) {
     .prep .prep-grid {
@@ -5812,7 +5812,7 @@ header .wrap .logo img {
 .dialog .source-line a,
 .dialog .source-line summary {
   font-size: inherit;
-  color: var(--accent);
+  color: var(--accent-text, var(--accent));
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
@@ -5851,7 +5851,7 @@ label[data-ui="recipe-search"] {
   gap: 8px;
   border: 1px solid var(--primary-200);
   border-radius: 11px;
-  background-color: white;
+  background-color: var(--surface, white);
   color: var(--ink);
   font-size: 14px;
   font-weight: 600;
@@ -5925,7 +5925,7 @@ body label[data-ui="recipe-search"] input::placeholder {
 .finder .reset-search {
   float: right;
   font-size: 13px;
-  color: var(--accent);
+  color: var(--accent-text, var(--accent));
   margin-top: 6px;
 }
 .finder + .count {
@@ -5962,8 +5962,8 @@ body label[data-ui="recipe-search"] input::placeholder {
 
 .dialog .settings-tabs button[aria-selected="true"],
 .dialog .options-body .units button[aria-pressed="true"] {
-  background: white;
-  color: var(--accent);
+  background: var(--surface, white);
+  color: var(--accent-text, var(--accent));
   box-shadow: 0 1px 5px #103f3820;
 }
 .dialog .options-body .units {
@@ -6092,7 +6092,7 @@ body label[data-ui="recipe-search"] input::placeholder {
 
 .health-step {
   margin: clamp(16px, 6vh, 60px) auto;
-  background: white;
+  background: var(--surface, white);
   border: 1px solid var(--line);
   border-radius: 18px;
   padding: clamp(16px, 3vw, 30px);
@@ -6145,7 +6145,7 @@ body label[data-ui="recipe-search"] input::placeholder {
     background: transparent;
     justify-content: center;
     align-items: center;
-    color: #526962;
+    color: var(--secondary-text, #526962);
     gap: 2px;
     min-height: 46px;
     line-height: 1.25;
@@ -6164,7 +6164,7 @@ body label[data-ui="recipe-search"] input::placeholder {
     stroke-width: 1.85;
   }
   header nav[aria-label] button[aria-current] {
-    color: var(--accent);
+    color: var(--accent-text, var(--accent));
     font-weight: 750;
   }
   header nav[aria-label] button[aria-current] .nav-symbol {
@@ -6196,7 +6196,7 @@ button.bmi-link {
   justify-content: center;
   gap: 4px;
   min-height: 34px;
-  color: var(--accent);
+  color: var(--accent-text, var(--accent));
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   border-radius: 8px;
@@ -6228,10 +6228,10 @@ button.bmi-link:hover {
 .swap-controls .favorites-only {
   display: grid;
   place-items: center;
-  background: white;
+  background: var(--surface, white);
   border-radius: 10px;
   border: 1px solid #c9dbd3;
-  color: var(--accent);
+  color: var(--accent-text, var(--accent));
 }
 .swap-controls .favorites-only[aria-pressed="true"] {
   color: #a03250;
@@ -6269,7 +6269,7 @@ button.bmi-link:hover {
 .repeat-from {
   font-size: 13px;
   font-weight: 650;
-  color: var(--accent);
+  color: var(--accent-text, var(--accent));
   padding: 7px 10px;
   border-radius: 10px;
 }
@@ -6329,7 +6329,7 @@ button.bmi-link:hover {
   }
   .daily-card .spread .day-actions:has(.repeat-from) .fill:not(:disabled) {
     background: var(--primary-100);
-    color: var(--accent);
+    color: var(--accent-text, var(--accent));
   }
 }
 @media (max-width: 365px) {
@@ -6400,7 +6400,7 @@ button.bmi-link:hover {
   .plan .daily-card article .add svg {
     width: 19px;
     height: 19px;
-    color: var(--accent);
+    color: var(--accent-text, var(--accent));
   }
   .plan .daily-card article .add small {
     font-size: 12px;
@@ -6457,7 +6457,7 @@ button.bmi-link:hover {
   height: 36px;
   width: 36px;
   border-radius: 10px;
-  color: var(--accent);
+  color: var(--accent-text, var(--accent));
 }
 .source-nav button:hover {
   background: var(--primary-100);
@@ -6516,7 +6516,7 @@ button.bmi-link:hover {
 .copy .profile-actions {
   position: sticky;
   bottom: 0;
-  background: white;
+  background: var(--surface, white);
   z-index: 1;
   gap: 8px;
 }
@@ -6574,10 +6574,10 @@ button.bmi-link:hover {
   flex: none;
   margin: 0;
   transform: none;
-  color: var(--accent);
+  color: var(--accent-text, var(--accent));
 }
 .toolbar .calnav button.date-select:hover {
-  color: var(--accent);
+  color: var(--accent-text, var(--accent));
   background: transparent;
 }
 @media (max-width: 355px) {
@@ -6668,7 +6668,7 @@ button.bmi-link:hover {
 }
 .dialog .cook-body .batch-part p {
   font-size: 12px;
-  color: #506a62;
+  color: var(--secondary-text, #506a62);
   margin: 4px 0 0;
   font-weight: 400;
 }
@@ -6735,7 +6735,7 @@ button.bmi-link:hover {
     padding-right: 8px;
   }
   body .cart .cart-grid .buy-row {
-    background: white;
+    background: var(--surface, white);
   }
   body .prep .cart .cart-grid {
     padding: 0;
@@ -6751,7 +6751,7 @@ button.bmi-link:hover {
   @bottom-right {
     content: "MealMate     " counter(page) " / " counter(pages);
     font: 9pt sans-serif;
-    color: #526962;
+    color: var(--secondary-text, #526962);
   }
 }
 @media print {
@@ -6786,7 +6786,7 @@ button.bmi-link:hover {
     display: flex;
     align-items: center;
     gap: 7pt;
-    color: #09634f;
+    color: var(--accent-text, #09634f);
     font-size: 19pt;
     font-weight: 800;
     letter-spacing: -0.8pt;
@@ -6803,14 +6803,14 @@ button.bmi-link:hover {
     letter-spacing: -0.7pt;
   }
   .paper .paper-summary {
-    color: #435f58;
+    color: var(--secondary-text, #435f58);
     font-size: 9pt;
     white-space: pre-wrap;
     margin-bottom: 12pt;
   }
   .paper-summary div {
     margin-top: 4pt;
-    color: #09634f;
+    color: var(--accent-text, #09634f);
     font-weight: 650;
   }
   .paper h2 {
@@ -6829,7 +6829,7 @@ button.bmi-link:hover {
   .paper h3 {
     display: flex;
     justify-content: space-between;
-    color: #075343;
+    color: var(--accent-text, #075343);
     background: #e1f1eb;
     padding: 5pt 7pt;
     font-size: 11pt;
@@ -6839,7 +6839,7 @@ button.bmi-link:hover {
   }
   .paper p,
   .paper small {
-    color: #506760;
+    color: var(--secondary-text, #506760);
     font-size: 9pt;
   }
   .paper strong {
@@ -6864,7 +6864,7 @@ button.bmi-link:hover {
     line-height: 9pt;
     border: 0.9pt solid #69857e;
     border-radius: 2pt;
-    color: #09634f;
+    color: var(--accent-text, #09634f);
     font-style: normal;
     text-align: center;
   }
@@ -6892,7 +6892,7 @@ button.bmi-link:hover {
   body:has(.paper),
   body:has(.paper) main,
   .prep:has(.paper) {
-    background: white;
+    background: var(--surface, white);
   }
   .paper .paper-list section {
     margin-bottom: 8pt;
@@ -6906,7 +6906,7 @@ button.bmi-link:hover {
   }
   .paper .paper-list strong {
     margin: 1pt 0;
-    color: #425e56;
+    color: var(--secondary-text, #425e56);
     font-weight: 550;
   }
   .paper .paper-line {
@@ -6961,7 +6961,7 @@ button.bmi-link:hover {
 
 .balance .accordion-row small {
   display: block;
-  color: var(--accent);
+  color: var(--accent-text, var(--accent));
   margin: 4px 0 0;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
@@ -6969,7 +6969,7 @@ button.bmi-link:hover {
 .balance [data-ui="dialog-actions"] {
   position: sticky;
   bottom: 0;
-  background: white;
+  background: var(--surface, white);
   padding-block: 10px;
 }
 @media (max-width: 760px) {
@@ -7042,7 +7042,7 @@ button.bmi-link:hover {
     border-bottom: 1px solid var(--line);
   }
   .cart .cart-heading {
-    background: white;
+    background: var(--surface, white);
   }
   .finder ~ .library article {
     scroll-margin-top: 122px;
@@ -7063,7 +7063,7 @@ button.bmi-link:hover {
     position: sticky;
     top: var(--swap-title);
     z-index: 3;
-    background: white;
+    background: var(--surface, white);
     border-bottom: 1px solid var(--line);
     padding: 0 0 10px;
   }
@@ -7103,7 +7103,7 @@ button.bmi-link:hover {
 
 @media screen {
   html {
-    background: #fff;
+    background: var(--surface, white);
     color-scheme: light;
   }
   body {
@@ -7111,7 +7111,7 @@ button.bmi-link:hover {
   }
   header,
   header nav[aria-label] {
-    background-color: white;
+    background-color: var(--surface, white);
   }
 }
 
@@ -7144,13 +7144,13 @@ body .dialog:has(.filterbox) {
     padding-top: env(safe-area-inset-top);
   }
   body > header nav[aria-label] {
-    background: #fff;
+    background: var(--surface, white);
     box-shadow:
       0 -1px 0 var(--line),
-      0 48px 0 48px white;
+      0 48px 0 48px var(--surface, white);
   }
   body > header nav[aria-label] button[aria-current] .nav-symbol {
-    background: #fff;
+    background: var(--surface, white);
   }
 }
 
@@ -7178,7 +7178,7 @@ body .dialog:has(.filterbox) {
   gap: 5px;
   min-width: 0;
   padding: 4px;
-  background: white;
+  background: var(--surface, white);
   border: 1px solid var(--line);
   border-radius: 9px;
   font-size: 11px;
@@ -7256,7 +7256,7 @@ body .dialog:has(.filterbox) {
   body,
   body > header nav[aria-label],
   body > header nav[aria-label] button {
-    background-color: white;
+    background-color: var(--surface, white);
   }
 }
 
@@ -7300,7 +7300,7 @@ body .dialog:has(.filterbox) {
   anchor-name: --legend;
 }
 .legend-trigger b {
-  color: var(--accent);
+  color: var(--accent-text, var(--accent));
 }
 #week-legend:not(:popover-open) {
   display: none;
@@ -7313,7 +7313,7 @@ body .dialog:has(.filterbox) {
   width: min(328px, 94vw);
   max-height: 85dvh;
   overflow: auto;
-  background: white;
+  background: var(--surface, white);
   padding: 14px;
   grid-template-columns: 1fr 1fr;
   gap: 6px;
@@ -7361,7 +7361,7 @@ body .dialog:has(.filterbox) {
 }
 #week-legend button[aria-pressed="true"] {
   background: var(--primary-100);
-  color: var(--primary-900);
+  color: var(--accent-text, var(--primary-900));
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 .prep .peek.prep-hint {

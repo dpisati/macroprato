@@ -39,8 +39,20 @@ async function build() {
   ]) {
     if (name.startsWith("mealmate-")) {
       const maskable = name.endsWith("maskable");
-      const emblem = `<g transform="translate(0 4) scale(${maskable ? 1.36 : 1.48})">${mark}</g>`;
-      const launchIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-100 -100 200 200"><defs><linearGradient id="brand" x2="0.8" y2="1"><stop stop-color="#108568"/><stop offset="1" stop-color="#054638"/></linearGradient></defs><rect x="-100" y="-100" width="200" height="200" rx="${maskable ? 0 : 100}" fill="url(#brand)"/>${emblem}</svg>`;
+      // Opaque artwork: never rely on the launcher to composite the utensil mask.
+      const heart = logo.match(/mask="url\(#cut\)" d="([^"]+)"/)[1];
+      const utensils = logo.match(/fill="black" d="([^"]+)"/)[1];
+      const launchIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-100 -100 200 200">
+        <defs>
+          <linearGradient id="brand" x2=".8" y2="1"><stop stop-color="#10745c"/><stop offset="1" stop-color="#063b31"/></linearGradient>
+          <clipPath id="heart"><path d="${heart}"/></clipPath>
+        </defs>
+        <rect x="-100" y="-100" width="200" height="200" rx="${maskable ? 0 : 100}" fill="url(#brand)"/>
+        <g transform="scale(${maskable ? 2.48 : 2.75}) translate(-32 -32)">
+          <path d="${heart}" fill="#0a8866" stroke="#96ead0" stroke-width="1.6"/>
+          <path d="${utensils}" clip-path="url(#heart)" fill="white"/>
+        </g>
+      </svg>`;
       await sharp(Buffer.from(launchIcon))
         .resize(size)
         .flatten({ background: maskable ? green : "#fff" })

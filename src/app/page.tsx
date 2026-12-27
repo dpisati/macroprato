@@ -83,6 +83,7 @@ import {
 import { ProfileForm, switchRaw, Science } from "../settings";
 const key = "plateplan.v1";
 type Data = {
+  dark?: boolean;
   alertsPaused?: boolean;
   weekly?: number;
   counts?: number[];
@@ -158,6 +159,7 @@ export default function Page() {
   const [welcome, firstVisit] = useState(false);
   const [pendingSettings, keepSettings] = useState<SettingsDraft>();
   const [returnSettings, returnToSettings] = useState(false);
+  const [themePreview, previewTheme] = useState<boolean>();
   function openSavedDay() {
     firstVisit(false);
     returnToSettings(false);
@@ -181,6 +183,15 @@ export default function Page() {
     [modal, show] = useState(""),
     [item, select] = useState(0),
     [slot, swap] = useState(-1);
+  useEffect(() => {
+    if (!today) return;
+    const dark =
+      modal === "settings"
+        ? (themePreview ?? pendingSettings?.dark ?? data.dark)
+        : data.dark;
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    if (modal !== "settings") previewTheme(undefined);
+  }, [today, modal, themePreview, pendingSettings, data.dark]);
   useEffect(() => {
     const date = new Date(),
       idx = (date.getDay() + 6) % 7;
@@ -1170,6 +1181,8 @@ export default function Page() {
             </div>
             {(modal === "settings" || returnSettings) && (
               <Options
+                dark={themePreview ?? pendingSettings?.dark ?? !!data.dark}
+                previewTheme={previewTheme}
                 alerts={alerts}
                 paused={!!data.alertsPaused}
                 initial={pendingSettings}
@@ -1190,7 +1203,14 @@ export default function Page() {
                   show("");
                 }}
                 failure={fail}
-                save={(prefs, imperial, language, counts, alertsPaused) => {
+                save={(
+                  prefs,
+                  imperial,
+                  language,
+                  counts,
+                  alertsPaused,
+                  dark,
+                ) => {
                   const weekly = counts.reduce((a, b) => a + b, 0);
                   const resized = counts.some((n, i) => n !== dayCount(x, i));
                   const distribution = resized
@@ -1220,6 +1240,7 @@ export default function Page() {
                         ...data,
                         imperial,
                         alertsPaused,
+                        dark,
                         preferences: prefs,
                         weekly: configured.weekly,
                         counts: configured.counts,

@@ -2341,10 +2341,10 @@ body
   }
 }
 @media screen and (max-width: 760px) {
-  main.wrap:has(> .toolbar, > .columns .plan > .toolbar) {
+  main.wrap:has(> .toolbar) {
     padding-top: 14px;
   }
-  :is(main.wrap, .columns .plan) > .toolbar.spread {
+  main.wrap > .toolbar.spread {
     margin-bottom: 18px;
   }
   .columns .plan .days {
@@ -2480,7 +2480,7 @@ body
 }
 
 @media screen and (max-width: 760px) {
-  :is(main.wrap, .columns .plan) > .toolbar.spread:has(.view-switch) {
+  main.wrap > .toolbar.spread:has(.view-switch) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 38px minmax(0, 1fr);
     align-items: center;
@@ -2526,11 +2526,11 @@ body
 }
 
 @media screen and (max-width: 760px) {
-  main.wrap:has(> .toolbar, > .columns .plan > .toolbar) {
+  main.wrap:has(> .toolbar) {
     --toolbar-gap: 8px;
     --toolbar-stack: 16px;
   }
-  :is(main.wrap, .columns .plan) > .toolbar.spread {
+  main.wrap > .toolbar.spread {
     margin-bottom: var(--toolbar-stack);
     gap: var(--toolbar-gap);
   }
@@ -4798,71 +4798,14 @@ body .dialog:has(.clear-period) {
   }
 }
 @media (min-width: 761px) {
-  .columns .plan > .toolbar.spread {
-    margin: 0 0 16px;
+  html {
+    scrollbar-gutter: stable;
   }
   .columns .summary {
     margin-top: 0;
   }
   .columns .plan {
     min-width: 0;
-  }
-}
-@media (min-width: 761px) and (max-width: 1080px) {
-  .plan .toolbar .calnav button.date-select b.long-range {
-    display: none;
-  }
-  .plan .toolbar .calnav button.date-select b.short-range {
-    display: block;
-  }
-  .plan .toolbar .modebar .view-switch[data-ui] {
-    width: 132px;
-  }
-  .plan .toolbar .calnav button.today {
-    padding-inline: 8px;
-  }
-}
-
-@media (min-width: 761px) and (max-width: 979px) {
-  .columns .plan .toolbar.spread {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    height: auto;
-    gap: 6px;
-  }
-  .columns .plan .toolbar .calnav {
-    display: grid;
-    grid-template-columns: 38px minmax(0, 1fr) 38px 38px;
-    gap: 4px;
-    min-width: 0;
-    width: 100%;
-  }
-  .columns .plan .toolbar .calnav button.today {
-    width: 38px;
-    padding: 0;
-    min-width: 0;
-  }
-  .columns .plan .toolbar .calnav button.today span,
-  .columns .plan .toolbar .calnav button.date-select svg {
-    display: none;
-  }
-  .columns .plan .toolbar .calnav button.today svg {
-    display: block;
-    width: 17px;
-    height: 17px;
-  }
-  .columns .plan .toolbar .calnav button.date-select[data-ui] {
-    min-width: 0;
-    padding: 0;
-    width: 100%;
-    font-size: 12px;
-  }
-  .columns .plan .toolbar .modebar .view-switch[data-ui] {
-    width: 116px;
-  }
-  .columns .plan .toolbar .modebar .view-switch[data-ui] button {
-    padding-inline: 3px;
-    font-size: 12px;
   }
 }
 @media screen {

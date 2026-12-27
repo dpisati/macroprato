@@ -2089,13 +2089,13 @@ button.pickrow[aria-pressed="true"] {
   header .wrap {
     height: clamp(56px, 7.5dvh, 74px);
   }
-  main.wrap:has(> .toolbar, > .columns .plan > .toolbar) {
+  main.wrap:has(> .toolbar) {
     display: flex;
     flex-direction: column;
     min-height: calc(100dvh - clamp(56px, 7.5dvh, 74px) - 1px);
     padding-top: clamp(10px, 1.65dvh, 23px);
   }
-  :is(main.wrap, .columns .plan) > .toolbar {
+  main.wrap > .toolbar {
     flex: none;
     margin-bottom: clamp(10px, 1.6dvh, 22px);
   }
@@ -4021,7 +4021,7 @@ button {
   text-underline-offset: 3px;
 }
 @media (min-width: 761px) {
-  main.wrap:has(> .toolbar, > .columns .plan > .toolbar) {
+  main.wrap:has(> .toolbar) {
     padding-bottom: 14px;
   }
 }

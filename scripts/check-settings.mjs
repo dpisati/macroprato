@@ -25,6 +25,27 @@ try {
       },
     );
     await p.goto(process.env.BASE_URL ?? "http://127.0.0.1:5184/");
+    await p.waitForFunction(
+      () => !!sessionStorage.getItem("plateplan.navigation"),
+    );
+    const positions = () =>
+      p
+        .locator(
+          "main > .toolbar :is(.calnav > button,.view-switch,.view-switch button)",
+        )
+        .evaluateAll((nodes) =>
+          nodes.map((n) => {
+            const { x, y, width, height } = n.getBoundingClientRect();
+            return [x, y, width, height];
+          }),
+        );
+    const initial = await positions();
+    assert.equal(initial.length, 7);
+    for (const index of [0, 1]) {
+      await p.locator(".toolbar .view-switch button").nth(index).click();
+      await p.waitForSelector(index === 0 ? ".matrix" : ".columns");
+      assert.deepEqual(await positions(), initial);
+    }
     await p.click(".settings-link");
     const checkLogo = async (pt) => {
       assert.equal(

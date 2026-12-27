@@ -1024,7 +1024,7 @@ export default function Page() {
               : "Browser storage unavailable. Changes may be lost on reload."}
           </p>
         )}
-        {tab === 0 && weekly && toolbar}
+        {tab === 0 && toolbar}
         {tab === 0 && blocked && weekly && (
           <section className="manual-notice" role="status">
             <strong>
@@ -1475,7 +1475,6 @@ export default function Page() {
               </section>
             </aside>
             <section className="plan">
-              {toolbar}
               <div className="days">
                 {dates.map((a, i) => (
                   <button

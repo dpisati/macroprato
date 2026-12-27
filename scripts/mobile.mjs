@@ -50,7 +50,7 @@ try {
       };
       if (lang === "pt") {
         await tap(".settings-link");
-        await p.locator("select[name=language]").selectOption("pt");
+        await p.getByRole("button", {name:"Português",exact:true}).click();
         await tap(".identity-actions [type=submit]");
       }
       await tap("nav button");

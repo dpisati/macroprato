@@ -40,7 +40,12 @@ try {
       p.getByRole("button", { name, exact: true }).click();
     const setLang = async (lang) => {
       await p.locator(".settings-link").click();
-      await p.locator("select[name=language]").selectOption(lang.toLowerCase());
+      await p
+        .getByRole("button", {
+          name: lang.toLowerCase() === "pt" ? "Português" : "English",
+          exact: true,
+        })
+        .click();
       await p.locator(".identity-actions button[type=submit]").click();
     };
     await p.goto(url);
@@ -105,7 +110,7 @@ try {
     await p.setViewportSize({ width, height: 850 });
     await click("My Profile");
     await p.getByLabel("First name").fill("Unsaved");
-    assert.equal(await p.locator("[name=language]").count(), 0);
+    assert.equal(await p.locator(".option-line.language").count(), 0);
     await click("Change avatar");
     const file = p.locator("input[type=file]");
     await file.setInputFiles({
@@ -122,7 +127,7 @@ try {
     );
     await click("Cancel");
     await click("Settings");
-    await p.locator("[name=language]").selectOption("pt");
+    await p.getByRole("button", { name: "Português", exact: true }).click();
     await click("Cancel");
     await p.reload();
     await click("My Profile");
@@ -222,7 +227,7 @@ try {
     assert.equal(await p.getByLabel("Weight (lb)").inputValue(), "250");
     await click("Close");
     await click("Settings");
-    await p.locator("select[name=language]").selectOption("pt");
+    await p.getByRole("button", { name: "Português", exact: true }).click();
     await click("Save");
     await p.reload();
     await p.getByRole("button", { name: "Meu perfil", exact: true }).waitFor();

@@ -18,7 +18,7 @@ try {
     for (const lang of ["en", "pt"]) {
       if (lang === "pt") {
         await p.locator(".settings-link").tap();
-        await p.locator("[name=language]").selectOption("pt");
+        await p.getByRole("button", {name:"Português",exact:true}).click();
         await p.locator(".identity-actions [type=submit]").tap();
       }
       const rows = await p.locator(".matrix tr").evaluateAll((trs) =>

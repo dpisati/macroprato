@@ -753,20 +753,21 @@ export function Options({
         >
           {" "}
           <div className="app-options">
-            <label className="option-line">
+            <div className="option-line language">
               <span>
                 <Languages size={19} />
                 {pt ? "Idioma" : "Language"}
               </span>
-              <Select
-                name="language"
-                value={language ? "pt" : "en"}
-                onChange={(e) => setLanguage(e.target.value === "pt")}
-              >
-                <option value="en">English</option>
-                <option value="pt">Português</option>
-              </Select>
-            </label>
+              <SegmentedChoice<boolean>
+                label={pt ? "Idioma" : "Language"}
+                value={language}
+                onChange={setLanguage}
+                options={[
+                  [false, "English"],
+                  [true, "Português"],
+                ]}
+              />
+            </div>
             <div className="option-line appearance">
               <span>
                 {dark === true ? <Moon size={19} /> : <Sun size={19} />}

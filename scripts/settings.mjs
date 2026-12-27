@@ -36,7 +36,7 @@ try {
       for (const pt of [false, true]) {
         if (pt) {
           await click(".settings-link");
-          await p.locator("select[name=language]").selectOption("pt");
+          await p.getByRole("button", {name:"Português",exact:true}).click();
           await click(".identity-actions [type=submit]");
         }
         for (const i of [1, 2, 3, 0]) {

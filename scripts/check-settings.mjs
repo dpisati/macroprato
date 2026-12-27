@@ -11,7 +11,10 @@ try {
     });
     p.setDefaultTimeout(10000);
     await p.addInitScript(
-      (d) => localStorage.setItem("plateplan.v1", JSON.stringify(d)),
+      (d) => {
+        if (window === top && !localStorage.getItem("plateplan.v1"))
+          localStorage.setItem("plateplan.v1", JSON.stringify(d));
+      },
       {
         profile: demo,
         pt,
@@ -58,12 +61,30 @@ try {
           c.color,
         ];
       });
-    const reference = await style("[name=language]");
+    assert.deepEqual(
+      await columns(".language button"),
+      await columns(".app-options .option-line:last-child button"),
+    );
+    const switches = await columns(".app-options [data-ui=segmented]");
+    assert.equal(switches.length, 3);
+    for (const rect of switches) assert.deepEqual(rect, switches[0]);
+    const choice = p.locator(".language button");
+    await choice.nth(+!pt).press("Space");
+    await p.click(".identity-actions .cancel");
+    await p.click(".settings-link");
+    assert.equal(await choice.nth(+pt).getAttribute("aria-pressed"), "true");
+    await choice.nth(+!pt).click();
+    await p.click(".identity-actions [type=submit]");
+    await p.waitForSelector(".settings-tabs", { state: "hidden" });
+    await p.reload();
+    await p.click(".settings-link");
+    assert.equal(await choice.nth(+!pt).getAttribute("aria-pressed"), "true");
+    await p.click("#tab-1");
+    const reference = await style("[name=diet]");
     assert.equal(reference[0], "40px");
     for (const i of [1, 3, 2]) {
       await p.click("#tab-" + i);
       assert.deepEqual(await box(), before);
-      if (i === 1) assert.deepEqual(await style("[name=diet]"), reference);
     }
     assert.deepEqual(await style("#health"), reference);
     const rows = p.locator("#panel-2 [data-slot=accordion-trigger]");

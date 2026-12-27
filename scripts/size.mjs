@@ -18,7 +18,12 @@ try {
     });
     const setLang = async (lang) => {
       await p.locator(".settings-link").click();
-      await p.locator("select[name=language]").selectOption(lang.toLowerCase());
+      await p
+        .getByRole("button", {
+          name: lang.toLowerCase() === "pt" ? "Português" : "English",
+          exact: true,
+        })
+        .click();
       await p.locator(".identity-actions button[type=submit]").click();
     };
     await p.goto(process.env.APP_URL || "http://127.0.0.1:5184");

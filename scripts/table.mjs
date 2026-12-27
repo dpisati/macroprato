@@ -20,7 +20,7 @@ try {
       for (const lang of ["en", "pt"]) {
         if (lang === "pt") {
           await click(".settings-link");
-          await p.selectOption("[name=language]", "pt");
+          await p.getByRole("button", {name:"Português",exact:true}).click();
           await click(".identity-actions [type=submit]");
         }
         const read = async () => {

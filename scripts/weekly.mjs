@@ -30,7 +30,7 @@ try {
       for (const pt of [false, true]) {
         await click(config);
         if (pt) {
-          await p.selectOption("[name=language]", "pt");
+          await p.getByRole("button", {name:"Português",exact:true}).click();
           await click(save);
           await click(config);
         }

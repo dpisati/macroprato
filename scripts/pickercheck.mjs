@@ -18,7 +18,12 @@ try {
       for (const lang of ["en", "pt"]) {
         if (lang === "pt") {
           await p.locator(".settings-link").click();
-          await p.locator("select[name=language]").selectOption(lang);
+          await p
+            .getByRole("button", {
+              name: lang.toLowerCase() === "pt" ? "Português" : "English",
+              exact: true,
+            })
+            .click();
           await p.locator(".identity-actions [type=submit]").click();
         }
         for (const i of [0, 1]) {

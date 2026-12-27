@@ -40,7 +40,7 @@ export function useAlerts(key: string, calendar?: Calendar, paused = false) {
   }, []);
   const request = async () => {
     const result =
-      Notification.permission === "default"
+      Notification.permission !== "granted"
         ? await Notification.requestPermission()
         : Notification.permission;
     setPermission(result);
@@ -124,21 +124,25 @@ export function AlertSetting({
     ? pt
       ? "Indisponíveis neste navegador. Use o calendário da refeição."
       : "Unavailable in this browser. Use the meal’s calendar export."
-    : blocked
+    : busy
       ? pt
-        ? "Permita notificações nas configurações deste site no navegador."
-        : "Allow notifications in your browser’s site settings."
-      : failed
+        ? "Solicitando permissão…"
+        : "Requesting permission…"
+      : blocked
         ? pt
-          ? "Não foi possível ativar. Confira a permissão do navegador."
-          : "Couldn’t enable reminders. Check browser permissions."
-        : paused
+          ? "Toque para tentar de novo. Se o pedido não aparecer, abra as configurações deste site no navegador e permita notificações."
+          : "Tap to retry. If no prompt appears, open this site’s settings in your browser and allow notifications."
+        : failed && !on
           ? pt
-            ? "Pausados. Seus horários e alarmes do calendário continuam salvos."
-            : "Paused. Your schedules and calendar alarms are unchanged."
-          : pt
-            ? "Ative o aviso em cada refeição. Funciona com o app aberto e ativo."
-            : "Set alerts on individual meals. Keep the app open and active.";
+            ? "Não foi possível ativar. Confira a permissão do navegador."
+            : "Couldn’t enable reminders. Check browser permissions."
+          : paused
+            ? pt
+              ? "Pausados. Seus horários e alarmes do calendário continuam salvos."
+              : "Paused. Your schedules and calendar alarms are unchanged."
+            : pt
+              ? "Ative o aviso em cada refeição. Funciona com o app aberto e ativo."
+              : "Set alerts on individual meals. Keep the app open and active.";
   return (
     <div className="alert-setting">
       <Bell size={18} />
@@ -154,7 +158,7 @@ export function AlertSetting({
         aria-label={label}
         aria-describedby="alert-note"
         aria-checked={on}
-        disabled={busy || blocked || unsupported}
+        disabled={busy || unsupported}
         onClick={async () => {
           if (on) {
             change(true);

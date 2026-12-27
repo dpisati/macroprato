@@ -67,3 +67,16 @@ test("Food preferences rank matching recipes without dropping allowed alternativ
     ),
   );
 });
+
+import { proteinFirst } from "../src/catalog.ts";
+import { nutrients } from "../src/food.ts";
+test("Filtered servings sort by displayed protein with stable ties", () => {
+  for (const digits of [0, 1]) {
+    const ids = matching(0, -1);
+    const grams = id => Number(nutrients(recipes[id].ingredients)[1].toLocaleString("en-US", { maximumFractionDigits: digits }));
+    const expected = [...ids].sort((a,b) => grams(b) - grams(a));
+    assert.deepEqual(proteinFirst(ids, [], digits), expected);
+    assert.deepEqual(proteinFirst(ids, [16], digits).map(grams), expected.map(grams));
+    assert.deepEqual(ids, matching(0, -1));
+  }
+});

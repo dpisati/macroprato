@@ -35,7 +35,7 @@ import {
 } from "lucide-react";
 import { translator } from "./i18n";
 import { recipes, nutrients } from "./food";
-import { preferredFirst, matching, catalog, tags, groups } from "./catalog";
+import { proteinFirst, matching, catalog, tags, groups } from "./catalog";
 import { Plate } from "./Plate";
 export function BmiLink({
   profile,
@@ -340,7 +340,7 @@ export function Library({
     )
     .filter((id) => !favs || favs.includes(id));
   const matches = recipeQuery(q);
-  const results = preferredFirst(
+  const results = proteinFirst(
     pool.filter((id) => {
       const a = recipes[id];
       return (
@@ -350,6 +350,7 @@ export function Library({
       );
     }),
     likes,
+    1,
   );
   return (
     <>

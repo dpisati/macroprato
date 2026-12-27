@@ -7,6 +7,7 @@ import "../ui/primitives.css";
 export const metadata = {
   title: "MealMate • Meal planner",
   description: "Plan your meals and track weekly targets.",
+  appleWebApp: { capable: true, title: "MealMate", statusBarStyle: "default" },
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [

@@ -2045,7 +2045,7 @@ body
 @media screen and (max-width: 760px) {
   main.wrap .search-panel.finder:has(.finder-row) {
     background: var(--surface, white);
-    padding: 10px 0;
+    padding: 10px 0 var(--result-gap);
     margin-top: 0;
     border-radius: 0;
     border-bottom: 0;

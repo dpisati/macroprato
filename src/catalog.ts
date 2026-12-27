@@ -1,4 +1,4 @@
-import { recipes } from "./food.ts";
+import { nutrients, recipes } from "./food.ts";
 // Classes are ordered from least to most restrictive. Existing ids stay stable.
 export const kinds = [
   ["Sweet", "Doce"],
@@ -279,4 +279,14 @@ export function preferredFirst(ids: number[], likes: number[] = []) {
   const score = (id: number) =>
     catalog[id].tags.filter((tag) => preferred.has(tag)).length;
   return [...ids].sort((a, b) => score(b) - score(a));
+}
+
+// Use the same precision as the serving labels. Preferences break ties.
+export function proteinFirst(ids: number[], likes: number[], digits: 0 | 1) {
+  const label = new Intl.NumberFormat("en-US", { maximumFractionDigits: digits, useGrouping: false });
+  const ranked = preferredFirst(ids, likes).map((id) => ({
+    id,
+    grams: Number(label.format(nutrients(recipes[id].ingredients)[1])),
+  }));
+  return ranked.sort((a, b) => b.grams - a.grams).map(({ id }) => id);
 }

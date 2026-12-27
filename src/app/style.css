@@ -5923,10 +5923,10 @@ body label[data-ui="recipe-search"] input::placeholder {
   padding: 5px 10px;
 }
 .finder .reset-search {
-  float: right;
+  justify-self: end;
   font-size: 13px;
   color: var(--accent-text, var(--accent));
-  margin-top: 6px;
+  margin: 0;
 }
 .finder + .count {
   font-size: 13px;
@@ -6238,8 +6238,20 @@ button.bmi-link:hover {
   background: #fff1f3;
   border-color: #e7b9c2;
 }
-.chips.applied {
-  margin-top: 8px;
+.filterbox, .finder, .chips.applied, .filterbox ~ .match-mode {
+  --result-gap: 12px;
+}
+.dialog .filterbox ~ :is(.chips.applied, .match-mode) {
+  margin: 0 0 var(--result-gap);
+}
+.dialog .filterbox ~ .library, main .finder ~ .library {
+  margin-top: 0;
+}
+main.wrap .search-panel.finder:has(.finder-row) {
+  display: grid;
+  row-gap: var(--result-gap);
+  padding-bottom: var(--result-gap);
+  margin-bottom: 0;
 }
 .chips.applied button span {
   font-size: 16px;
@@ -7039,9 +7051,9 @@ button.bmi-link:hover {
     z-index: 3;
     padding-block: 8px;
     background: var(--primary-25, #f6f9f8);
-    border-bottom: 1px solid var(--line);
   }
   .cart .cart-heading {
+    border-bottom: 1px solid var(--line);
     background: var(--surface, white);
   }
   .finder ~ .library article {
@@ -7064,8 +7076,7 @@ button.bmi-link:hover {
     top: var(--swap-title);
     z-index: 3;
     background: var(--surface, white);
-    border-bottom: 1px solid var(--line);
-    padding: 0 0 10px;
+    padding: 0 0 var(--result-gap);
   }
 }
 @media screen and (max-height: 500px) {

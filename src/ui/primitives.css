@@ -3864,3 +3864,46 @@ body
   margin-right: auto;
   flex: none;
 }
+.split-editor .percent-field {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+body
+  .dialog
+  .nutrition-fields
+  .split-editor
+  :is(button, input[data-ui], .percent-field) {
+  box-sizing: border-box;
+  height: 40px;
+  min-height: 40px;
+  margin: 0;
+  padding-block: 0;
+  border-radius: 10px;
+  align-self: center;
+}
+body .dialog .nutrition-fields .split-editor input[data-ui] {
+  appearance: textfield;
+  width: 100%;
+  text-align: center;
+  padding-inline: 4px 22px;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.percent-field input::-webkit-inner-spin-button,
+.percent-field input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.percent-field > span {
+  position: absolute;
+  inset: 0 10px 0 auto;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.split-editor > button {
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}

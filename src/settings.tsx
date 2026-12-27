@@ -430,7 +430,12 @@ export function ProfileForm({
       onSubmit={(e) => {
         e.preventDefault();
         if (issue) focusIssue();
-        else save(x);
+        else if (
+          e.currentTarget
+            .querySelector<HTMLInputElement>("#split-percent")
+            ?.reportValidity() !== false
+        )
+          save(x);
       }}
     >
       <ControlGroup uiSize="sm" className="profile-body nutrition-fields">
@@ -895,7 +900,12 @@ function MacroChart({
   profile: Profile;
   edit: (values: number[]) => void;
 }) {
-  const [active, setActive] = useState<number | null>(null);
+  const [active, selectMacro] = useState<number | null>(null);
+  const [pending, setPending] = useState<string | null>(null);
+  function setActive(index: number | null) {
+    setPending(null);
+    selectMacro(index);
+  }
   const tr = (en: string, br: string) => (pt ? br : en);
   const [energy, protein, carbs] = target;
   const first = (100 * protein * 4) / energy;
@@ -917,7 +927,10 @@ function MacroChart({
   const selected = active ?? 0;
   const other = selected === 2 ? 1 : 2;
   const maximum = shares[selected] + shares[other] - 1;
-  const adjust = (value: number) => edit(rebalance(shares, selected, value));
+  const adjust = (value: number) => {
+    setPending(null);
+    edit(rebalance(shares, selected, value));
+  };
   const outside = [
     [15, 25],
     [45, 65],
@@ -990,17 +1003,28 @@ function MacroChart({
           >
             −
           </button>
-          <Select
-            id="split-percent"
-            value={shares[selected]}
-            onChange={(e) => adjust(Number(e.target.value))}
-          >
-            {Array.from({ length: maximum }, (_, i) => (
-              <option key={i} value={i + 1}>
-                {i + 1}%
-              </option>
-            ))}
-          </Select>
+          <span className="percent-field">
+            <Input
+              id="split-percent"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={maximum}
+              step={1}
+              required
+              aria-label={labels[selected] + " (%)"}
+              aria-invalid={pending !== null}
+              aria-describedby={pending !== null ? "split-error" : undefined}
+              value={pending ?? shares[selected]}
+              onFocus={(e) => e.currentTarget.select()}
+              onChange={(e) => {
+                const input = e.currentTarget;
+                if (!input.validity.valid) setPending(input.value);
+                else adjust(input.valueAsNumber);
+              }}
+            />
+            <span aria-hidden="true">%</span>
+          </span>
           <button
             type="button"
             aria-label={tr("Increase", "Aumentar")}
@@ -1009,6 +1033,15 @@ function MacroChart({
           >
             +
           </button>
+          {pending !== null && (
+            <small role="alert" id="split-error">
+              {tr(
+                "Enter a whole percentage from 1 to ",
+                "Informe um percentual inteiro de 1 a ",
+              )}
+              {maximum}%.
+            </small>
+          )}
           <small>
             {labels[other]}{" "}
             {tr(

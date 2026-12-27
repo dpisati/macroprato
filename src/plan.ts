@@ -1,0 +1,141 @@
+import { recipes, nutrients, foods } from "./food.ts";
+export const demo = {
+  weight: 75,
+  height: 175,
+  age: 30,
+  sex: 1,
+  activity: 1.55,
+  goal: -1,
+  pace: 10,
+  count: 4,
+  repeat: false,
+  risk: 0,
+  protein: 1.6,
+};
+export type Profile = typeof demo;
+export const labels = [
+  "Café da manhã",
+  "Lanche da manhã",
+  "Almoço",
+  "Lanche da tarde",
+  "Jantar",
+  "Ceia",
+];
+const splits: Record<number, number[]> = {
+  3: [30, 0, 35, 0, 35, 0],
+  4: [25, 0, 35, 15, 25, 0],
+  5: [20, 10, 30, 15, 25, 0],
+  6: [20, 10, 30, 10, 20, 10],
+};
+export function calculate(x: Profile) {
+  const { age, weight, height, sex, goal, activity, pace, protein } = x;
+  const bmi = weight / (height / 100) ** 2;
+  const rest = Math.round(
+    10 * weight + 6.25 * height - 5 * age + (sex ? 5 : -161),
+  );
+  const tdee = Math.round(rest * activity);
+  const kcal = Math.round(tdee * (1 + (goal * pace) / 100));
+  const p = weight * protein,
+    f = (kcal * 0.25) / 9,
+    c = (kcal - 4 * p - 9 * f) / 4;
+  let error = "";
+  if (
+    x.risk !== 0 ||
+    age < 20 ||
+    age > 64 ||
+    bmi < 18.5 ||
+    bmi >= 30 ||
+    height < 130 ||
+    height > 225 ||
+    weight < 35 ||
+    weight > 200 ||
+    !Number.isFinite(bmi)
+  )
+    error =
+      "Perfil fora do escopo deste planejador para adultos saudáveis de 20 a 64 anos e IMC de 18,5 a menos de 30. Consulte nutricionista para metas individuais.";
+  else if ((goal < 0 && bmi < 20) || (goal > 0 && bmi >= 25))
+    error =
+      "Este objetivo exige orientação individual para o seu IMC. Escolha manter ou consulte nutricionista.";
+  else if (
+    kcal < Math.max(rest, sex ? 1500 : 1200) ||
+    kcal > 4000 ||
+    Math.abs(kcal - tdee) > 500
+  )
+    error =
+      "Meta fora dos limites do app. Reduza o ritmo ou procure orientação profissional.";
+  else if (
+    (protein > 1.2 && activity < 1.55) ||
+    (p * 4) / kcal > 0.3 ||
+    (p * 4) / kcal < 0.1
+  )
+    error =
+      "Revise a proteína. Use até 1,2 g/kg com pouca atividade e mantenha 10–30% das calorias em proteína.";
+  return { rest, tdee, target: [kcal, p, c, f], error };
+}
+export function day(x: Profile, d: number, swaps: Record<string, number> = {}) {
+  const { target } = calculate(x);
+  const n = x.repeat ? 0 : d;
+  return splits[x.count].flatMap((percent, i) => {
+    if (!percent) return [];
+    const ids =
+      i === 0
+        ? [0, 1, 2]
+        : i === 2 || i === 4
+          ? [6, 7, 8, 9, 10, 11]
+          : [3, 4, 5, 1, 0];
+    const key = n + "-" + i;
+    const id =
+      swaps[key] ??
+      ids[(n + (i === 4 ? 3 : i === 1 ? 1 : i === 5 ? 2 : 0)) % ids.length];
+    const base = recipes[id].ingredients;
+    const aim = target.map((v) => (v * percent) / 100);
+    let best = Infinity,
+      ingredients: Record<string, number> = {},
+      total: number[] = [];
+    const lean = Object.keys(base).sort(
+      (a, b) => foods[b][0] * base[b] - foods[a][0] * base[a],
+    )[0];
+    const fat = Object.keys(base).find((k) =>
+      ["Azeite", "Pasta de amendoim", "Abacate"].includes(k),
+    );
+    for (let j = -6; j <= 6; j++)
+      for (let h = fat ? -3 : 0; h <= (fat ? 3 : 0); h++) {
+        const amounts = Object.fromEntries(
+          Object.entries(base).map(([k, v]) => [
+            k,
+            v *
+              (k === lean && k !== "Ovo sem casca"
+                ? 1 + j * 0.08
+                : k === fat
+                  ? 1 + h * 0.16
+                  : 1),
+          ]),
+        );
+        const ratio = aim[0] / nutrients(amounts)[0];
+        // Recalculate using the same whole grams shown in the recipe.
+        const candidate = Object.fromEntries(
+          Object.entries(amounts).map(([k, v]) => [
+            k,
+            Math.max(1, Math.round(v * ratio)),
+          ]),
+        );
+        const actual = nutrients(candidate);
+        const loss =
+          actual.reduce(
+            (sum, v, k) =>
+              sum + [20, 2, 1, 1][k] * ((v - aim[k]) / aim[k]) ** 2,
+            0,
+          ) +
+          j * j * 0.00012 +
+          h * h * 0.0002;
+        if (loss < best) {
+          best = loss;
+          ingredients = candidate;
+          total = actual;
+        }
+      }
+    return [{ i, key, id, ingredients, total, aim, percent }];
+  });
+}
+export const sum = (meals: ReturnType<typeof day>) =>
+  [0, 1, 2, 3].map((i) => meals.reduce((v, m) => v + m.total[i], 0));

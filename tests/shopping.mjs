@@ -1,0 +1,45 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { shopping } from "../src/shopping.ts";
+import { prep } from "../src/prep.ts";
+import { emptyDay, editMeal } from "../src/calendar.ts";
+import { demo } from "../src/plan.ts";
+test("Buy trimmed raw or dry quantities after summing, preserve prepared weights without conversion", () => {
+  const dates = ["2026-12-29", "2027-01-01"];
+  const rows = shopping(
+    {
+      "Arroz cozido": 286,
+      "Penne cozido": 270,
+      "Patinho magro cozido": 74,
+      "Grão-de-bico cozido": 120,
+    },
+    dates,
+  );
+  assert.deepEqual(
+    rows.map((a) => a.buy),
+    [100, 100, 100, 120],
+  );
+  assert.equal(rows[3].factor, undefined);
+  const plan = editMeal(emptyDay(demo), 2, 6);
+  const report = prep(
+    Object.fromEntries(dates.map((k) => [k, plan])),
+    dates,
+    [],
+  );
+  const rice = shopping(report.totals, dates).find(
+    (r) => r.ingredient === "Arroz cozido",
+  );
+  assert.equal(
+    rice.buy,
+    Math.ceil((2 * plan.meals[1].ingredients["Arroz cozido"]) / 2.86),
+  );
+  const check = { [rice.key]: rice.grams };
+  const [changed] = shopping({ "Arroz cozido": 1 }, dates);
+  assert.notEqual(check[changed.key], changed.grams);
+  assert.equal(
+    shopping(report.totals, dates.toReversed()).find(
+      (r) => r.ingredient === "Arroz cozido",
+    ).key,
+    rice.key,
+  );
+});

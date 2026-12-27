@@ -1,3 +1,9 @@
+import {
+  Accordion,
+  AccordionTrigger,
+  AccordionContent,
+  AccordionItem,
+} from "./accordion";
 import { useFormViewport } from "./settings";
 import { Button } from "./button";
 import { useState, type ReactNode } from "react";
@@ -251,49 +257,68 @@ export function Identity({
           </span>
           <ChevronRight size={19} />
         </button>
-        <details className="likes">
-          <summary>
-            {pt ? "Preferências para preencher" : "Fill preferences"} ·{" "}
-            {prefs.likes.length}
-          </summary>
-          <div className="chips elements">
-            {tags.map((tag, i) => {
-              if (!matching(diet, -1, [i]).length) return null;
-              const active = prefs.likes.includes(i);
-              return (
-                <button
-                  key={i}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() =>
-                    update({
-                      ...prefs,
-                      likes: active
-                        ? prefs.likes.filter((v) => v !== i)
-                        : [...prefs.likes, i],
-                    })
-                  }
-                >
-                  {tag[+pt]}
-                </button>
-              );
-            })}
-          </div>
-        </details>
-        <label>
-          {pt
-            ? "Gestação, lactação, diabetes, doença renal, transtorno alimentar ou dieta médica?"
-            : "Pregnancy, nursing, diabetes, kidney disease, eating disorder or medical diet?"}
-          <select
-            name="risk"
-            value={prefs.risk}
-            onChange={(e) => update({ ...prefs, risk: Number(e.target.value) })}
-          >
-            <option value={-1}>{t("Selecione para continuar")}</option>
-            <option value={0}>{t("Nenhuma dessas condições")}</option>
-            <option value={1}>{t("Sim ou tenho dúvida")}</option>
-          </select>
-        </label>
+        <Accordion
+          className="likes"
+          type="single"
+          collapsible
+          defaultValue="preferences"
+        >
+          <AccordionItem value="preferences">
+            <AccordionTrigger>
+              {pt ? "Preferências para preencher" : "Fill preferences"} ·{" "}
+              {prefs.likes.length}
+            </AccordionTrigger>
+            <AccordionContent>
+              <div className="chips elements">
+                {tags.map((tag, i) => {
+                  if (!matching(diet, -1, [i]).length) return null;
+                  const active = prefs.likes.includes(i);
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() =>
+                        update({
+                          ...prefs,
+                          likes: active
+                            ? prefs.likes.filter((v) => v !== i)
+                            : [...prefs.likes, i],
+                        })
+                      }
+                    >
+                      {tag[+pt]}
+                    </button>
+                  );
+                })}
+              </div>
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
+        <div className="screening">
+          <label htmlFor="health">
+            {pt ? "Alguma condição de saúde?" : "Any health conditions?"}
+          </label>
+          <details>
+            <summary>{pt ? "Ver lista" : "View list"}</summary>
+            <p id="conditions">
+              {pt
+                ? "Gestação, lactação, diabetes, doença renal, transtorno alimentar ou dieta médica."
+                : "Pregnancy, nursing, diabetes, kidney disease, an eating disorder or a prescribed diet."}
+            </p>
+          </details>
+        </div>
+        <select
+          id="health"
+          aria-describedby="conditions"
+          name="risk"
+          value={prefs.risk}
+          onChange={(e) => update({ ...prefs, risk: Number(e.target.value) })}
+        >
+          <option value={-1}>{t("Selecione para continuar")}</option>
+          <option value={0}>{t("Nenhuma dessas condições")}</option>
+          <option value={1}>{t("Sim ou tenho dúvida")}</option>
+        </select>
       </div>
       <div className="profile-actions identity-actions">
         {failure && (

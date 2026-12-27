@@ -1,4 +1,5 @@
 "use client";
+import { MealPrep, type Selection } from "../mealprep";
 import { CopyDay } from "../copy";
 import { Picker } from "../picker";
 import { Avatar, Identity, Library, type Person } from "../extras";
@@ -21,6 +22,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import {
   ArrowRightLeft,
   CalendarDays,
+  CalendarCheck,
   ChevronLeft,
   ChevronRight,
   Plus,
@@ -34,6 +36,7 @@ import {
   Repeat2,
   Info,
   LayoutDashboard,
+  CookingPot,
 } from "lucide-react";
 import { Button } from "../button";
 import { recipes, nutrients } from "../food";
@@ -42,6 +45,8 @@ import { day, calculate, demo, sum, labels, type Profile } from "../plan";
 import { ProfileForm, Science } from "../settings";
 const key = "plateplan.v1";
 type Data = {
+  prepSelection?: Selection;
+  checks?: Record<string, number>;
   preferences?: { risk: number; likes: number[] };
   person?: Person;
   calendar?: Calendar;
@@ -64,8 +69,8 @@ export default function Page() {
   useEffect(() => {
     document.documentElement.lang = locale;
     document.title = pt
-      ? "PlatePlan • Planejamento alimentar"
-      : "PlatePlan • Meal planner";
+      ? "PortionQuilt • Planejamento alimentar"
+      : "PortionQuilt • Meal planner";
   }, [locale, pt]);
   const round = (n: number) => Math.round(n).toLocaleString(locale);
   const macros = [
@@ -74,7 +79,16 @@ export default function Page() {
     t("Carboidratos"),
     t("Gorduras"),
   ];
-  const nav = [t("Meu plano"), t("Receitas"), t("Favoritos")];
+  const nav = [
+    t("Meu plano"),
+    t("Receitas"),
+    t("Favoritos"),
+    pt ? "Marmitas" : "Meal Prep",
+  ];
+  const selection = data.prepSelection;
+  const setSelection = (prepSelection: Selection) =>
+    set({ ...data, prepSelection });
+
   const dates = [
     t("Seg"),
     t("Ter"),
@@ -316,8 +330,18 @@ export default function Page() {
           onClick={() => show("picker")}
         >
           <CalendarDays size={18} aria-hidden />
-          <b>
+          <b className="long-range">
             {short(0)} – {short(6)} · {date(6).getFullYear()}
+          </b>
+          <b className="short-range">
+            {[0, 6]
+              .map((n) =>
+                date(n).toLocaleDateString(locale, {
+                  day: "2-digit",
+                  month: "2-digit",
+                }),
+              )
+              .join("–")}
           </b>
           ⌄
         </button>
@@ -327,8 +351,13 @@ export default function Page() {
         >
           <ChevronRight size={16} />
         </button>
-        <button className="today" onClick={() => jump(0)}>
-          {pt ? "Hoje" : "Today"}
+        <button
+          className="today"
+          aria-label={pt ? "Hoje" : "Today"}
+          onClick={() => jump(0)}
+        >
+          <CalendarCheck aria-hidden />
+          <span>{pt ? "Hoje" : "Today"}</span>
         </button>
       </div>
       <div className="modebar">{switcher}</div>
@@ -356,14 +385,23 @@ export default function Page() {
         <div className="wrap">
           <button className="logo" onClick={() => go(0)}>
             <img src="/icon.svg" width="40" alt="" />
-            PlatePlan
+            PortionQuilt
           </button>
           <nav>
-            {[LayoutDashboard, BookOpen, Heart].map((Icon, i) => (
+            {[LayoutDashboard, BookOpen, Heart, CookingPot].map((Icon, i) => (
               <button
                 key={i}
                 aria-current={tab === i ? "page" : undefined}
-                onClick={() => go(i)}
+                onClick={() => {
+                  if (i === 3 && !selection)
+                    setSelection({
+                      first: keys[d],
+                      days: [0, 1],
+                      freeze: false,
+                      eaten: false,
+                    });
+                  go(i);
+                }}
               >
                 <Icon size={18} />
                 {nav[i]}
@@ -371,22 +409,6 @@ export default function Page() {
             ))}
           </nav>
           <div className="tools">
-            <div
-              className="lang"
-              role="group"
-              aria-label={pt ? "Idioma" : "Language"}
-            >
-              {["EN", "PT"].map((lang, i) => (
-                <button
-                  key={lang}
-                  lang={i ? "pt-BR" : "en"}
-                  aria-pressed={pt === !!i}
-                  onClick={() => set({ ...data, pt: !!i })}
-                >
-                  {lang}
-                </button>
-              ))}
-            </div>
             <button className="myprofile" onClick={() => show("identity")}>
               <Avatar index={data.person?.avatar} photo={data.person?.photo} />
               {pt ? "Meu perfil" : "My Profile"}
@@ -401,7 +423,18 @@ export default function Page() {
           </p>
         )}
         {tab === 0 && !blocked && toolbar}
-        {tab === 0 && blocked ? (
+        {tab === 3 && selection ? (
+          <MealPrep
+            pt={pt}
+            calendar={calendar}
+            x={x}
+            monday={monday}
+            selection={selection}
+            change={setSelection}
+            checks={data.checks ?? {}}
+            saveChecks={(checks) => set({ ...data, checks })}
+          />
+        ) : tab === 0 && blocked ? (
           <section className="empty limited">
             <h2>
               {t("IMC")}{" "}
@@ -563,75 +596,80 @@ export default function Page() {
                   </button>
                 ))}
               </div>
-              <div className="spread">
-                <h2>{t("Refeições do dia")}</h2>
-                {fillButton}
+              <div className="daily-card">
+                <div className="spread">
+                  <h2>{t("Refeições do dia")}</h2>
+                  {fillButton}
+                </div>
+                {meals.map((m) =>
+                  m.id < 0 ? (
+                    <article key={m.i}>
+                      <button
+                        className="add"
+                        onClick={() => {
+                          swap(m.i);
+                          show("swap");
+                        }}
+                      >
+                        <Plus size={18} />
+                        {t(labels[m.i])}
+                        <small>{round(m.aim[0])} kcal</small>
+                      </button>
+                    </article>
+                  ) : (
+                    <article key={m.i}>
+                      <button
+                        className="meal"
+                        onClick={() => detail(m.id, m.i)}
+                      >
+                        <Plate id={m.id} />
+                        <span>
+                          <small>
+                            {t(labels[m.i])} · {m.percent}%
+                          </small>
+                          <b className="dish-title">
+                            <SymbolMark pt={pt} kind={catalog[m.id].primary} />
+                            {t(recipes[m.id].title)}
+                          </b>
+                          <small className="mini">
+                            {["P", "C", t("G")].map((a, i) => (
+                              <span key={a} className={"color" + i}>
+                                {round(m.total[i + 1])}g {a}
+                              </span>
+                            ))}
+                          </small>
+                        </span>
+                        <strong>
+                          {round(m.total[0])} <em>kcal</em>
+                        </strong>
+                      </button>
+                      <button
+                        className="icon eaten"
+                        aria-label={
+                          (pt ? "Consumido · " : "Eaten · ") + t(labels[m.i])
+                        }
+                        aria-pressed={!!m.eaten}
+                        disabled={keys[d] > today}
+                        onClick={() => eat(m.i)}
+                      >
+                        <Check size={16} />
+                      </button>
+                      {favorite(m.id)}
+                      <button
+                        className="icon"
+                        disabled={!!m.eaten}
+                        aria-label={t("Trocar ") + t(labels[m.i])}
+                        onClick={() => {
+                          swap(m.i);
+                          show("swap");
+                        }}
+                      >
+                        <ArrowRightLeft size={18} />
+                      </button>
+                    </article>
+                  ),
+                )}
               </div>
-              {meals.map((m) =>
-                m.id < 0 ? (
-                  <article key={m.i}>
-                    <button
-                      className="add"
-                      onClick={() => {
-                        swap(m.i);
-                        show("swap");
-                      }}
-                    >
-                      <Plus size={18} />
-                      {t(labels[m.i])}
-                      <small>{round(m.aim[0])} kcal</small>
-                    </button>
-                  </article>
-                ) : (
-                  <article key={m.i}>
-                    <button className="meal" onClick={() => detail(m.id, m.i)}>
-                      <Plate id={m.id} />
-                      <span>
-                        <small>
-                          {t(labels[m.i])} · {m.percent}%
-                        </small>
-                        <b className="dish-title">
-                          <SymbolMark pt={pt} kind={catalog[m.id].primary} />
-                          {t(recipes[m.id].title)}
-                        </b>
-                        <small className="mini">
-                          {["P", "C", t("G")].map((a, i) => (
-                            <span key={a} className={"color" + i}>
-                              {round(m.total[i + 1])}g {a}
-                            </span>
-                          ))}
-                        </small>
-                      </span>
-                      <strong>
-                        {round(m.total[0])} <em>kcal</em>
-                      </strong>
-                    </button>
-                    <button
-                      className="icon eaten"
-                      aria-label={
-                        (pt ? "Consumido · " : "Eaten · ") + t(labels[m.i])
-                      }
-                      aria-pressed={!!m.eaten}
-                      disabled={keys[d] > today}
-                      onClick={() => eat(m.i)}
-                    >
-                      <Check size={16} />
-                    </button>
-                    {favorite(m.id)}
-                    <button
-                      className="icon"
-                      disabled={!!m.eaten}
-                      aria-label={t("Trocar ") + t(labels[m.i])}
-                      onClick={() => {
-                        swap(m.i);
-                        show("swap");
-                      }}
-                    >
-                      <ArrowRightLeft size={18} />
-                    </button>
-                  </article>
-                ),
-              )}
             </section>
           </div>
         ) : (

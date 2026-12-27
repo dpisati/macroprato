@@ -5,14 +5,22 @@ try {
   for (const [width, height] of [
     [1366, 768],
     [390, 844],
+    [375, 812],
+    [430, 932],
+    [820, 1180],
     [320, 768],
     [1600, 960],
   ]) {
     const p = await b.newPage({
       viewport: { width, height },
-      isMobile: width < 600,
+      isMobile: width < 1000,
       hasTouch: width < 600,
     });
+    const setLang = async (lang) => {
+      await p.locator(".myprofile").click();
+      await p.locator("select[name=language]").selectOption(lang.toLowerCase());
+      await p.locator(".identity-actions button[type=submit]").click();
+    };
     await p.goto(process.env.APP_URL || "http://127.0.0.1:5184");
     await p.getByText(/Available offline/).waitFor();
     await p.locator(".myprofile").click();
@@ -53,11 +61,22 @@ try {
         }),
       );
     const initial = await read();
+    assert.ok(
+      Math.abs(
+        initial[1][1] + initial[1][3] / 2 - (initial[5][1] + initial[5][3] / 2),
+      ) < 1,
+    );
+    assert.ok(
+      await p
+        .locator(".date-select")
+        .evaluate((b) => b.scrollWidth <= b.clientWidth + 1),
+    );
+
     assert.ok(initial.every((r) => r[2] > 0 && r[3] > 0));
     console.log("fixed boxes", initial);
     const selected = await p.locator(".days [aria-pressed=true]").innerText();
     for (const lang of ["EN", "PT"]) {
-      await p.getByText(lang, { exact: true }).click();
+      await setLang(lang);
       await measure(lang + "day");
       for (const selector of [
         ".view-switch button:last-child",
@@ -76,7 +95,7 @@ try {
         if (selector.endsWith("last-child")) await measure(lang + "week");
       }
     }
-    await p.getByText("EN", { exact: true }).click();
+    await setLang("EN");
     assert.equal(
       await p.locator(".days [aria-pressed=true]").innerText(),
       selected,

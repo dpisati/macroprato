@@ -27,6 +27,11 @@ try {
       );
     const click = (name) =>
       p.getByRole("button", { name, exact: true }).click();
+    const setLang = async (lang) => {
+      await p.locator(".myprofile").click();
+      await p.locator("select[name=language]").selectOption(lang.toLowerCase());
+      await p.locator(".identity-actions button[type=submit]").click();
+    };
     await p.goto(url);
     await p.getByText(/Available offline/).waitFor();
     const nutrition = async () => {
@@ -52,10 +57,15 @@ try {
     await click("My Profile");
     await click("Change avatar");
     await click("Avatar 3");
-    await p.getByLabel(/Pregnancy/).selectOption("0");
-    await p.locator("details.likes summary").click();
+    await p.locator("select[name=risk]").selectOption("0");
+    const acc = p.locator(".likes [data-slot=accordion-trigger]");
+    assert.equal(await acc.getAttribute("aria-expanded"), "true");
+    await acc.click();
+    assert.equal(await acc.getAttribute("aria-expanded"), "false");
+    await acc.click();
     await click("Oats");
-    await p.locator("details.likes summary").click();
+    await p.locator(".screening summary").click();
+    await p.getByText(/Pregnancy/).waitFor();
 
     await p.getByLabel("First name").fill("Test");
     await p.getByLabel("Last name").fill("User");
@@ -201,17 +211,17 @@ try {
     await p.getByLabel("Peso (kg)").fill("74");
     await click("Fechar");
     await click("Meu perfil");
-    await p.getByLabel(/Gestação/).selectOption("1");
+    await p.locator("select[name=risk]").selectOption("1");
     await click("Cancelar");
     assert.equal((await stored()).profile.risk, 0);
     await click("Meu perfil");
-    assert.equal(await p.getByLabel(/Gestação/).inputValue(), "0");
-    await p.getByLabel(/Gestação/).selectOption("1");
+    assert.equal(await p.locator("select[name=risk]").inputValue(), "0");
+    await p.locator("select[name=risk]").selectOption("1");
     await click("Salvar");
     await p.reload();
     await click("Meu perfil");
-    assert.equal(await p.getByLabel(/Gestação/).inputValue(), "1");
-    await p.getByLabel(/Gestação/).selectOption("0");
+    assert.equal(await p.locator("select[name=risk]").inputValue(), "1");
+    await p.locator("select[name=risk]").selectOption("0");
     await click("Salvar");
     await nutrition();
     assert.equal(await p.getByLabel("Peso (kg)").inputValue(), "74");
@@ -284,7 +294,7 @@ try {
     assert.ok(await p.locator(".copy [role=alert]").isVisible());
     await click("Cancelar");
     assert.deepEqual((await stored()).calendar, beforeCopy);
-    await click("EN");
+    await setLang("EN");
     await click("Repeat day");
     await p.locator(".copy select").selectOption("0");
     await p.locator(".copy fieldset button").nth(1).click();
@@ -301,7 +311,7 @@ try {
         afterCopy[futureDays[n]].meals.map((m) => m.id),
         beforeCopy[futureDays[0]].meals.map((m) => m.id),
       );
-    await click("PT");
+    await setLang("PT");
     await click("Semana");
     const cells = () =>
       p.locator(".tile").evaluateAll((tiles) =>
@@ -311,6 +321,7 @@ try {
         }),
       );
     const originalBoxes = await cells();
+    assert.ok(await p.locator(".reset-highlights").isHidden());
     const sweet = p.getByRole("button", { name: "Doce", exact: true });
     if (width < 600) await sweet.tap();
     else await sweet.click();
@@ -322,9 +333,41 @@ try {
     await p.keyboard.press("Space");
     assert.equal(await p.locator(".keyline [aria-pressed=true]").count(), 2);
     await egg.click();
+    await sweet.click();
+    assert.ok(await p.locator(".reset-highlights").isHidden());
+    await sweet.click();
+    assert.ok(await p.locator(".reset-highlights").isVisible());
     await click("Limpar");
+    assert.ok(await p.locator(".reset-highlights").isHidden());
     assert.equal(await p.locator("[data-highlight]").count(), 0);
     assert.deepEqual(await cells(), originalBoxes);
+    await click("Marmitas");
+    await click("Semana inteira");
+    await p.locator(".prep-grid").waitFor();
+    assert.equal(await p.locator(".box").count(), 35);
+    await p.getByLabel("Planejar congelamento").check();
+    await click("Expandir");
+    await layout();
+    await setLang("EN");
+    await p.getByText("Whole week").waitFor();
+    await click("Shopping list");
+    const checkbox = p.locator(".cart input").first();
+    await checkbox.check();
+    await layout();
+    await p.reload();
+    await click("Meal Prep");
+    await click("Shopping list");
+    assert.ok(await checkbox.isChecked());
+    await setLang("PT");
+    assert.ok(await checkbox.isChecked());
+    await click("Desmarcar");
+    await layout();
+    await click("Preparo");
+    await setLang("EN");
+    await click("Expand all");
+    assert.equal(await p.locator(".box").count(), 35);
+    await setLang("PT");
+    await click("Meu plano");
     await click("Dia");
     await click("Semana anterior");
     assert.deepEqual((await stored()).calendar[todayKey].meals[0], original);
@@ -350,7 +393,7 @@ try {
     await p.locator("select[name=diet]").selectOption("2");
     await click("Salvar perfil");
     await click("Meu perfil");
-    await p.locator("details.likes summary").click();
+
     await click("Tofu");
     await click("Salvar");
     assert.ok((await stored()).profile.likes.includes(10));

@@ -1,3 +1,4 @@
+import { inMacroOrder } from "./macroLegend";
 import { HelpNote } from "./ui";
 import { Quantity } from "./Quantity";
 
@@ -5,7 +6,7 @@ import { AccordionRow } from "./ui";
 import { useState, useMemo } from "react";
 import { balance } from "./balance";
 import { sum, type Profile, labels } from "./plan";
-import { recipes } from "./food";
+import { allRecipes as recipes } from "./food";
 import { translator } from "./i18n";
 import {
   InfoButton,
@@ -113,7 +114,7 @@ export function BalanceDialog({
               </tr>
             </thead>
             <tbody>
-              {names.map((n, i) => (
+              {inMacroOrder(names, (n, i) => (
                 <tr key={n}>
                   <th data-nutrient={i}>{n}</th>
                   {[before, after, target].map((a, j) => (
@@ -196,7 +197,7 @@ export function BalanceDialog({
             <p>{reason}</p>
             {valid && (
               <HelpNote title={pt ? "Atual → Meta" : "Current → Target"}>
-                {names.map((name, i) => (
+                {inMacroOrder(names, (name, i) => (
                   <div key={name}>
                     {name} · {Math.round(before[i])} → {Math.round(target[i])}{" "}
                     {i ? "g" : "kcal"}
@@ -216,9 +217,9 @@ export function BalanceDialog({
         </div>
       )}
       <DialogActions>
-        <button className="cancel" onClick={close}>
+        <Button variant="secondary" className="cancel" onClick={close}>
           {pt ? "Cancelar" : "Cancel"}
-        </button>
+        </Button>
         <Button
           disabled={!!reason}
           aria-describedby={reason ? "balance-help" : undefined}

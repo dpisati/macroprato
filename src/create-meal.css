@@ -1,0 +1,150 @@
+.create-tools {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.create-tools small,
+.composer strong,
+.composer small,
+.composer span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.create-tools [data-ui="badge"],
+.create-dialog [data-ui="badge"] {
+  color: inherit;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  font-size: 11px;
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+.personal-plate {
+  display: grid;
+  place-items: center;
+  background: var(--primary-100);
+  color: var(--primary-800);
+  aspect-ratio: 1;
+  flex-shrink: 0;
+}
+.dialog.create-dialog {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 4px 4px 16px;
+  margin: 0 -4px;
+  font-size: 14px;
+}
+.composer > * {
+  flex-shrink: 0;
+}
+.composer label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-weight: 600;
+}
+.composer :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.composer .food-results {
+  display: grid;
+  overflow: auto;
+  max-height: 132px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 3px;
+}
+.composer .food-results [data-ui="action"] {
+  display: flex;
+  text-align: left;
+  white-space: normal;
+  justify-content: space-between;
+  min-height: 40px;
+  height: auto;
+  width: 100%;
+  padding: 7px 10px;
+  gap: 6px;
+}
+.food-results svg {
+  flex: none;
+}
+.product-numbers,
+.component-controls,
+.meal-component,
+.composer-bottom {
+  display: grid;
+  gap: 8px;
+}
+.product-numbers {
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+}
+.meal-component {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.component-controls {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) auto auto;
+  align-items: center;
+  gap: 4px;
+}
+.composer .verify-diet {
+  display: flex;
+  align-items: center;
+}
+.composer-bottom {
+  position: sticky;
+  bottom: -16px;
+  background: var(--surface, white);
+  padding: 10px 0 14px;
+  margin-bottom: -16px;
+  border-top: 1px solid var(--line);
+}
+.composer output {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  font-size: 12px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.composer output b {
+  display: block;
+  font-size: 14px;
+}
+.composer [data-ui="dialog-actions"] {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.composer small {
+  font-size: 13px;
+  color: var(--muted);
+}
+@media (max-width: 480px) {
+  .create-tools {
+    gap: 6px;
+  }
+  .create-tools button[data-slot="button"] {
+    padding-inline: 10px;
+  }
+  .composer .food-results {
+    max-height: 108px;
+  }
+}
+@media (max-height: 530px) {
+  .composer-bottom {
+    position: static;
+  }
+}

@@ -44,7 +44,10 @@ try {
       await click(".next-week");
       await click(".days button:nth-child(2)");
       await photo("empty");
-      await click(".fill");
+      {
+        await click(".fill");
+        await p.click('[data-fill="variety"]');
+      }
       const titles = () => p.locator(".dish-title").allTextContents();
       const tue = await titles();
       assert.equal(tue.length, 4);
@@ -129,7 +132,7 @@ try {
         );
         return new Set(imgs.map((i) => i.src)).size;
       });
-      assert.equal(photos, 139);
+      assert.equal(photos, 142);
       await click(".library article button");
       await click(".source-line .info-trigger");
       await p.locator(".help-panel a").first().waitFor();

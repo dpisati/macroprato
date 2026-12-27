@@ -1,5 +1,5 @@
 import { matching, groupFor, compatible } from "./catalog.ts";
-import { recipes, nutrients, foods } from "./food.ts";
+import { allRecipes as recipes, nutrients, foods } from "./food.ts";
 export const demo = {
   likes: [] as number[],
   diet: 0,
@@ -118,24 +118,30 @@ export function calculate(x: Profile) {
     reason = "energy";
     error =
       "Meta fora dos limites do app. Reduza o ritmo ou procure orientação profissional.";
-  } else if (
+  }
+  const outsideReference =
     ((split ? p / weight : protein) > 1.2 && activity < 1.55) ||
     (split ? split[0] > 30 : (p * 4) / kcal > 0.3) ||
-    (split ? split[0] < 10 : (p * 4) / kcal < 0.1)
-  ) {
-    reason = "protein";
-    error =
-      "Revise a proteína. Use até 1,2 g/kg com pouca atividade e mantenha 10–30% das calorias em proteína.";
-  }
+    (split ? split[0] < 10 : (p * 4) / kcal < 0.1);
   if (!error && x.macroShares !== undefined && !split) {
     reason = "split";
     error = "Revise os percentuais. O total deve ser 100%.";
   }
-  if (!error && invalid) {
+  if (
+    !error &&
+    (invalid || ![kcal, p, c, f].every((n) => Number.isFinite(n) && n > 0))
+  ) {
     reason = "carbs";
     error = "Revise os carboidratos para deixar espaço para gordura.";
   }
-  return { rest, tdee, target: [kcal, p, c, f], reason, error };
+  return {
+    rest,
+    tdee,
+    target: [kcal, p, c, f],
+    reason,
+    error,
+    proteinWarning: !error && outsideReference,
+  };
 }
 export function changePattern(x: Profile, pattern: number): Profile {
   const carbChoices = { ...x.carbChoices };

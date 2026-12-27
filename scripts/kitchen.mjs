@@ -54,11 +54,12 @@ try {
             });
         };
         const prep = "nav button:last-child",
-          cart = ".subnav button:last-child",
-          cook = ".subnav button:first-child",
+          cart = ".subnav button:first-child",
+          cook = ".subnav button:last-child",
           row = '[data-food="Frango cozido"]',
           item = ".food-stage:first-child .cook-now";
         await tap(prep);
+        await tap(cook);
         await p.locator(".prep-period [data-slot=accordion-trigger]").click();
         const full = p.locator(".full-week");
         const bg = () =>
@@ -128,6 +129,7 @@ try {
         await tap(".cook-actions button");
         await p.reload();
         await tap(prep);
+        await tap(cook);
         assert.equal(await chickenButton.getAttribute("data-done"), "true");
         await tap(".choose-prep [data-slot=accordion-trigger]");
         const one = ".prep-calendar button";
@@ -139,6 +141,7 @@ try {
         assert.equal(await chickenButton.getAttribute("data-done"), "false");
         assert.equal(await p.locator(".box").count(), 2);
         await tap(cart);
+        await tap(".choose-prep [data-slot=accordion-trigger]");
         await tap(row + " label");
         assert.ok(await p.locator(row + " input").isChecked());
         await tap(one);

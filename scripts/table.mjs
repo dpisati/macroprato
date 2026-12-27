@@ -59,14 +59,17 @@ try {
           return result[2];
         };
         await click("nav button");
-        if (await p.locator(".daily-card .add").count()) await click(".fill");
+        if (await p.locator(".daily-card .add").count()) {
+          await click(".fill");
+          await p.click('[data-fill="variety"]');
+        }
         await click(".meal");
         const w = await read();
         await click("nav button:nth-child(2)");
         const items = p.locator(".library article button:first-child");
-        assert.equal(await items.count(), 139);
+        assert.equal(await items.count(), 142);
         for (const i of width === 320 || width === 1366
-          ? Array.from({ length: 139 }, (_, i) => i)
+          ? Array.from({ length: 142 }, (_, i) => i)
           : [0, 7, 12, 17]) {
           await items.nth(i).click();
           await read();

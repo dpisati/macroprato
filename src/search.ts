@@ -1,6 +1,6 @@
-import { recipes } from "./food.ts";
+import { recipes, allRecipes } from "./food.ts";
 import { translator } from "./i18n.ts";
-const normalize = (value: string) =>
+export const normalize = (value: string) =>
   value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 
 const english = translator(false);
@@ -25,6 +25,9 @@ const aliases: Record<number, string> = {
     "nz new zealand nova zelândia café cafeteria coffee shop brunch coffee espresso",
   "138":
     "nz new zealand nova zelândia café cafeteria coffee shop brunch lamingtons cake",
+  "139": "snack lanche protein bars barrinha de proteína chocolate soy soja",
+  "140": "snack lanche yoghurt yogurt iogurte",
+  "141": "snack lanche popcorn pipoca",
   "118": "snack lanche apples",
   "119": "snack lanche bananas",
   "120": "snack lanche nuts nut castanhas almonds",
@@ -59,7 +62,7 @@ const fruit = new Set([
   "Uva",
   "Kiwi",
 ]);
-const searchText = recipes.map((a, id) =>
+const textFor = (a: (typeof recipes)[number], id: number) =>
   normalize(
     [
       a.title,
@@ -68,11 +71,12 @@ const searchText = recipes.map((a, id) =>
         ? "fruit fruits fruta frutas"
         : "",
       ...Object.keys(a.ingredients),
+      ...(a.sources ?? []),
     ]
       .flatMap((s) => [s, english(s)])
       .join(" "),
-  ),
-);
+  );
+const searchText = recipes.map(textFor);
 export function recipeQuery(query: string) {
   const terms = normalize(query)
     .split(/[^a-z0-9]+/)
@@ -83,5 +87,8 @@ export function recipeQuery(query: string) {
     .map((word) =>
       word === "potatoes" ? "potato" : word.replace(/([aeiou])s$/, "$1"),
     );
-  return (id: number) => terms.every((term) => searchText[id].includes(term));
+  return (id: number) =>
+    terms.every((term) =>
+      (searchText[id] ?? textFor(allRecipes[id], id)).includes(term),
+    );
 }

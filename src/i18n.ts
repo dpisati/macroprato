@@ -1,4 +1,17 @@
 const english: Record<string, string> = {
+  "Whey com água": "Whey protein shake with water",
+  "Coloque 220 mL de água fria na coqueteleira. Junte o whey, feche e agite até dissolver. Confira a porção no rótulo.":
+    "Pour 220 mL of cold water into a shaker. Add the whey, close and shake until smooth. Check the serving on the label.",
+  "Whey com leite": "Whey protein shake with milk",
+  "Despeje o leite frio na coqueteleira. Acrescente o whey, tampe e agite até dissolver. Sirva na hora.":
+    "Pour cold milk into a shaker. Add the whey, seal and shake until dissolved. Serve immediately.",
+  "Vitamina de whey com banana e pasta de amendoim":
+    "Banana and peanut butter whey shake",
+  "Descasque e fatie a banana. Bata com o leite e a pasta de amendoim. Acrescente o whey e bata até ficar cremoso.":
+    "Peel and slice the banana. Blend with the milk and peanut butter. Add whey and blend until creamy.",
+  "Vitamina de whey com morango e banana": "Strawberry banana whey smoothie",
+  "Lave os morangos e retire as folhas. Descasque e fatie a banana. Bata o leite com as frutas e o whey até ficar homogêneo.":
+    "Rinse and hull the strawberries. Peel and slice the banana. Blend the milk, fruit and whey until smooth.",
   "Leite integral": "Whole milk",
   "Café espresso": "Espresso",
   "Granola tostada de aveia e sementes": "Toasted oat and seed granola",
@@ -25,6 +38,8 @@ const english: Record<string, string> = {
   "Confira os ingredientes e os alérgenos no rótulo. Separe a porção indicada.":
     "Check the ingredient and allergen label. Measure out the serving shown.",
   Maçã: "Apple",
+  "Barra de proteína vegetal": "Plant protein bar",
+  "Pipoca sem óleo e sem sal": "Unsalted air-popped popcorn",
   Amêndoas: "Almonds",
   "Barra de cereal com chocolate ao leite": "Milk chocolate cereal bar",
   "Chocolate ao leite": "Milk chocolate",
@@ -201,8 +216,8 @@ const english: Record<string, string> = {
   "Desfie o frango. Corte a batata cozida em cubos. Misture com a cenoura ralada, o tomate e o espinafre lavados. Tempere com azeite e limão.":
     "Shred the chicken. Dice the boiled potato. Toss with grated carrot, washed tomato and spinach. Dress with oil and lime.",
   "Wrap de carne moída com salada": "Ground beef salad wrap",
-  "Aqueça o patinho no azeite. Aqueça as tortilhas. Espalhe o abacate amassado. Recheie com carne, espinafre, tomate e cenoura ralada. Enrole e sirva com a salada restante.":
-    "Warm the cooked beef in oil. Warm the tortillas. Spread with mashed avocado. Add beef, spinach, tomato and grated carrot. Roll up and serve with the remaining salad.",
+  "Rale a cenoura, pique o tomate e seque as folhas de espinafre lavadas. Aqueça o azeite em fogo médio e mexa a carne já cozida, desfazendo os grumos até ficar bem quente por inteiro. Aqueça cada tortilha em frigideira seca até ficar flexível. Amasse o abacate e espalhe uma camada fina no centro de cada tortilha. Divida a carne e os vegetais em uma faixa abaixo do centro, deixando as bordas livres. Dobre as laterais para dentro, enrole a partir de baixo e apoie com a emenda para baixo. Sirva a salada que sobrar ao lado.":
+    "Grate the carrot, dice the tomato and pat the washed spinach dry. Heat the oil over medium heat and stir the cooked beef, breaking up clumps until steaming hot throughout. Warm each tortilla in a dry pan until flexible. Mash the avocado and spread a thin layer down the middle of each tortilla. Divide the beef and vegetables into a strip just below the centre, leaving the edges clear. Fold in both sides, roll up from the bottom and set seam-side down. Serve any remaining salad alongside.",
   "Panquecas de aveia e claras": "Oat and egg white pancakes",
   "Bata a banana com a aveia e as claras. Cozinhe discos pequenos em frigideira antiaderente até firmar dos dois lados. Cubra com iogurte.":
     "Blend banana with oats and egg whites. Cook small rounds in a nonstick pan until set on both sides. Top with yogurt.",
@@ -210,8 +225,8 @@ const english: Record<string, string> = {
   "Fatie a banana. Bata com morango, iogurte e bebida de soja. Sirva gelada.":
     "Slice the banana. Blend with strawberries, yogurt and soy milk. Serve chilled.",
   "Sanduíche de salpicão leve": "Chicken salad sandwich",
-  "Desfie o frango. Misture com iogurte, limão e cenoura ralada. Monte o sanduíche com folhas de espinafre.":
-    "Shred the chicken. Mix with yogurt, lime and grated carrot. Layer with spinach between bread slices.",
+  "Desfie o frango cozido e frio com dois garfos. Rale a cenoura e seque as folhas de espinafre lavadas. Misture o iogurte com o suco de limão em uma tigela. Junte o frango e a cenoura aos poucos, mexendo até cobrir o recheio por igual. Distribua o espinafre sobre o pão e espalhe o recheio por cima. Feche com o pão restante e corte ao meio.":
+    "Shred the chilled cooked chicken with two forks. Grate the carrot and pat the washed spinach dry. Stir the yogurt and lime juice together in a bowl. Fold in the chicken and carrot a little at a time until evenly coated. Layer the spinach over the bread and spread the filling on top. Close with the remaining bread and cut in half.",
   "Omelete de pimentão e batata": "Pepper and potato omelet",
   "Doure o pimentão no azeite. Junte a batata em fatias. Cubra com os ovos e claras batidos. Tampe até firmar completamente.":
     "Soften peppers in oil. Add sliced potato. Pour over beaten eggs and whites. Cover until fully set.",
@@ -535,8 +550,8 @@ const english: Record<string, string> = {
   "Proteína, carboidrato e gordura": "Protein, carbs and fat",
   "Para adultos saudáveis, a referência de proteína é 0,8 g/kg/dia. A ":
     "The reference protein intake for healthy adults is 0.8 g/kg/day. The ",
-  " descreve 1,4 a 2 g/kg para muitos praticantes de exercícios. O app restringe a até 1,2 com pouca atividade. No padrão, reservamos 25% das calorias para gordura, 10–30% para proteína e o restante para carboidratos, dentro das ":
-    " suggests 1.4 to 2 g/kg for many people who exercise. We cap protein at 1.2 for low activity. By default, fat accounts for 25% of calories, protein 10–30%, and carbs the remainder, within the ",
+  " descreve 1,4 a 2 g/kg para muitos praticantes de exercícios. O app usa 1,2 g/kg com pouca atividade e 10–30% das calorias em proteína como referências opcionais. No padrão, reservamos 25% para gordura e o restante para carboidratos. Confira as ":
+    " suggests 1.4 to 2 g/kg for many people who exercise. MealMate uses 1.2 g/kg for low activity and 10–30% of calories from protein as optional guides. By default, fat accounts for 25% of calories and carbs the remainder. See the ",
   "faixas de referência": "reference ranges",
   "O planejado inclui todas as refeições do dia. O consumido soma apenas as marcadas como consumidas. Usamos valores típicos aproximados por 100 g, sem validação por marca. Consulte o ":
     "Planned includes all meals for the day. Eaten counts only meals marked as eaten. Estimates use typical values per 100 g and may vary by brand. See ",
@@ -564,8 +579,6 @@ const english: Record<string, string> = {
     "This goal requires individual guidance for your BMI. Choose maintenance or consult a dietitian.",
   "Meta fora dos limites do app. Reduza o ritmo ou procure orientação profissional.":
     "Target outside planner limits. Reduce the adjustment or seek professional guidance.",
-  "Revise a proteína. Use até 1,2 g/kg com pouca atividade e mantenha 10–30% das calorias em proteína.":
-    "Review protein. Use up to 1.2 g/kg with low activity and keep protein at 10–30% of calories.",
   Banana: "Banana",
   Aveia: "Oats",
   "Ovo sem casca": "Egg without shell",
@@ -632,5 +645,7 @@ const english: Record<string, string> = {
   "Escorra o grão-de-bico frio. Misture com o frango desfiado, o tomate picado e a cenoura ralada. Tempere com azeite e limão. Mantenha refrigerado.":
     "Drain the chilled chickpeas. Toss with shredded chicken, diced tomato and grated carrot. Dress with olive oil and lime juice. Keep chilled.",
 };
+import { personalNames } from "./food.ts";
 export const translator = (pt: boolean) => (text: string) =>
-  pt ? text : (english[text] ?? text);
+  personalNames.get(text) ??
+  (pt || !Object.hasOwn(english, text) ? text : english[text]);

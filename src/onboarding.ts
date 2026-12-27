@@ -52,9 +52,33 @@ export function adjustmentStatus(profile: Profile | null, x: Profile) {
 }
 export const proteins = [0.8, 1, 1.2, 1.4, 1.6, 1.8, 2];
 export function proteinOptions(x: Profile) {
-  return proteins.filter(
-    (protein) => !calculate({ ...x, protein, macroShares: undefined }).error,
-  );
+  return proteins.filter((protein) => {
+    const result = calculate({ ...x, protein, macroShares: undefined });
+    return !result.error && !result.proteinWarning;
+  });
+}
+export function compatibleProtein(x: Profile) {
+  if (x.macroShares || !calculate(x).proteinWarning) return undefined;
+  return proteinOptions(x).sort(
+    (a, b) => Math.abs(a - x.protein) - Math.abs(b - x.protein),
+  )[0];
+}
+export function proteinNotice(x: Profile, pt: boolean) {
+  const {
+    target: [kcal, p],
+    proteinWarning,
+  } = calculate(x);
+  if (!proteinWarning) return "";
+  const fmt = (v: number) =>
+    v.toLocaleString(pt ? "pt-BR" : "en-US", { maximumFractionDigits: 2 });
+  const current = x.macroShares ? p / x.weight : x.protein;
+  if (x.activity < 1.55 && current > 1.2)
+    return pt
+      ? `Você escolheu ${fmt(current)} g/kg. A referência do MealMate para pouca atividade é 1,2 g/kg. Você pode manter sua escolha.`
+      : `You chose ${fmt(current)} g/kg. MealMate uses 1.2 g/kg as a reference for low activity. You can keep your choice.`;
+  return pt
+    ? `A proteína representa ${fmt((p * 400) / kcal)}% das calorias, fora da faixa de referência do MealMate (10–30%). Você pode manter essa divisão.`
+    : `Protein provides ${fmt((p * 400) / kcal)}% of calories, outside MealMate’s usual 10–30% range. You can keep this split.`;
 }
 export function explainLimit(x: Profile, pt: boolean) {
   const { reason } = calculate(x);
@@ -65,32 +89,6 @@ export function explainLimit(x: Profile, pt: boolean) {
       "A resposta em Configurações → Saúde desativa as metas automáticas. Confira se está correta.",
     );
   switch (reason) {
-    case "protein": {
-      const options = proteinOptions(x).map((v) =>
-        v.toLocaleString(pt ? "pt-BR" : "en-US"),
-      );
-      return (
-        tr(
-          "Protein is outside the app’s limits for this activity and calorie target.",
-          "A proteína está fora dos limites do app para esta atividade e meta de calorias.",
-        ) +
-        " " +
-        (x.macroShares
-          ? tr(
-              "Edit the protein percentage or restore the original settings.",
-              "Edite o percentual de proteína ou restaure os ajustes originais.",
-            )
-          : options.length
-            ? tr("Compatible settings", "Opções compatíveis") +
-              " · " +
-              options.join(" / ") +
-              " g/kg"
-            : tr(
-                "Review the goal and measurements.",
-                "Confira o objetivo e as medidas.",
-              ))
-      );
-    }
     case "goal":
       return tr(
         "This goal is outside the app’s BMI limits. Check your measurements and review the maintenance option.",
@@ -122,10 +120,7 @@ export function explainLimit(x: Profile, pt: boolean) {
 export function starterFields(x: Profile, raw: Record<string, string>) {
   if (x.macroShares) return x;
   let fields = x;
-  if (
-    !raw.proteinSelected &&
-    calculate({ ...x, pattern: 0 }).reason === "protein"
-  ) {
+  if (!raw.proteinSelected && calculate({ ...x, pattern: 0 }).proteinWarning) {
     const candidates = proteinOptions({ ...x, pattern: 0 });
     const best = candidates.sort(
       (a, b) => Math.abs(a - 1.2) - Math.abs(b - 1.2),
@@ -142,4 +137,19 @@ export function starterFields(x: Profile, raw: Record<string, string>) {
       fields = { ...fields, carbGrams: Math.round(standard.target[2]) };
   }
   return fields;
+}
+// A dated snapshot only takes precedence for history. Never mutate stored meals.
+export function dayTarget(
+  saved: number[] | undefined,
+  current: number[],
+  past: boolean,
+) {
+  return past &&
+    Array.isArray(saved) &&
+    saved.length === 4 &&
+    saved.every((v) => Number.isFinite(v) && v > 0) &&
+    saved[0] >= 1200 &&
+    saved[0] <= 4000
+    ? saved
+    : current;
 }

@@ -1,4 +1,10 @@
-import { explainLimit, proteins } from "./onboarding";
+import { macroLegend, macroOrder } from "./macroLegend";
+import {
+  compatibleProtein,
+  proteinNotice,
+  explainLimit,
+  proteins,
+} from "./onboarding";
 import { HelpNote } from "./ui";
 import {
   Accordion,
@@ -154,12 +160,11 @@ export function ProfileForm({
         ]
       : null);
   const bmi = x.weight / (x.height / 100) ** 2;
-  const { reason, target, tdee, rest } = calculate(preview);
-  const previewOnly = !issue && reason === "protein";
+  const { reason, target, tdee, rest, proteinWarning } = calculate(preview);
+  const showProteinNote = !issue && proteinWarning;
+  const correction = showProteinNote ? compatibleProtein(preview) : undefined;
   const canPlot =
-    !issue &&
-    (!reason || previewOnly) &&
-    target.every((v) => Number.isFinite(v) && v > 0);
+    !issue && !reason && target.every((v) => Number.isFinite(v) && v > 0);
   const tr = (en: string, br: string) => (pt ? br : en);
   const note = issue
     ? issue[1]
@@ -302,8 +307,8 @@ export function ProfileForm({
                   title={tr("When changing this value", "Ao mudar este valor")}
                 >
                   {tr(
-                    "Check the preview below. With standard targets, more protein leaves less energy for carbs. The planner flags incompatible settings.",
-                    "Veja a prévia abaixo. No padrão, mais proteína deixa menos energia para carboidratos. O app sinaliza combinações incompatíveis.",
+                    "Check the preview below. With standard targets, more protein leaves less energy for carbs. You can keep a value outside the suggested range.",
+                    "Veja a prévia abaixo. No padrão, mais proteína deixa menos energia para carboidratos. Você pode manter um valor fora da faixa sugerida.",
                   )}
                 </HelpNote>
               )}
@@ -403,6 +408,9 @@ export function ProfileForm({
             id={"nutrition-" + k}
             name={k}
             aria-invalid={issue?.[0] === k}
+            aria-describedby={
+              k === "protein" && showProteinNote ? "protein-help" : undefined
+            }
             {...props}
           >
             {k === "count" && mixed && (
@@ -568,6 +576,32 @@ export function ProfileForm({
               )
             )}
           </div>
+          {showProteinNote && (
+            <div id="protein-help" className="protein-help" role="status">
+              <p>{proteinNotice(preview, pt)}</p>
+              {correction !== undefined && (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => {
+                    change(
+                      { ...x, protein: correction },
+                      { ...drafts, proteinSelected: "yes" },
+                      imperial,
+                    );
+                    form.current
+                      ?.querySelector<HTMLSelectElement>("#nutrition-protein")
+                      ?.focus();
+                  }}
+                >
+                  {tr("Use ", "Usar ")}
+                  {fmt(correction)} g/kg ·{" "}
+                  {fmt(Math.round(correction * x.weight))}{" "}
+                  {tr("g/day", "g/dia")}
+                </Button>
+              )}
+            </div>
+          )}
         </div>
         <div className="nutrition-targets">
           <div className="pattern-fields">
@@ -614,14 +648,6 @@ export function ProfileForm({
                 </span>
               )}
             </div>
-            {previewOnly && canPlot && (
-              <p className="preview-only">
-                {tr(
-                  "Preview only · These inputs are outside the planner’s limits. Automatic targets are off.",
-                  "Simulação dos valores informados · Fora dos limites do app. Metas automáticas desativadas.",
-                )}
-              </p>
-            )}
             {canPlot ? (
               <MacroChart
                 key={x.pattern ?? 0}
@@ -702,9 +728,14 @@ export function ProfileForm({
           ) : null}
         </div>
         {skip && (
-          <button type="button" className="cancel skip-profile" onClick={skip}>
+          <Button
+            variant="secondary"
+            type="button"
+            className="cancel skip-profile"
+            onClick={skip}
+          >
             {pt ? "Pular" : "Skip"}
-          </button>
+          </Button>
         )}
         <Button size="sm" type="submit" disabled={!!trial}>
           {reason && !issue && !trial
@@ -753,10 +784,16 @@ export function Science({ pt }: { pt: boolean }) {
           </p>
           <p>
             {pt
-              ? "Ao acessar o app e buscar atualizações, a hospedagem recebe dados técnicos como IP e navegador. Ao carregar vídeos ou abrir links, serviços externos podem processar esses dados em outros países, conforme suas políticas."
-              : "Hosting receives technical details such as IP address and browser when you visit or check for updates. Loading videos or opening links lets external services process technical data, potentially abroad, under their own policies."}{" "}
+              ? "Ao acessar o app e buscar atualizações, a hospedagem recebe dados técnicos como IP e navegador. Com internet, o player do YouTube carrega automaticamente nas receitas com vídeo. Ao carregar o player ou abrir links, serviços externos podem processar esses dados em outros países, conforme suas políticas."
+              : "Hosting receives technical details such as IP address and browser when you visit or check for updates. Online, the YouTube player loads automatically for recipes with videos. Loading the player or opening links lets external services process technical data, potentially abroad, under their own policies."}{" "}
             <a href="https://vercel.com/legal/privacy-policy">Vercel</a> ·{" "}
             <a href="https://policies.google.com/privacy">Google / YouTube</a>
+          </p>
+          <p>
+            {pt
+              ? "Suas refeições e seus produtos ficam neste navegador e entram no backup exportado. Ao consultar um código, o servidor do MealMate recebe o código e dados técnicos da conexão. Ele envia o código ao Open Food Facts, sem imagens da câmera, dados do perfil ou plano."
+              : "Personal meals and products stay in this browser and are included in exported backups. When you look up a barcode, MealMate’s server receives the code and technical connection data. It forwards the code to Open Food Facts without camera images, profile or plan."}{" "}
+            <a href="https://world.openfoodfacts.org/terms-of-use" rel="noreferrer" target="_blank">Open Food Facts · ODbL</a>
           </p>
         </AccordionContent>
       </AccordionItem>
@@ -854,7 +891,7 @@ export function Science({ pt }: { pt: boolean }) {
             )}
             <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/">ISSN</a>
             {t(
-              " descreve 1,4 a 2 g/kg para muitos praticantes de exercícios. O app restringe a até 1,2 com pouca atividade. No padrão, reservamos 25% das calorias para gordura, 10–30% para proteína e o restante para carboidratos, dentro das ",
+              " descreve 1,4 a 2 g/kg para muitos praticantes de exercícios. O app usa 1,2 g/kg com pouca atividade e 10–30% das calorias em proteína como referências opcionais. No padrão, reservamos 25% para gordura e o restante para carboidratos. Confira as ",
             )}
             <a href="https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-macronutrients.html">
               {t("faixas de referência")}
@@ -945,17 +982,6 @@ export function switchRaw(
   return next;
 }
 
-function macroLegend(target: number[], pt: boolean) {
-  const [energy, protein, carbs] = target;
-  const first = (100 * protein * 4) / energy;
-  const second = first + (100 * carbs * 4) / energy;
-  // Distribute rounding across the largest remainders so labels total 100%.
-  const exact = [first, second - first, 100 - second];
-  const labels = pt
-    ? ["Proteína", "Carboidratos", "Gordura"]
-    : ["Protein", "Carbs", "Fat"];
-  return { energy, first, second, exact, labels };
-}
 function MacroChart({
   target,
   pt,
@@ -982,14 +1008,8 @@ function MacroChart({
     selectMacro(index);
   }
   const tr = (en: string, br: string) => (pt ? br : en);
-  const { energy, first, second, exact, labels } = macroLegend(target, pt);
-  const shares = exact.map(Math.floor);
-  const remainder = 100 - shares.reduce((sum, n) => sum + n, 0);
-  const byFraction = [0, 1, 2].sort(
-    (a, b) => exact[b] - shares[b] - (exact[a] - shares[a]),
-  );
-  for (const index of byFraction.slice(0, remainder)) shares[index]++;
-  const colors = ["#f47e53", "#edb731", "#9870dc"];
+  const { energy, first, second, labels, shares, colors, gradient } =
+    macroLegend(target, pt);
   // A tiny positive target may round to zero. Keep it editable without
   // changing the underlying gram target until the user makes an edit.
   const selected = active ?? 0;
@@ -1014,7 +1034,7 @@ function MacroChart({
             setActive(pct < first ? 0 : pct < second ? 1 : 2);
           }}
           style={{
-            background: `conic-gradient(${colors[0]} 0 ${first}%, ${colors[1]} ${first}% ${second}%, ${colors[2]} ${second}% 100%)`,
+            background: gradient,
           }}
         >
           <div>
@@ -1023,19 +1043,23 @@ function MacroChart({
           </div>
         </div>
         <dl aria-label={pt ? "Distribuição das calorias" : "Share of calories"}>
-          {labels.map((label, i) => (
-            <div key={label}>
+          {macroOrder.map((i) => (
+            <div key={i}>
               <dt>
                 <button
                   type="button"
                   aria-expanded={active === i}
                   onClick={() => setActive(active === i && !unsaved ? null : i)}
                   aria-label={
-                    tr("Adjust ", "Ajustar ") + label + " " + shares[i] + "%"
+                    tr("Adjust ", "Ajustar ") +
+                    labels[i] +
+                    " " +
+                    shares[i] +
+                    "%"
                   }
                 >
                   <span aria-hidden="true" style={{ background: colors[i] }} />
-                  {label}
+                  {labels[i]}
                 </button>
               </dt>
               <dd>{Math.round(target[i + 1])} g</dd>
@@ -1121,7 +1145,8 @@ function MacroChart({
             )}
           </small>
           <div className="split-actions">
-            <button
+            <Button
+              variant="secondary"
               type="button"
               className="cancel"
               onClick={() => {
@@ -1130,7 +1155,7 @@ function MacroChart({
               }}
             >
               {tr("Cancel", "Cancelar")}
-            </button>
+            </Button>
             <Button
               size="sm"
               type="button"

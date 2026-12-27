@@ -8,7 +8,7 @@ Plan meals for the day or week, adjust portions and turn your plan into a shoppi
 
 ## Getting started
 
-1. Complete your nutrition profile or skip it to explore 118 recipes and 21 quick snacks and café options. Filter by diet, meal, ingredients or minimum protein.
+1. Complete your nutrition profile or skip it to explore 118 recipes and 28 quick snacks and café options. Filter by diet, meal, ingredients or minimum protein.
 2. Tap **+** on a recipe to choose a date and meal. Review your plan in **Day** or **Week** view.
 3. Compare **Planned** and **Eaten**. If your profile supports targets, use **Hit macros** to preview adjustments before applying them.
 4. Open **Tools** to prepare meals in batches, check off groceries or print your plan.
@@ -72,7 +72,7 @@ The 118 recipes are adaptations. See the source and credits in each recipe and [
 
 Use the exports in src/ui for shared controls. Segmented groups use ToggleButton with aria-pressed, or role=tab with aria-selected and keyboard navigation for tab panels. Use Pill for multiselect filters, Badge for static macro values, Select for native choices, Checkbox for checklist states, and Button for actions. Edit shared colors and sizing in src/ui/primitives.css.
 
-Run `node scripts/audit.mjs` to verify BMI navigation, Tuesday to Friday copying, calendar contrast, full-width controls and all 139 offline photographs.
+Run `node scripts/audit.mjs` to verify BMI navigation, Tuesday to Friday copying, calendar contrast, full-width controls and all 142 offline photographs.
 
 ## Manual planning and daily adjustments
 
@@ -83,3 +83,8 @@ Hit macros adjusts ingredient weights in whole grams for meals already on the da
 Print from Tools to save a branded PDF for the selected dates and meals. The shopping report includes checked items. Run node scripts/hit.mjs and node scripts/manual.mjs for browser tests.
 
 Run `node scripts/icons.cjs` to generate white-on-green installation icons and portrait launch screens from the transparent green header logo.
+
+### Personal meals (beta)
+In Recipes, choose Create meal. Combine ingredients or enter a product label per 100 g or per weighed serving. Camera frames stay on the device. Scanning or looking up a barcode sends the number through MealMate to [Open Food Facts](https://world.openfoodfacts.org/) (ODbL). Coverage varies. Check the package and enter missing values manually.
+
+In Settings, export a copy and import it on another device. Native file sharing depends on browser support. The JSON file is unencrypted and can include health data and a photo. Keep it private. Import replaces local data only after confirmation.

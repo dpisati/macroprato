@@ -2,7 +2,7 @@ import { DateField } from "./ui";
 import { useState } from "react";
 import { DialogActions, Button, Checkbox } from "./ui";
 import { Plate } from "./Plate";
-import { recipes } from "./food";
+import { allRecipes as recipes } from "./food";
 import { translator } from "./i18n";
 import { labels, type Profile } from "./plan";
 import { emptyDay, editMeal, type Schedule, type Calendar } from "./calendar";
@@ -107,9 +107,9 @@ export function AddRecipe({
         </p>
       )}
       <DialogActions className="identity-actions">
-        <button className="cancel" onClick={close}>
+        <Button variant="secondary" className="cancel" onClick={close}>
           {pt ? "Cancelar" : "Cancel"}
-        </button>
+        </Button>
         <Button
           disabled={!selected.length}
           onClick={() => {

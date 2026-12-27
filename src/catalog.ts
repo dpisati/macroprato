@@ -1,4 +1,4 @@
-import { nutrients, recipes } from "./food.ts";
+import { nutrients, recipes, allRecipes, type Recipe } from "./food.ts";
 // Classes are ordered from least to most restrictive. Existing ids stay stable.
 export const kinds = [
   ["Sweet", "Doce"],
@@ -31,7 +31,7 @@ const kind = [
   4, 6, 4, 5, 5, 5, 5, 5, 5, 0, 1, 0, 0, 5, 5, 4, 3, 5, 5, 5, 6, 5, 4, 5, 5, 3,
   2, 6, 5, 4, 4, 6, 3, 1, 2, 6, 6, 6, 0, 6, 5, 1, 5, 5, 5, 5, 5, 3, 2, 3, 4, 4,
   4, 0, 0, 0, 1, 6, 4, 5, 4, 2, 3, 2, 3, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 1, 0, 0, 1, 1, 0,
+  0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1,
 ];
 const mealGroups = [
   "01",
@@ -176,7 +176,8 @@ export const tags = [
   ["Granola", "Granola"],
   ["NZ café", "Café NZ"],
 ];
-export const catalog = recipes.map(({ ingredients }, id) => {
+export function classify(recipe: Recipe, id: number) {
+  const { ingredients } = recipe;
   const contains = (...keys: string[]) =>
     keys.some((k) => Object.hasOwn(ingredients, k));
   const dairy = contains(
@@ -218,14 +219,59 @@ export const catalog = recipes.map(({ ingredients }, id) => {
     : dairy || egg
       ? 1
       : 2;
-  const primary = kind[id];
+  // Ranking preference only, never a medical rating or a dietary exclusion.
+  const packagedTreat = contains(
+    "Barra de cereal com chocolate ao leite",
+    "Barra de proteína vegetal",
+    "Chocolate ao leite",
+    "Chocolate amargo sem leite",
+    "Muffin de mirtilo",
+    "Lamington de chocolate e coco",
+    "Croissant de manteiga",
+    "Massa folhada com manteiga",
+    "Pão de banana",
+  );
+  const produce = contains(
+    "Maçã",
+    "Banana",
+    "Morango",
+    "Laranja",
+    "Kiwi",
+    "Uva",
+    "Mirtilo",
+    "Manga",
+    "Brócolis cozido",
+    "Cenoura",
+    "Espinafre",
+    "Tomate",
+    "Abobrinha",
+    "Abacate",
+    "Repolho",
+    "Pepino",
+  );
+  const staples = contains(
+    "Aveia",
+    "Pão integral",
+    "Pão integral vegano",
+    "Lentilha cozida",
+    "Grão-de-bico cozido",
+    "Feijão preto cozido",
+    "Feijão branco cozido",
+    "Tofu firme",
+    "Amêndoas",
+    "Amendoim torrado",
+    "Iogurte grego natural zero",
+    "Pipoca sem óleo e sem sal",
+  );
+  const foodPriority = packagedTreat ? -1 : produce || staples ? 1 : 0;
+  const primary = recipe.personal ? 1 : kind[id];
   const flags = [
     primary === 0,
-    primary !== 0,
+    !recipe.personal && primary !== 0,
     primary === 2 && !contains("Camarão cozido"),
     primary === 3,
     primary === 4,
-    level === 2,
+    level === 2 && !recipe.personal,
     egg,
     [0, 12, 50].includes(id),
     contains("Aveia", "Granola tostada de aveia e sementes"),
@@ -235,6 +281,7 @@ export const catalog = recipes.map(({ ingredients }, id) => {
     contains("Lentilha cozida"),
     contains("Grão-de-bico cozido"),
     contains(
+      "Barra de proteína vegetal",
       "Soja texturizada hidratada",
       "Tofu firme",
       "Shoyu",
@@ -256,8 +303,10 @@ export const catalog = recipes.map(({ ingredients }, id) => {
     ),
     [10, 23, 24, 32, 33, 44, 59, 69, 75, 96].includes(id),
     [25, 35, 42, 49, 65, 89].includes(id),
-    recipes[id].title.includes("Granola"),
-    !!recipes[id].groups,
+    recipe.personal
+      ? Object.keys(ingredients).some((k) => k.startsWith("Granola"))
+      : recipe.title.includes("Granola"),
+    !recipe.personal && !!recipe.groups,
   ];
   return {
     id,
@@ -271,26 +320,48 @@ export const catalog = recipes.map(({ ingredients }, id) => {
       "Salmão assado",
     ),
     primary,
+    foodPriority,
     groups:
-      recipes[id].groups ??
-      (recipes[id].simple ? [1] : mealGroups[id].split("").map(Number)),
+      recipe.groups ??
+      (recipe.simple ? [1] : mealGroups[id].split("").map(Number)),
     tags: flags.flatMap((v, i) => (v ? [i] : [])),
   };
-});
+}
+const standard = recipes.map(classify);
+export const personalCatalog = new Map<number, number>();
+export { standard as catalog, catalog as allCatalog };
+const catalog: Record<number, ReturnType<typeof classify>> = {
+  ...standard,
+};
+// Automatic suggestions use vetted recipes only. Personal meals are explicit choices.
+export function selectable(diet: number) {
+  return [
+    ...matching(diet, -1),
+    ...[...personalCatalog.keys()].filter((id) => compatible(id, diet)),
+  ];
+}
 export function compatible(id: number, diet = 0) {
   return (
     !!catalog[id] &&
+    (!diet ||
+      (personalCatalog.get(id) ?? -1) < 0 ||
+      personalCatalog.get(id) === diet) &&
     (diet === 4
       ? !catalog[id].redMeat
       : diet === 5
         ? !catalog[id].seafood
         : diet === 3
-          ? catalog[id].level > 0 || catalog[id].primary === 2
+          ? catalog[id].level > 0 ||
+            catalog[id].primary === 2 ||
+            (personalCatalog.has(id) &&
+              catalog[id].seafood &&
+              !catalog[id].redMeat &&
+              !("Frango cozido" in allRecipes[id].ingredients))
           : catalog[id].level >= diet)
   );
 }
 export function matching(diet: number, group: number, filters: number[] = []) {
-  return catalog
+  return standard
     .filter(
       (c) =>
         compatible(c.id, diet) &&
@@ -322,7 +393,7 @@ export function proteinFirst(ids: number[], likes: number[], digits: 0 | 1) {
   });
   const ranked = preferredFirst(ids, likes).map((id) => ({
     id,
-    grams: Number(label.format(nutrients(recipes[id].ingredients)[1])),
+    grams: Number(label.format(nutrients(allRecipes[id].ingredients)[1])),
   }));
   return ranked.sort((a, b) => b.grams - a.grams).map(({ id }) => id);
 }

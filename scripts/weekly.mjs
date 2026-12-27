@@ -101,7 +101,10 @@ try {
         await click(".next-week");
         await click(".view-switch button:first-child");
         assert.equal(await p.locator(".tile").count(), n);
-        await click(".fill");
+        {
+          await click(".fill");
+          await p.click('[data-fill="variety"]');
+        }
         assert.equal(await p.locator(".tile:not(.vacant)").count(), n);
         await click(".view-switch button:last-child");
         for (let i = 0; i < 7; i++) {

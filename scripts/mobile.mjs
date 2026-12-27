@@ -56,7 +56,10 @@ try {
       await tap("nav button");
       if (lang === "en") {
         assert.equal(await p.locator(".meal").count(), 0);
-        await tap(".fill");
+        {
+          await tap(".fill");
+          await p.click('[data-fill="variety"]');
+        }
       }
       await check("overview");
       assert.equal(await p.locator(".notice").count(), 0);
@@ -114,8 +117,9 @@ try {
       await check("recipe");
       await tap(".dialog>div:first-child button");
       await tap("nav button:nth-child(4)");
-      await check("prep");
       await tap(".subnav button:last-child");
+      await check("prep");
+      await tap(".subnav button:first-child");
       await p.locator(".cart").waitFor();
       await check("cart");
       console.log(width, lang, "OK");

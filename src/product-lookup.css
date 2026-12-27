@@ -1,0 +1,48 @@
+.product-lookup {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.product-lookup .lookup-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+body .product-lookup .lookup-row :is(input[data-ui], button[data-slot]) {
+  margin: 0;
+  min-height: 40px;
+  height: 40px;
+}
+body .product-lookup .lookup-row input[data-ui] {
+  flex: 1 1 160px;
+  min-width: 0;
+  width: 0;
+}
+.product-lookup .lookup-row button {
+  flex: auto;
+}
+.product-lookup video {
+  width: 100%;
+  max-height: 225px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.product-lookup small {
+  font-size: 12px;
+}
+.product-lookup [role="status"]:empty {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lookup-spinner {
+    animation: lookup-spin 900ms linear infinite;
+  }
+  @keyframes lookup-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}

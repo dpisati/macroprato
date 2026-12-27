@@ -1,6 +1,10 @@
+import { Button } from "./button";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { dateKey, offsetDate } from "../calendar";
+export function TodayBadge({ pt }: { pt: boolean }) {
+  return <span className="today-badge">{pt ? "Hoje" : "Today"}</span>;
+}
 export function Picker({
   pt,
   weekly,
@@ -20,6 +24,8 @@ export function Picker({
     new Date(selected.getFullYear(), selected.getMonth(), 1, 12),
   );
   const language = pt ? "pt-BR" : "en-US";
+  const now = new Date(today + "T12:00:00");
+  const todayLabel = pt ? "Hoje" : "Today";
   const first = offsetDate(month, -((month.getDay() + 6) % 7));
   const title = month.toLocaleDateString(language, {
     month: "long",
@@ -62,6 +68,7 @@ export function Picker({
         const days = Array.from({ length: 7 }, (_, i) => offsetDate(start, i));
         const content = (date: Date) => (
           <span
+            title={dateKey(date) === today ? todayLabel : undefined}
             className={date.getMonth() !== month.getMonth() ? "muted" : ""}
             aria-current={dateKey(date) === today ? "date" : undefined}
           >
@@ -72,7 +79,14 @@ export function Picker({
           <button
             key={r}
             className="pickrow"
-            aria-label={day(start) + (pt ? " a " : " to ") + day(end)}
+            aria-label={
+              day(start) +
+              (pt ? " a " : " to ") +
+              day(end) +
+              (days.some((a) => dateKey(a) === today)
+                ? " · " + todayLabel + " " + day(now)
+                : "")
+            }
             aria-pressed={days.some((a) => dateKey(a) === dateKey(selected))}
             onClick={() => pick(offsetDate(start, (selected.getDay() + 6) % 7))}
           >
@@ -87,7 +101,9 @@ export function Picker({
                 key={dateKey(a)}
                 data-date={dateKey(a)}
                 disabled={!!min && dateKey(a) < min}
-                aria-label={day(a)}
+                aria-label={
+                  (dateKey(a) === today ? todayLabel + " · " : "") + day(a)
+                }
                 aria-pressed={dateKey(a) === dateKey(selected)}
                 onClick={() => pick(a)}
               >
@@ -97,6 +113,21 @@ export function Picker({
           </div>
         );
       })}
+      <Button
+        variant="secondary"
+        type="button"
+        className="picker-today"
+        disabled={!!min && today < min}
+        onClick={() => pick(now)}
+      >
+        <CalendarDays size={16} aria-hidden />
+        {todayLabel} –{" "}
+        {now.toLocaleDateString(language, {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        })}
+      </Button>
     </div>
   );
 }
@@ -117,23 +148,27 @@ export function DateButton(props: ComponentProps<"button">) {
 export function DateField({
   pt,
   value,
+  display,
   min,
   label,
   onChange,
 }: {
   pt: boolean;
   value: string;
+  display?: string;
   min?: string;
   label: string;
   onChange: (value: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const date = new Date(value + "T12:00:00");
-  const formatted = date.toLocaleDateString(pt ? "pt-BR" : "en-US", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  const formatted =
+    display ??
+    date.toLocaleDateString(pt ? "pt-BR" : "en-US", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>

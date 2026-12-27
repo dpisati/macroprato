@@ -1,4 +1,4 @@
-import { HelpNote } from "./ui";
+import { HelpNote, DateField } from "./ui";
 import { Plate } from "./Plate";
 import { labels } from "./plan";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -7,7 +7,7 @@ import { DialogActions, InfoButton, Button } from "./ui";
 import { useState } from "react";
 
 import { compatible } from "./catalog";
-import { recipes } from "./food";
+import { allRecipes as recipes } from "./food";
 import { translator } from "./i18n";
 import { copyDay, type Schedule, type Calendar } from "./calendar";
 export function CopyDay({
@@ -45,15 +45,15 @@ export function CopyDay({
     ...calendar,
     ...Object.fromEntries(keys.map((key, i) => [key, plans[i]])),
   };
-  const [offset, browse] = useState(0);
+  const [start, browse] = useState(new Date(keys[0] + "T12:00:00"));
+  const [unavailable, notice] = useState("");
+  const canCopy = (k: string) =>
+    (!daily || k !== keys[destination]) &&
+    sources[k]?.meals.some((m) => compatible(m.id, diet));
   const week = Array.from({ length: 7 }, (_, i) =>
-    dateKey(offsetDate(new Date(keys[0] + "T12:00:00"), offset * 7 + i)),
+    dateKey(offsetDate(start, i)),
   );
-  const available = week.filter(
-    (k) =>
-      (!daily || k !== keys[destination]) &&
-      sources[k]?.meals.some((m) => compatible(m.id, diet)),
-  );
+  const available = week.filter(canCopy);
   const slots = labels
     .map((_, i) => i)
     .filter((i) =>
@@ -63,7 +63,8 @@ export function CopyDay({
     );
   const move = (by: number) => {
     choose("");
-    browse(offset + by);
+    notice("");
+    browse(offsetDate(start, by * 7));
     if (!daily) mark([]);
   };
   const locale = pt ? "pt-BR" : "en-US";
@@ -127,9 +128,25 @@ export function CopyDay({
         >
           <ChevronLeft size={16} />
         </button>
-        <b aria-live="polite">
-          {short(week[0])} – {short(week[6])} · {week[6].slice(0, 4)}
-        </b>
+        <DateField
+          pt={pt}
+          label={pt ? "Escolher dia de origem" : "Choose source day"}
+          value={source || unavailable || week[0]}
+          display={
+            short(week[0]) +
+            " – " +
+            short(week[6]) +
+            " · " +
+            week[6].slice(0, 4)
+          }
+          onChange={(key) => {
+            const day = new Date(key + "T12:00:00");
+            browse(offsetDate(day, -((day.getDay() + 6) % 7)));
+            choose(canCopy(key) ? key : "");
+            notice(canCopy(key) ? "" : key);
+            if (!daily) mark([]);
+          }}
+        />
         <button
           aria-label={pt ? "Próxima semana" : "Next week"}
           onClick={() => move(1)}
@@ -160,9 +177,11 @@ export function CopyDay({
               key={k}
               title={description}
               aria-label={description}
+              aria-current={k === today ? "date" : undefined}
               aria-pressed={source === k}
               disabled={!available.includes(k)}
               onClick={() => {
+                notice("");
                 choose(k);
                 if (!daily) mark([]);
               }}
@@ -221,6 +240,7 @@ export function CopyDay({
               <button
                 key={i}
                 disabled={!targets[i]}
+                aria-current={keys[i] === today ? "date" : undefined}
                 aria-pressed={dest.includes(i)}
                 onClick={() =>
                   mark(
@@ -236,7 +256,15 @@ export function CopyDay({
           </div>
         </fieldset>
       )}
-      {!available.length && (
+      {unavailable && (
+        <p role="status">
+          {dateLabel(unavailable)} ·{" "}
+          {pt
+            ? "Escolha outro dia com refeições compatíveis, diferente do destino."
+            : "Choose a day with compatible meals other than the destination."}
+        </p>
+      )}
+      {!unavailable && !available.length && (
         <p>
           {pt
             ? "Nenhum outro dia com refeições. Tente outra semana."
@@ -259,9 +287,9 @@ export function CopyDay({
         </p>
       )}
       <DialogActions className="identity-actions profile-actions">
-        <button className="cancel" onClick={close}>
+        <Button variant="secondary" className="cancel" onClick={close}>
           {pt ? "Cancelar" : "Cancel"}
-        </button>
+        </Button>
         <Button disabled={!total} onClick={() => confirm(changes)}>
           {pt ? "Confirmar cópia" : "Confirm copy"}
         </Button>

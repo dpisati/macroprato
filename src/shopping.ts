@@ -47,6 +47,7 @@ export const unitWeights: Record<string, number> = {
   "Muffin de mirtilo": 100,
   "Croissant de manteiga": 65,
   "Lamington de chocolate e coco": 70,
+  "Barra de proteína vegetal":68,
   Maçã: 182,
   Laranja: 130,
   Kiwi: 75,

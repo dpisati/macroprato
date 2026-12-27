@@ -1,0 +1,241 @@
+import { useState, useRef, useEffect } from "react";
+import { ScanBarcode, LoaderCircle } from "lucide-react";
+import { Button, Input } from "./ui";
+import type { Product } from "./custom";
+import { validCode } from "./barcode";
+import "./product-lookup.css";
+export function ProductLookup({
+  pt,
+  onProduct,
+}: {
+  pt: boolean;
+  onProduct: (p: Partial<Product>) => void;
+}) {
+  const [code, write] = useState("");
+  const [message, notify] = useState("");
+  const [camera, open] = useState(false);
+  const [busy, wait] = useState(false);
+  const video = useRef<HTMLVideoElement>(null);
+  const pending = useRef<AbortController | null>(null);
+  const t = (en: string, br: string) => (pt ? br : en);
+  const manual = t(
+    "Enter the product details below.",
+    "Preencha os dados do produto abaixo.",
+  );
+  useEffect(() => () => pending.current?.abort(), []);
+  async function lookup(value: string) {
+    const digits = value.replace(/[\s-]/g, "");
+    if (!validCode(digits)) {
+      notify(t("Check the barcode digits.", "Confira os números do código."));
+      return;
+    }
+    open(false);
+    onProduct({});
+    write(digits);
+    notify("");
+    wait(true);
+    pending.current?.abort();
+    const controller = new AbortController();
+    pending.current = controller;
+    try {
+      const res = await fetch("/api/product", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: digits }),
+        signal: controller.signal,
+      });
+      const data = await res.json();
+      if (controller.signal.aborted) return;
+      if (!res.ok || !data) {
+        onProduct({ code: digits });
+        notify(
+          (res.status === 404
+            ? t("Product not found.", "Produto não encontrado.")
+            : t("Lookup unavailable.", "Consulta indisponível.")) +
+            " " +
+            manual,
+        );
+        return;
+      }
+      const { liquid, ...item } = data;
+      onProduct(item);
+      notify(
+        liquid
+          ? t(
+              "This label uses mL. Check values per gram before entering them.",
+              "Rótulo em mL. Confira os valores em gramas antes de preencher.",
+            )
+          : t(
+              "Check the label and fill any missing values.",
+              "Confira o rótulo e complete os dados que faltarem.",
+            ),
+      );
+    } catch {
+      if (!controller.signal.aborted) {
+        onProduct({ code: digits });
+        notify(t("No connection.", "Sem conexão.") + " " + manual);
+      }
+    } finally {
+      if (!controller.signal.aborted) wait(false);
+    }
+  }
+  useEffect(() => {
+    if (!camera) return;
+    let active = true,
+      stream: MediaStream | undefined,
+      interval: number | undefined;
+    const stop = () => {
+      active = false;
+      window.clearInterval(interval);
+      stream?.getTracks().forEach((track) => track.stop());
+    };
+    const close = () => {
+      stop();
+      open(false);
+    };
+    const hide = () => {
+      if (document.hidden) close();
+    };
+    document.addEventListener("visibilitychange", hide);
+    async function start() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1280 },
+          },
+          audio: false,
+        });
+        if (!active || !video.current) {
+          stop();
+          return;
+        }
+        const player = video.current;
+        player.srcObject = stream;
+        await player.play();
+        const { BrowserMultiFormatOneDReader, BarcodeFormat } =
+          await import("@zxing/browser");
+        if (!active) return;
+        const reader = new BrowserMultiFormatOneDReader();
+        notify(
+          t(
+            "Center the barcode in the frame.",
+            "Centralize o código de barras na imagem.",
+          ),
+        );
+        interval = window.setInterval(() => {
+          if (!active || player.readyState < 2) return;
+          try {
+            const result = reader.decode(player);
+            if (
+              ![
+                BarcodeFormat.EAN_8,
+                BarcodeFormat.EAN_13,
+                BarcodeFormat.UPC_A,
+                BarcodeFormat.ITF,
+              ].includes(result.getBarcodeFormat())
+            )
+              return;
+            const value = result.getText();
+            if (validCode(value)) {
+              close();
+              void lookup(value);
+            }
+          } catch {
+            /* No readable code in this frame. */
+          }
+        }, 260);
+      } catch {
+        if (active) {
+          close();
+          notify(
+            t(
+              "Camera unavailable. Type the barcode instead.",
+              "Câmera indisponível. Digite o código de barras.",
+            ),
+          );
+        }
+      }
+    }
+    void start();
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", hide);
+    };
+  }, [camera]);
+  return (
+    <div className="product-lookup">
+      <p>
+        {t(
+          "Only the barcode goes to Open Food Facts through MealMate. Camera frames stay on your device.",
+          "Só o código segue para o Open Food Facts pelo MealMate. As imagens ficam no aparelho.",
+        )}
+      </p>
+      <div className="lookup-row">
+        <Input
+          inputMode="numeric"
+          autoComplete="off"
+          maxLength={20}
+          disabled={busy || camera}
+          value={code}
+          onChange={(e) => {
+            write(e.target.value);
+            notify("");
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              void lookup(code);
+            }
+          }}
+          aria-label={t("Barcode", "Código de barras")}
+          placeholder={t("Barcode", "Código de barras")}
+        />
+        <Button
+          type="button"
+          disabled={!code || busy || camera}
+          onClick={() => void lookup(code)}
+        >
+          {busy && (
+            <LoaderCircle size={14} aria-hidden className="lookup-spinner" />
+          )}
+          {t("Look up", "Buscar")}
+        </Button>
+        <Button
+          type="button"
+          variant="secondary"
+          aria-pressed={camera}
+          disabled={busy}
+          onClick={() => {
+            notify(camera ? "" : t("Opening camera…", "Abrindo câmera…"));
+            open(!camera);
+          }}
+        >
+          <ScanBarcode size={17} />
+          {camera ? t("Stop camera", "Parar câmera") : t("Scan", "Escanear")}
+        </Button>
+      </div>
+      {camera && <video ref={video} playsInline muted autoPlay />}
+      <small role="status">
+        {busy ? t("Looking up product…", "Buscando produto…") : message}
+      </small>
+      <small>
+        <a
+          href="https://world.openfoodfacts.org/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Open Food Facts
+        </a>{" "}
+        ·{" "}
+        <a
+          href="https://opendatacommons.org/licenses/odbl/1-0/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          ODbL
+        </a>
+      </small>
+    </div>
+  );
+}

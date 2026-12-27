@@ -62,3 +62,57 @@ test("Mediterranean suggestions favour compatible fish and legumes and honour a 
     ),
   );
 });
+import { clearMeals, duplicateMeal } from "../src/calendar.ts";
+test("Variety avoids weekly repeats while favorites first prioritizes compatible saved dishes", () => {
+  const makeWeek = (mode) => {
+    const usage = new Map();
+    for (let i = 0; i < 7; i++) {
+      const result = fillPlan(
+        emptyDay(demo),
+        demo,
+        [0, 7, 12],
+        30 + i,
+        mode,
+        usage,
+      );
+      for (const m of result.meals) {
+        assert.ok(m.id >= 0);
+        usage.set(m.id, (usage.get(m.id) || 0) + 1);
+      }
+    }
+    return usage;
+  };
+  const variety = makeWeek("variety"),
+    favs = makeWeek("favorites");
+  assert.ok(variety.size > favs.size);
+  assert.ok((favs.get(7) || 0) > (variety.get(7) || 0));
+  const restricted = { ...demo, diet: 2, pattern: 3, carbGrams: 100 };
+  for (const mode of ["variety", "favorites"]) {
+    const result = fillPlan(
+      emptyDay(restricted),
+      restricted,
+      [0, 7, 12],
+      30,
+      mode,
+    );
+    assert.ok(
+      result.meals.every((m) => m.id < 0 || compatible(m.id, restricted.diet)),
+    );
+    assert.ok(sum(result.meals)[2] <= 100);
+  }
+});
+test("Bulk clear can preserve manual choices, always keeps eaten meals and drops cleared extras", () => {
+  const base = fillPlan(emptyDay(demo), demo, [], 1);
+  const plan = duplicateMeal(editMeal(base, 0, 0), 0);
+  const eaten = plan.meals.find((m) => !m.manual);
+  eaten.eaten = true;
+  const suggestions = clearMeals(plan, true),
+    all = clearMeals(plan);
+  assert.equal(suggestions.meals.filter((m) => m.manual).length, 2);
+  assert.deepEqual(
+    all.meals.filter((m) => m.id >= 0),
+    [eaten],
+  );
+  assert.equal(all.meals.length, base.meals.length);
+  assert.ok(plan.meals.every((m) => m.id >= 0));
+});

@@ -1,12 +1,19 @@
+import { useTabState, indexList } from "./navigation";
+import { SegmentedChoice } from "./ui";
+import { macroLegend, inMacroOrder } from "./macroLegend";
+import { Directions } from "./Directions";
+import { useId } from "react";
 import { Quantity } from "./Quantity";
 
 import { RecipeVideo } from "./Video";
 import { recipeQuery } from "./search";
 import { RecipeSearch } from "./ui";
 import { MatchMode } from "./MatchMode";
-import { proteinFirst, matchesTags } from "./catalog";
+import { selectable, proteinFirst, matchesTags } from "./catalog";
 import { MultiSelect } from "./ui";
 import { Pill, ToggleButton } from "./ui";
+import { TodayBadge } from "./ui/date";
+import { dateKey } from "./calendar";
 import type { Meal } from "./calendar";
 import { useState, type ReactNode } from "react";
 import {
@@ -23,7 +30,7 @@ import {
   Heart,
 } from "lucide-react";
 import {
-  catalog,
+  allCatalog as catalog,
   kinds,
   groups,
   groupFor,
@@ -32,7 +39,7 @@ import {
   diets,
 } from "./catalog";
 import { labels, sum, type Profile } from "./plan";
-import { recipes, nutrients } from "./food";
+import { allRecipes as recipes, nutrients } from "./food";
 import { translator } from "./i18n";
 import { Plate } from "./Plate";
 const symbols = [Apple, Utensils, Fish, Beef, Drumstick, Leaf, Egg];
@@ -45,7 +52,113 @@ export function SymbolMark({ kind, pt }: { kind: number; pt: boolean }) {
   );
 }
 type Common = { pt: boolean; x: Profile; favs: number[] };
+function DayNutrition({
+  target,
+  total,
+  pt,
+  date,
+}: {
+  target?: number[];
+  total: number[];
+  pt: boolean;
+  date: string;
+}) {
+  const { energy, gradient, labels, shares } = macroLegend(total, pt);
+  const [offset, show] = useState<number | null>(null);
+  const id = useId();
+  const kcal = Math.round(energy);
+  const title = date + " · " + kcal + " kcal";
+  function reveal(el: HTMLButtonElement) {
+    const r = el.getBoundingClientRect(),
+      center = r.left + r.width / 2;
+    show(Math.max(132, Math.min(window.innerWidth - 132, center)) - center);
+  }
+  return (
+    <div className="week-nutrition">
+      <button
+        type="button"
+        className="week-pie"
+        disabled={!energy}
+        aria-label={title}
+        aria-describedby={offset !== null ? id : undefined}
+        onMouseEnter={(e) => reveal(e.currentTarget)}
+        onMouseLeave={() => show(null)}
+        onFocus={(e) => reveal(e.currentTarget)}
+        onClick={(e) => {
+          e.currentTarget.focus({ preventScroll: true });
+          reveal(e.currentTarget);
+        }}
+        onBlur={() => show(null)}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") show(null);
+        }}
+      >
+        <span
+          className="week-disc"
+          style={{ background: gradient }}
+          aria-hidden
+        />
+        <b>
+          {kcal}
+          <small> kcal</small>
+        </b>
+      </button>
+      {inMacroOrder(labels, (label, i) => {
+        const grams = total[i + 1],
+          goal = target?.[i + 1],
+          pct = goal && goal > 0 ? Math.round((100 * grams) / goal) : null;
+        const text =
+          label +
+          " · " +
+          Math.round(grams) +
+          " g" +
+          (pct === null ? "" : " / " + Math.round(goal!) + " g · " + pct + "%");
+        return (
+          <span
+            className="week-meter"
+            key={i}
+            data-nutrient={i + 1}
+            title={text}
+            aria-label={text}
+            role="img"
+          >
+            <small>{label[0]}</small>
+            {Math.round(grams)}
+            <small>g</small>
+            {pct !== null && (
+              <>
+                <em>{pct}%</em>
+                <i>
+                  <i style={{ width: Math.min(100, pct) + "%" }} />
+                </i>
+              </>
+            )}
+          </span>
+        );
+      })}
+      {offset !== null && energy > 0 && (
+        <div
+          id={id}
+          role="tooltip"
+          className="week-breakdown"
+          style={{ marginLeft: offset }}
+        >
+          <strong>{title}</strong>
+          {inMacroOrder(labels, (label, i) => (
+            <div key={i} data-nutrient={i + 1}>
+              <span>{label}</span>
+              <b>{Math.round(total[i + 1])} g</b>
+              <b>{shares[i]}%</b>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 export function Week({
+  targets,
+  today,
   showVideo,
   actions,
   fillButton,
@@ -62,8 +175,10 @@ export function Week({
 }: Common & {
   fillButton: ReactNode;
   actions: (m: Meal, day: number) => ReactNode;
+  today: string;
   showVideo: boolean;
   plans: Meal[][];
+  targets?: number[][];
 
   d: number;
   dates: string[];
@@ -76,11 +191,12 @@ export function Week({
   const rows = [...new Set(plans.flatMap((list) => list.map((m) => m.i)))].sort(
     (a, b) => a - b,
   );
-  const [highlight, accent] = useState<number[]>([]);
+  const [highlight, accent] = useTabState<number[]>("highlight", [], indexList);
   const [hover, inspect] = useState<[number, number] | null>(null);
   const [pin, pinMeal] = useState<[number, number] | null>(null);
   const [col, which] = pin ??
     hover ?? [d, plans[d].find((m) => m.id >= 0)?.i ?? rows[0]];
+  const [eatenOnly, setEatenOnly] = useTabState("weekEaten", false);
   const current = plans[col].find((m) => m.i === which) ?? plans[col][0];
   const active = recipes[current.id];
   const amount = (n: number) =>
@@ -143,7 +259,9 @@ export function Week({
             {pt ? "Pronto" : "Done"}
           </button>
         </div>
-        <div className="week-tools">{fillButton}</div>
+        <div className="week-tools" data-ui="equal-actions">
+          {fillButton}
+        </div>
       </div>
       <table aria-label={pt ? "Cardápio semanal" : "Weekly menu"}>
         <thead>
@@ -151,8 +269,13 @@ export function Week({
             <th>{pt ? "Refeição" : "Meal"}</th>
             {dates.map((a, n) => (
               <th scope="col" key={a}>
-                <button aria-pressed={d === n} onClick={() => select(n)}>
+                <button
+                  aria-current={dateKey(date(n)) === today ? "date" : undefined}
+                  aria-pressed={d === n}
+                  onClick={() => select(n)}
+                >
                   {a} <b>{date(n).getDate()}</b>
+                  {dateKey(date(n)) === today && <TodayBadge pt={pt} />}
                 </button>
               </th>
             ))}
@@ -245,13 +368,52 @@ export function Week({
         </tbody>
         <tfoot data-nutrient="0">
           <tr>
-            <th scope="row">kcal</th>
+            <th scope="row">
+              <div className="week-nutrition">
+                <b>kcal</b>
+                {inMacroOrder(
+                  macroLegend([0, 0, 0, 0], pt).labels,
+                  (label, i) => (
+                    <span key={label} data-nutrient={i + 1}>
+                      {label}
+                    </span>
+                  ),
+                )}
+              </div>
+            </th>
             {plans.map((list, n) => (
-              <td key={n}>{amount(sum(list)[0])}</td>
+              <td key={n}>
+                <DayNutrition
+                  target={targets?.[n]}
+                  total={sum(eatenOnly ? list.filter((m) => m.eaten) : list)}
+                  pt={pt}
+                  date={dates[n] + " " + date(n).getDate()}
+                />
+              </td>
             ))}
           </tr>
         </tfoot>
       </table>
+      <div className="week-modes">
+        <span>
+          {targets
+            ? pt
+              ? "Barras · % da meta diária"
+              : "Bars · % of daily target"
+            : pt
+              ? "Totais do dia"
+              : "Daily totals"}
+        </span>
+        <SegmentedChoice<boolean>
+          label={pt ? "Totais da semana" : "Weekly totals"}
+          value={eatenOnly}
+          onChange={setEatenOnly}
+          options={[
+            [false, pt ? "Planejado" : "Planned"],
+            [true, pt ? "Consumido" : "Eaten"],
+          ]}
+        />
+      </div>
       <div className="peek" aria-live="polite">
         <button
           className="peek-open"
@@ -266,7 +428,7 @@ export function Week({
                 </small>
                 <b>{t(active.title)}</b>
                 <small>
-                  {current.total.map((v, i) => (
+                  {inMacroOrder(current.total, (v, i) => (
                     <span key={i} data-nutrient={i}>
                       {i > 0 ? " · " : ""}
                       {amount(v) + [" kcal", "g P", "g C", "g " + t("G")][i]}
@@ -309,6 +471,10 @@ export function Week({
                 </div>
               ))}
             </div>
+            <div className="week-steps">
+              <h3>{t("Preparo")}</h3>
+              <Directions id={current.id} pt={pt} />
+            </div>
             {showVideo && (
               <RecipeVideo id={current.id} pt={pt} title={t(active.title)} />
             )}
@@ -340,7 +506,7 @@ export function Swap({
     [only, star] = useState(false);
   const lang = +pt,
     t = translator(pt);
-  const pool = matching(x.diet, -1)
+  const pool = selectable(x.diet)
     .filter(
       (id) =>
         !group.length || catalog[id].groups.some((g) => group.includes(g)),
@@ -360,17 +526,19 @@ export function Swap({
   return (
     <>
       <div className="filterbox">
-        {extra && (
-          <small>
-            {pt ? "Só neste dia" : "This day only"} · {t(labels[slot])}
-          </small>
-        )}
         <div className="spread">
           <b role="status">
             <button className="diet-edit" onClick={editDiet}>
-              {diets[x.diet][lang]} <Pencil size={13} />
-            </button>{" "}
-            · {results.length}
+              {x.diet === 0
+                ? pt
+                  ? "Onívora"
+                  : "Omnivore"
+                : diets[x.diet][lang]}{" "}
+              <Pencil size={13} />
+            </button>
+            <span className="sr-only">
+              {pt ? "Resultados" : "Results"} · {results.length}
+            </span>
           </b>
           <button
             className="link"
@@ -455,7 +623,12 @@ export function Swap({
                 <span>
                   <b>{t(a.title)}</b>
                   <small>
-                    {a.min} min ·{" "}
+                    {a.personal
+                      ? pt
+                        ? "Minha refeição"
+                        : "My meal"
+                      : a.min + " min"}{" "}
+                    ·{" "}
                     <strong data-nutrient="1">
                       {Math.round(nutrients(a.ingredients)[1])}
                       {t(" g de proteína")}

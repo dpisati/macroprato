@@ -1,6 +1,6 @@
 import { sum, type Profile, portion } from "./plan.ts";
 import { matching, catalog } from "./catalog.ts";
-import { recipes, nutrients } from "./food.ts";
+import { allRecipes as recipes, nutrients } from "./food.ts";
 import { balance, distance } from "./balance.ts";
 import type { Schedule } from "./calendar.ts";
 
@@ -13,6 +13,12 @@ export function snackSlots(plan: Schedule) {
   return ids
     .filter((i) => !occupied.has(i))
     .sort((a, b) => Number(exists(b)) - Number(exists(a)));
+}
+function withinCarbs(x: Profile, after: number[], target: number[]) {
+  return (
+    !(x.pattern === 2 || x.pattern === 3 || x.macroShares) ||
+    after[2] <= target[2] + 0.01
+  );
 }
 export function snackIdeas(
   plan: Schedule,
@@ -57,12 +63,17 @@ export function snackIdeas(
         if (fit.total[0] > remaining[0] + 0.5) continue;
         const after = now.map((v, i) => v + fit.total[i]);
         const loss = distance(after, target);
-        if (loss >= best) continue;
+        if (!withinCarbs(x, after, target) || loss >= best) continue;
         best = loss;
         const affinity =
           Number(favs.includes(id)) +
           Number(x.likes?.some((t) => catalog[id].tags.includes(t)));
-        idea = { ...fit, id, after, score: loss * (1 - affinity * 0.02) };
+        idea = {
+          ...fit,
+          id,
+          after,
+          score: loss * (1 - affinity * 0.02 - 0.06 * catalog[id].foodPriority),
+        };
       }
       return idea ? [idea] : [];
     })
@@ -145,6 +156,7 @@ export function snackPlans(
       const after = sum(adjusted.meals);
       const loss = distance(after, target);
       if (
+        !withinCarbs(x, after, target) ||
         loss >= original ||
         snack.total[0] < 60 ||
         snack.total[0] > 350 ||
@@ -159,7 +171,7 @@ export function snackPlans(
           id,
           total: snack.total,
           ingredients: snack.ingredients,
-          score: loss * (1 - 0.02 * affinity),
+          score: loss * (1 - 0.02 * affinity - 0.06 * catalog[id].foodPriority),
           after,
           plan: adjusted,
         },
@@ -167,4 +179,57 @@ export function snackPlans(
     })
     .sort((a, b) => a.score - b.score)
     .slice(0, 4);
+}
+
+// Keep the advertised snack portion fixed. Optional rebalancing uses only
+// the calories and macros left for the existing meals.
+export function quickSnacks(
+  plan: Schedule,
+  x: Profile,
+  target: number[],
+  slot: number,
+  adjust: boolean,
+) {
+  if (
+    !snackSlots(plan).includes(slot) ||
+    target.length !== 4 ||
+    target.some((v) => !Number.isFinite(v) || v <= 0)
+  )
+    return [];
+  const now = sum(plan.meals);
+  return matching(x.diet, 1)
+    .flatMap((id) => {
+      const recipe = recipes[id];
+      if (
+        !recipe.simple ||
+        recipe.groups ||
+        plan.meals.some((m) => m.id === id)
+      )
+        return [];
+      const ingredients = { ...recipe.ingredients };
+      if (recipe.title === "Amêndoas" || recipe.title === "Amendoim torrado")
+        ingredients[recipe.title] = 15;
+      const total = nutrients(ingredients);
+      const left = target.map((v, i) => v - total[i]);
+      const base =
+        adjust && now[0] > left[0] && left.every((v) => v > 0)
+          ? balance(plan, x, left, false)
+          : plan;
+      const after = sum(base.meals).map((v, i) => v + total[i]);
+      if (after[0] > target[0] + 0.5 || !withinCarbs(x, after, target))
+        return [];
+      const idea = {
+        id,
+        ingredients,
+        total,
+        after,
+        score: distance(after, target),
+      };
+      return [{ ...idea, plan: addSnack(base, slot, idea) }];
+    })
+    .sort(
+      (a, b) =>
+        catalog[b.id].foodPriority - catalog[a.id].foodPriority ||
+        a.total[0] - b.total[0],
+    );
 }

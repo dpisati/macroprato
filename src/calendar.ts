@@ -1,4 +1,4 @@
-import { recipes, nutrients } from "./food.ts";
+import { allRecipes as recipes, nutrients } from "./food.ts";
 import {
   calculate,
   sum,
@@ -264,11 +264,31 @@ export function staleSuggestions(plan: Schedule, x: Profile) {
           : !!(x.likes?.length || x.pattern || x.macroShares))),
   );
 }
+export function clearMeals(
+  plan: Schedule,
+  suggestionsOnly = false,
+  slots?: number[],
+) {
+  let next = plan;
+  for (const m of plan.meals)
+    if (
+      (!slots || slots.includes(m.i)) &&
+      m.id >= 0 &&
+      !m.eaten &&
+      (!suggestionsOnly || !m.manual)
+    )
+      next = editMeal(next, m.i, -1);
+  return next;
+}
+
+export type FillMode = "variety" | "favorites";
 export function fillPlan(
   plan: Schedule,
   x: Profile,
   favs: number[],
   seed: number,
+  mode?: FillMode,
+  weekUsage: ReadonlyMap<number, number> = new Map(),
 ): Schedule {
   const { target, tdee, error } = calculate(x);
   if (error) return plan;
@@ -307,14 +327,22 @@ export function fillPlan(
         x.likes?.includes(tag),
       ).length;
       const cost =
-        mismatch +
+        mismatch -
+        0.4 * catalog[id].foodPriority +
         (used.has(id) ? 2 : 0) -
         (preferred ? 2 + 0.35 * (preferred - 1) : 0) -
         (x.pattern === 1 &&
         catalog[id].tags.some((tag) => [2, 12, 13, 22].includes(tag))
           ? 1.25
           : 0) -
-        (favs.includes(id) ? 1.1 : 0) +
+        (mode === "variety"
+          ? 0
+          : favs.includes(id)
+            ? mode === "favorites"
+              ? 4
+              : 1.1
+            : 0) +
+        (mode === "variety" ? (weekUsage.get(id) ?? 0) * 4 : 0) +
         (0.28 * ((id * 31 + seed * 17 + m.i * 7) % 23)) / 23;
       if (cost < best) {
         best = cost;

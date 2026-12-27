@@ -10,6 +10,8 @@ export const foods: Record<string, number[]> = {
   "Croissant de manteiga": [8, 46, 21],
   "Lamington de chocolate e coco": [4, 54, 15],
   Maçã: [0.3, 14, 0.2],
+  "Barra de proteína vegetal": [29.4, 42.6, 13.2],
+  "Pipoca sem óleo e sem sal": [13, 78, 4.5],
   Amêndoas: [21, 22, 50],
   "Barra de cereal com chocolate ao leite": [7, 68, 15],
   "Chocolate ao leite": [7.7, 59, 30],
@@ -102,7 +104,9 @@ export const foods: Record<string, number[]> = {
   "Curry em pó": [14, 56, 14],
   "Leite de coco light": [0.8, 3, 6],
 };
-type Recipe = {
+export type Recipe = {
+  personal?: boolean;
+  sources?: string[];
   simple?: boolean;
   groups?: number[];
   title: string;
@@ -732,7 +736,7 @@ export const recipes: Recipe[] = [
       Azeite: 5,
       Abacate: 35,
     },
-    "Aqueça o patinho no azeite. Aqueça as tortilhas. Espalhe o abacate amassado. Recheie com carne, espinafre, tomate e cenoura ralada. Enrole e sirva com a salada restante.",
+    "Rale a cenoura, pique o tomate e seque as folhas de espinafre lavadas. Aqueça o azeite em fogo médio e mexa a carne já cozida, desfazendo os grumos até ficar bem quente por inteiro. Aqueça cada tortilha em frigideira seca até ficar flexível. Amasse o abacate e espalhe uma camada fina no centro de cada tortilha. Divida a carne e os vegetais em uma faixa abaixo do centro, deixando as bordas livres. Dobre as laterais para dentro, enrole a partir de baixo e apoie com a emenda para baixo. Sirva a salada que sobrar ao lado.",
   ),
   dish(
     "Panquecas de aveia e claras",
@@ -770,7 +774,7 @@ export const recipes: Recipe[] = [
       Espinafre: 20,
       Limão: 6,
     },
-    "Desfie o frango. Misture com iogurte, limão e cenoura ralada. Monte o sanduíche com folhas de espinafre.",
+    "Desfie o frango cozido e frio com dois garfos. Rale a cenoura e seque as folhas de espinafre lavadas. Misture o iogurte com o suco de limão em uma tigela. Junte o frango e a cenoura aos poucos, mexendo até cobrir o recheio por igual. Distribua o espinafre sobre o pão e espalhe o recheio por cima. Feche com o pão restante e corte ao meio.",
   ),
   dish(
     "Omelete de pimentão e batata",
@@ -1839,7 +1843,80 @@ export const recipes: Recipe[] = [
       "Separe a porção indicada. Confira os ingredientes e alérgenos com a cafeteria ou no rótulo.",
     slug: "https://fdc.nal.usda.gov/food-search?query=Chocolate%20coconut%20lamington",
   },
+  {
+    simple: true,
+    title: "Barra de proteína vegetal",
+    ingredients: { "Barra de proteína vegetal": 34 },
+    min: 1,
+    steps:
+      "Confira os ingredientes e os alérgenos no rótulo. Separe a porção indicada.",
+    slug: "https://www.clifbar.com/products/clif-builders-chocolate-mint/",
+  },
+  {
+    simple: true,
+    title: "Iogurte grego natural zero",
+    ingredients: { "Iogurte grego natural zero": 150 },
+    min: 1,
+    steps:
+      "Confira os ingredientes e os alérgenos no rótulo. Separe a porção indicada.",
+    slug: "https://fdc.nal.usda.gov/food-search?query=Greek%20yogurt%20nonfat",
+  },
+  {
+    simple: true,
+    title: "Pipoca sem óleo e sem sal",
+    ingredients: { "Pipoca sem óleo e sem sal": 15 },
+    min: 1,
+    steps:
+      "Confira os ingredientes e os alérgenos no rótulo. Separe a porção indicada.",
+    slug: "https://fdc.nal.usda.gov/food-search?query=Air%20popped%20popcorn",
+  },
+  {
+    simple: true,
+    title: "Whey com água",
+    ingredients: { Whey: 30 },
+    min: 1,
+    steps:
+      "Coloque 220 mL de água fria na coqueteleira. Junte o whey, feche e agite até dissolver. Confira a porção no rótulo.",
+    slug: "https://www.optimumnutrition.com/products/gold-standard-100-whey-protein-powder-eu?variant=52105832956171",
+  },
+  {
+    simple: true,
+    title: "Whey com leite",
+    ingredients: { Whey: 30, "Leite integral": 206 },
+    min: 1,
+    steps:
+      "Despeje o leite frio na coqueteleira. Acrescente o whey, tampe e agite até dissolver. Sirva na hora.",
+    slug: "https://au.myprotein.com/blog/supplements/how-to-make-a-protein-shake/",
+  },
+  {
+    simple: true,
+    title: "Vitamina de whey com banana e pasta de amendoim",
+    ingredients: {
+      Whey: 30,
+      "Leite integral": 206,
+      Banana: 90,
+      "Pasta de amendoim": 10,
+    },
+    min: 3,
+    steps:
+      "Descasque e fatie a banana. Bata com o leite e a pasta de amendoim. Acrescente o whey e bata até ficar cremoso.",
+    slug: "https://ca.myprotein.com/blog/recipe/high-protein-peanut-butter-banana-smoothie/",
+  },
+  {
+    simple: true,
+    title: "Vitamina de whey com morango e banana",
+    ingredients: { Whey: 30, "Leite integral": 206, Morango: 100, Banana: 50 },
+    min: 3,
+    steps:
+      "Lave os morangos e retire as folhas. Descasque e fatie a banana. Bata o leite com as frutas e o whey até ficar homogêneo.",
+    slug: "https://us.myprotein.com/thezone/recipes/3-protein-smoothie-recipes/",
+  },
 ];
+// Preserve dense, immutable built-in IDs. Personal entries live only in the client lookup.
+export const builtInCount = recipes.length;
+export const builtInFoods = new Set(Object.keys(foods));
+export const allRecipes: Record<number, Recipe> = { ...recipes };
+export const personalNames = new Map<string, string>();
 export function nutrients(ingredients: Record<string, number>) {
   const [p, c, f] = [0, 1, 2].map((i) =>
     Object.entries(ingredients).reduce(
@@ -1847,5 +1924,12 @@ export function nutrients(ingredients: Record<string, number>) {
       0,
     ),
   );
-  return [4 * p + 4 * c + 9 * f, p, c, f];
+  // A package may state a different energy value (e.g. fibre). Use the reviewed label.
+  let kcal = 4 * p + 4 * c + 9 * f;
+  for (const [key, g] of Object.entries(ingredients)) {
+    const [protein, carbs, fat, energy] = foods[key];
+    if (energy !== undefined)
+      kcal += (g * (energy - 4 * protein - 4 * carbs - 9 * fat)) / 100;
+  }
+  return [kcal, p, c, f];
 }

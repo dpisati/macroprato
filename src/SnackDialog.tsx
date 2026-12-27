@@ -1,13 +1,14 @@
+import { inMacroOrder } from "./macroLegend";
 import { Quantity } from "./Quantity";
 
-import { AccordionRow } from "./ui";
+import { AccordionRow, SegmentedChoice } from "./ui";
 import { useMemo, useState } from "react";
 import { Plate } from "./Plate";
-import { Button, DialogActions, Select } from "./ui";
-import { recipes } from "./food";
+import { Checkbox, Button, DialogActions, Select } from "./ui";
+import { allRecipes as recipes } from "./food";
 import { sum, labels, type Profile } from "./plan";
 import { translator } from "./i18n";
-import { snackPlans, snackSlots } from "./snacks";
+import { quickSnacks, snackPlans, snackSlots } from "./snacks";
 import type { Schedule } from "./calendar";
 export function SnackDialog({
   pt,
@@ -32,17 +33,23 @@ export function SnackDialog({
     [index, pick] = useState(0);
   const current = sum(plan.meals);
   const [adjust, setAdjust] = useState(current[0] > target[0] - 60);
-  const ideas = useMemo(
+  const [quick, setQuick] = useState(false);
+  const matches = useMemo(
     () => snackPlans(plan, x, target, favs, slot, adjust),
     [plan, x, target, favs, slot, adjust],
   );
-  const selected = ideas[index];
+  const light = useMemo(
+    () => quickSnacks(plan, x, target, slot, adjust),
+    [plan, x, target, slot, adjust],
+  );
+  const showQuick = quick || !matches.length;
+  const ideas = showQuick ? light : matches;
+  const selected = ideas[index] ?? ideas[0];
   return (
     <div className="balance snacks">
       {slots.length > 0 && plan.meals.some((m) => m.id >= 0 && !m.eaten) && (
         <label className="snack-adjust">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={adjust}
             onChange={(e) => {
               setAdjust(e.target.checked);
@@ -54,6 +61,20 @@ export function SnackDialog({
             : "Also adjust uneaten portions"}
         </label>
       )}
+      {!!matches.length && !!light.length && (
+        <SegmentedChoice<boolean>
+          label={pt ? "Tipo de lanche" : "Snack type"}
+          options={[
+            [false, pt ? "Por meta" : "Macro match"],
+            [true, pt ? "Lanches rápidos" : "Quick snacks"],
+          ]}
+          value={quick}
+          onChange={(v) => {
+            setQuick(v);
+            pick(0);
+          }}
+        />
+      )}
       {!selected ? (
         <p role="status">
           {!slots.length
@@ -61,8 +82,8 @@ export function SnackDialog({
               ? "Todos os lanches já estão ocupados."
               : "All snack slots are taken."
             : pt
-              ? "Nenhum lanche disponível aproxima o dia das metas dentro das calorias restantes."
-              : "No available snack improves the match within the remaining calories."}
+              ? "Nenhum lanche cabe nas metas restantes. Revise as porções ou escolha uma refeição extra."
+              : "No snack fits the remaining targets. Review portions or choose an extra meal."}
         </p>
       ) : (
         <>
@@ -80,27 +101,32 @@ export function SnackDialog({
               </option>
             ))}
           </Select>
-          {ideas.map((idea, j) => (
-            <button
-              className="snack-option"
-              key={idea.id}
-              aria-pressed={index === j}
-              onClick={() => pick(j)}
-            >
-              <Plate id={idea.id} />
-              <span>
-                {t(recipes[idea.id].title)}
-                <small>
-                  {idea.total.map((v, k) => (
-                    <b key={k} data-nutrient={k}>
-                      {Math.round(v)}
-                      {[" kcal", "g P", "g C", pt ? "g G" : "g F"][k]}
-                    </b>
-                  ))}
-                </small>
-              </span>
-            </button>
-          ))}
+          <div className={showQuick ? "quick-snacks" : "snack-matches"}>
+            {ideas.map((idea, j) => (
+              <button
+                className="snack-option"
+                key={idea.id}
+                aria-pressed={selected === idea}
+                onClick={() => pick(j)}
+              >
+                <Plate id={idea.id} />
+                <span>
+                  {t(recipes[idea.id].title)}
+                  {showQuick && (
+                    <small>{Object.values(idea.ingredients)[0]} g</small>
+                  )}
+                  <small>
+                    {inMacroOrder(idea.total, (v, k) => (
+                      <b key={k} data-nutrient={k}>
+                        {Math.round(v)}
+                        {[" kcal", "g P", "g C", pt ? "g G" : "g F"][k]}
+                      </b>
+                    ))}
+                  </small>
+                </span>
+              </button>
+            ))}
+          </div>
           <AccordionRow
             label={<>{pt ? "Ingredientes da porção" : "Serving ingredients"}</>}
           >
@@ -164,7 +190,8 @@ export function SnackDialog({
               </tr>
             </thead>
             <tbody>
-              {["kcal", t("Proteínas"), t("Carboidratos"), t("Gorduras")].map(
+              {inMacroOrder(
+                ["kcal", t("Proteínas"), t("Carboidratos"), t("Gorduras")],
                 (label, i) => (
                   <tr key={label}>
                     <th data-nutrient={i}>{label}</th>
@@ -182,9 +209,9 @@ export function SnackDialog({
         </>
       )}
       <DialogActions>
-        <button className="cancel" onClick={close}>
+        <Button variant="secondary" className="cancel" onClick={close}>
           {pt ? "Cancelar" : "Cancel"}
-        </button>
+        </Button>
         {selected && (
           <Button onClick={() => save(selected.plan)}>
             {adjust

@@ -1,10 +1,11 @@
-import { AccordionRow } from "./ui";
+import { useTabState, indexList } from "./navigation";
+
 import * as Dialog from "@radix-ui/react-dialog";
 import { CloseButton } from "./ui";
 import { AlertSetting, type Alerts } from "./timing";
 import { recipeQuery } from "./search";
 import { MatchMode } from "./MatchMode";
-import { matchesTags } from "./catalog";
+import { diets, matchesTags } from "./catalog";
 import { DialogActions, MultiSelect, RecipeSearch } from "./ui";
 import {
   ActionButton,
@@ -15,7 +16,7 @@ import {
   ToggleButton,
   Pill,
 } from "./ui";
-import { calculate } from "./plan";
+import { createPortal } from "react-dom";
 import { Sun, Moon, Plus, Languages, Ruler, HeartPulse } from "lucide-react";
 import {
   Accordion,
@@ -35,8 +36,14 @@ import {
   UserRound,
 } from "lucide-react";
 import { translator } from "./i18n";
-import { recipes, nutrients } from "./food";
-import { proteinFirst, matching, catalog, tags, groups } from "./catalog";
+import { allRecipes as recipes, nutrients } from "./food";
+import {
+  proteinFirst,
+  matching,
+  allCatalog as catalog,
+  tags,
+  groups,
+} from "./catalog";
 import { Plate } from "./Plate";
 export function BmiLink({
   profile,
@@ -91,6 +98,7 @@ export function Avatar({
   );
 }
 export function Identity({
+  transfer,
   pt,
   person: initial,
   profile,
@@ -102,6 +110,7 @@ export function Identity({
   nutrition,
 }: {
   pt: boolean;
+  transfer: ReactNode;
   person: Person;
   profile: Profile | null;
   imperial: boolean;
@@ -287,6 +296,7 @@ export function Identity({
           </span>
           <ChevronRight size={19} />
         </button>
+        {transfer}
       </div>
       <DialogActions className="profile-actions identity-actions">
         {failure && (
@@ -296,9 +306,14 @@ export function Identity({
               : "Storage full or unavailable."}
           </small>
         )}
-        <button type="button" className="cancel" onClick={cancel}>
+        <Button
+          variant="secondary"
+          type="button"
+          className="cancel"
+          onClick={cancel}
+        >
           {pt ? "Cancelar" : "Cancel"}
-        </button>
+        </Button>
         <Button disabled={busy} type="submit">
           {pt ? "Salvar" : "Save"}
         </Button>
@@ -306,7 +321,12 @@ export function Identity({
     </form>
   );
 }
+import { CreateMeal } from "./CreateMeal";
+import type { CustomMeal } from "./custom";
+import { selectable } from "./catalog";
 export function Library({
+  create,
+  custom,
   likes,
   pt,
   diet,
@@ -318,6 +338,8 @@ export function Library({
   pt: boolean;
   likes: number[];
   diet: number;
+  create: (meal: CustomMeal) => boolean;
+  custom: CustomMeal[];
   favorite: (id: number) => ReactNode;
   open: (id: number) => void;
   add: (id: number) => void;
@@ -325,12 +347,12 @@ export function Library({
 }) {
   const t = translator(pt),
     lang = +pt;
-  const [q, search] = useState(""),
-    [min, minimum] = useState(""),
-    [group, filter] = useState<number[]>([]),
-    [chosen, pick] = useState<number[]>([]);
-  const [any, setAny] = useState(true);
-
+  const scope = favs ? "favorites." : "library.";
+  const [q, search] = useTabState(scope + "query", ""),
+    [min, minimum] = useTabState(scope + "min", ""),
+    [group, filter] = useTabState<number[]>(scope + "group", [], indexList),
+    [chosen, pick] = useTabState<number[]>(scope + "tags", [], indexList);
+  const [any, setAny] = useTabState(scope + "any", true);
   const active = chosen.length + Number(Number(min) > 0);
   const reset = () => {
     search("");
@@ -339,7 +361,10 @@ export function Library({
     filter([]);
     pick([]);
   };
-  const pool = matching(diet, -1)
+  const [own, setOwn] = useState(false);
+  const [saved, setSaved] = useState("");
+  const pool = selectable(diet)
+    .filter((id) => !own || recipes[id].personal)
     .filter(
       (id) =>
         !group.length || catalog[id].groups.some((g) => group.includes(g)),
@@ -360,6 +385,39 @@ export function Library({
   );
   return (
     <>
+      {!favs && (
+        <div className="create-tools">
+          <CreateMeal
+            pt={pt}
+            meals={custom}
+            diet={diet}
+            save={(meal) => {
+              if (!create(meal)) return false;
+              reset();
+              setOwn(true);
+              setSaved(meal.title);
+              return true;
+            }}
+          />
+          {!!custom.length && (
+            <Button
+              variant="secondary"
+              aria-pressed={own}
+              onClick={() => {
+                setOwn(!own);
+                setSaved("");
+              }}
+            >
+              {own ? (pt ? "Todas" : "Show all") : pt ? "Minhas" : "My meals"}
+            </Button>
+          )}
+          {saved && (
+            <small role="status">
+              {pt ? "Salvo" : "Saved"} · {saved}
+            </small>
+          )}
+        </div>
+      )}
       <section className="search-panel finder">
         <div className="finder-row">
           <RecipeSearch pt={pt} value={q} onChange={search} />
@@ -444,7 +502,8 @@ export function Library({
                   </div>
                 </div>
                 <DialogActions className="filter-actions">
-                  <button
+                  <Button
+                    variant="secondary"
                     type="button"
                     className="cancel"
                     onClick={() => {
@@ -454,7 +513,7 @@ export function Library({
                     }}
                   >
                     {pt ? "Limpar" : "Clear"}
-                  </button>
+                  </Button>
                   <Dialog.Close asChild>
                     <Button className="apply-filters">
                       {pt ? "Ver resultados" : "Show results"} ·{" "}
@@ -489,7 +548,12 @@ export function Library({
                 <span>
                   <b>{t(a.title)}</b>
                   <small>
-                    {a.min} min ·{" "}
+                    {a.personal
+                      ? pt
+                        ? "Minha refeição"
+                        : "My meal"
+                      : a.min + " min"}{" "}
+                    ·{" "}
                     <strong data-nutrient="1">
                       {nutrients(a.ingredients)[1].toLocaleString(
                         pt ? "pt-BR" : "en-US",
@@ -531,17 +595,19 @@ export type SettingsDraft = {
   counts?: number[];
 };
 export function Options({
+  transfer,
+  pattern,
   dark,
   previewTheme,
   alerts,
   paused,
   initial,
   counts,
-  profile,
+  slot,
   edit,
   editing,
   pt,
-  diet,
+  diet: originalDiet,
   preferences,
   imperial,
   save,
@@ -550,9 +616,11 @@ export function Options({
   children,
 }: {
   pt: boolean;
+  transfer: ReactNode;
+  pattern: number;
   diet: number;
   counts: number[];
-  profile: Profile | null;
+  slot: HTMLDivElement | null;
   alerts: Alerts;
   dark: Appearance;
   previewTheme: (dark: Appearance) => void;
@@ -569,11 +637,15 @@ export function Options({
     counts: number[],
     paused: boolean,
     dark: Appearance,
+    diet: number,
+    pattern: number,
   ) => void;
   cancel: () => void;
   failure: boolean;
   children: ReactNode;
 }) {
+  const [diet, setDiet] = useState(originalDiet);
+  const [patternChoice, setPattern] = useState(pattern);
   const [prefs, update] = useState(initial?.prefs ?? preferences);
   const [pause, setPause] = useState(initial?.paused ?? paused);
   const [language, setLanguage] = useState(initial?.language ?? pt);
@@ -596,10 +668,6 @@ export function Options({
       {n}
     </option>
   ));
-  const fmt = (v: number) =>
-    v.toLocaleString(pt ? "pt-BR" : "en-US", { maximumFractionDigits: 1 });
-  const nutrition = profile ? calculate(profile) : null;
-
   const form = useFormViewport();
   const t = translator(pt);
   if (editing) return null;
@@ -608,9 +676,33 @@ export function Options({
       ref={form}
       onSubmit={(e) => {
         e.preventDefault();
-        save(prefs, units, language, days, pause, dark);
+        save(prefs, units, language, days, pause, dark, diet, patternChoice);
       }}
     >
+      {slot &&
+        createPortal(
+          <Button
+            size="sm"
+            variant="secondary"
+            aria-label={pt ? "Perfil nutricional" : "Nutrition profile"}
+            type="button"
+            className="settings-profile"
+            onClick={() =>
+              edit({
+                prefs,
+                language,
+                paused: pause,
+                dark,
+                units: pendingUnits,
+                counts: pendingCount,
+              })
+            }
+          >
+            <HeartPulse size={19} />
+            <span>{pt ? "Perfil nutricional" : "Nutrition profile"}</span>
+          </Button>,
+          slot,
+        )}
       <Segmented
         className="settings-tabs"
         role="tablist"
@@ -654,54 +746,6 @@ export function Options({
           tabIndex={0}
         >
           {" "}
-          <button
-            type="button"
-            className="nutrition-link settings-profile"
-            onClick={() =>
-              edit({
-                prefs,
-                language,
-                paused: pause,
-                dark,
-                units: pendingUnits,
-                counts: pendingCount,
-              })
-            }
-          >
-            <HeartPulse size={19} />
-            <span>
-              {pt ? "Perfil nutricional" : "Nutrition profile"}
-              <small>
-                {profile ? (
-                  <>
-                    {fmt(profile.weight / (units ? 0.45359237 : 1))}{" "}
-                    {units ? "lb" : "kg"} ·{" "}
-                    {fmt(profile.height / (units ? 2.54 : 1))}{" "}
-                    {units ? (pt ? "pol" : "in") : "cm"} ·{" "}
-                    {
-                      [t("Perder peso"), t("Manter peso"), t("Ganhar peso")][
-                        profile.goal + 1
-                      ]
-                    }
-                    {nutrition && !nutrition.error
-                      ? " · " + fmt(nutrition.target[0]) + t(" kcal/dia")
-                      : ""}
-                  </>
-                ) : pt ? (
-                  "Definir medidas e metas"
-                ) : (
-                  "Set measurements and goals"
-                )}
-              </small>
-            </span>
-            <ChevronRight size={18} />
-          </button>
-          <AlertSetting
-            alerts={alerts}
-            paused={pause}
-            change={setPause}
-            pt={pt}
-          />
           <div className="app-options">
             <label className="option-line">
               <span>
@@ -741,6 +785,13 @@ export function Options({
               <Units pt={pt} imperial={units} choose={choose} />
             </div>
           </div>
+          {transfer}
+          <AlertSetting
+            alerts={alerts}
+            paused={pause}
+            change={setPause}
+            pt={pt}
+          />
         </div>
         <div
           role="tabpanel"
@@ -750,23 +801,72 @@ export function Options({
           tabIndex={0}
         >
           {" "}
-          <label className="meal-count">
-            {pt ? "Refeições por dia" : "Meals per day"}
-            <Select
-              name="daily"
-              value={uniform ? days[0] : ""}
-              onChange={(e) => setCount(Array(7).fill(Number(e.target.value)))}
-            >
-              <option value="" disabled>
-                {pt ? "Personalizado" : "Custom"}
-              </option>
-              {[1, 2, 3, 4, 5, 6].map((n) => (
-                <option key={n} value={n}>
-                  {pt ? "Todos" : "All days"} · {n}
+          <div className="food-settings">
+            <label className="meal-count">
+              {pt ? "Refeições por dia" : "Meals per day"}
+              <Select
+                name="daily"
+                value={uniform ? days[0] : ""}
+                onChange={(e) =>
+                  setCount(Array(7).fill(Number(e.target.value)))
+                }
+              >
+                <option value="" disabled>
+                  {pt ? "Personalizado" : "Custom"}
                 </option>
-              ))}
-            </Select>
-          </label>
+                {[1, 2, 3, 4, 5, 6].map((n) => (
+                  <option key={n} value={n}>
+                    {pt ? "Todos" : "All days"} · {n}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            <label>
+              {pt ? "Dieta" : "Diet"}
+              <Select
+                name="diet"
+                value={diet}
+                onChange={(e) => setDiet(Number(e.target.value))}
+              >
+                {diets.map((pair, i) => (
+                  <option value={i} key={i}>
+                    {pair[+pt]}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            <label>
+              {pt ? "Padrão alimentar" : "Eating pattern"}
+              <Select
+                name="pattern"
+                value={patternChoice}
+                onChange={(e) => setPattern(Number(e.target.value))}
+              >
+                {(pt
+                  ? ["Padrão", "Mediterrânea", "Cetogênica", "Personalizado"]
+                  : ["Standard", "Mediterranean", "Keto", "Custom"]
+                ).map((v, i) => (
+                  <option key={i} value={i}>
+                    {v}
+                  </option>
+                ))}
+              </Select>
+            </label>
+          </div>
+          {diet !== originalDiet && (
+            <p role="status">
+              {pt
+                ? "Ao salvar, refeições incompatíveis ainda não consumidas de hoje em diante serão removidas."
+                : "Saving removes incompatible uneaten meals from today onward."}
+            </p>
+          )}
+          {patternChoice !== pattern && (
+            <p role="status">
+              {pt
+                ? "Confira as metas no perfil nutricional após salvar. Percentuais personalizados têm prioridade."
+                : "Review targets in Nutrition profile after saving. Custom percentages take priority."}
+            </p>
+          )}
           <div className="distribution">
             {days.map((n, i) => (
               <label key={i}>
@@ -835,22 +935,15 @@ export function Options({
           tabIndex={0}
         >
           {" "}
-          <p className="context-note">
-            {pt
-              ? "Sua resposta fica neste navegador ao salvar e define se o app sugere metas. Em caso de dúvida, consulte um profissional de saúde."
-              : "Your answer is saved in this browser to determine whether to suggest targets. If unsure, consult a health professional."}
-          </p>
           <div className="screening">
             <label htmlFor="health">
               {pt ? "Alguma condição de saúde?" : "Any health conditions?"}
             </label>
-            <AccordionRow label={pt ? "Ver lista" : "View list"}>
-              <p>{conditions}</p>
-            </AccordionRow>
+            <p id="health-conditions">{conditions}</p>
           </div>
           <Select
             id="health"
-            aria-description={conditions}
+            aria-describedby="health-conditions"
             name="risk"
             value={prefs.risk}
             onChange={(e) => update({ ...prefs, risk: Number(e.target.value) })}
@@ -882,9 +975,14 @@ export function Options({
               : "Storage full or unavailable."}
           </small>
         )}
-        <button type="button" className="cancel" onClick={cancel}>
+        <Button
+          variant="secondary"
+          type="button"
+          className="cancel"
+          onClick={cancel}
+        >
           {pt ? "Cancelar" : "Cancel"}
-        </button>
+        </Button>
         <Button type="submit">{pt ? "Salvar" : "Save"}</Button>
       </DialogActions>
     </form>

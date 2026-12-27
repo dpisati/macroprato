@@ -1,27 +1,21 @@
+import { inMacroOrder } from "./macroLegend";
 import { HelpNote } from "./ui";
 import { Quantity, PortionList } from "./Quantity";
 import { measure } from "./measure";
 import { AccordionRow } from "./ui";
 import { PrintReport } from "./PrintReport";
-import { DateField } from "./ui";
-import {
-  DialogActions,
-  Accordion,
-  AccordionTrigger,
-  AccordionContent,
-  AccordionItem,
-  Badge,
-} from "./ui";
+import { Button, DateField } from "./ui";
+import { DialogActions } from "./ui";
 import { InfoButton, Checkbox, Segmented, ToggleButton } from "./ui";
 import { Directions } from "./Directions";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Check, X, ChefHat, CalendarDays } from "lucide-react";
 import { Cart } from "./cart";
 import { useState } from "react";
-import { Printer } from "lucide-react";
+import { Printer, Utensils } from "lucide-react";
 import { dateKey, offsetDate, emptyDay, type Calendar } from "./calendar";
 import { prep, boxKey, stages, grams, type Weights } from "./prep";
-import { recipes } from "./food";
+import { allRecipes as recipes } from "./food";
 import { labels, type Profile } from "./plan";
 import { translator } from "./i18n";
 import { Plate } from "./Plate";
@@ -70,6 +64,13 @@ export function MealPrep({
       month: "short",
       day: "numeric",
     });
+  const eatenCount = days.reduce(
+    (count, i) =>
+      count +
+      (calendar[list[i]]?.meals.filter((m) => m.id >= 0 && m.eaten).length ??
+        0),
+    0,
+  );
   const available =
     days.length >= 2
       ? prep(
@@ -174,11 +175,11 @@ export function MealPrep({
           role="group"
           aria-label={pt ? "Relatório" : "Report"}
         >
-          <ToggleButton aria-pressed={!cart} onClick={() => shop(false)}>
-            {pt ? "Preparo" : "Meal prep"}
-          </ToggleButton>
           <ToggleButton aria-pressed={cart} onClick={() => shop(true)}>
             {pt ? "Compras" : "Shopping list"}
+          </ToggleButton>
+          <ToggleButton aria-pressed={!cart} onClick={() => shop(false)}>
+            {pt ? "Preparo" : "Meal prep"}
           </ToggleButton>
         </Segmented>
         <button
@@ -192,7 +193,7 @@ export function MealPrep({
         </button>
       </div>
 
-      <div className="prep-period">
+      <div key={String(cart)} className="prep-period prep-panel">
         <AccordionRow
           label={
             <span className="period-label">
@@ -213,6 +214,11 @@ export function MealPrep({
             </span>
           }
         >
+          <p className="prep-guide">
+            {pt
+              ? "Escolha a data inicial e marque de 2 a 7 dias. Mudar a data ou tocar em Semana inteira seleciona novamente todos os dias e refeições."
+              : "Choose a start date and select 2 to 7 days. Changing the start date or choosing Full week selects all seven days and their meals again."}
+          </p>
           <div className="prep-controls" id="date-controls">
             <div className="prep-line">
               <label>
@@ -222,11 +228,19 @@ export function MealPrep({
                   pt={pt}
                   value={first}
                   onChange={(v) =>
-                    change({ ...selection, first: v, custom: true })
+                    change({
+                      ...selection,
+                      first: v,
+                      custom: true,
+                      excluded: [],
+                      days: [0, 1, 2, 3, 4, 5, 6],
+                    })
                   }
                 />
               </label>
-              <button
+              <Button
+                variant={full ? "secondary" : "outline"}
+                size="plan"
                 className="full-week"
                 aria-label={pt ? "Semana inteira" : "Full week"}
                 aria-pressed={full}
@@ -235,31 +249,50 @@ export function MealPrep({
                     ...selection,
 
                     custom: true,
+                    excluded: [],
                     days: [0, 1, 2, 3, 4, 5, 6],
                   })
                 }
               >
                 {pt ? "Semana inteira" : "Full week"}
-              </button>
-              <label>
-                <Checkbox
-                  checked={freeze}
-                  onChange={(e) =>
-                    change({ ...selection, freeze: e.target.checked })
-                  }
-                />
+              </Button>
+              {!cart && (
+                <label>
+                  <Checkbox
+                    checked={freeze}
+                    onChange={(e) =>
+                      change({ ...selection, freeze: e.target.checked })
+                    }
+                  />
 
-                {pt ? "Congelar" : "Freeze"}
-              </label>
-              <label>
-                <Checkbox
-                  checked={eaten}
-                  onChange={(e) =>
-                    change({ ...selection, eaten: e.target.checked })
-                  }
-                />
-                {pt ? "Incluir consumidas" : "Include eaten"}
-              </label>
+                  {pt ? "Dicas para congelar" : "Freezing tips"}
+                </label>
+              )}
+              {eatenCount > 0 && (
+                <label>
+                  <Checkbox
+                    checked={eaten}
+                    onChange={(e) =>
+                      change({ ...selection, eaten: e.target.checked })
+                    }
+                  />
+                  {pt ? "Incluir consumidas" : "Include eaten"} ({eatenCount})
+                </label>
+              )}
+              {freeze && !cart && (
+                <p className="storage-tip">
+                  {pt
+                    ? "Separe as porções cozidas em potes rasos. Leve à geladeira as que vai usar logo e congele as dos próximos dias. Monte saladas e adicione guarnições frescas ao servir."
+                    : "Divide cooked food into shallow containers. Refrigerate portions you’ll eat soon and freeze those for later days. Assemble salads and add fresh toppings when serving."}{" "}
+                  <a
+                    href="https://www.mpi.govt.nz/food-safety-home/preparing-and-storing-food-safely-at-home/safe-food-preparation-cooking-and-storage-at-home"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    NZ Food Safety
+                  </a>
+                </p>
+              )}
             </div>
             <div
               className="prep-dates"
@@ -269,6 +302,9 @@ export function MealPrep({
               {list.map((key, i) => (
                 <button
                   key={key}
+                  aria-current={
+                    key === dateKey(new Date()) ? "date" : undefined
+                  }
                   aria-pressed={days.includes(i)}
                   onClick={() =>
                     change({
@@ -406,7 +442,7 @@ export function MealPrep({
                       </div>
                     ))}
                   </div>
-                  <Directions steps={t(recipes[dish.id].steps)} />
+                  <Directions id={dish.id} pt={pt} />
                   {dish.boxes.map(({ date: k, meal, weight }) => (
                     <section key={k + meal.i}>
                       <b>
@@ -449,173 +485,182 @@ export function MealPrep({
       ) : (
         <>
           {!!available?.boxes.length && (
-            <Accordion type="single" collapsible className="choose-prep">
-              <AccordionItem value="meals">
-                <AccordionTrigger>
-                  <span>{pt ? "Escolher refeições" : "Choose meals"}</span>
-                  <Badge>
-                    {report.boxes.length}/{available.boxes.length}
-                  </Badge>
-                </AccordionTrigger>
-                <AccordionContent>
-                  <div className="choice-tools">
-                    <button
-                      onClick={() =>
-                        selected(
-                          available.boxes.map((b) => boxKey(b.date, b.meal)),
-                          true,
-                        )
-                      }
-                    >
-                      {pt ? "Todas" : "Select all"}
-                    </button>
-                    <button
-                      onClick={() =>
-                        selected(
-                          available.boxes.map((b) => boxKey(b.date, b.meal)),
-                          false,
-                        )
-                      }
-                    >
-                      {pt ? "Nenhuma" : "Clear selection"}
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={byRecipe}
-                      onClick={() => setByRecipe(!byRecipe)}
-                    >
-                      {byRecipe
-                        ? pt
-                          ? "Semana"
-                          : "Week"
-                        : pt
-                          ? "Por receita"
-                          : "By recipe"}
-                    </button>
-                  </div>
-                  {!byRecipe && (
-                    <div className="prep-calendar">
-                      {list.map((key, i) => (
-                        <span key={key} data-off={!days.includes(i)}>
-                          {new Date(key + "T12:00:00")
-                            .toLocaleDateString(locale, { weekday: "short" })
-                            .replace(".", "")}{" "}
-                          <b>{Number(key.slice(-2))}</b>
-                        </span>
-                      ))}
-                      {Array.from(new Set(available.boxes.map((b) => b.meal.i)))
-                        .sort((a, b) => a - b)
-                        .flatMap((slot) =>
-                          list.map((key) => {
-                            const b = available.boxes.find(
-                              (v) => v.date === key && v.meal.i === slot,
-                            );
-                            if (!b)
-                              return (
-                                <span aria-hidden="true" key={key + slot}>
-                                  —
-                                </span>
-                              );
-                            const k = boxKey(key, b.meal),
-                              active = !excluded.includes(k);
-                            const label = [
-                              date(key),
-                              t(labels[slot]),
-                              t(recipes[b.meal.id].title),
-                              f(b.weight),
-                            ].join(" · ");
+            <div className="choose-prep prep-panel" key={String(cart) + first}>
+              <AccordionRow
+                label={
+                  <span className="period-label">
+                    <Utensils size={18} aria-hidden />
+                    <strong>
+                      {pt ? "Escolher refeições" : "Choose meals"}
+                    </strong>
+                    <span>
+                      {report.boxes.length}/{available.boxes.length}
+                    </span>
+                  </span>
+                }
+              >
+                <p className="prep-guide">
+                  {pt
+                    ? "Toque nas refeições ou agrupe por receita para escolher várias de uma vez. A seleção atualiza as quantidades de compras e preparo sem alterar o plano."
+                    : "Select individual meals or group by recipe to pick several at once. Shopping and prep quantities update together. Your meal plan stays unchanged."}
+                </p>
+                <div className="choice-tools">
+                  <button
+                    onClick={() =>
+                      selected(
+                        available.boxes.map((b) => boxKey(b.date, b.meal)),
+                        true,
+                      )
+                    }
+                  >
+                    {pt ? "Todas" : "Select all"}
+                  </button>
+                  <button
+                    onClick={() =>
+                      selected(
+                        available.boxes.map((b) => boxKey(b.date, b.meal)),
+                        false,
+                      )
+                    }
+                  >
+                    {pt ? "Nenhuma" : "Clear selection"}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={byRecipe}
+                    onClick={() => setByRecipe(!byRecipe)}
+                  >
+                    {byRecipe
+                      ? pt
+                        ? "Semana"
+                        : "Week"
+                      : pt
+                        ? "Por receita"
+                        : "By recipe"}
+                  </button>
+                </div>
+                {!byRecipe && (
+                  <div className="prep-calendar">
+                    {list.map((key, i) => (
+                      <span
+                        key={key}
+                        aria-current={
+                          key === dateKey(new Date()) ? "date" : undefined
+                        }
+                        data-off={!days.includes(i)}
+                      >
+                        {new Date(key + "T12:00:00")
+                          .toLocaleDateString(locale, { weekday: "short" })
+                          .replace(".", "")}{" "}
+                        <b>{Number(key.slice(-2))}</b>
+                      </span>
+                    ))}
+                    {Array.from(new Set(available.boxes.map((b) => b.meal.i)))
+                      .sort((a, b) => a - b)
+                      .flatMap((slot) =>
+                        list.map((key) => {
+                          const b = available.boxes.find(
+                            (v) => v.date === key && v.meal.i === slot,
+                          );
+                          if (!b)
                             return (
-                              <button
-                                type="button"
-                                key={k}
-                                aria-label={label}
-                                title={label}
-                                aria-pressed={active}
-                                onFocus={() => setDetail(k)}
-                                onMouseEnter={() => setDetail(k)}
-                                onClick={() => {
-                                  setDetail(k);
-                                  selected([k], !active);
-                                }}
-                              >
-                                <Plate id={b.meal.id} />
-                                <span>{t(recipes[b.meal.id].title)}</span>
-                                {active && <Check size={14} />}
-                              </button>
+                              <span aria-hidden="true" key={key + slot}>
+                                —
+                              </span>
                             );
-                          }),
-                        )}
+                          const k = boxKey(key, b.meal),
+                            active = !excluded.includes(k);
+                          const label = [
+                            date(key),
+                            t(labels[slot]),
+                            t(recipes[b.meal.id].title),
+                            f(b.weight),
+                          ].join(" · ");
+                          return (
+                            <button
+                              type="button"
+                              key={k}
+                              aria-label={label}
+                              title={label}
+                              aria-pressed={active}
+                              onFocus={() => setDetail(k)}
+                              onMouseEnter={() => setDetail(k)}
+                              onClick={() => {
+                                setDetail(k);
+                                selected([k], !active);
+                              }}
+                            >
+                              <Plate id={b.meal.id} />
+                              <span>{t(recipes[b.meal.id].title)}</span>
+                              {active && <Check size={14} />}
+                            </button>
+                          );
+                        }),
+                      )}
+                  </div>
+                )}
+                {!byRecipe && peek && (
+                  <div className="peek prep-hint" role="status">
+                    <Plate id={peek.meal.id} />
+                    <div>
+                      <small>
+                        {date(peek.date)} · {t(labels[peek.meal.i])} ·{" "}
+                        {f(peek.weight)}
+                      </small>
+                      <b>{t(recipes[peek.meal.id].title)}</b>
+                      <small>
+                        {inMacroOrder(peek.meal.total, (v, i) => (
+                          <span key={i} data-nutrient={i}>
+                            {i > 0 ? " · " : ""}
+                            {Math.round(v) +
+                              [" kcal", "g P", "g C", "g " + t("G")][i]}
+                          </span>
+                        ))}
+                      </small>
                     </div>
-                  )}
-                  {!byRecipe && peek && (
-                    <div className="peek prep-hint" role="status">
-                      <Plate id={peek.meal.id} />
-                      <div>
-                        <small>
-                          {date(peek.date)} · {t(labels[peek.meal.i])} ·{" "}
-                          {f(peek.weight)}
-                        </small>
-                        <b>{t(recipes[peek.meal.id].title)}</b>
-                        <small>
-                          {peek.meal.total.map((v, i) => (
-                            <span key={i} data-nutrient={i}>
-                              {i > 0 ? " · " : ""}
-                              {Math.round(v) +
-                                [" kcal", "g P", "g C", "g " + t("G")][i]}
-                            </span>
-                          ))}
-                        </small>
-                      </div>
-                    </div>
-                  )}
-                  {byRecipe && (
-                    <div className="choice-list">
-                      {available.batches.map(({ id, boxes }) => {
-                        const ids = boxes.map((b) => boxKey(b.date, b.meal));
-                        const n = ids.filter(
-                          (k) => !excluded.includes(k),
-                        ).length;
-                        return (
-                          <fieldset key={id}>
-                            <legend>
-                              <label>
+                  </div>
+                )}
+                {byRecipe && (
+                  <div className="choice-list">
+                    {available.batches.map(({ id, boxes }) => {
+                      const ids = boxes.map((b) => boxKey(b.date, b.meal));
+                      const n = ids.filter((k) => !excluded.includes(k)).length;
+                      return (
+                        <fieldset key={id}>
+                          <legend>
+                            <label>
+                              <Checkbox
+                                checked={n === ids.length}
+                                indeterminate={n > 0 && n < ids.length}
+                                onChange={(e) =>
+                                  selected(ids, e.target.checked)
+                                }
+                              />
+                              {t(recipes[id].title)} · {n}/{ids.length}
+                            </label>
+                          </legend>
+                          {boxes.map((b) => {
+                            const k = boxKey(b.date, b.meal);
+                            return (
+                              <label key={k}>
                                 <Checkbox
-                                  checked={n === ids.length}
-                                  ref={(el) => {
-                                    if (el)
-                                      el.indeterminate =
-                                        n > 0 && n < ids.length;
-                                  }}
+                                  checked={!excluded.includes(k)}
                                   onChange={(e) =>
-                                    selected(ids, e.target.checked)
+                                    selected([k], e.target.checked)
                                   }
                                 />
-                                {t(recipes[id].title)} · {n}/{ids.length}
+                                {date(b.date)} · {t(labels[b.meal.i])} ·{" "}
+                                {f(b.weight)}
                               </label>
-                            </legend>
-                            {boxes.map((b) => {
-                              const k = boxKey(b.date, b.meal);
-                              return (
-                                <label key={k}>
-                                  <Checkbox
-                                    checked={!excluded.includes(k)}
-                                    onChange={(e) =>
-                                      selected([k], e.target.checked)
-                                    }
-                                  />
-                                  {date(b.date)} · {t(labels[b.meal.i])} ·{" "}
-                                  {f(b.weight)}
-                                </label>
-                              );
-                            })}
-                          </fieldset>
-                        );
-                      })}
-                    </div>
-                  )}
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
+                            );
+                          })}
+                        </fieldset>
+                      );
+                    })}
+                  </div>
+                )}
+              </AccordionRow>
+            </div>
           )}
           <div className="prep-note" hidden={cart && !!report.boxes.length}>
             <h2>
@@ -836,7 +881,7 @@ export function MealPrep({
                           <b>{f(grams(totals))}</b>
                         </summary>
                         <div className="batch-body">
-                          <Directions steps={t(recipes[id].steps)} />
+                          <Directions id={id} pt={pt} />
                           {freeze && !cart && (
                             <p className="ice">
                               {perishable.includes(id)

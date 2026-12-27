@@ -1,14 +1,16 @@
 export { Picker, DateField, DateButton } from "./date";
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import { Check, ChevronDown } from "lucide-react";
+import { Checkbox } from "./checkbox";
+export { Checkbox };
+import { ChevronDown } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Info, X, Search } from "lucide-react";
 import type { ReactNode } from "react";
 import type { ComponentProps } from "react";
-export { Button } from "../button";
+export { Button } from "./button";
 
 type ControlSize = "sm" | "md" | "lg";
-type Sizing = { uiSize?: ControlSize };
+export type Sizing = { uiSize?: ControlSize };
 export function ControlGroup({
   uiSize = "md",
   ...props
@@ -32,70 +34,13 @@ export function Select({
     />
   );
 }
-export function Segmented({
-  uiSize,
-  role = "group",
-  fullWidth = false,
-  ...props
-}: ComponentProps<"div"> & Sizing & { fullWidth?: boolean }) {
-  return (
-    <div
-      data-ui-size={uiSize}
-      data-ui="segmented"
-      data-full={fullWidth}
-      role={role}
-      {...props}
-    />
-  );
-}
-export function SegmentedChoice<T extends boolean | string>({
-  label,
-  options,
-  value,
-  onChange,
-  className = "",
-}: {
-  label: string;
-  options: readonly (readonly [T, string])[];
-  value: T;
-  onChange: (value: T) => void;
-  className?: string;
-}) {
-  return (
-    <Segmented
-      fullWidth
-      aria-label={label}
-      className={"segmented-choice " + className}
-      style={{
-        gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))`,
-      }}
-    >
-      {options.map(([option, text]) => (
-        <ToggleButton
-          key={String(option)}
-          aria-pressed={value === option}
-          onClick={() => {
-            if (option !== value) onChange(option);
-          }}
-        >
-          {text}
-        </ToggleButton>
-      ))}
-    </Segmented>
-  );
-}
-export function ToggleButton(props: ComponentProps<"button">) {
-  return <button type="button" data-ui="toggle" {...props} />;
-}
+export { Segmented, SegmentedChoice, ToggleButton } from "./segmented";
+export { ChoiceButton } from "./choice";
 export function Pill(props: ComponentProps<"button">) {
   return <button type="button" data-ui="pill" {...props} />;
 }
 export function Badge(props: ComponentProps<"span">) {
   return <span data-ui="badge" {...props} />;
-}
-
-export function Checkbox(props: Omit<ComponentProps<"input">, "type">) {
-  return <input type="checkbox" data-ui="checkbox" {...props} />;
 }
 
 export function HelpNote({
@@ -177,7 +122,7 @@ export {
   AccordionItem,
   AccordionTrigger,
   AccordionContent,
-} from "../accordion";
+} from "./accordion";
 
 export function EmptyState({
   icon,
@@ -259,7 +204,7 @@ export function MultiSelect({
                 )
               }
             >
-              <span>{active && <Check size={14} />}</span>
+              <Checkbox indicatorOnly checked={active} />
               {i === -1 ? (pt ? "Selecionar tudo" : "Select all") : title}
             </Menu.CheckboxItem>
           );

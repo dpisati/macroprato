@@ -33,13 +33,15 @@ test("All patterns use the selected shares and preserve energy, resetting restor
     assert.deepEqual(updated[date].target, [k, p, c, f]);
   }
 });
-test("Profile, activity and protein limits apply to edited percentages", () => {
+test("Protein is advisory for edited percentages, profile restrictions remain", () => {
   const x = { ...demo, macroShares: [31, 40, 29] };
-  assert.equal(calculate(x).reason, "protein");
+  assert.equal(calculate(x).error, "");
+  assert.ok(calculate(x).proteinWarning);
   assert.equal(calculate({ ...x, risk: 1 }).reason, "profile");
   assert.equal(
-    calculate({ ...x, activity: 1.4, macroShares: [20, 50, 30] }).reason,
-    "protein",
+    calculate({ ...x, activity: 1.4, macroShares: [20, 50, 30] })
+      .proteinWarning,
+    true,
   );
   for (const macroShares of [
     [20, 30, 10],

@@ -4,6 +4,7 @@ import "@fontsource-variable/manrope/index.css";
 import "../ui/palette.css";
 import "./style.css";
 import "../ui/primitives.css";
+import "../ui/motion.css";
 export const metadata = {
   title: "MealMate • Meal planner",
   description: "Plan your meals and track weekly targets.",

@@ -24,7 +24,10 @@ await Promise.all(
           await p.waitForSelector(".profile-dialog", { state: "hidden" });
         };
         const clickFill = async () => {
-          await p.click("button.fill:visible");
+          {
+            await p.click("button.fill:visible");
+            await p.click('[data-fill="variety"]');
+          }
           await p.waitForSelector(".daily-card button.meal");
         };
         const check = async () => {
@@ -65,6 +68,12 @@ await Promise.all(
         await p.waitForSelector(".daily-card button.meal");
         await check();
         await p.click(".burn");
+        assert.deepEqual(
+          await p.locator(".macro-chart dt button").allTextContents(),
+          pt
+            ? ["Proteína", "Gordura", "Carboidratos"]
+            : ["Protein", "Fat", "Carbs"],
+        );
         if (!i) {
           await p.fill("#nutrition-height", "1.65");
           await p.click(".profile-actions button[type=submit]");
@@ -117,7 +126,10 @@ await Promise.all(
                 };
               return;
             }
+            if (localStorage.getItem("plateplan.v1")) return;
             let profile = { ...demo, activity: 1.4 };
+            if (mode === "protein")
+              Object.assign(profile, { activity: 1.5, protein: 1.8 });
             if (mode === "risk") profile.risk = 1;
             if (mode === "BMI") profile.weight = 120;
             if (mode === "legacy") {
@@ -133,7 +145,30 @@ await Promise.all(
           { mode, demo },
         );
         await p.goto(url, { waitUntil: "domcontentloaded", timeout: 30000 });
-        if (mode === "legacy") {
+        if (mode === "protein") {
+          await p.waitForSelector("button.fill");
+          await p.click(".burn");
+          await p.waitForSelector(".protein-help");
+          assert.equal(await p.inputValue("#nutrition-protein"), "1.8");
+          await p.click(".profile-actions button[type=submit]");
+          await p.waitForSelector(".profile-dialog", { state: "hidden" });
+          await p.reload({ waitUntil: "domcontentloaded" });
+          {
+            await p.click("button.fill");
+            await p.click('[data-fill="variety"]');
+          }
+          await p.waitForSelector(".daily-card button.meal");
+          await p.locator(".adjustments button").first().click();
+          await p.waitForSelector(".balance");
+          assert.equal(
+            await p.evaluate(
+              () =>
+                JSON.parse(localStorage.getItem("plateplan.v1")).profile
+                  .protein,
+            ),
+            1.8,
+          );
+        } else if (mode === "legacy") {
           await p.waitForSelector("button.fill");
         } else if (["storage", "quota"].includes(mode)) {
           for (let [k, v] of Object.entries({
@@ -143,7 +178,10 @@ await Promise.all(
           }))
             await p.fill("#nutrition-" + k, v);
           await p.click(".profile-actions button[type=submit]");
-          await p.click("button.fill");
+          {
+            await p.click("button.fill");
+            await p.click('[data-fill="variety"]');
+          }
           await p.waitForSelector(".daily-card button.meal");
           await p.waitForSelector("main [role=alert]");
         } else {
@@ -152,14 +190,6 @@ await Promise.all(
           await p.locator(".daily-card button.add").first().click();
           await p.waitForSelector(".dialog .library");
           await p.keyboard.press("Escape");
-          if (mode === "protein") {
-            await p.click(".manual-notice button");
-            await p.selectOption("#nutrition-protein", "1.2");
-            await p.click(".profile-actions button[type=submit]");
-            await p.click("button.fill");
-            await p.locator(".adjustments button").first().click();
-            await p.waitForSelector(".balance");
-          }
         }
         console.log(engine.name(), mode, "ok");
         await p.close();

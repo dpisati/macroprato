@@ -8,7 +8,7 @@ import {
 } from "./shopping";
 import { prep, stages, type Weights } from "./prep";
 import { labels } from "./plan";
-import { recipes } from "./food";
+import { allRecipes as recipes } from "./food";
 import { translator } from "./i18n";
 import { Directions } from "./Directions";
 export function PrintReport({
@@ -171,7 +171,7 @@ export function PrintReport({
                 {t(recipes[batch.id].title)}
                 <b>× {batch.boxes.length}</b>
               </h3>
-              <Directions steps={t(recipes[batch.id].steps)} />
+              <Directions id={batch.id} pt={pt} />
               {batch.boxes.map(({ date: key, meal, weight }) => (
                 <div className="paper-line" key={key + meal.i}>
                   <span>

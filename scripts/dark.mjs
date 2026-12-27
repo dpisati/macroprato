@@ -46,7 +46,10 @@ try {
       await mode("dark");
       await p.reload();
       await mode("dark");
-      await click(".fill");
+      {
+        await click(".fill");
+        await p.click('[data-fill="variety"]');
+      }
       await p.waitForSelector(".meal");
       await shot("day");
       await click(".view-switch button");
@@ -77,7 +80,7 @@ try {
       });
       console.log(width, "Full week contrast", contrast);
       assert.ok(contrast >= 4.5);
-      await click(".prep .subnav button:last-child");
+      await click(".prep .subnav button:first-child");
       await shot("cart");
       await gear();
       await click(".appearance button:first-child");

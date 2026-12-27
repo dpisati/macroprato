@@ -1,0 +1,161 @@
+/* Keep transforms used for positioning dialogs and floating menus intact. */
+@keyframes mm-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes mm-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes mm-enter {
+  from {
+    opacity: 0;
+    translate: 0 7px;
+    scale: 0.986;
+  }
+}
+@keyframes mm-leave {
+  to {
+    opacity: 0;
+    translate: 0 5px;
+    scale: 0.99;
+  }
+}
+@keyframes mm-pop {
+  from {
+    opacity: 0;
+    scale: 0.95;
+  }
+}
+@keyframes mm-fold {
+  to {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+@keyframes mm-heart {
+  0% {
+    scale: 0.78;
+  }
+  50% {
+    scale: 1.21;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes mm-item {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  :is(.overlay, .help-backdrop)[data-state="open"] {
+    animation: mm-fade-in 160ms ease-out;
+  }
+  :is(.overlay, .help-backdrop)[data-state="closed"] {
+    animation: mm-fade-out 125ms ease-in both;
+  }
+  :is(.dialog, .filter-sheet, .help-panel)[data-state="open"] {
+    animation: mm-enter 190ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+  :is(.dialog, .filter-sheet, .help-panel)[data-state="closed"] {
+    animation: mm-leave 125ms ease-in both;
+    pointer-events: none;
+  }
+  :is(.meal-menu, .multi-options) {
+    transform-origin: var(--radix-dropdown-menu-content-transform-origin, top);
+  }
+  :is(.meal-menu, .multi-options)[data-state="open"] {
+    animation: mm-pop 155ms ease-out;
+  }
+  :is(.meal-menu, .multi-options)[data-state="closed"] {
+    animation: mm-fold 110ms ease-in both;
+    pointer-events: none;
+  }
+  .multi-select svg {
+    transition: rotate 160ms;
+  }
+  .multi-select[aria-expanded="true"] svg {
+    rotate: 180deg;
+  }
+  :is(.favorite-heart, .favorites-only)[aria-pressed="true"] svg,
+  .meal small svg,
+  .tile :is(.mark, .pin, .tick),
+  [data-ui="checkbox"]:is(:checked, [data-checked="true"])::after {
+    animation: mm-heart 260ms ease-out;
+  }
+  :is(
+    .daily-card article > .meal,
+    .daily-card article > .add,
+    .chips.applied button,
+    .split-editor,
+    .prep-controls,
+    .macro-chart,
+    .peek-open
+  ) {
+    animation: mm-item 185ms ease-out;
+  }
+  :is(
+    main.wrap > .library,
+    main.wrap > .matrix,
+    main.wrap > .columns,
+    main.wrap > .prep,
+    .settings-tabs + .options-body,
+    .balance,
+    .cart
+  ) {
+    animation: mm-fade-in 180ms ease-out;
+  }
+  .summary .track > div {
+    transition: width 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  :is(.nav-symbol, .schedule-add svg, .slot-placeholder svg) {
+    transition: scale 160ms ease-out;
+  }
+  nav [aria-current="page"] .nav-symbol {
+    animation: mm-pop 180ms ease-out;
+  }
+  :is(.schedule-add, .add):active :is(svg, .slot-placeholder),
+  .favorite-heart:active svg {
+    scale: 0.87;
+  }
+  button:is(
+      [data-slot="button"],
+      [data-ui="toggle"],
+      [data-ui="pill"],
+      .tile,
+      .fill,
+      .filter-toggle,
+      .more-meal
+    ):enabled:active {
+    scale: 0.97;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+@property --progress {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .summary .energy .ring {
+    transition: --progress 340ms ease-out;
+  }
+  .favorite-heart svg {
+    transition:
+      fill 160ms ease-out,
+      scale 140ms ease-out;
+  }
+}

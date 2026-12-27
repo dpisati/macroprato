@@ -1,7 +1,9 @@
 "use client";
-import { useRef } from "react";
+import { inMacroOrder } from "../macroLegend";
+import { memo, useRef, type ReactNode } from "react";
 import {
   blankProfile,
+  dayTarget,
   healthAnswer,
   starterFields,
   restoreFields,
@@ -12,6 +14,9 @@ import { planHint } from "../planHint";
 import { Quantity } from "../Quantity";
 
 import {
+  Checkbox,
+  DialogActions,
+  ChoiceButton,
   DateButton,
   EmptyState,
   ActionButton,
@@ -27,14 +32,15 @@ import {
 import { snackSlots } from "../snacks";
 import { SnackDialog } from "../SnackDialog";
 import { BalanceDialog } from "../BalanceDialog";
-import { RecipeVideo, Version } from "../Video";
+import { RecipeVideo, RecipeSources, Version } from "../Video";
 import { Directions } from "../Directions";
 import { Timing, useAlerts } from "../timing";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { MealPrep, type Selection } from "../mealprep";
 import { AddRecipe } from "../AddRecipe";
 import { CopyDay } from "../copy";
-import { Picker } from "../ui";
+import { TodayBadge } from "../ui/date";
+import { AccordionRow, Picker } from "../ui";
 import {
   Avatar,
   Options,
@@ -54,12 +60,14 @@ import {
   addExtra,
   duplicateMeal,
   fillPlan,
+  clearMeals,
+  type FillMode,
   staleSuggestions,
   type Calendar,
   type Schedule,
 } from "../calendar";
 import { Week, Swap, SymbolMark } from "../week";
-import { catalog, compatible, diets } from "../catalog";
+import { allCatalog as catalog, compatible, diets } from "../catalog";
 import { translator } from "../i18n";
 import type { Appearance } from "../extras";
 import { useEffect, useLayoutEffect, useState } from "react";
@@ -89,10 +97,11 @@ import {
   Ellipsis,
 } from "lucide-react";
 
-import { recipes, nutrients } from "../food";
+import { allRecipes as recipes, nutrients } from "../food";
 
 import { Plate } from "../Plate";
 import {
+  changePattern,
   dayCount,
   day,
   calculate,
@@ -102,13 +111,17 @@ import {
   type Profile,
 } from "../plan";
 import { ProfileForm, switchRaw, Science } from "../settings";
-const key = "plateplan.v1";
+import { storageKey as key } from "../backup";
+import { Transfer } from "../Transfer";
+import { loadCustomMeals, validCustomMeals, type CustomMeal } from "../custom";
 type Data = {
+  custom?: CustomMeal[];
   onboarding?: boolean;
   dark?: Appearance;
   alertsPaused?: boolean;
   weekly?: number;
   counts?: number[];
+  food?: Pick<Profile, "diet" | "pattern" | "carbGrams" | "carbChoices">;
   prepSelection?: Selection;
   checks?: Record<string, number>;
   preferences?: { risk: number; likes: number[] };
@@ -130,6 +143,14 @@ function MealEnergy({ value }: { value: string }) {
     </strong>
   );
 }
+
+// Radix keeps the shell mounted during exit. Retain its last contents too.
+const DialogBody = memo(
+  function DialogBody({ children }: { open: boolean; children: ReactNode }) {
+    return <>{children}</>;
+  },
+  (_, next) => !next.open,
+);
 
 export default function Page() {
   const protectedStorage = useRef(false);
@@ -188,6 +209,7 @@ export default function Page() {
   const [today, clock] = useState(""),
     [consumed, track] = useState(false);
   const [welcome, firstVisit] = useState(false);
+  const [settingsSlot, setSettingsSlot] = useState<HTMLDivElement | null>(null);
   const [pendingSettings, keepSettings] = useState<SettingsDraft>();
   const [returnSettings, returnToSettings] = useState(false);
   const [themePreview, previewTheme] = useState<Appearance>();
@@ -213,7 +235,7 @@ export default function Page() {
     scope: string;
   }>();
   const [weekly, view] = useState(false);
-  const [cart, shop] = useState(false);
+  const [cart, shop] = useState(true);
   const [requestedTab, go] = useState(-1),
     [d, choose] = useState(0),
     [monday, start] = useState(new Date(2026, 0, 5)),
@@ -263,6 +285,15 @@ export default function Page() {
           .getEntriesByType("navigation")
           .some((n) => (n as PerformanceNavigationTiming).type === "reload")
       ) {
+        const ui = JSON.parse(
+          sessionStorage.getItem("plateplan.navigation") ?? "{}",
+        );
+        if (ui?.date === saved) {
+          if ([0, 1, 2, 3].includes(ui.tab)) go(ui.tab);
+          shop(ui.cart !== false);
+          track(ui.consumed === true);
+          view(ui.weekly === true);
+        }
         const value = new Date(saved + "T12:00:00");
         if (Number.isFinite(value.getTime())) {
           const i = (value.getDay() + 6) % 7;
@@ -282,6 +313,7 @@ export default function Page() {
           ? JSON.parse(raw)
           : { pt: navigator.language.startsWith("pt") }),
       };
+      loadCustomMeals(restored.custom ?? []);
       if (restored.profile) restored.profile = restoreFields(restored.profile);
       if (restored.draft)
         restored.draft = {
@@ -369,6 +401,7 @@ export default function Page() {
     ? { ...demo, ...profile, ...preferences }
     : {
         ...demo,
+        ...data.food,
         ...preferences,
         weekly: data.weekly,
         counts: data.counts,
@@ -383,25 +416,37 @@ export default function Page() {
     if (today)
       try {
         sessionStorage.setItem("plateplan.view", keys[d]);
+        sessionStorage.setItem(
+          "plateplan.navigation",
+          JSON.stringify({
+            date: keys[d],
+            tab: requestedTab < 0 ? 0 : requestedTab,
+            cart,
+            weekly,
+            consumed,
+          }),
+        );
       } catch {}
-  }, [monday, d, today]);
+  }, [monday, d, today, requestedTab, cart, weekly, consumed]);
   const plans = keys.map((k) => calendar[k] ?? emptyDay(x, k));
-  const selected = plans[d];
-  const { target, tdee, meals } = selected;
   const calculation = calculate(x);
   const status = adjustmentStatus(profile, x);
-  const blocked = status === "manual" || !!calculation.error;
+  const blocked = !!calculation.error;
   const complete = status !== "missing";
-  const macroTarget =
-    keys[d] < today &&
-    target.length === 4 &&
-    target.every((v) => Number.isFinite(v) && v > 0) &&
-    target[0] >= 1200 &&
-    target[0] <= 4000
-      ? target
-      : calculation.target;
+  const target = dayTarget(
+    plans[d].target,
+    calculation.target,
+    keys[d] < today,
+  );
+  const selected = { ...plans[d], target };
+  const { meals } = selected;
   const adjusting = ["adjust", "suggest", "snack"].includes(modal);
   const review = adjusting && !complete && !blocked;
+  const profileLayout = ["settings", "identity", "profile"].includes(modal);
+  const lastLayout = useRef(false);
+  useLayoutEffect(() => {
+    if (modal) lastLayout.current = profileLayout || review;
+  }, [modal, profileLayout, review]);
   function requestAdjustment(action: string) {
     show(action);
   }
@@ -413,7 +458,7 @@ export default function Page() {
           ...data,
           calendar: {
             ...calendar,
-            [keys[d]]: { ...plan, target: macroTarget },
+            [keys[d]]: { ...plan, target },
           },
         },
         !fail,
@@ -509,40 +554,87 @@ export default function Page() {
     attempt?.calendar === calendar &&
     attempt.scope === scopeKey &&
     scope.some((n) => plans[n].meals.some((m) => m.id < 0));
-  const hasAuto = scope.some((n) =>
-    plans[n].meals.some((m) => m.id >= 0 && !m.eaten && !m.manual),
+  const hasOpen = scope.some(
+    (n) =>
+      plans[n].meals.some((m) => m.id < 0) || staleSuggestions(plans[n], x),
   );
-  const hasOpen =
-    (!incomplete || !hasAuto) &&
-    scope.some(
-      (n) =>
-        plans[n].meals.some((m) => m.id < 0) || staleSuggestions(plans[n], x),
-    );
-  function fill() {
+  const [onlySuggestions, setOnlySuggestions] = useState(false);
+  const visibleDays = weekly ? plans.map((_, n) => n) : [d];
+  const removable = visibleDays.flatMap((n) =>
+    plans[n].meals.filter((m) => m.id >= 0 && !m.eaten),
+  );
+  const automatic = removable.filter((m) => !m.manual).length;
+  const [clearSelection, selectClearDays] = useState<string[]>([]);
+
+  const clearRows = visibleDays.flatMap((n) => {
+    const items = plans[n].meals.filter((m) => m.id >= 0 && !m.eaten);
+    return (weekly ? [items] : items.map((m) => [m])).map((group) => {
+      const manual = group.filter((m) => m.manual).length;
+      const suggested = group.length - manual;
+      const slot = group[0]?.i;
+      return {
+        n,
+        slot,
+        id: weekly ? keys[n] : String(slot),
+        manual,
+        suggested,
+        count: suggested + (onlySuggestions ? 0 : manual),
+        meal: group[0],
+      };
+    });
+  });
+  const selectedRows = clearRows.filter(
+    (r) => r.count && clearSelection.includes(r.id),
+  );
+  const clearCount = selectedRows.reduce((sum, r) => sum + r.count, 0);
+  const allChecked = clearRows.every(
+    (r) => !r.count || clearSelection.includes(r.id),
+  );
+  const clearLabel = weekly
+    ? pt
+      ? "Limpar semana"
+      : "Clear week"
+    : pt
+      ? "Limpar dia"
+      : "Clear day";
+  const fillLabel = pt ? "Preencher para mim" : "Fill for me";
+  const period = weekly ? short(0) + " – " + short(6) : short(d);
+  const favoritesAvailable = favs.some((id) => compatible(id, x.diet));
+  function clearPeriod() {
     const next = { ...calendar };
-    for (const n of scope) {
-      if (hasOpen)
-        next[keys[n]] = fillPlan(
-          plans[n],
-          x,
-          favs,
-          Math.floor(
-            Date.UTC(
-              date(n).getFullYear(),
-              date(n).getMonth(),
-              date(n).getDate(),
-            ) / 86400000,
-          ),
+    if (!clearCount) return;
+    for (const n of visibleDays)
+      if (next[keys[n]] && selectedRows.some((r) => r.n === n))
+        next[keys[n]] = clearMeals(
+          next[keys[n]],
+          onlySuggestions,
+          weekly ? undefined : selectedRows.map((r) => r.slot),
         );
-      else {
-        let cleared = plans[n];
-        for (const m of cleared.meals)
-          if (!m.eaten && !m.manual) cleared = editMeal(cleared, m.i, -1);
-        next[keys[n]] = cleared;
-      }
-    }
-    recordFill(hasOpen ? { calendar: next, scope: scopeKey } : undefined);
     set({ ...data, calendar: next });
+    recordFill(undefined);
+    show("");
+  }
+  function fill(mode: FillMode) {
+    const next = { ...calendar };
+    const usage = new Map<number, number>();
+    const count = (plan: Schedule, by: number) => {
+      for (const m of plan.meals)
+        if (m.id >= 0) usage.set(m.id, (usage.get(m.id) ?? 0) + by);
+    };
+    plans.forEach((plan) => count(plan, 1));
+    const rotation = Math.floor(Math.random() * 23);
+    for (const n of scope) {
+      count(plans[n], -1);
+      const seed = Math.floor(
+        Date.UTC(date(n).getFullYear(), date(n).getMonth(), date(n).getDate()) /
+          86400000,
+      );
+      next[keys[n]] = fillPlan(plans[n], x, favs, seed + rotation, mode, usage);
+      count(next[keys[n]], 1);
+    }
+    recordFill({ calendar: next, scope: scopeKey });
+    set({ ...data, calendar: next });
+    show("");
   }
   const toggleFav = (id: number) =>
     set({
@@ -740,6 +832,13 @@ export default function Page() {
       </ActionButton>
     );
   }
+  const todayText =
+    (pt ? "Hoje" : "Today") +
+    " – " +
+    new Date(today + "T12:00:00").toLocaleDateString(locale, {
+      day: "numeric",
+      month: "short",
+    });
   const toolbar = (
     <div className="spread toolbar">
       <div className="calnav">
@@ -775,38 +874,48 @@ export default function Page() {
           </b>
         </DateButton>
         {weekStep(1)}
-        <button
+        <Button
+          variant="secondary"
           className="today"
-          aria-label={pt ? "Hoje" : "Today"}
+          aria-label={todayText}
+          title={todayText}
           onClick={() => jump(0)}
         >
           <CalendarCheck aria-hidden />
-          <span>{pt ? "Hoje" : "Today"}</span>
-        </button>
+          <span>{todayText}</span>
+        </Button>
       </div>
       <div className="modebar">{switcher}</div>
     </div>
   );
-  const fillButton = (
-    <button
-      className="fill"
-      data-primary={hasOpen || !hasAuto || undefined}
-      disabled={!hasOpen && !hasAuto}
-      onClick={fill}
+  const clearAction = removable.length > 0 && (
+    <Button
+      variant="ghost"
+      size="plan"
+      className="bulk-clear"
+      aria-label={clearLabel}
+      title={clearLabel}
+      onClick={() => {
+        selectClearDays(clearRows.map((r) => r.id));
+        setOnlySuggestions(false);
+        show("clear");
+      }}
     >
-      {hasOpen ? <Sparkles size={14} /> : null}
-      {hasOpen
-        ? pt
-          ? "Preencher para mim"
-          : "Fill for me"
-        : hasAuto
-          ? pt
-            ? "Limpar sugestões"
-            : "Clear suggestions"
-          : pt
-            ? "Sem vagas"
-            : "Full"}
-    </button>
+      <Trash2 size={15} aria-hidden />
+      <span>{clearLabel}</span>
+    </Button>
+  );
+  const bulkActions = (
+    <>
+      {!weekly && clearAction}
+      {!blocked && hasOpen && (
+        <Button size="plan" className="fill" onClick={() => show("fill")}>
+          <Sparkles size={14} />
+          {fillLabel}
+        </Button>
+      )}
+      {weekly && clearAction}
+    </>
   );
   return (
     <>
@@ -834,12 +943,9 @@ export default function Page() {
                 key={i}
                 aria-current={tab === i ? "page" : undefined}
                 onClick={() => {
+                  if (i === 3) shop(true);
                   if (i === 3 && tab !== 3) {
-                    shop(false);
-                    const now = new Date();
-                    const week = dateKey(
-                      offsetDate(now, -((now.getDay() + 6) % 7)),
-                    );
+                    const week = keys[0];
                     if (
                       !selection ||
                       (selection.defaultWeek
@@ -849,6 +955,7 @@ export default function Page() {
                       setSelection({
                         ...selection,
                         defaultWeek: week,
+                        excluded: [],
                         first: week,
                         days: [0, 1, 2, 3, 4, 5, 6],
                         freeze: selection?.freeze ?? false,
@@ -898,8 +1005,8 @@ export default function Page() {
               : "Browser storage unavailable. Changes may be lost on reload."}
           </p>
         )}
-        {tab === 0 && toolbar}
-        {tab === 0 && blocked && (
+        {tab === 0 && weekly && toolbar}
+        {tab === 0 && blocked && weekly && (
           <section className="manual-notice" role="status">
             <strong>
               {pt
@@ -945,16 +1052,29 @@ export default function Page() {
           />
         ) : tab === 0 && weekly ? (
           <Week
+            targets={
+              complete && !blocked
+                ? plans.map((p, i) =>
+                    dayTarget(p.target, calculation.target, keys[i] < today),
+                  )
+                : undefined
+            }
+            today={today}
             showVideo={modal !== "recipe"}
             key={keys[0]}
             actions={mealActions}
             fillButton={
               <>
-                <button className="copy-open" onClick={() => show("copy")}>
+                <Button
+                  variant="secondary"
+                  size="plan"
+                  className="copy-open"
+                  onClick={() => show("copy")}
+                >
                   <Repeat2 size={15} />
                   {t("Repetir dia")}
-                </button>
-                {!blocked && fillButton}
+                </Button>
+                {bulkActions}
               </>
             }
             plans={plans.map((p) => p.meals)}
@@ -1103,18 +1223,43 @@ export default function Page() {
                       </strong>
                     </>
                   ) : (
-                    <button type="button" onClick={() => show("profile")}>
-                      {complete
-                        ? pt
-                          ? "Meta indisponível · Ver perfil"
-                          : "Target unavailable · View profile"
-                        : pt
-                          ? "Complete o perfil para estimar a meta"
-                          : "Complete profile to estimate your target"}
-                    </button>
+                    <div
+                      className={
+                        blocked ? "target-help manual-notice" : "target-help"
+                      }
+                    >
+                      {blocked && (
+                        <p>
+                          {explainLimit(x, pt)}{" "}
+                          {pt
+                            ? "Use + para planejar manualmente."
+                            : "Use + to plan manually."}
+                        </p>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          show(x.risk !== 0 ? "settings" : "profile")
+                        }
+                      >
+                        {x.risk !== 0
+                          ? settingsLabel
+                          : data.draft
+                            ? pt
+                              ? "Revisar e salvar rascunho"
+                              : "Review and save draft"
+                            : complete
+                              ? pt
+                                ? "Revisar perfil"
+                                : "Review profile"
+                              : pt
+                                ? "Complete o perfil para estimar a meta"
+                                : "Complete profile to estimate your target"}
+                      </button>
+                    </div>
                   )}
                 </div>
-                {macros.slice(1).map((a, i) => (
+                {inMacroOrder(macros.slice(1), (a, i) => (
                   <div className={"macro color" + i} key={a}>
                     <div className="spread">
                       <span>{a}</span>
@@ -1137,54 +1282,63 @@ export default function Page() {
                     </div>
                   </div>
                 ))}
-                {hasTarget && (
-                  <div className="macro-gaps">
-                    <strong>
-                      {consumed
+                <div className="macro-comparison">
+                  <AccordionRow
+                    label={
+                      !hasTarget
                         ? pt
-                          ? "Consumo em relação à meta"
-                          : "Eaten vs target"
-                        : pt
-                          ? "Plano em relação à meta"
-                          : "Plan vs target"}
-                    </strong>
-                    {gaps.map(({ name, gap }) => (
-                      <span key={name}>
-                        <span>{name}</span>
-                        <b>
-                          {gap === 0
-                            ? pt
-                              ? "Na meta"
-                              : "On target"
-                            : Math.abs(gap) +
-                              " g " +
-                              (gap > 0
+                          ? "Entenda os macros"
+                          : "Understanding macros"
+                        : consumed
+                          ? pt
+                            ? "Consumo em relação à meta"
+                            : "Eaten vs target"
+                          : pt
+                            ? "Plano em relação à meta"
+                            : "Plan vs target"
+                    }
+                  >
+                    {hasTarget && (
+                      <div className="macro-gaps">
+                        {gaps.map(({ name, gap }) => (
+                          <span key={name}>
+                            <span>{name}</span>
+                            <b>
+                              {gap === 0
                                 ? pt
-                                  ? "abaixo"
-                                  : "below"
-                                : pt
-                                  ? "acima"
-                                  : "above")}
-                        </b>
-                      </span>
-                    ))}
-                  </div>
-                )}
-                <div className="macro-help">
-                  <p>
-                    {pt
-                      ? "Macros são proteínas, carboidratos e gorduras. As metas são estimativas."
-                      : "Macros are protein, carbs and fat. Targets are estimates."}
-                  </p>
-                  <p>
-                    {planHint(
-                      { ...selected, target },
-                      pt,
-                      !!hasTarget,
-                      consumed,
-                      keys[d] > today,
+                                  ? "Na meta"
+                                  : "On target"
+                                : Math.abs(gap) +
+                                  " g " +
+                                  (gap > 0
+                                    ? pt
+                                      ? "abaixo"
+                                      : "below"
+                                    : pt
+                                      ? "acima"
+                                      : "above")}
+                            </b>
+                          </span>
+                        ))}
+                      </div>
                     )}
-                  </p>
+                    <div className="macro-help">
+                      <p>
+                        {pt
+                          ? "Macros são proteínas, carboidratos e gorduras. As metas são estimativas."
+                          : "Macros are protein, carbs and fat. Targets are estimates."}
+                      </p>
+                      <p>
+                        {planHint(
+                          { ...selected, target },
+                          pt,
+                          !!hasTarget,
+                          consumed,
+                          keys[d] > today,
+                        )}
+                      </p>
+                    </div>
+                  </AccordionRow>
                 </div>
                 <div className="summary-footer">
                   {" "}
@@ -1194,6 +1348,7 @@ export default function Page() {
                         {meals.some((m) => m.id >= 0 && !m.eaten) && (
                           <>
                             <Button
+                              variant="secondary"
                               size="sm"
                               onClick={() => requestAdjustment("adjust")}
                             >
@@ -1201,6 +1356,7 @@ export default function Page() {
                               {pt ? "Bater macros" : "Hit macros"}
                             </Button>
                             <Button
+                              variant="secondary"
                               size="sm"
                               onClick={() => requestAdjustment("suggest")}
                             >
@@ -1210,6 +1366,7 @@ export default function Page() {
                           </>
                         )}
                         <Button
+                          variant="secondary"
                           size="sm"
                           onClick={() => requestAdjustment("snack")}
                         >
@@ -1225,7 +1382,9 @@ export default function Page() {
                       </>
                     )}{" "}
                     {meals.every((m) => m.id < 0) && (
-                      <button
+                      <Button
+                        variant="secondary"
+                        size="sm"
                         onClick={() => {
                           swap(meals[0].i);
                           show("swap");
@@ -1233,7 +1392,7 @@ export default function Page() {
                       >
                         <Plus size={16} aria-hidden="true" />{" "}
                         {pt ? "Escolher refeições" : "Choose meals"}
-                      </button>
+                      </Button>
                     )}
                   </div>
                   <button
@@ -1297,6 +1456,7 @@ export default function Page() {
               </section>
             </aside>
             <section className="plan">
+              {toolbar}
               <div className="days">
                 {dates.map((a, i) => (
                   <button
@@ -1307,6 +1467,7 @@ export default function Page() {
                   >
                     {a}
                     <b>{date(i).getDate()}</b>
+                    {keys[i] === today && <TodayBadge pt={pt} />}
                   </button>
                 ))}
               </div>
@@ -1315,15 +1476,17 @@ export default function Page() {
                   <h2>{t("Refeições do dia")}</h2>
                   <div className="day-actions">
                     {keys[d] >= today && (
-                      <button
+                      <Button
+                        variant="secondary"
+                        size="plan"
                         className="repeat-from"
                         onClick={() => show("copy")}
                       >
                         <Repeat2 size={15} />
                         {t("Repetir dia")}
-                      </button>
+                      </Button>
                     )}
-                    {!blocked && fillButton}
+                    {bulkActions}
                   </div>
                 </div>
                 {status === "ready" &&
@@ -1359,6 +1522,7 @@ export default function Page() {
                     <article key={m.i}>
                       <button
                         className="meal"
+                        key={m.id}
                         onClick={() => detail(m.id, m.i)}
                       >
                         <Plate id={m.id} />
@@ -1376,7 +1540,7 @@ export default function Page() {
                           </small>
                           <b className="dish-title">{t(recipes[m.id].title)}</b>
                           <small className="mini">
-                            {["P", "C", t("G")].map((a, i) => (
+                            {inMacroOrder(["P", "C", t("G")], (a, i) => (
                               <Badge
                                 key={a}
                                 aria-label={
@@ -1435,6 +1599,18 @@ export default function Page() {
               </EmptyState>
             ) : (
               <Library
+                custom={data.custom ?? []}
+                create={(meal) => {
+                  const custom = [...(data.custom ?? []), meal];
+                  if (
+                    protectedStorage.current ||
+                    !validCustomMeals(custom) ||
+                    !set({ ...data, custom }, true)
+                  )
+                    return false;
+                  loadCustomMeals(custom);
+                  return true;
+                }}
                 likes={x.likes}
                 add={(id) => {
                   select(id);
@@ -1457,618 +1633,830 @@ export default function Page() {
           <Dialog.Overlay className="overlay" />
           <Dialog.Content
             className={
-              modal === "settings" ||
-              modal === "identity" ||
-              modal === "profile" ||
-              review
+              (modal ? profileLayout || review : lastLayout.current)
                 ? "dialog profile-dialog"
                 : "dialog"
             }
             aria-describedby={undefined}
           >
-            <div className="spread">
-              <Dialog.Title>
-                {
-                  (
-                    {
-                      recipe: (
-                        <>
-                          <Plate id={item} />
-                          <span>
-                            {t(r.title)}
-                            {meal && (
-                              <small>
-                                {short(d)} · {t(labels[meal.i])}
-                              </small>
-                            )}
-                          </span>
-                        </>
-                      ),
-                      settings: settingsLabel,
-                      swap:
-                        !meal && slot === extra
-                          ? pt
-                            ? "Adicionar refeição extra"
-                            : "Add extra meal"
-                          : meal?.id === -1
-                            ? pt
-                              ? "Adicionar refeição"
-                              : "Add meal"
-                            : t("Trocar refeição"),
-                      picker: weekly
-                        ? pt
-                          ? "Escolher semana"
-                          : "Choose week"
-                        : pt
-                          ? "Escolher dia"
-                          : "Choose day",
-                      snack: pt ? "Sugerir lanche" : "Suggest snack",
-                      adjust: pt ? "Bater macros" : "Hit macros",
-                      suggest: pt ? "Sugerir trocas" : "Suggest swaps",
-                      schedule: pt ? "Adicionar ao plano" : "Add to plan",
-                      copy: t("Repetir dia"),
-                      identity: pt ? "Meu perfil" : "My Profile",
-                      profile: pt ? "Perfil nutricional" : "Nutrition profile",
-
-                      week: t("Minha semana"),
-                    } as Record<string, React.ReactNode>
-                  )[modal]
-                }
-              </Dialog.Title>
-              {modal === "profile" && (
-                <InfoButton
-                  pt={pt}
-                  label={pt ? "Perfil e privacidade" : "Profile and privacy"}
-                >
-                  <p>
-                    {pt
-                      ? "Planejamento para adultos. As metas são estimativas. O perfil é opcional e os rascunhos ficam neste navegador enquanto você digita. Veja Privacidade em Configurações → Sobre."
-                      : "For adult meal planning. Targets are estimates. Your profile is optional. Drafts save in this browser as you type. See Privacy in Settings → About."}
-                  </p>
-                </InfoButton>
-              )}
-              {modal === "swap" && timing}
-              <CloseButton label={t("Fechar")} />
-            </div>
-            {(modal === "settings" || returnSettings) && (
-              <Options
-                dark={appearance}
-                previewTheme={previewTheme}
-                alerts={alerts}
-                paused={!!data.alertsPaused}
-                initial={pendingSettings}
-                profile={profile}
-                editing={returnSettings}
-                edit={(value) => {
-                  keepSettings(value);
-                  returnToSettings(true);
-                  show("profile");
-                }}
-                counts={Array.from({ length: 7 }, (_, i) => dayCount(x, i))}
-                pt={pt}
-                preferences={preferences}
-                diet={x.diet}
-                imperial={!!data.imperial}
-                cancel={() => {
-                  keepSettings(undefined);
-                  show("");
-                }}
-                failure={fail}
-                save={(
-                  prefs,
-                  imperial,
-                  language,
-                  counts,
-                  alertsPaused,
-                  dark,
-                ) => {
-                  const weekly = counts.reduce((a, b) => a + b, 0);
-                  const resized = counts.some((n, i) => n !== dayCount(x, i));
-                  const distribution = resized
-                    ? { weekly, counts, count: Math.floor(weekly / 7) }
-                    : {};
-                  const configured = { ...x, ...prefs, ...distribution };
-
-                  const confirmed = profile ? configured : null;
-                  const draft = data.draft
-                    ? {
-                        ...data.draft,
-                        raw: switchRaw(
-                          data.draft.raw,
-                          !!data.imperial,
-                          imperial,
-                        ),
-                        fields: {
-                          ...data.draft.fields,
-                          ...prefs,
-                          ...distribution,
-                        },
-                      }
-                    : undefined;
-                  if (
-                    set(
+            <DialogBody open={!!modal}>
+              <div className="spread">
+                <Dialog.Title>
+                  {
+                    (
                       {
-                        ...data,
-                        imperial,
-                        alertsPaused,
-                        dark,
-                        preferences: prefs,
-                        weekly: configured.weekly,
-                        counts: configured.counts,
-                        pt: language,
+                        recipe: (
+                          <>
+                            <Plate id={item} />
+                            <span>
+                              {t(r.title)}
+                              {meal && (
+                                <small>
+                                  {short(d)} · {t(labels[meal.i])}
+                                </small>
+                              )}
+                            </span>
+                          </>
+                        ),
+                        fill: fillLabel,
+                        clear: clearLabel,
+                        settings: settingsLabel,
+                        swap:
+                          !meal && slot === extra ? (
+                            <span className="extra-title">
+                              <span>
+                                {pt
+                                  ? "Adicionar refeição extra"
+                                  : "Add extra meal"}
+                              </span>
+                              <small>
+                                {pt ? "Só neste dia" : "This day only"} ·{" "}
+                                {t(labels[slot])}
+                              </small>
+                            </span>
+                          ) : meal?.id === -1 ? (
+                            pt ? (
+                              "Adicionar refeição"
+                            ) : (
+                              "Add meal"
+                            )
+                          ) : (
+                            t("Trocar refeição")
+                          ),
+                        picker: weekly
+                          ? pt
+                            ? "Escolher semana"
+                            : "Choose week"
+                          : pt
+                            ? "Escolher dia"
+                            : "Choose day",
+                        snack: pt ? "Sugerir lanche" : "Suggest snack",
+                        adjust: pt ? "Bater macros" : "Hit macros",
+                        suggest: pt ? "Sugerir trocas" : "Suggest swaps",
+                        schedule: pt ? "Adicionar ao plano" : "Add to plan",
+                        copy: t("Repetir dia"),
+                        identity: pt ? "Meu perfil" : "My Profile",
+                        profile: pt
+                          ? "Perfil nutricional"
+                          : "Nutrition profile",
 
-                        profile: confirmed,
-                        draft,
-                        calendar:
-                          resized || preferences.risk !== prefs.risk
-                            ? revise(
-                                calendar,
-                                confirmed ?? {
-                                  ...configured,
-                                  risk: prefs.risk,
-                                },
-                                today,
+                        week: t("Minha semana"),
+                      } as Record<string, React.ReactNode>
+                    )[modal]
+                  }
+                </Dialog.Title>
+                {modal === "profile" && (
+                  <InfoButton
+                    pt={pt}
+                    label={pt ? "Perfil e privacidade" : "Profile and privacy"}
+                  >
+                    <p>
+                      {pt
+                        ? "Planejamento para adultos. As metas são estimativas. O perfil é opcional e os rascunhos ficam neste navegador enquanto você digita. Veja Privacidade em Configurações → Sobre."
+                        : "For adult meal planning. Targets are estimates. Your profile is optional. Drafts save in this browser as you type. See Privacy in Settings → About."}
+                    </p>
+                  </InfoButton>
+                )}
+                {modal === "settings" && (
+                  <div className="settings-slot" ref={setSettingsSlot} />
+                )}
+                {modal === "swap" && timing}
+                <CloseButton label={t("Fechar")} />
+              </div>
+              {modal === "fill" && (
+                <div className="fill-choices">
+                  <p>
+                    {period} ·{" "}
+                    {pt
+                      ? "Sua dieta, metas e preferências se aplicam às duas opções. Mantemos as refeições escolhidas por você e as já consumidas."
+                      : "Both options use your diet, targets and preferences. Your own selections and eaten meals stay in place."}
+                  </p>
+                  <ChoiceButton
+                    label={pt ? "Variado" : "Variety"}
+                    icon={<Sparkles size={20} aria-hidden />}
+                    onClick={() => fill("variety")}
+                    data-fill="variety"
+                  >
+                    {pt
+                      ? "Priorizar receitas diferentes ao longo da semana."
+                      : "Choose different meals across the week."}
+                  </ChoiceButton>
+                  <ChoiceButton
+                    label={pt ? "Priorizar favoritos" : "Favorites first"}
+                    icon={<Heart size={20} aria-hidden />}
+                    data-fill="favorites"
+                    onClick={() => {
+                      if (favoritesAvailable) return fill("favorites");
+                      show("");
+                      go(1);
+                      window.scrollTo(0, 0);
+                    }}
+                  >
+                    {favoritesAvailable
+                      ? pt
+                        ? "Preferir favoritos e completar com outras receitas compatíveis."
+                        : "Use favorites first and fill gaps with compatible recipes."
+                      : pt
+                        ? "Abrir Receitas para favoritar opções da sua dieta. Toque no coração e volte ao plano."
+                        : "Open Recipes to save favorites that fit your diet. Tap a heart, then return to your plan."}
+                  </ChoiceButton>
+                </div>
+              )}
+              {modal === "clear" && (
+                <div className="clear-period" data-only={onlySuggestions}>
+                  <label className="clear-row clear-head">
+                    <Checkbox
+                      aria-label={pt ? "Selecionar tudo" : "Select all"}
+                      checked={allChecked}
+                      indeterminate={!allChecked && selectedRows.length > 0}
+                      onChange={(e) =>
+                        selectClearDays(
+                          e.target.checked ? clearRows.map((r) => r.id) : [],
+                        )
+                      }
+                    />
+                    <span>{period}</span>
+                    <span>{pt ? "Sugestões" : "Suggested"}</span>
+                    <span>{pt ? "Manuais" : "Manual"}</span>
+                  </label>
+                  <div
+                    className="clear-days"
+                    role="group"
+                    aria-label={
+                      weekly
+                        ? pt
+                          ? "Dias para limpar"
+                          : "Days to clear"
+                        : pt
+                          ? "Refeições para limpar"
+                          : "Meals to clear"
+                    }
+                  >
+                    {clearRows.map((r) => {
+                      const title = weekly
+                        ? date(r.n)
+                            .toLocaleDateString(locale, { weekday: "short" })
+                            .replace(".", "") +
+                          " · " +
+                          short(r.n)
+                        : t(recipes[r.meal.id].title);
+                      return (
+                        <label className="clear-row" key={r.id}>
+                          <Checkbox
+                            disabled={!r.count}
+                            checked={!!r.count && clearSelection.includes(r.id)}
+                            aria-label={
+                              title +
+                              " · " +
+                              r.suggested +
+                              (pt ? " sugestões, " : " suggested, ") +
+                              r.manual +
+                              (pt ? " manuais" : " manual")
+                            }
+                            onChange={(e) =>
+                              selectClearDays(
+                                e.target.checked
+                                  ? [...clearSelection, r.id]
+                                  : clearSelection.filter((k) => k !== r.id),
                               )
-                            : calendar,
-                      },
-                      true,
-                    )
-                  ) {
+                            }
+                          />
+                          <span>
+                            {!weekly && <small>{t(labels[r.slot])}</small>}
+                            {title}
+                          </span>
+                          <span>
+                            {weekly ? r.suggested : r.suggested ? "✓" : "–"}
+                          </span>
+                          <span>
+                            {weekly ? r.manual : r.manual ? "✓" : "–"}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                  {automatic > 0 && automatic < removable.length && (
+                    <label className="clear-only">
+                      <Checkbox
+                        checked={onlySuggestions}
+                        onChange={(e) => setOnlySuggestions(e.target.checked)}
+                      />
+                      {pt ? "Limpar só as sugestões" : "Clear suggestions only"}
+                    </label>
+                  )}
+                  <p aria-live="polite">
+                    {pt
+                      ? "Sugestões são refeições escolhidas pelo app. As consumidas serão mantidas."
+                      : "Suggestions are meals picked by MealMate. Eaten meals stay in place."}
+                  </p>
+                  <DialogActions>
+                    <Button variant="secondary" onClick={() => show("")}>
+                      {pt ? "Cancelar" : "Cancel"}
+                    </Button>
+                    <Button
+                      className="confirm-clear"
+                      variant="destructive"
+                      disabled={!clearCount}
+                      onClick={clearPeriod}
+                    >
+                      {pt ? "Remover" : "Remove"} ({clearCount})
+                    </Button>
+                  </DialogActions>
+                </div>
+              )}
+              {(modal === "settings" || returnSettings) && (
+                <Options
+                  transfer={<Transfer pt={pt} data={data} />}
+                  pattern={x.pattern ?? 0}
+                  dark={appearance}
+                  previewTheme={previewTheme}
+                  alerts={alerts}
+                  paused={!!data.alertsPaused}
+                  initial={pendingSettings}
+                  slot={settingsSlot}
+                  editing={returnSettings}
+                  edit={(value) => {
+                    keepSettings(value);
+                    returnToSettings(true);
+                    show("profile");
+                  }}
+                  counts={Array.from({ length: 7 }, (_, i) => dayCount(x, i))}
+                  pt={pt}
+                  preferences={preferences}
+                  diet={x.diet}
+                  imperial={!!data.imperial}
+                  cancel={() => {
                     keepSettings(undefined);
                     show("");
-                  }
-                }}
-              >
-                <section className="settings-page">
-                  <h2 className="about-version">MealMate · 1.2.1</h2>
-                  <div className="device-status">
-                    <Check size={18} />
-                    {offline
-                      ? t("Disponível offline")
-                      : t("Dados neste navegador")}
-                    {t(" · Sem login")}
-                  </div>
-                  <Version pt={pt} />
-                  <div className="sources">
-                    <h2>{pt ? "Antes de planejar" : "Before you plan"}</h2>
-                    <p>
-                      {pt
-                        ? "O MealMate ajuda a planejar refeições, compras e preparo. As receitas, porções e metas sugeridas não substituem a orientação de um nutricionista ou médico, nem servem para diagnóstico ou tratamento."
-                        : "MealMate helps you plan meals, shopping and meal prep. Recipes, portions and targets cannot replace advice from a dietitian or doctor, diagnose a condition or guide treatment."}
-                    </p>
-                    <p>
-                      {pt
-                        ? "Calorias e macros são estimativas. Marcas, porções e modos de preparo podem alterar os valores. Se você tem alergias ou restrições, confira os rótulos e siga as orientações da sua equipe de saúde."
-                        : "Calories and macros are estimates. Brands, portions and cooking methods can change the totals. If you have allergies or dietary restrictions, check labels and follow your care team’s advice."}
-                    </p>
-                    <h2>{pt ? "Limites do IMC" : "What BMI can tell you"}</h2>
-                    <p>
-                      {pt ? "O " : ""}
-                      <a
-                        href="https://www.cdc.gov/bmi/about/index.html"
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {pt ? "IMC" : "BMI"}
-                      </a>
-                      {pt
-                        ? " relaciona peso e altura para fins de triagem. Ele não distingue gordura, músculos e ossos. Sozinho, não determina seu estado de saúde nem qual deve ser sua meta de peso."
-                        : " compares weight with height for screening. It cannot distinguish fat, muscle and bone. On its own, it cannot determine your health or an appropriate weight goal."}
-                    </p>
-                    <h2>
-                      {pt ? "Métodos e referências" : "Methods and references"}
-                    </h2>
-                    <Science pt={pt} />
-                  </div>
-                </section>
-              </Options>
-            )}
-            {adjusting && !review && (
-              <time className="adjust-date" dateTime={keys[d]}>
-                {date(d).toLocaleDateString(locale, {
-                  weekday: "long",
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                })}
-              </time>
-            )}
-            {adjusting &&
-              !review &&
-              (modal === "snack" ? (
-                <SnackDialog
-                  pt={pt}
+                  }}
+                  failure={fail}
+                  save={(
+                    prefs,
+                    imperial,
+                    language,
+                    counts,
+                    alertsPaused,
+                    dark,
+                    diet,
+                    pattern,
+                  ) => {
+                    const weekly = counts.reduce((a, b) => a + b, 0);
+                    const resized = counts.some((n, i) => n !== dayCount(x, i));
+                    const distribution = resized
+                      ? { weekly, counts, count: Math.floor(weekly / 7) }
+                      : {};
+                    const changedPattern = pattern !== (x.pattern ?? 0);
+                    const changedDiet = diet !== x.diet;
+                    function applyFood(base: Profile) {
+                      const fields = changedPattern
+                        ? changePattern(base, pattern)
+                        : base;
+                      return {
+                        ...fields,
+                        ...(changedDiet ? { diet } : {}),
+                        ...prefs,
+                        ...distribution,
+                      };
+                    }
+                    const configured = applyFood(x);
+
+                    const confirmed = profile ? configured : null;
+                    const draft = data.draft
+                      ? {
+                          ...data.draft,
+                          raw: switchRaw(
+                            data.draft.raw,
+                            !!data.imperial,
+                            imperial,
+                          ),
+                          fields: applyFood(data.draft.fields),
+                        }
+                      : undefined;
+                    if (
+                      set(
+                        {
+                          ...data,
+                          imperial,
+                          alertsPaused,
+                          dark,
+                          preferences: prefs,
+                          food: confirmed
+                            ? undefined
+                            : {
+                                diet,
+                                pattern,
+                                carbGrams: configured.carbGrams,
+                                carbChoices: configured.carbChoices,
+                              },
+                          weekly: configured.weekly,
+                          counts: configured.counts,
+                          pt: language,
+
+                          profile: confirmed,
+                          draft,
+                          calendar:
+                            resized ||
+                            changedDiet ||
+                            changedPattern ||
+                            preferences.risk !== prefs.risk
+                              ? revise(
+                                  calendar,
+                                  confirmed ?? {
+                                    ...configured,
+                                    risk: prefs.risk,
+                                  },
+                                  today,
+                                )
+                              : calendar,
+                        },
+                        true,
+                      )
+                    ) {
+                      keepSettings(undefined);
+                      show("");
+                    }
+                  }}
+                >
+                  <section className="settings-page">
+                    <div className="version-card">
+                      <div>
+                        <h2 className="about-version">MealMate · 1.2.1</h2>
+                        <div className="device-status">
+                          <Check size={18} />
+                          {offline
+                            ? t("Disponível offline")
+                            : t("Dados neste navegador")}
+                          {t(" · Sem login")}
+                        </div>
+                      </div>
+                      <Version pt={pt} />
+                    </div>
+                    <div className="sources">
+                      <h2>{pt ? "Antes de planejar" : "Before you plan"}</h2>
+                      <p>
+                        {pt
+                          ? "O MealMate ajuda a planejar refeições, compras e preparo. As receitas, porções e metas sugeridas não substituem a orientação de um nutricionista ou médico, nem servem para diagnóstico ou tratamento."
+                          : "MealMate helps you plan meals, shopping and meal prep. Recipes, portions and targets cannot replace advice from a dietitian or doctor, diagnose a condition or guide treatment."}
+                      </p>
+                      <p>
+                        {pt
+                          ? "Calorias e macros são estimativas. Marcas, porções e modos de preparo podem alterar os valores. Se você tem alergias ou restrições, confira os rótulos e siga as orientações da sua equipe de saúde."
+                          : "Calories and macros are estimates. Brands, portions and cooking methods can change the totals. If you have allergies or dietary restrictions, check labels and follow your care team’s advice."}
+                      </p>
+                      <h2>{pt ? "Limites do IMC" : "What BMI can tell you"}</h2>
+                      <p>
+                        {pt ? "O " : ""}
+                        <a
+                          href="https://www.cdc.gov/bmi/about/index.html"
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          {pt ? "IMC" : "BMI"}
+                        </a>
+                        {pt
+                          ? " relaciona peso e altura para fins de triagem. Ele não distingue gordura, músculos e ossos. Sozinho, não determina seu estado de saúde nem qual deve ser sua meta de peso."
+                          : " compares weight with height for screening. It cannot distinguish fat, muscle and bone. On its own, it cannot determine your health or an appropriate weight goal."}
+                      </p>
+                      <h2>
+                        {pt
+                          ? "Métodos e referências"
+                          : "Methods and references"}
+                      </h2>
+                      <Science pt={pt} />
+                    </div>
+                  </section>
+                </Options>
+              )}
+              {adjusting && !review && (
+                <time className="adjust-date" dateTime={keys[d]}>
+                  {date(d).toLocaleDateString(locale, {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </time>
+              )}
+              {adjusting &&
+                !review &&
+                (modal === "snack" ? (
+                  <SnackDialog
+                    pt={pt}
+                    x={x}
+                    plan={selected}
+                    target={target}
+                    favs={favs}
+                    close={() => show("")}
+                    save={saveAdjustment}
+                  />
+                ) : (
+                  <BalanceDialog
+                    pt={pt}
+                    x={x}
+                    plan={selected}
+                    target={target}
+                    swap={modal === "suggest"}
+                    favs={favs}
+                    close={() => show("")}
+                    save={saveAdjustment}
+                  />
+                ))}
+              {modal === "schedule" && (
+                <AddRecipe
+                  id={item}
+                  initial={keys[d] < today ? today : keys[d]}
                   x={x}
-                  plan={selected}
-                  target={macroTarget}
-                  favs={favs}
-                  close={() => show("")}
-                  save={saveAdjustment}
-                />
-              ) : (
-                <BalanceDialog
-                  pt={pt}
-                  x={x}
-                  plan={selected}
-                  target={macroTarget}
-                  swap={modal === "suggest"}
-                  favs={favs}
-                  close={() => show("")}
-                  save={saveAdjustment}
-                />
-              ))}
-            {modal === "schedule" && (
-              <AddRecipe
-                id={item}
-                initial={keys[d] < today ? today : keys[d]}
-                x={x}
-                calendar={calendar}
-                blocked={!!blocked}
-                today={today}
-                pt={pt}
-                close={() => show("")}
-                save={(key, plan) => {
-                  if (!compatible(item, x.diet) || key < today) return;
-                  if (
-                    !set(
-                      { ...data, calendar: { ...calendar, [key]: plan } },
-                      true,
-                    )
-                  )
-                    return;
-                  const value = new Date(key + "T12:00:00"),
-                    index = (value.getDay() + 6) % 7;
-                  start(offsetDate(value, -index));
-                  choose(index);
-                  view(false);
-                  go(0);
-                  show("");
-                }}
-              />
-            )}
-            {modal === "copy" && (
-              <CopyDay
-                keepPortions={!!blocked}
-                calendar={calendar}
-                destination={weekly ? undefined : d}
-                plans={plans}
-                keys={keys}
-                names={dates.map((a, i) => a + " " + date(i).getDate())}
-                today={today}
-                pt={pt}
-                diet={x.diet}
-                close={() => show("")}
-                confirm={(changes) => {
-                  if (
-                    set(
-                      { ...data, calendar: { ...calendar, ...changes } },
-                      true,
-                    )
-                  )
-                    show("");
-                }}
-              />
-            )}
-            {modal === "picker" && (
-              <>
-                {" "}
-                <Picker
-                  pt={pt}
-                  weekly={weekly}
-                  selected={date(d)}
+                  calendar={calendar}
+                  blocked={!!blocked}
                   today={today}
-                  pick={(value) => {
-                    const i = (value.getDay() + 6) % 7;
-                    start(offsetDate(value, -i));
-                    choose(i);
+                  pt={pt}
+                  close={() => show("")}
+                  save={(key, plan) => {
+                    if (!compatible(item, x.diet) || key < today) return;
+                    if (
+                      !set(
+                        { ...data, calendar: { ...calendar, [key]: plan } },
+                        true,
+                      )
+                    )
+                      return;
+                    const value = new Date(key + "T12:00:00"),
+                      index = (value.getDay() + 6) % 7;
+                    start(offsetDate(value, -index));
+                    choose(index);
+                    view(false);
+                    go(0);
                     show("");
                   }}
                 />
-                <div className="picker-shortcuts">
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    className="prev-week"
-                    onClick={() => {
-                      jump(-1);
-                      show("");
-                    }}
-                  >
-                    {pt ? "Semana anterior" : "Previous week"}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    className="next-week"
-                    onClick={() => {
-                      jump(1);
-                      show("");
-                    }}
-                  >
-                    {pt ? "Próxima semana" : "Next week"}
-                  </Button>
-                </div>
-              </>
-            )}
-            {modal === "identity" && (
-              <Identity
-                profile={profile}
-                imperial={!!data.imperial}
-                person={data.person ?? {}}
-                pt={pt}
-                failure={fail}
-                cancel={() => show("")}
-                save={(person) => {
-                  if (set({ ...data, person }, true)) openSavedDay();
-                }}
-                nutrition={() => show("profile")}
-              />
-            )}
-            {(modal === "profile" || review) && (
-              <ProfileForm
-                skip={welcome ? dismiss : undefined}
-                review={review}
-                health={review && x.risk !== 0}
-                missing={!complete}
-                pt={pt}
-                fields={
-                  data.draft
-                    ? {
-                        ...demo,
-                        ...data.draft.fields,
-                        ...preferences,
-                        ...(review && x.risk !== 0
-                          ? { risk: data.draft.fields.risk }
-                          : {}),
-                      }
-                    : !profile
-                      ? {
-                          ...x,
-                          ...preferences,
-                          weight: 0,
-                          height: 0,
-                          age: 0,
-                          goal: blankProfile.goal,
-                          protein: blankProfile.protein,
-                        }
-                      : { ...x, ...preferences }
-                }
-                raw={data.draft?.raw ?? {}}
-                imperial={!!data.imperial}
-                failure={fail}
-                dirty={!!data.draft}
-                change={(fields, raw, imperial) =>
-                  set({
-                    ...data,
-                    imperial,
-                    draft: {
-                      fields:
-                        !profile &&
-                        (!data.draft || data.draft.raw.starter === "yes")
-                          ? starterFields(fields, raw)
-                          : fields,
-                      raw:
-                        !profile && !data.draft
-                          ? { ...raw, starter: "yes" }
-                          : raw,
-                    },
-                  })
-                }
-                save={(profile) => {
-                  if (
-                    !set(
-                      {
-                        ...data,
-                        draft: undefined,
-                        onboarding: false,
-                        preferences: { ...preferences, risk: profile.risk },
-                        weekly: profile.weekly,
-                        counts: profile.counts,
-                        calendar: revise(
-                          calendar,
-                          { ...demo, ...profile },
-                          today,
-                        ),
-                        profile: { ...demo, ...profile, repeat: false },
-                        swaps:
-                          profile.count === x.count
-                            ? Object.fromEntries(
-                                Object.entries(data.swaps).filter(([, id]) =>
-                                  compatible(id, profile.diet),
-                                ),
-                              )
-                            : {},
-                      },
-                      false,
+              )}
+              {modal === "copy" && (
+                <CopyDay
+                  keepPortions={!!blocked}
+                  calendar={calendar}
+                  destination={weekly ? undefined : d}
+                  plans={plans}
+                  keys={keys}
+                  names={dates.map((a, i) => a + " " + date(i).getDate())}
+                  today={today}
+                  pt={pt}
+                  diet={x.diet}
+                  close={() => show("")}
+                  confirm={(changes) => {
+                    if (
+                      set(
+                        { ...data, calendar: { ...calendar, ...changes } },
+                        true,
+                      )
                     )
-                  )
-                    return;
-                  openSavedDay();
-                }}
-              />
-            )}
+                      show("");
+                  }}
+                />
+              )}
+              {modal === "picker" && (
+                <>
+                  {" "}
+                  <Picker
+                    pt={pt}
+                    weekly={weekly}
+                    selected={date(d)}
+                    today={today}
+                    pick={(value) => {
+                      const i = (value.getDay() + 6) % 7;
+                      start(offsetDate(value, -i));
+                      choose(i);
+                      show("");
+                    }}
+                  />
+                  <div className="picker-shortcuts">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      className="prev-week"
+                      onClick={() => {
+                        jump(-1);
+                        show("");
+                      }}
+                    >
+                      {pt ? "Semana anterior" : "Previous week"}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      className="next-week"
+                      onClick={() => {
+                        jump(1);
+                        show("");
+                      }}
+                    >
+                      {pt ? "Próxima semana" : "Next week"}
+                    </Button>
+                  </div>
+                </>
+              )}
+              {modal === "identity" && (
+                <Identity
+                  transfer={<Transfer pt={pt} data={data} />}
+                  profile={profile}
+                  imperial={!!data.imperial}
+                  person={data.person ?? {}}
+                  pt={pt}
+                  failure={fail}
+                  cancel={() => show("")}
+                  save={(person) => {
+                    if (set({ ...data, person }, true)) openSavedDay();
+                  }}
+                  nutrition={() => show("profile")}
+                />
+              )}
+              {(modal === "profile" || review) && (
+                <ProfileForm
+                  skip={welcome ? dismiss : undefined}
+                  review={review}
+                  health={review && x.risk !== 0}
+                  missing={!complete}
+                  pt={pt}
+                  fields={
+                    data.draft
+                      ? {
+                          ...demo,
+                          ...data.draft.fields,
+                          ...preferences,
+                          ...(review && x.risk !== 0
+                            ? { risk: data.draft.fields.risk }
+                            : {}),
+                        }
+                      : !profile
+                        ? {
+                            ...x,
+                            ...preferences,
+                            weight: 0,
+                            height: 0,
+                            age: 0,
+                            goal: blankProfile.goal,
+                            protein: blankProfile.protein,
+                          }
+                        : { ...x, ...preferences }
+                  }
+                  raw={data.draft?.raw ?? {}}
+                  imperial={!!data.imperial}
+                  failure={fail}
+                  dirty={!!data.draft}
+                  change={(fields, raw, imperial) =>
+                    set({
+                      ...data,
+                      imperial,
+                      draft: {
+                        fields:
+                          !profile &&
+                          (!data.draft || data.draft.raw.starter === "yes")
+                            ? starterFields(fields, raw)
+                            : fields,
+                        raw:
+                          !profile && !data.draft
+                            ? { ...raw, starter: "yes" }
+                            : raw,
+                      },
+                    })
+                  }
+                  save={(profile) => {
+                    if (
+                      !set(
+                        {
+                          ...data,
+                          draft: undefined,
+                          onboarding: false,
+                          preferences: { ...preferences, risk: profile.risk },
+                          weekly: profile.weekly,
+                          counts: profile.counts,
+                          calendar: revise(
+                            calendar,
+                            { ...demo, ...profile },
+                            today,
+                          ),
+                          profile: { ...demo, ...profile, repeat: false },
+                          swaps:
+                            profile.count === x.count
+                              ? Object.fromEntries(
+                                  Object.entries(data.swaps).filter(([, id]) =>
+                                    compatible(id, profile.diet),
+                                  ),
+                                )
+                              : {},
+                        },
+                        false,
+                      )
+                    )
+                      return;
+                    openSavedDay();
+                  }}
+                />
+              )}
 
-            {modal === "swap" && (
-              <Swap
-                editDiet={() => {
-                  show("profile");
-                }}
-                x={x}
-                pt={pt}
-                favs={favs}
-                slot={slot}
-                extra={!meal && slot === extra}
-                favorite={favorite}
-                apply={apply}
-              />
-            )}
-            {modal === "recipe" && (
-              <>
-                <div className="intro">
-                  <span>
-                    <b>
-                      {meal && !blocked
-                        ? t("1 porção ajustada")
-                        : t("1 porção base")}
-                    </b>
-                    <small>
-                      {r.min}
-                      {t(" min de preparo")}
-                    </small>
-                  </span>
-                  <div className="quick-actions">
-                    {favorite(item)}
-                    {!meal && (
-                      <ActionButton
-                        className="schedule-add"
-                        aria-label={pt ? "Adicionar ao plano" : "Add to plan"}
-                        title={pt ? "Adicionar ao plano" : "Add to plan"}
-                        onClick={() => show("schedule")}
-                      >
-                        <Plus size={16} />
-                      </ActionButton>
-                    )}
+              {modal === "swap" && (
+                <Swap
+                  editDiet={() => {
+                    show("profile");
+                  }}
+                  x={x}
+                  pt={pt}
+                  favs={favs}
+                  slot={slot}
+                  extra={!meal && slot === extra}
+                  favorite={favorite}
+                  apply={apply}
+                />
+              )}
+              {modal === "recipe" && (
+                <>
+                  <div
+                    className="recipe-scroll"
+                    role="region"
+                    aria-label={t(r.title)}
+                    tabIndex={0}
+                    key={item}
+                  >
+                    <div className="intro">
+                      <span>
+                        <b>
+                          {meal && !blocked && !r.personal
+                            ? t("1 porção ajustada")
+                            : t("1 porção base")}
+                        </b>
+                        <small>
+                          {r.personal
+                            ? pt
+                              ? "Minha refeição"
+                              : "My meal"
+                            : r.min + t(" min de preparo")}
+                        </small>
+                      </span>
+                      <div className="quick-actions">
+                        {favorite(item)}
+                        {!meal && (
+                          <ActionButton
+                            className="schedule-add"
+                            aria-label={
+                              pt ? "Adicionar ao plano" : "Add to plan"
+                            }
+                            title={pt ? "Adicionar ao plano" : "Add to plan"}
+                            onClick={() => show("schedule")}
+                          >
+                            <Plus size={16} />
+                          </ActionButton>
+                        )}
+                        {meal && (
+                          <>
+                            <ActionButton
+                              aria-label={pt ? "Trocar" : "Swap"}
+                              title={pt ? "Trocar" : "Swap"}
+                              className="swap-link"
+                              disabled={meal.eaten}
+                              onClick={() => show("swap")}
+                            >
+                              <ArrowRightLeft size={15} />
+                              <span>{pt ? "Trocar" : "Swap"}</span>
+                            </ActionButton>
+                            <ActionButton
+                              aria-label={pt ? "Remover" : "Remove"}
+                              title={pt ? "Remover" : "Remove"}
+                              disabled={meal.eaten}
+                              className="swap-link remove"
+                              tone="danger"
+                              onClick={() => remove(meal.i)}
+                            >
+                              <Trash2 size={15} />
+                              <span>{pt ? "Remover" : "Remove"}</span>
+                            </ActionButton>
+                          </>
+                        )}
+                      </div>
+                    </div>
                     {meal && (
-                      <>
-                        <ActionButton
-                          aria-label={pt ? "Trocar" : "Swap"}
-                          title={pt ? "Trocar" : "Swap"}
-                          className="swap-link"
-                          disabled={meal.eaten}
-                          onClick={() => show("swap")}
-                        >
-                          <ArrowRightLeft size={15} />
-                          <span>{pt ? "Trocar" : "Swap"}</span>
-                        </ActionButton>
-                        <ActionButton
-                          aria-label={pt ? "Remover" : "Remove"}
-                          title={pt ? "Remover" : "Remove"}
-                          disabled={meal.eaten}
-                          className="swap-link remove"
-                          tone="danger"
-                          onClick={() => remove(meal.i)}
-                        >
-                          <Trash2 size={15} />
-                          <span>{pt ? "Remover" : "Remove"}</span>
-                        </ActionButton>
-                      </>
+                      <div className="meal-actions">
+                        {keys[d] <= today && (
+                          <ActionButton
+                            className="swap-link"
+                            aria-pressed={!!meal.eaten}
+                            onClick={() => eat(meal.i)}
+                          >
+                            <Check size={14} />
+                            {meal.eaten
+                              ? pt
+                                ? "Desmarcar"
+                                : "Undo eaten"
+                              : pt
+                                ? "Consumido"
+                                : "Mark eaten"}
+                          </ActionButton>
+                        )}
+                        {timing}
+                      </div>
                     )}
-                  </div>
-                </div>
-                {meal && (
-                  <div className="meal-actions">
-                    {keys[d] <= today && (
-                      <ActionButton
-                        className="swap-link"
-                        aria-pressed={!!meal.eaten}
-                        onClick={() => eat(meal.i)}
-                      >
-                        <Check size={14} />
-                        {meal.eaten
-                          ? pt
-                            ? "Desmarcar"
-                            : "Undo eaten"
-                          : pt
-                            ? "Consumido"
-                            : "Mark eaten"}
-                      </ActionButton>
-                    )}
-                    {timing}
-                  </div>
-                )}
-                <table className="ingredient-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">{pt ? "Porção" : "Serving"}</th>
-                      <th scope="col" data-nutrient="0">
-                        kcal
-                      </th>
-                      {macros.slice(1).map((a, i) => (
-                        <th
-                          scope="col"
-                          data-nutrient={i + 1}
-                          key={i}
-                          aria-label={a + " (g)"}
-                          title={a}
-                        >
-                          <span className="long-macro">{a}</span>
-                          <span className="short-macro">
-                            {["P", "C", t("G")][i]}
-                          </span>{" "}
-                          (g)
-                        </th>
-                      ))}
-                    </tr>
-                    {[
-                      nutrients(ingredients),
-                      ...(meal && !blocked ? [meal.aim] : []),
-                    ].map((values, row) => (
-                      <tr
-                        key={row}
-                        className={row ? "target-row" : "total-row"}
-                      >
-                        <th scope="row">
-                          {row ? (pt ? "Meta" : "Target") : "Total"}
-                        </th>
-                        {values.map((v, i) => (
-                          <td key={i} data-nutrient={i}>
-                            {v.toLocaleString(locale, {
-                              maximumFractionDigits: i ? 1 : 0,
-                            })}
-                          </td>
+                    <table className="ingredient-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">{pt ? "Porção" : "Serving"}</th>
+                          <th scope="col" data-nutrient="0">
+                            kcal
+                          </th>
+                          {inMacroOrder(macros.slice(1), (a, i) => (
+                            <th
+                              scope="col"
+                              data-nutrient={i + 1}
+                              key={i}
+                              aria-label={a + " (g)"}
+                              title={a}
+                            >
+                              <span className="long-macro">{a}</span>
+                              <span className="short-macro">
+                                {["P", "C", t("G")][i]}
+                              </span>{" "}
+                              (g)
+                            </th>
+                          ))}
+                        </tr>
+                        {[
+                          nutrients(ingredients),
+                          ...(meal && !blocked ? [meal.aim] : []),
+                        ].map((values, row) => (
+                          <tr
+                            key={row}
+                            className={row ? "target-row" : "total-row"}
+                          >
+                            <th scope="row">
+                              {row ? (pt ? "Meta" : "Target") : "Total"}
+                            </th>
+                            {inMacroOrder(values, (v, i) => (
+                              <td key={i} data-nutrient={i}>
+                                {v.toLocaleString(locale, {
+                                  maximumFractionDigits: i ? 1 : 0,
+                                })}
+                              </td>
+                            ))}
+                          </tr>
                         ))}
-                      </tr>
-                    ))}
-                    <tr>
-                      <th scope="col">{t("Ingredientes")}</th>
-                      <th scope="col" data-nutrient="0">
-                        kcal
-                      </th>
-                      {macros.slice(1).map((a, i) => (
-                        <th
-                          scope="col"
-                          data-nutrient={i + 1}
-                          key={i}
-                          aria-label={a + " (g)"}
-                          title={a}
-                        >
-                          {["P", "C", t("G")][i]} (g)
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {Object.entries(ingredients).map(([a, g]) => (
-                      <tr key={a}>
-                        <td>
-                          {t(a)}
-                          <Quantity food={a} grams={g} pt={pt} />
-                        </td>
-                        {nutrients({ [a]: g }).map((v, i) => (
-                          <td key={i} data-nutrient={i}>
-                            {v.toLocaleString(locale, {
-                              maximumFractionDigits: i ? 1 : 0,
-                            })}
-                          </td>
+                        <tr>
+                          <th scope="col">{t("Ingredientes")}</th>
+                          <th scope="col" data-nutrient="0">
+                            kcal
+                          </th>
+                          {inMacroOrder(macros.slice(1), (a, i) => (
+                            <th
+                              scope="col"
+                              data-nutrient={i + 1}
+                              key={i}
+                              aria-label={a + " (g)"}
+                              title={a}
+                            >
+                              {["P", "C", t("G")][i]} (g)
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {Object.entries(ingredients).map(([a, g]) => (
+                          <tr key={a}>
+                            <td>
+                              {t(a)}
+                              <Quantity food={a} grams={g} pt={pt} />
+                            </td>
+                            {inMacroOrder(nutrients({ [a]: g }), (v, i) => (
+                              <td key={i} data-nutrient={i}>
+                                {v.toLocaleString(locale, {
+                                  maximumFractionDigits: i ? 1 : 0,
+                                })}
+                              </td>
+                            ))}
+                          </tr>
                         ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                <h3>{t("Preparo")}</h3>
-                <Directions steps={t(r.steps)} />
-                <p>
-                  {catalog[item].level === 2
-                    ? pt
-                      ? "Use ingredientes veganos e confira os rótulos."
-                      : "Use vegan ingredients and check labels."
-                    : t(
-                        "Pesos conforme indicado. Para frações de ovo, bata antes de pesar e cozinhe completamente. Confira os alergênicos nos rótulos.",
-                      )}
-                </p>
-                <RecipeVideo key={item} id={item} pt={pt} title={t(r.title)} />
-              </>
-            )}
+                      </tbody>
+                    </table>
+                    <h3>{t("Preparo")}</h3>
+                    <Directions id={item} pt={pt} />
+                    <p>
+                      {!r.personal && catalog[item].level === 2
+                        ? pt
+                          ? "Use ingredientes veganos e confira os rótulos."
+                          : "Use vegan ingredients and check labels."
+                        : t(
+                            "Pesos conforme indicado. Para frações de ovo, bata antes de pesar e cozinhe completamente. Confira os alergênicos nos rótulos.",
+                          )}
+                    </p>
+                    <RecipeVideo
+                      inlineSources={false}
+                      key={item}
+                      id={item}
+                      pt={pt}
+                      title={t(r.title)}
+                    />
+                  </div>
+                  <footer className="recipe-video recipe-footer">
+                    <RecipeSources id={item} pt={pt} title={t(r.title)} />
+                  </footer>
+                </>
+              )}
+            </DialogBody>
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>

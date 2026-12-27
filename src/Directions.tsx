@@ -1,9 +1,115 @@
-export function Directions({ steps }: { steps: string }) {
+import { allRecipes as recipes } from "./food";
+import { translator } from "./i18n";
+
+function technique(id: number, pt: boolean) {
+  const r = recipes[id];
+  if (r.simple || id === 49 || id === 52) return;
+  const pick = (br: string, en: string) => (pt ? br : en);
+  if (/Panqueca/.test(r.title))
+    return pick(
+      "Use fogo médio-baixo e faça discos pequenos. Vire com uma espátula quando as bordas firmarem e termine de cozinhar o centro.",
+      "Use medium-low heat and make small rounds. Flip with a spatula once the edges set and cook the centres through.",
+    );
+  if (/Omelete|Frittata|Ovos mexidos/.test(r.title))
+    return pick(
+      "Bata com um garfo até não ver fios de clara. Use fogo baixo para o centro firmar sem queimar a base.",
+      "Whisk with a fork until no streaks of white remain. Use low heat so the centre sets without scorching the base.",
+    );
+  if (/Vitamina|Smoothie|Lassi/.test(r.title))
+    return pick(
+      "Corte as frutas em pedaços pequenos. Coloque os ingredientes mais líquidos no fundo do copo e aumente a velocidade aos poucos.",
+      "Cut the fruit into small chunks. Put the wettest ingredients closest to the blades and increase the speed gradually.",
+    );
+  if (/Burrito|Wrap|Fajitas/.test(r.title))
+    return pick(
+      "Aqueça as tortilhas até ficarem flexíveis. Deixe uma borda livre nas pontas do recheio, dobre as laterais e enrole de baixo para cima.",
+      "Warm the tortillas until pliable. Leave space at both ends of the filling, tuck in the sides and roll from the bottom up.",
+    );
+  if (/Falafel|Hambúrguer/.test(r.title))
+    return pick(
+      "Escorra bem os grãos antes de amassar. Com as mãos úmidas, aperte a massa e forme discos de espessura uniforme para cozinhar por igual.",
+      "Drain the pulses well before mashing. With damp hands, press the mixture into patties of even thickness so they cook evenly.",
+    );
+  if (/Salada|salada|Sanduíche|Bruschetta/.test(r.title))
+    return pick(
+      "Depois de lavar os vegetais, seque bem e corte em pedaços pequenos para distribuir o tempero sem acumular líquido.",
+      "Pat the washed vegetables dry and cut them into bite-size pieces so the dressing coats them without pooling.",
+    );
+  if (/Homus|Guacamole|Babaganuche/.test(r.title))
+    return pick(
+      "Raspe as laterais da tigela e misture novamente para incorporar os pedaços que ficaram nas bordas.",
+      "Scrape the sides of the bowl and mix again to incorporate any pieces left around the edges.",
+    );
+  if (/Sopa|Creme|Canja|Curry|Dal |Chili/.test(r.title))
+    return pick(
+      "Mantenha uma fervura suave e mexa até o fundo da panela. Se engrossar demais, adicione água aos poucos, uma colher por vez.",
+      "Keep at a gentle simmer and stir along the bottom of the pan. If too thick, loosen with water a spoonful at a time.",
+    );
+  if (/Escondidinho/.test(r.title))
+    return pick(
+      "Amasse a batata ainda quente. Espalhe o purê do centro até as bordas e faça sulcos com um garfo para dourar.",
+      "Mash the potato while warm. Spread from the centre to the edges and rake the surface with a fork to help it brown.",
+    );
+  if (/Chia|Aveia de geladeira|Aveia com morangos|Pudim de chia/.test(r.title))
+    return pick(
+      "Misture novamente após alguns minutos na geladeira para desfazer os grumos de chia antes de terminar o descanso.",
+      "Stir again after a few minutes in the fridge to break up clumps of chia before the rest of the chilling time.",
+    );
+  if (/Tofu firme/.test(Object.keys(r.ingredients).join(" ")))
+    return pick(
+      "Escorra o tofu e pressione de leve com papel de cozinha para remover o excesso de água antes de preparar.",
+      "Drain the tofu and gently press it with a clean kitchen towel to remove excess water before preparing it.",
+    );
+  if ("Soja texturizada hidratada" in r.ingredients)
+    return pick(
+      "Hidrate a soja conforme a embalagem, escorra e aperte em uma peneira. Pese a porção depois de escorrer.",
+      "Hydrate the soy according to the pack, drain and press in a sieve. Weigh the portion after draining.",
+    );
+  if ("Frango cozido" in r.ingredients)
+    return pick(
+      "Pese o frango depois de cozido. Para desfiar, separe as fibras com dois garfos. Se usar pedaços, corte em tamanhos iguais.",
+      "Weigh the chicken after cooking. For shredded chicken, pull the fibres apart with two forks. For pieces, cut to an even size.",
+    );
+  if ("Arroz cozido" in r.ingredients)
+    return pick(
+      "Pese o arroz já cozido e solte os grãos com um garfo antes de misturar ou servir.",
+      "Weigh the cooked rice and fluff the grains with a fork before mixing or serving.",
+    );
+  if ("Patinho magro cozido" in r.ingredients)
+    return pick(
+      "Use o peso da carne já cozida. Solte os grumos com um garfo para distribuir a carne por igual.",
+      "Weigh the beef after cooking. Break up clumps with a fork to distribute it evenly.",
+    );
+  if ("Brócolis cozido" in r.ingredients)
+    return pick(
+      "Separe o brócolis cozido em floretes pequenos e deixe escorrer para não soltar água no prato.",
+      "Cut the cooked broccoli into small florets and drain well so it does not water down the dish.",
+    );
+}
+
+export function Directions({ id, pt }: { id: number; pt: boolean }) {
+  if (recipes[id].personal)
+    return (
+      <p>
+        {pt
+          ? "Use as quantidades indicadas e siga as instruções de preparo e conservação dos rótulos."
+          : "Use the amounts shown and follow the preparation and storage instructions on the labels."}
+      </p>
+    );
+  const hint = technique(id, pt),
+    steps = translator(pt)(recipes[id].steps);
   return (
-    <ul className="directions">
-      {steps.split(/(?<=\.)\s+/).map((step, i) => (
-        <li key={i}>{step}</li>
-      ))}
-    </ul>
+    <>
+      <ol className="directions">
+        {steps.split(/(?<=\.)\s+/).map((step, i) => (
+          <li key={i}>{step}</li>
+        ))}
+      </ol>
+      {hint && (
+        <p className="technique">
+          <b>{pt ? "Dica de preparo" : "Cooking tip"}</b> {hint}
+        </p>
+      )}
+    </>
   );
 }

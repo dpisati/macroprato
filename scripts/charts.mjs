@@ -24,7 +24,10 @@ try {
       await click(".nutrition-link");
       await p.locator("input[name=weight]").fill("78");
       await click("button[type=submit]");
-      if (await p.locator(".daily-card .add").count()) await click(".fill");
+      if (await p.locator(".daily-card .add").count()) {
+        await click(".fill");
+        await p.click('[data-fill="variety"]');
+      }
       for (const lang of ["en", "pt"]) {
         if (lang === "pt") {
           await click(".settings-link");

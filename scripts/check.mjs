@@ -63,7 +63,7 @@ try {
     await p.getByRole("spinbutton").fill("99");
     await p.getByText(/No recipes found/).waitFor();
     await click("Clear filters");
-    assert.equal(await p.locator(".library article").count(), 139);
+    assert.equal(await p.locator(".library article").count(), 142);
     await p.locator(".library article button").first().click();
     await p.getByText("Directions", { exact: true }).waitFor();
     const row = p.locator(".ingredient-table tbody tr").first();
@@ -266,7 +266,10 @@ try {
     await p.locator(".date-select").click();
     await p.locator(".pickrow button[aria-pressed=true]").click();
     await click("Hoje");
-    if (await p.locator(".add").count()) await p.locator(".fill").click();
+    if (await p.locator(".add").count()) {
+      await p.locator(".fill").click();
+      await p.click('[data-fill="variety"]');
+    }
     await p.locator(".meal").first().click();
     const quick = await p
       .locator(".quick-actions button")
@@ -380,6 +383,7 @@ try {
     assert.deepEqual(await cells(), originalBoxes);
     await p.keyboard.press("Escape");
     await click("Ferramentas");
+    await click("Preparo");
     await click("Semana inteira");
     await p.locator(".prep-grid").waitFor();
     assert.equal(await p.locator(".box").count(), 35);

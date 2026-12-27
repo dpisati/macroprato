@@ -157,13 +157,15 @@ test("BMI 33.7, adapt existing recipes and rebalance with a new snack", () => {
   }
 });
 
-test("Each recipe has a distinct YouTube reference and a complete ingredient translation", async () => {
+test("Each available YouTube reference is distinct and a complete ingredient translation", async () => {
   const ids = JSON.parse(readFileSync("src/videos.json"));
   const { translator } = await import("../src/i18n.ts");
   assert.equal(ids.length, recipes.filter((r) => !r.simple).length);
   assert.equal(new Set(ids).size, ids.length);
   for (const [i, id] of ids.entries()) {
-    assert.match(id, /^[A-Za-z0-9_-]{11}$/);
+    if (recipes[i].title === "Sanduíche de salpicão leve")
+      assert.equal(id, null);
+    else assert.match(id, /^[A-Za-z0-9_-]{11}$/);
     if (i >= 112) assert.match(recipes[i].slug, /^https:\/\//);
     else if (i >= 77)
       assert.equal(recipes[i].slug, "https://www.youtube.com/watch?v=" + id);
@@ -211,7 +213,7 @@ test("Ready-to-eat snacks keep their serving and match search and diet", async (
   const { recipeQuery } = await import("../src/search.ts");
   const { portion } = await import("../src/plan.ts");
   const ids = matching(0, 1).filter((id) => recipes[id].simple);
-  assert.equal(ids.length, 21);
+  assert.equal(ids.length, 28);
   for (const q of [
     "apples",
     "banana",
@@ -228,4 +230,59 @@ test("Ready-to-eat snacks keep their serving and match search and diet", async (
     assert.deepEqual(portion(id, [900, 40, 80, 15]).ingredients, r.ingredients);
     if (r.title.includes("ao leite")) assert.ok(!compatible(id, 2));
   }
+});
+
+import { quickSnacks } from "../src/snacks.ts";
+test("Quick snacks include small portions and respect diet, remaining calories and custom carbs", () => {
+  const plan = emptyDay(demo);
+  const all = quickSnacks(plan, demo, plan.target, 3, false);
+  for (const name of [
+    "Maçã",
+    "Banana",
+    "Amêndoas",
+    "Iogurte grego natural zero",
+    "Barra de proteína vegetal",
+    "Barra de cereal com chocolate ao leite",
+    "Pipoca sem óleo e sem sal",
+  ]) {
+    const choice = all.find((a) => recipes[a.id].title === name);
+    assert.ok(choice, name);
+    assert.deepEqual(choice.total, nutrients(choice.ingredients));
+    assert.deepEqual(sum(choice.plan.meals), choice.after);
+    assert.ok(choice.total[0] < 180);
+  }
+  assert.ok(
+    quickSnacks(plan, demo, [55, 80, 100, 50], 3, false).some(
+      (a) => recipes[a.id].title === "Kiwi",
+    ),
+  );
+  for (const diet of [0, 1, 2, 3, 4, 5]) {
+    const options = quickSnacks(
+      plan,
+      { ...demo, pattern: 2, diet },
+      [130, 80, 12, 50],
+      3,
+      false,
+    );
+    assert.ok(options.length);
+    assert.ok(
+      options.every(
+        (a) =>
+          compatible(a.id, diet) && a.after[0] <= 130.5 && a.after[2] <= 12,
+      ),
+    );
+  }
+});
+test("Whey shakes keep a single serving and respect dairy restrictions", async () => {
+  const { recipeQuery } = await import("../src/search.ts");
+  const drinks = matching(0, 1).filter(
+    (id) => recipes[id].simple && recipeQuery("whey")(id),
+  );
+  assert.equal(drinks.length, 4);
+  for (const id of drinks) {
+    assert.equal(recipes[id].ingredients.Whey, 30);
+    assert.equal(compatible(id, 2), false);
+    assert.ok(compatible(id, 1));
+  }
+  assert.equal(drinks.filter(recipeQuery("fruit")).length, 2);
 });

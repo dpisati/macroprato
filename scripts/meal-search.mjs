@@ -76,7 +76,7 @@ try {
       assert.equal(await items.count(), 0);
       await tap(".filterbox .link");
       assert.equal(await input.inputValue(), "");
-      assert.equal(await items.count(), 139);
+      assert.equal(await items.count(), 142);
       for (const menu of await p
         .locator(".swap-controls .multi-select")
         .all()) {
@@ -87,7 +87,7 @@ try {
           await p.locator(".multi-options [aria-checked=true]").count(),
           await options.count(),
         );
-        assert.equal(await items.count(), 139);
+        assert.equal(await items.count(), 142);
         await options.first().click();
         await tap(".multi-options [role=menuitem]");
       }

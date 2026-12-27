@@ -36,7 +36,10 @@ try {
     await p.locator("select[name=count]").selectOption("6");
     await p.locator("button[type=submit]").click();
     await p.evaluate(() => document.fonts.ready);
-    if (await p.locator(".add").count()) await p.locator(".fill").click();
+    if (await p.locator(".add").count()) {
+      await p.locator(".fill").click();
+      await p.click('[data-fill="variety"]');
+    }
     const measure = async (key) => {
       const result = await p.evaluate(() => [
         document.documentElement.scrollWidth,

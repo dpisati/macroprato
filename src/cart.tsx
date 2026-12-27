@@ -1,8 +1,9 @@
+import { useTabState } from "./navigation";
 import { HelpNote } from "./ui";
 import { Quantity } from "./Quantity";
 import { measure } from "./measure";
 import { InfoButton, Checkbox, Segmented, ToggleButton } from "./ui";
-import { useState } from "react";
+
 import { translator } from "./i18n";
 import {
   approximateUnits,
@@ -10,7 +11,7 @@ import {
   departments,
   purchaseStatus,
 } from "./shopping";
-import { recipes } from "./food";
+import { allRecipes as recipes } from "./food";
 import type { Weights, prep } from "./prep";
 export function Cart({
   pt,
@@ -29,7 +30,7 @@ export function Cart({
   checks: Weights;
   save: (c: Weights) => void;
 }) {
-  const [pending, filter] = useState(false);
+  const [pending, filter] = useTabState("cartPending", false);
   const rows = shopping(items, dates).map((r) => ({
       ...r,
       units: approximateUnits(r.ingredient, r.buy, pt),
@@ -46,7 +47,10 @@ export function Cart({
             {pt ? "Lista de compras" : "Shopping list"}
           </span>
           <span className="short-name">{pt ? "Compras" : "Cart"}</span>{" "}
-          <span className="buy-count">
+          <span
+            className="buy-count"
+            style={{ minWidth: String(rows.length).length * 2 + 1 + "ch" }}
+          >
             {checked}/{rows.length}
           </span>
           <InfoButton pt={pt} label={pt ? "Como estimamos" : "How we estimate"}>
@@ -129,7 +133,18 @@ export function Cart({
             </ToggleButton>
             <ToggleButton aria-pressed={pending} onClick={() => filter(true)}>
               {pt ? "Só falta" : "Remaining"}
-              <span className="left-count"> · {rows.length - checked}</span>
+              <span className="left-count">
+                {" "}
+                ·{" "}
+                <span
+                  style={{
+                    display: "inline-block",
+                    minWidth: String(rows.length).length + "ch",
+                  }}
+                >
+                  {rows.length - checked}
+                </span>
+              </span>
             </ToggleButton>
           </Segmented>
           <progress
@@ -139,17 +154,6 @@ export function Cart({
           />
         </div>
       </div>
-      {checked === rows.length && (
-        <div className="market-done" role="status">
-          {pt ? "Tudo comprado!" : "All items in cart!"}
-          {pending && (
-            <button onClick={() => filter(false)}>
-              {pt ? "Conferir todos" : "Review all"}
-            </button>
-          )}
-        </div>
-      )}
-
       <div className="cart-grid">
         {departments.map((names, i) => {
           const group = rows.filter((r) => r.group === i);
@@ -162,9 +166,7 @@ export function Cart({
                 <label>
                   <Checkbox
                     checked={done}
-                    ref={(input) => {
-                      if (input) input.indeterminate = partial;
-                    }}
+                    indeterminate={partial}
                     aria-label={
                       (done
                         ? pt
@@ -231,7 +233,7 @@ export function Cart({
                       t(r.ingredient)
                     }
                   >
-                    <div>
+                    <div className="buy-breakdown">
                       <strong>{pt ? "Por receita" : "By recipe"}</strong>
                       {r.units && (
                         <small>
@@ -246,23 +248,29 @@ export function Cart({
                         .filter((b) => b.totals[r.ingredient])
                         .map((b) => (
                           <p key={b.id}>
-                            {t(recipes[b.id].title)} ·{" "}
-                            {measure(
-                              r.ingredient,
-                              b.totals[r.ingredient],
-                              pt,
-                              false,
-                            )}
+                            <span>{t(recipes[b.id].title)}</span>
+                            <strong>
+                              {measure(
+                                r.ingredient,
+                                b.totals[r.ingredient],
+                                pt,
+                                false,
+                              )}
+                            </strong>
                           </p>
                         ))}
                       <b>
-                        {t(r.ingredient)} ·{" "}
-                        {measure(r.ingredient, r.grams, pt, false)}
-                        {r.factor &&
-                          " ÷ " +
-                            r.factor[0].toLocaleString(pt ? "pt-BR" : "en-US") +
-                            " ≈ " +
-                            measure(r.ingredient, r.buy, pt, false)}
+                        <span>Total · {t(r.ingredient)}</span>
+                        <span>
+                          {measure(r.ingredient, r.grams, pt, false)}
+                          {r.factor &&
+                            " ÷ " +
+                              r.factor[0].toLocaleString(
+                                pt ? "pt-BR" : "en-US",
+                              ) +
+                              " ≈ " +
+                              measure(r.ingredient, r.buy, pt, false)}
+                        </span>
                       </b>
                     </div>
                   </InfoButton>
@@ -272,6 +280,16 @@ export function Cart({
           );
         })}
       </div>
+      {checked === rows.length && (
+        <div className="market-done" role="status">
+          {pt ? "Tudo comprado!" : "All items in cart!"}
+          {pending && (
+            <button onClick={() => filter(false)}>
+              {pt ? "Conferir todos" : "Review all"}
+            </button>
+          )}
+        </div>
+      )}
     </section>
   );
 }

@@ -1,7 +1,7 @@
 import type { Calendar, Meal } from "./calendar.ts";
 import { dateKey } from "./calendar.ts";
 import { labels } from "./plan.ts";
-import { recipes } from "./food.ts";
+import { allRecipes as recipes } from "./food.ts";
 import { translator } from "./i18n.ts";
 
 export function timeStamp(date: string, time?: string) {

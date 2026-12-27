@@ -15,3 +15,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## MealMate UI guidance
+
+- **Alignment is a release criterion.** Verify shared left and right edges, column boundaries, text baselines, optical icon centers, control heights and consistent gaps at each breakpoint. Compare actual rendered positions across states and locales. Fix misalignment in the shared layout before handing off.
+
+- Start with the shared primitives exported from `src/ui`. Reuse Button, ActionButton, InfoButton, Checkbox, Select, SegmentedChoice, ToggleButton, AccordionRow and DialogActions wherever applicable. Add missing variants to that folder. Avoid duplicate controls, page-specific imitations and conflicting CSS overrides.
+- Use shared primary, secondary, destructive, disabled and focus styles in both themes. Match the height, radius, icon alignment, padding and spacing of adjacent controls. Align related fields and values on the same grid.
+- Prevent layout shifts. Reserve space for counters at their largest possible value, translated labels, status messages, icons, actions, progress tracks, images and loading placeholders. Use tabular numerals and stable columns. Changing a value, hover, focus, selection or pending state must not move unrelated content. Keep stable component keys and preserve focus and scroll.
+- Add brief, purposeful feedback for opening and closing, toggles, adding, saving, favorites and completed actions. Prefer opacity and transform. Respect reduced motion. Keep hover, keyboard and touch feedback equivalent and avoid color as the sole status cue.
+- For async work, show immediate loading or progress in the existing space, prevent duplicate submissions, announce status accessibly and provide a clear recovery on error. Show success only after it is confirmed.
+- Verify affected flows in English and Portuguese, light and dark, narrow mobile and desktop. Check clipping, keyboard use, focus, long labels, zero/partial/full states, reload and offline behavior. Measure control positions before and after changes, including 0 → 1, 9 → 10 and completion. Run tests and a production build before handing off.

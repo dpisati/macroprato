@@ -21,7 +21,6 @@ test("triagem e limites", () => {
     { weight: 120 },
     { weight: 60 },
     { weight: 83, goal: 1 },
-    { activity: 1.4, protein: 2 },
   ])
     assert.ok(calculate({ ...demo, ...change }).error);
   assert.equal(calculate({ ...demo, activity: 1.4, protein: 1.2 }).error, "");
@@ -47,7 +46,14 @@ test("trocas e repetição", () => {
   assert.notDeepEqual(day(demo, 0), day(demo, 1));
   assert.equal(day(x, 5, { "0-0": 11 })[0].id, 11);
   for (const r of recipes)
-    assert.ok(nutrients(r.ingredients).every((v) => v > 0));
+    assert.ok(
+      nutrients(r.ingredients).every(
+        (v, i) =>
+          Number.isFinite(v) &&
+          (v > 0 ||
+            (i === 3 && r.title === "Iogurte grego natural zero" && v === 0)),
+      ),
+    );
 });
 
 import { measure } from "../src/measure.ts";

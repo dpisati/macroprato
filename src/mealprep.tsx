@@ -1,3 +1,12 @@
+import {
+  DialogActions,
+  Accordion,
+  AccordionTrigger,
+  AccordionContent,
+  AccordionItem,
+  Badge,
+} from "./ui";
+import { InfoButton, Checkbox, Segmented, ToggleButton } from "./ui";
 import { Directions } from "./Directions";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Check, X, ChefHat } from "lucide-react";
@@ -81,7 +90,9 @@ export function MealPrep({
     }
     change({ ...selection, excluded: [...next] });
   };
-  const perishable = [1, 3, 4, 11, 14, 15];
+  const perishable = [
+    1, 3, 4, 11, 14, 15, 26, 27, 29, 35, 36, 37, 38, 39, 42, 45, 46,
+  ];
   const [editDates, changeDates] = useState(false);
   const [cart, shop] = useState(false);
   const [focus, pick] = useState("");
@@ -109,7 +120,7 @@ export function MealPrep({
       }),
     );
   const complete = (key: string) => finished[key] === signature(key);
-  const launch = (key: string, name: string) => (
+  const launch = (key: string, name: string, subtitle: string, id?: number) => (
     <button
       className="cook-now"
       aria-label={(pt ? "Preparar " : "Prepare ") + name}
@@ -117,36 +128,47 @@ export function MealPrep({
       data-done={complete(key)}
       onClick={() => pick(key)}
     >
-      {complete(key) ? <Check size={17} /> : <ChefHat size={17} />}
-      <span>{name}</span>
+      {complete(key) ? (
+        <Check size={17} />
+      ) : id !== undefined ? (
+        <Plate id={id} />
+      ) : (
+        <ChefHat size={17} />
+      )}
+      <span>
+        {name}
+        <small>{subtitle}</small>
+      </span>
     </button>
   );
   const [all, expand] = useState(false);
   return (
     <section className="prep">
-      <div className="spread">
-        <h1>{pt ? "Preparo de marmitas" : "Meal Prep"}</h1>
+      <div className="prep-heading">
+        <h1>{pt ? "Ferramentas" : "Tools"}</h1>
+        <Segmented
+          className="subnav"
+          role="group"
+          aria-label={pt ? "Relatório" : "Report"}
+        >
+          <ToggleButton aria-pressed={!cart} onClick={() => shop(false)}>
+            {pt ? "Preparo" : "Meal prep"}
+          </ToggleButton>
+          <ToggleButton aria-pressed={cart} onClick={() => shop(true)}>
+            {pt ? "Compras" : "Shopping list"}
+          </ToggleButton>
+        </Segmented>
         <button
           className="print"
+          aria-label={pt ? "Imprimir" : "Print"}
           disabled={!report?.boxes.length}
           onClick={() => window.print()}
         >
           <Printer size={16} />
-          {pt ? "Imprimir" : "Print"}
+          <span>{pt ? "Imprimir" : "Print"}</span>
         </button>
       </div>
-      <div
-        className="subnav"
-        role="group"
-        aria-label={pt ? "Relatório" : "Report"}
-      >
-        <button aria-pressed={!cart} onClick={() => shop(false)}>
-          {pt ? "Preparo" : "Batch cooking"}
-        </button>
-        <button aria-pressed={cart} onClick={() => shop(true)}>
-          {pt ? "Lista de compras" : "Shopping list"}
-        </button>
-      </div>
+
       {cart && (
         <button
           className="market-date"
@@ -193,25 +215,23 @@ export function MealPrep({
             {pt ? "Semana inteira" : "Full week"}
           </button>
           <label>
-            <input
-              type="checkbox"
+            <Checkbox
               checked={freeze}
               onChange={(e) =>
                 change({ ...selection, freeze: e.target.checked })
               }
             />
             <Snowflake size={15} />
-            {pt ? "Planejar congelamento" : "Plan freezing"}
+            {pt ? "Congelar" : "Freeze"}
           </label>
           <label>
-            <input
-              type="checkbox"
+            <Checkbox
               checked={eaten}
               onChange={(e) =>
                 change({ ...selection, eaten: e.target.checked })
               }
             />
-            {pt ? "Incluir consumidas" : "Include eaten meals"}
+            {pt ? "Incluir consumidas" : "Include eaten"}
           </label>
         </div>
         <div
@@ -232,7 +252,13 @@ export function MealPrep({
                 })
               }
             >
-              {date(key)}
+              <span className="prep-long">{date(key)}</span>
+              <span className="prep-short">
+                {new Date(key + "T12:00:00")
+                  .toLocaleDateString(locale, { weekday: "short" })
+                  .replace(".", "")}
+                <b>{Number(key.slice(-2))}</b>
+              </span>
               <small>
                 {(() => {
                   const n =
@@ -352,7 +378,7 @@ export function MealPrep({
                 </>
               )}
             </div>
-            <div className="cook-actions">
+            <DialogActions className="cook-actions">
               <Dialog.Close>{pt ? "Voltar" : "Back"}</Dialog.Close>
               <button
                 onClick={() => {
@@ -371,7 +397,7 @@ export function MealPrep({
                     ? "Concluir"
                     : "Done"}
               </button>
-            </div>
+            </DialogActions>
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
@@ -380,72 +406,80 @@ export function MealPrep({
       ) : (
         <>
           {!!available?.boxes.length && (
-            <details className="choose-prep">
-              <summary>
-                {pt ? "Escolher refeições" : "Choose meals"} ·{" "}
-                {report.boxes.length}/{available.boxes.length}
-              </summary>
-              <div className="choice-tools">
-                <button
-                  onClick={() =>
-                    selected(
-                      available.boxes.map((b) => boxKey(b.date, b.meal)),
-                      true,
-                    )
-                  }
-                >
-                  {pt ? "Todas" : "Select all"}
-                </button>
-                <button
-                  onClick={() =>
-                    selected(
-                      available.boxes.map((b) => boxKey(b.date, b.meal)),
-                      false,
-                    )
-                  }
-                >
-                  {pt ? "Nenhuma" : "Clear selection"}
-                </button>
-              </div>
-              <div className="choice-list">
-                {available.batches.map(({ id, boxes }) => {
-                  const ids = boxes.map((b) => boxKey(b.date, b.meal));
-                  const n = ids.filter((k) => !excluded.includes(k)).length;
-                  return (
-                    <fieldset key={id}>
-                      <legend>
-                        <label>
-                          <input
-                            type="checkbox"
-                            checked={n === ids.length}
-                            ref={(el) => {
-                              if (el)
-                                el.indeterminate = n > 0 && n < ids.length;
-                            }}
-                            onChange={(e) => selected(ids, e.target.checked)}
-                          />
-                          {t(recipes[id].title)} · {n}/{ids.length}
-                        </label>
-                      </legend>
-                      {boxes.map((b) => {
-                        const k = boxKey(b.date, b.meal);
-                        return (
-                          <label key={k}>
-                            <input
-                              type="checkbox"
-                              checked={!excluded.includes(k)}
-                              onChange={(e) => selected([k], e.target.checked)}
-                            />
-                            {date(b.date)} · {t(labels[b.meal.i])} ·{" "}
-                            {f(b.weight)}
-                          </label>
-                        );
-                      })}
-                    </fieldset>
-                  );
-                })}
-              </div>
-            </details>
+            <Accordion type="single" collapsible className="choose-prep">
+              <AccordionItem value="meals">
+                <AccordionTrigger>
+                  <span>{pt ? "Escolher refeições" : "Choose meals"}</span>
+                  <Badge>
+                    {report.boxes.length}/{available.boxes.length}
+                  </Badge>
+                </AccordionTrigger>
+                <AccordionContent>
+                  <div className="choice-tools">
+                    <button
+                      onClick={() =>
+                        selected(
+                          available.boxes.map((b) => boxKey(b.date, b.meal)),
+                          true,
+                        )
+                      }
+                    >
+                      {pt ? "Todas" : "Select all"}
+                    </button>
+                    <button
+                      onClick={() =>
+                        selected(
+                          available.boxes.map((b) => boxKey(b.date, b.meal)),
+                          false,
+                        )
+                      }
+                    >
+                      {pt ? "Nenhuma" : "Clear selection"}
+                    </button>
+                  </div>
+                  <div className="choice-list">
+                    {available.batches.map(({ id, boxes }) => {
+                      const ids = boxes.map((b) => boxKey(b.date, b.meal));
+                      const n = ids.filter((k) => !excluded.includes(k)).length;
+                      return (
+                        <fieldset key={id}>
+                          <legend>
+                            <label>
+                              <Checkbox
+                                checked={n === ids.length}
+                                ref={(el) => {
+                                  if (el)
+                                    el.indeterminate = n > 0 && n < ids.length;
+                                }}
+                                onChange={(e) =>
+                                  selected(ids, e.target.checked)
+                                }
+                              />
+                              {t(recipes[id].title)} · {n}/{ids.length}
+                            </label>
+                          </legend>
+                          {boxes.map((b) => {
+                            const k = boxKey(b.date, b.meal);
+                            return (
+                              <label key={k}>
+                                <Checkbox
+                                  checked={!excluded.includes(k)}
+                                  onChange={(e) =>
+                                    selected([k], e.target.checked)
+                                  }
+                                />
+                                {date(b.date)} · {t(labels[b.meal.i])} ·{" "}
+                                {f(b.weight)}
+                              </label>
+                            );
+                          })}
+                        </fieldset>
+                      );
+                    })}
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
           )}
           <div
             className="prep-note"
@@ -468,6 +502,18 @@ export function MealPrep({
                 : report.batches.length === 1
                   ? "recipe"
                   : "recipes"}
+              {!cart && report.boxes.length > 0 && (
+                <InfoButton
+                  pt={pt}
+                  label={pt ? "Como pesar" : "Weighing ingredients"}
+                >
+                  <p>
+                    {pt
+                      ? "Pese no estado indicado, antes de montar. O peso final pode variar. Separe as porções antes de misturar."
+                      : "Weigh as listed before assembly. Final weight may vary. Portion before mixing."}
+                  </p>
+                </InfoButton>
+              )}
             </h2>
             {report.eaten > 0 && (
               <p>
@@ -501,15 +547,7 @@ export function MealPrep({
                     ? "Adicione refeições ou escolha outros dias."
                     : "Add meals or choose other dates."}
               </p>
-            ) : (
-              !cart && (
-                <p>
-                  {pt
-                    ? "Pese no estado indicado, antes de montar. O peso final pode variar. Separe as porções antes de misturar."
-                    : "Weigh as listed before assembly. Final weight may vary. Portion before mixing."}
-                </p>
-              )
-            )}
+            ) : null}
             {freeze && !cart && (
               <p className="ice">
                 {pt
@@ -542,14 +580,14 @@ export function MealPrep({
                   <h2>{pt ? "1 · Preparar juntos" : "1 · Prep together"}</h2>
                   {operations.map(({ food, total, start, parts }) => (
                     <div className="food-stage" key={food}>
-                      {launch("food:" + food, t(food))}
+                      {launch(
+                        "food:" + food,
+                        t(food),
+                        start ?? parts.map((p) => p.action).join(" · "),
+                      )}
                       <details className="operation" open={all}>
-                        <summary>
-                          <span>
-                            <small>
-                              {start ?? parts.map((p) => p.action).join(" · ")}
-                            </small>
-                          </span>
+                        <summary aria-label={t(food) + " · " + f(total)}>
+                          {" "}
                           <b>{f(total)}</b>
                         </summary>
                         {parts.map(({ method, action, uses, total: g }) => (
@@ -593,17 +631,31 @@ export function MealPrep({
                   </div>
                   {report.batches.map(({ id, totals, boxes }) => (
                     <div className="recipe-stage" key={id}>
-                      {launch("recipe:" + id, t(recipes[id].title))}
+                      {launch(
+                        "recipe:" + id,
+                        t(recipes[id].title),
+                        boxes.length +
+                          " " +
+                          (pt
+                            ? boxes.length === 1
+                              ? "porção"
+                              : "porções"
+                            : boxes.length === 1
+                              ? "serving"
+                              : "servings"),
+                        id,
+                      )}
                       <details
                         className="batch"
                         open={all || report.batches.length === 1}
                       >
-                        <summary>
-                          <Plate id={id} />
-                          <b>{pt ? "Porções" : "Servings"}</b>
-                          <span>
-                            × {boxes.length} · {f(grams(totals))}
-                          </span>
+                        <summary
+                          aria-label={
+                            t(recipes[id].title) + " · " + f(grams(totals))
+                          }
+                        >
+                          {" "}
+                          <b>{f(grams(totals))}</b>
                         </summary>
                         <div className="batch-body">
                           <Directions steps={t(recipes[id].steps)} />

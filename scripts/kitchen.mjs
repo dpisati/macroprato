@@ -119,7 +119,7 @@ try {
         await p.reload();
         await tap(prep);
         assert.equal(await chickenButton.getAttribute("data-done"), "true");
-        await tap(".choose-prep summary");
+        await tap(".choose-prep [data-slot=accordion-trigger]");
         const one = ".choice-list fieldset:first-child>label";
         await tap(one);
         assert.equal(await chickenButton.getAttribute("data-done"), "false");
@@ -130,7 +130,7 @@ try {
         await tap(one);
         assert.ok(await p.locator(row + " .more").isVisible());
         const extra = await p.locator(row + " .more").innerText();
-        await tap(".choose-prep summary");
+        await tap(".choose-prep [data-slot=accordion-trigger]");
         await tap(row + " summary");
         assert.equal(await p.locator(row + " details p").count(), 3);
         assert.ok(
@@ -168,12 +168,30 @@ try {
               ),
             ),
         );
+        const insets = await p
+          .locator(".cart-grid input")
+          .evaluateAll((els) =>
+            els.map(
+              (el) =>
+                el.getBoundingClientRect().left -
+                el.closest("fieldset").getBoundingClientRect().left,
+            ),
+          );
+        assert.ok(
+          insets.every((x) => Math.abs(x - 12) < 1),
+          JSON.stringify(insets),
+        );
+        assert.ok(
+          (await p.locator(".market-tools button").first().boundingBox())
+            .width >= 56,
+        );
+        assert.ok((await p.locator(".unit-estimate").count()) > 0);
         const icon = p.locator(single + " summary svg").first();
         await p.mouse.move(1, 1);
         await p.waitForTimeout(200);
         assert.equal(
           await icon.evaluate((e) => getComputedStyle(e).opacity),
-          "0.2",
+          "0.3",
         );
         await p
           .locator(single + " summary")

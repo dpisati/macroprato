@@ -1,9 +1,7 @@
 const sharp = require("sharp");
 const fs = require("fs");
 const svg = fs.readFileSync("public/icon.svg", "utf8");
-const mask = svg
-  .replace('rx="18"', 'rx="0"')
-  .replace("<path", '<path transform="translate(7.04 7.04) scale(.78)"');
+const mask = svg.replace('viewBox="4 4 56 56"', 'viewBox="-4 -4 72 72"');
 async function build() {
   for (const size of [192, 512])
     await sharp(Buffer.from(svg))

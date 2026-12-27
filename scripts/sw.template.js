@@ -7,7 +7,8 @@ self.addEventListener("install", (e) =>
       if (!page.ok) throw Error("Página indisponível");
       const html = await page.clone().text();
       const urls = new Set([
-        "/icon.svg",
+        "__MEALS__",
+        "/icon.svg?heart=2",
         "/icon192.png",
         "/icon512.png",
         "/maskable.png",

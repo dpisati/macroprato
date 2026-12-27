@@ -19,15 +19,55 @@ const ratios: Record<string, [number, string, string]> = {
 };
 function department(k: string) {
   if (
-    /Banana|Morango|Tomate|Abacate|Cenoura|Batata|Pimentão|Cebola|Brócolis|Espinafre|Abóbora|Limão/.test(
+    /Banana|Morango|Tomate|Abacate|Cenoura|Batata|Pimentão|Cebola|Brócolis|Espinafre|Abóbora|Limão|Aspargo|Mirtilo|Manga/.test(
       k,
     )
   )
     return 0;
-  if (/Frango|Tilápia|Patinho/.test(k)) return 1;
+  if (/Frango|Tilápia|Patinho|Atum|Camarão|Salmão/.test(k)) return 1;
   if (/Tofu|Iogurte|Cottage|Bebida|Ovo/.test(k)) return 2;
-  if (/Aveia|Pão|Arroz|Penne|Lentilha|Grão|Ervilha/.test(k)) return 3;
+  if (
+    /Aveia|Pão|Arroz|Penne|Lentilha|Grão|Ervilha|Tortilha|Quinoa|Feijão/.test(k)
+  )
+    return 3;
   return 4;
+}
+// Edible portion, not whole untrimmed produce. FDA references and
+// explicit kitchen assumptions are described alongside the list.
+const unitWeights: Record<string, number> = {
+  Banana: 126,
+  Abacate: 150,
+  Morango: 147 / 8,
+  Cebola: 148,
+  Tomate: 148,
+  Pimentão: 148,
+  Cenoura: 78,
+  "Batata cozida": 148,
+  "Ovo sem casca": 50,
+  "Pão integral": 28,
+  "Pão integral vegano": 28,
+  "Tortilha integral vegana": 50,
+  Limão: 30,
+};
+export function approximateUnits(ingredient: string, buy: number, pt: boolean) {
+  const weight = unitWeights[ingredient];
+  if (!weight || buy <= 0) return null;
+  const count = Math.ceil(buy / weight);
+  const slices = ingredient.startsWith("Pão");
+  const unit = pt
+    ? slices
+      ? count === 1
+        ? "fatia"
+        : "fatias"
+      : "un."
+    : slices
+      ? count === 1
+        ? "slice"
+        : "slices"
+      : count === 1
+        ? "pc"
+        : "pcs";
+  return { text: "≈ " + count + " " + unit, weight, count };
 }
 export function shopping(items: Weights, dates: string[]) {
   const period = [...dates].sort().join(",");

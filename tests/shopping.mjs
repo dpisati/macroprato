@@ -43,3 +43,11 @@ test("Buy trimmed raw or dry quantities after summing, preserve prepared weights
     rice.key,
   );
 });
+
+import { approximateUnits } from "../src/shopping.ts";
+test("Purchase counts round up after summing and converting weights", () => {
+  assert.equal(approximateUnits("Ovo sem casca", 101, true).text, "≈ 3 un.");
+  assert.equal(approximateUnits("Pão integral", 56, false).text, "≈ 2 slices");
+  assert.equal(approximateUnits("Cenoura", 78, false).count, 1);
+  assert.equal(approximateUnits("Arroz cozido", 500, true), null);
+});

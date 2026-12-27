@@ -15,16 +15,19 @@ export const demo = {
   risk: 0,
   protein: 1.6,
 };
-export type Profile = typeof demo & { weekly?: number };
+export type Profile = typeof demo & { weekly?: number; counts?: number[] };
 export const weekCounts = (weekly: number) =>
   Array.from(
     { length: 7 },
     (_, i) => Math.floor(weekly / 7) + Number(i < weekly % 7),
   );
 export const dayCount = (x: Profile, i: number) =>
-  x.weekly && Number.isInteger(x.weekly) && x.weekly >= 21 && x.weekly <= 42
-    ? weekCounts(x.weekly)[i]
-    : x.count;
+  x.counts?.length === 7 &&
+  x.counts.every((n) => Number.isInteger(n) && n >= 3 && n <= 6)
+    ? x.counts[i]
+    : x.weekly && Number.isInteger(x.weekly) && x.weekly >= 21 && x.weekly <= 42
+      ? weekCounts(x.weekly)[i]
+      : x.count;
 
 export const labels = [
   "Café da manhã",

@@ -1,4 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64" role="img" aria-label="MealMate">
-  <rect width="64" height="64" rx="18" fill="#093F30"/>
-  <path fill="#83F58F" d="M29 50.5C29 47.3 28.8 44.6 28.1 42.1C17.3 41.8 10.1 35.2 9.3 24.1C9.2 22.8 10 22 11.3 22C20.7 22 28.4 26.6 31.8 35.3C30.7 20.2 39.2 11.3 53 10.5C54.4 10.4 55.1 11.2 55 12.6C54.4 25.7 47.7 33.1 36.5 34.4C35.5 39.9 36 44.9 36 50.5A3.5 3.5 0 0 1 29 50.5Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="4 4 56 56" role="img" aria-label="MealMate">
+<defs><mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+<rect width="64" height="64" fill="white"/>
+<path fill="black" d="M15 17Q16 15 17 17L20.4 28Q21.6 30 22.1 27L20.2 16Q21 14 22.1 16L25 27Q26.3 29 26.8 26L25.3 15Q26.2 13 27.3 15L30 27Q31.3 33 26.8 35L32 56H26L22 36Q17.5 35 17 30Z M36 28C36.4 21 42 13 46 15C51 17 50 33 42 35L38 54L32.5 56L38.4 34Q35.5 32 36 28Z"/>
+</mask></defs>
+<path fill="#09634f" mask="url(#cut)" d="M32 54C24 49 6 35 6 22A14 14 0 0 1 32 15A14 14 0 0 1 58 22C58 35 40 49 32 54Z"/>
 </svg>

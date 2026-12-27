@@ -27,7 +27,7 @@ The planner stores meals by local calendar date. The first load migrates legacy 
 
 ## Meal prep and shopping
 
-Choose 2–7 days in Meal Prep, or use the whole calendar week. Each planned serving counts as one container, including snacks. Eaten meals are excluded by default. Choose meals by recipe or by individual serving. Tap an ingredient for a shared batch with compatible preparation methods and allocation by recipe, date and meal. Open a recipe to finish the selected portions. Done saves progress on this device for the current batch composition. Changed quantities require a fresh confirmation. Grams describe the ingredient state shown before assembly. Final cooked yields vary. The shopping checklist uses the same dates. It rounds converted raw or dry weights up after aggregation, using the UFV reference linked in the app. Where no factor is available, buy the stated prepared amount. Check marks remember the amount purchased per ingredient and starting date. If the selection grows, Remaining shows the additional amount needed. All lets you review or uncheck purchases.
+Open Tools and choose 2–7 days, or use the whole calendar week. Each planned serving counts as one container, including snacks. Eaten meals are excluded by default. Choose meals by recipe or by individual serving. Tap an ingredient for a shared batch with compatible preparation methods and allocation by recipe, date and meal. Open a recipe to finish the selected portions. Done saves progress on this device for the current batch composition. Changed quantities require a fresh confirmation. Grams describe the ingredient state shown before assembly. Final cooked yields vary. The shopping checklist uses the same dates. It rounds converted raw or dry weights up after aggregation, using the UFV reference linked in the app. Where no factor is available, buy the stated prepared amount. Check marks remember the amount purchased per ingredient and starting date. If the selection grows, Remaining shows the additional amount needed. All lets you review or uncheck purchases.
 
 ## Responsive checks
 
@@ -39,8 +39,16 @@ Open a calendar meal in Day or Week and use Set time. Times use local wall time 
 
 For reminders outside the app, import the .ics event and verify the alarm. This exports a local-time, 30-minute event with a display alarm at its start. Calendar clients can ignore imported alarms. Imported copies are independent. Edit or delete them in the calendar and avoid enabling two alarms for the same meal.
 
-Run `node scripts/reminders.mjs` for isolated Chrome tests with simulated permissions and notifications. Regenerate PNGs from the sprout SVG with `node scripts/icons.cjs`.
+Run `node scripts/reminders.mjs` for isolated Chrome tests with simulated permissions and notifications. Regenerate PNGs from the transparent heart SVG with `node scripts/icons.cjs`.
 
 ## Week structure
 
-Settings → Food sets 21–42 meals per week. Each day gets the same base count, with one more meal on the first remaining weekdays starting Monday. Changing the daily count in the nutrition profile returns to uniform days. Past records stay fixed. Existing timed, manual or eaten meals take priority if reducing the number of slots. A day with more protected meals than requested retains those meals. Run `node scripts/weekly.mjs` and `node scripts/table.mjs` to check weekly settings and the shared nutrition columns.
+Settings → Food sets 3–6 meals for all days or each weekday individually. Repeat day opens a weekly photo picker. In day view the selected date is the destination. In week view choose one or more destination dates. Changing the daily count in the nutrition profile returns to uniform days. Past records stay fixed. Existing timed, manual or eaten meals take priority if reducing the number of slots. A day with more protected meals than requested retains those meals. Run `node scripts/weekly.mjs` and `node scripts/table.mjs` to check weekly settings and the shared nutrition columns.
+
+## Recipe library and components
+
+The 47 recipes are adaptations. See the source and credits in each recipe and [photo credits](PHOTO_CREDITS.md) for image licenses. Each image is cached locally for offline use. Prepared weights and nutritional estimates can vary by brand and method.
+
+Use the exports in src/ui for shared controls. Segmented groups use ToggleButton with aria-pressed, or role=tab with aria-selected and keyboard navigation for tab panels. Use Pill for multiselect filters, Badge for static macro values, Select for native choices, Checkbox for checklist states, and Button for actions. Edit shared colors and sizing in src/ui/primitives.css.
+
+Run `node scripts/audit.mjs` to verify BMI navigation, Tuesday to Friday copying, calendar contrast, full-width controls and all 47 offline photographs.

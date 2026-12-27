@@ -1,10 +1,17 @@
+import { Plate } from "./Plate";
+import { labels } from "./plan";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { dateKey, offsetDate } from "./calendar";
+import { DialogActions, InfoButton, Button } from "./ui";
 import { useState } from "react";
-import { Button } from "./button";
+
 import { compatible } from "./catalog";
 import { recipes } from "./food";
 import { translator } from "./i18n";
 import { copyDay, type Schedule, type Calendar } from "./calendar";
 export function CopyDay({
+  calendar,
+  destination,
   plans,
   keys,
   today,
@@ -14,6 +21,8 @@ export function CopyDay({
   close,
   confirm,
 }: {
+  calendar: Calendar;
+  destination?: number;
   plans: Schedule[];
   keys: string[];
   today: string;
@@ -23,18 +32,56 @@ export function CopyDay({
   close: () => void;
   confirm: (changes: Calendar) => void;
 }) {
-  const [from, choose] = useState(-1),
-    [dest, mark] = useState<number[]>([]);
+  const [source, choose] = useState(""),
+    [dest, mark] = useState<number[]>(
+      destination === undefined ? [] : [destination],
+    );
   const t = translator(pt);
-  const available = plans
-    .map((s, i) => (s.meals.some((m) => compatible(m.id, diet)) ? i : -1))
-    .filter((i) => i >= 0);
+  const daily = destination !== undefined;
+  const sources: Calendar = {
+    ...calendar,
+    ...Object.fromEntries(keys.map((key, i) => [key, plans[i]])),
+  };
+  const [offset, browse] = useState(0);
+  const week = Array.from({ length: 7 }, (_, i) =>
+    dateKey(offsetDate(new Date(keys[0] + "T12:00:00"), offset * 7 + i)),
+  );
+  const available = week.filter(
+    (k) =>
+      (!daily || k !== keys[destination]) &&
+      sources[k]?.meals.some((m) => compatible(m.id, diet)),
+  );
+  const slots = labels
+    .map((_, i) => i)
+    .filter((i) =>
+      week.some((k) =>
+        sources[k]?.meals.some((m) => m.i === i && compatible(m.id, diet)),
+      ),
+    );
+  const move = (by: number) => {
+    choose("");
+    browse(offset + by);
+    if (!daily) mark([]);
+  };
+  const locale = pt ? "pt-BR" : "en-US";
+  const short = (k: string) =>
+    new Date(k + "T12:00:00")
+      .toLocaleDateString(locale, { day: "numeric", month: "short" })
+      .replace(" de ", " ");
+  const from = sources[source];
+  const dateLabel = (key: string) =>
+    new Date(key + "T12:00:00").toLocaleDateString(pt ? "pt-BR" : "en-US", {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
   const changes: Calendar = {};
   let replacing = 0,
     total = 0;
   const targets = plans.map((plan, i) => {
-    if (from < 0 || from === i || keys[i] < today) return false;
-    const result = copyDay(plans[from], plan, diet);
+    if (!from || source === keys[i] || keys[i] < today) return false;
+    const result = copyDay(from, plan, diet);
     if (dest.includes(i) && result.count) {
       changes[keys[i]] = result.plan;
       replacing += result.replaced;
@@ -44,69 +91,147 @@ export function CopyDay({
   });
   return (
     <div className="copy">
-      <label>
-        {pt ? "Dia de origem" : "Source day"}
-        <select
-          value={from}
-          onChange={(e) => {
-            choose(Number(e.target.value));
-            mark([]);
-          }}
-        >
-          <option value={-1}>
-            {pt ? "Escolha um dia com refeições" : "Choose a day with meals"}
-          </option>
-          {available.map((i) => (
-            <option key={i} value={i}>
-              {names[i]}
-            </option>
-          ))}
-        </select>
-      </label>
-      {from >= 0 && (
-        <p>
-          {plans[from].meals
-            .filter((m) => compatible(m.id, diet))
-            .map((m) => t(recipes[m.id].title))
-            .join(" · ")}
+      {daily && (
+        <p className="copy-destination">
+          {pt ? "Copiar para" : "Copy to"} <b>{dateLabel(keys[destination])}</b>
         </p>
       )}
-      <fieldset>
-        <legend>{pt ? "Copiar para" : "Copy to"}</legend>
-        <div>
-          {names.map((a, i) => (
+      <div className="source-title">
+        <strong>{pt ? "Dia de origem" : "Source day"}</strong>
+        <InfoButton pt={pt} label={pt ? "Como copiar" : "Copying a day"}>
+          {pt
+            ? "Só copiamos refeições compatíveis nos mesmos horários. O histórico e as refeições consumidas são preservados."
+            : "Only compatible meals in matching slots are copied. Past days and eaten meals are protected."}
+        </InfoButton>
+      </div>
+      <div className="source-nav">
+        <button
+          aria-label={pt ? "Semana anterior" : "Previous week"}
+          onClick={() => move(-1)}
+        >
+          <ChevronLeft size={16} />
+        </button>
+        <b aria-live="polite">
+          {short(week[0])} – {short(week[6])} · {week[6].slice(0, 4)}
+        </b>
+        <button
+          aria-label={pt ? "Próxima semana" : "Next week"}
+          onClick={() => move(1)}
+        >
+          <ChevronRight size={16} />
+        </button>
+      </div>
+      <div
+        className="source-grid"
+        role="group"
+        aria-label={pt ? "Escolha um dia" : "Choose a day"}
+      >
+        {week.map((k) => {
+          const date = new Date(k + "T12:00:00");
+          const meals = slots.map((i) =>
+            sources[k]?.meals.find((m) => m.i === i && compatible(m.id, diet)),
+          );
+          const description = [
+            dateLabel(k),
+            ...meals
+              .map((m) =>
+                m ? t(labels[m.i]) + " · " + t(recipes[m.id].title) : "",
+              )
+              .filter(Boolean),
+          ].join(", ");
+          return (
             <button
-              key={i}
-              disabled={!targets[i]}
-              aria-pressed={dest.includes(i)}
-              onClick={() =>
-                mark(
-                  dest.includes(i) ? dest.filter((n) => n !== i) : [...dest, i],
-                )
-              }
+              key={k}
+              title={description}
+              aria-label={description}
+              aria-pressed={source === k}
+              disabled={!available.includes(k)}
+              onClick={() => {
+                choose(k);
+                if (!daily) mark([]);
+              }}
             >
-              {a}
+              <span>
+                {date
+                  .toLocaleDateString(locale, { weekday: "short" })
+                  .replace(".", "")}
+                <b>{date.getDate()}</b>
+              </span>
+              {meals.map((m, i) =>
+                m ? (
+                  <Plate key={i} id={m.id} />
+                ) : (
+                  <span key={i} className="no-photo">
+                    –
+                  </span>
+                ),
+              )}
             </button>
-          ))}
-        </div>
-      </fieldset>
-      <p>
-        {pt
-          ? "Só serão copiadas refeições compatíveis nos mesmos horários. O histórico e as refeições consumidas serão preservados."
-          : "Only compatible meals in matching slots will be copied. Past days and eaten meals are protected."}
-      </p>
+          );
+        })}
+      </div>
+      {from && (
+        <ul className="copy-preview">
+          {from.meals
+            .filter((m) => compatible(m.id, diet))
+            .map((m) => {
+              const target = daily
+                ? plans[destination].meals.find((other) => other.i === m.i)
+                : undefined;
+              return (
+                <li key={m.i}>
+                  <Plate id={m.id} />
+                  <span>
+                    <small>
+                      {t(labels[m.i])}
+                      {daily && (!target || target.eaten)
+                        ? pt
+                          ? " · Não será copiada"
+                          : " · Skipped"
+                        : ""}
+                    </small>
+                    {t(recipes[m.id].title)}
+                  </span>
+                </li>
+              );
+            })}
+        </ul>
+      )}
+      {!daily && (
+        <fieldset>
+          <legend>{pt ? "Copiar para" : "Copy to"}</legend>
+          <div>
+            {names.map((a, i) => (
+              <button
+                key={i}
+                disabled={!targets[i]}
+                aria-pressed={dest.includes(i)}
+                onClick={() =>
+                  mark(
+                    dest.includes(i)
+                      ? dest.filter((n) => n !== i)
+                      : [...dest, i],
+                  )
+                }
+              >
+                {a}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      )}
       {!available.length && (
         <p>
           {pt
-            ? "Adicione refeições antes de repetir."
-            : "Add meals before copying."}
+            ? "Nenhum outro dia com refeições. Tente outra semana."
+            : "No other days with meals. Try another week."}
         </p>
       )}
-      {from >= 0 && !targets.some(Boolean) && (
+      {from && (daily ? !total : !targets.some(Boolean)) && (
         <p>
           {pt
-            ? "Nenhum destino disponível nesta semana."
-            : "No available destinations this week."}
+            ? "Nenhum horário compatível disponível."
+            : "No matching slots available."}
         </p>
       )}
       {!!replacing && (
@@ -117,14 +242,14 @@ export function CopyDay({
           · {replacing}
         </p>
       )}
-      <div className="identity-actions profile-actions">
+      <DialogActions className="identity-actions profile-actions">
         <button className="cancel" onClick={close}>
           {pt ? "Cancelar" : "Cancel"}
         </button>
         <Button disabled={!total} onClick={() => confirm(changes)}>
           {pt ? "Confirmar cópia" : "Confirm copy"}
         </Button>
-      </div>
+      </DialogActions>
     </div>
   );
 }

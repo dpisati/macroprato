@@ -62,9 +62,9 @@ try {
         const w = await read();
         await click("nav button:nth-child(2)");
         const items = p.locator(".library article button:first-child");
-        assert.equal(await items.count(), 24);
+        assert.equal(await items.count(), 47);
         for (const i of width === 320 || width === 1366
-          ? Array.from({ length: 24 }, (_, i) => i)
+          ? Array.from({ length: 47 }, (_, i) => i)
           : [0, 7, 12, 17]) {
           await items.nth(i).click();
           await read();

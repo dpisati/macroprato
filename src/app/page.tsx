@@ -1,7 +1,22 @@
 "use client";
+import {
+  EmptyState,
+  ActionButton,
+  CloseButton,
+  Select,
+  InfoButton,
+  Button,
+  Segmented,
+  ToggleButton,
+  Badge,
+} from "../ui";
+import { BmiLink } from "../extras";
+
 import { Directions } from "../Directions";
 import { Timing, useAlerts } from "../timing";
+import * as Menu from "@radix-ui/react-dropdown-menu";
 import { MealPrep, type Selection } from "../mealprep";
+import { AddRecipe } from "../AddRecipe";
 import { CopyDay } from "../copy";
 import { Picker } from "../picker";
 import { Avatar, Options, Identity, Library, type Person } from "../extras";
@@ -39,16 +54,27 @@ import {
   Repeat2,
   Settings,
   LayoutDashboard,
-  CookingPot,
+  Wrench,
+  Ellipsis,
 } from "lucide-react";
-import { Button } from "../button";
+
 import { recipes, nutrients } from "../food";
+import photos from "../photos.json";
 import { Plate } from "../Plate";
-import { day, calculate, demo, sum, labels, type Profile } from "../plan";
+import {
+  dayCount,
+  day,
+  calculate,
+  demo,
+  sum,
+  labels,
+  type Profile,
+} from "../plan";
 import { ProfileForm, switchRaw, Science } from "../settings";
 const key = "plateplan.v1";
 type Data = {
   weekly?: number;
+  counts?: number[];
   prepSelection?: Selection;
   checks?: Record<string, number>;
   preferences?: { risk: number; likes: number[] };
@@ -87,7 +113,7 @@ export default function Page() {
     t("Meu plano"),
     t("Receitas"),
     t("Favoritos"),
-    pt ? "Marmitas" : "Meal Prep",
+    pt ? "Ferramentas" : "Tools",
   ];
   const settingsLabel = pt ? "Configurações" : "Settings";
 
@@ -192,6 +218,7 @@ export default function Page() {
       : {
           ...demo,
           weekly: data.weekly,
+          counts: data.counts,
           count: data.weekly ? Math.floor(data.weekly / 7) : demo.count,
           likes: data.preferences?.likes ?? [],
           risk: data.preferences?.risk === 1 ? 1 : 0,
@@ -279,22 +306,20 @@ export default function Page() {
     }
     set({ ...data, calendar: next });
   }
+  const toggleFav = (id: number) =>
+    set({
+      ...data,
+      favs: favs.includes(id) ? favs.filter((v) => v !== id) : [...favs, id],
+    });
   const favorite = (id: number) => (
-    <button
+    <ActionButton
       className="icon"
       aria-label={t("Favoritar ") + t(recipes[id].title)}
       aria-pressed={favs.includes(id)}
-      onClick={() =>
-        set({
-          ...data,
-          favs: favs.includes(id)
-            ? favs.filter((a) => a !== id)
-            : [...favs, id],
-        })
-      }
+      onClick={() => toggleFav(id)}
     >
       <Heart size={19} fill={favs.includes(id) ? "#ed795f" : "none"} />
-    </button>
+    </ActionButton>
   );
   const meal = meals.find((m) => m.i === slot);
   const timing = meal && (
@@ -326,18 +351,18 @@ export default function Page() {
     show("");
   }
   const switcher = (
-    <div
+    <Segmented
       className="view-switch"
       role="group"
       aria-label={pt ? "Visualização" : "View"}
     >
-      <button aria-pressed={!weekly} onClick={() => view(false)}>
+      <ToggleButton aria-pressed={!weekly} onClick={() => view(false)}>
         {pt ? "Dia" : "Day"}
-      </button>
-      <button aria-pressed={weekly} onClick={() => view(true)}>
+      </ToggleButton>
+      <ToggleButton aria-pressed={weekly} onClick={() => view(true)}>
         {pt ? "Semana" : "Week"}
-      </button>
-    </div>
+      </ToggleButton>
+    </Segmented>
   );
   const toolbar = (
     <div className="spread toolbar">
@@ -417,11 +442,11 @@ export default function Page() {
       <header>
         <div className="wrap">
           <button className="logo" onClick={() => go(0)}>
-            <img src="/icon.svg" width="40" alt="" />
+            <img src="/icon.svg?heart=2" width="40" alt="" />
             MealMate
           </button>
-          <nav>
-            {[LayoutDashboard, BookOpen, Heart, CookingPot].map((Icon, i) => (
+          <nav aria-label={pt ? "Principal" : "Main"}>
+            {[LayoutDashboard, BookOpen, Heart, Wrench].map((Icon, i) => (
               <button
                 key={i}
                 aria-current={tab === i ? "page" : undefined}
@@ -436,15 +461,23 @@ export default function Page() {
                   go(i);
                 }}
               >
-                <Icon size={18} />
+                <span className="nav-symbol">
+                  <Icon size={18} />
+                </span>
                 {nav[i]}
               </button>
             ))}
           </nav>
           <div className="tools">
-            <button className="myprofile" onClick={() => show("identity")}>
+            <button
+              className="myprofile"
+              aria-label={pt ? "Meu perfil" : "My Profile"}
+              onClick={() => show("identity")}
+            >
               <Avatar index={data.person?.avatar} photo={data.person?.photo} />
-              {pt ? "Meu perfil" : "My Profile"}
+              <span className="profile-text">
+                {pt ? "Meu perfil" : "My Profile"}
+              </span>
             </button>
             <button
               className="settings-link"
@@ -477,27 +510,88 @@ export default function Page() {
             saveChecks={(checks) => set({ ...data, checks })}
           />
         ) : tab === 0 && blocked ? (
-          <section className="empty limited">
-            <h2>
-              {t("IMC")}{" "}
-              {(x.weight / (x.height / 100) ** 2).toLocaleString(locale, {
-                minimumFractionDigits: 1,
-                maximumFractionDigits: 1,
-              })}
-            </h2>
-            <p>
-              {x.risk === -1
-                ? pt
-                  ? "Responda à pergunta de saúde em Configurações."
-                  : "Answer the health question in Settings."
-                : blocked.startsWith("Revise") || blocked.startsWith("Meta")
+          x.risk === -1 ? (
+            <form
+              className="health-step"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const value = new FormData(event.currentTarget).get("risk");
+                if (value !== "0" && value !== "1") return;
+                const risk = Number(value);
+                const configured = { ...x, risk };
+                set(
+                  {
+                    ...data,
+                    preferences: { ...preferences, risk },
+                    profile: configured,
+                    draft: data.draft
+                      ? {
+                          ...data.draft,
+                          fields: { ...data.draft.fields, risk },
+                        }
+                      : undefined,
+                    calendar: revise(calendar, configured, today),
+                  },
+                  true,
+                );
+              }}
+            >
+              <h2>
+                {pt
+                  ? "Antes de calcular suas metas"
+                  : "Before we calculate your targets"}
+              </h2>
+              <BmiLink profile={x} pt={pt} open={() => show("profile")} />
+              <label htmlFor="check-risk">
+                {pt
+                  ? "Alguma destas situações se aplica a você?"
+                  : "Do any of these apply to you?"}
+              </label>
+              <p id="risk-note">
+                {pt
+                  ? "Gestação, lactação, diabetes, doença renal, transtorno alimentar ou dieta médica."
+                  : "Pregnancy, nursing, diabetes, kidney disease, an eating disorder or a prescribed diet."}
+              </p>
+              <Select
+                id="check-risk"
+                name="risk"
+                required
+                defaultValue=""
+                aria-describedby="risk-note"
+              >
+                <option value="" disabled>
+                  {pt ? "Escolha uma resposta" : "Choose an answer"}
+                </option>
+                <option value="0">{t("Nenhuma dessas condições")}</option>
+                <option value="1">{t("Sim ou tenho dúvida")}</option>
+              </Select>
+              <div>
+                <button type="button" className="link" onClick={() => go(1)}>
+                  {t("Explorar receitas")}
+                </button>
+                <Button type="submit">{pt ? "Continuar" : "Continue"}</Button>
+              </div>
+            </form>
+          ) : (
+            <section className="empty limited">
+              <h2>
+                <BmiLink profile={x} pt={pt} open={() => show("profile")} />
+              </h2>
+              <p>
+                {blocked.startsWith("Revise") || blocked.startsWith("Meta")
                   ? t(blocked)
                   : pt
                     ? "Perfil salvo. Metas automáticas indisponíveis para este perfil."
                     : "Profile saved. Automatic targets are unavailable for this profile."}
-            </p>
-            <Button onClick={() => go(1)}>{t("Explorar receitas")}</Button>
-          </section>
+              </p>
+              {x.risk === 1 && (
+                <button className="link" onClick={() => show("settings")}>
+                  {pt ? "Revisar dados de saúde" : "Review health settings"}
+                </button>
+              )}
+              <Button onClick={() => go(1)}>{t("Explorar receitas")}</Button>
+            </section>
+          )
         ) : tab === 0 && weekly ? (
           <Week
             fillButton={
@@ -535,17 +629,24 @@ export default function Page() {
             <aside>
               <section className="summary">
                 <div className="spread">
-                  <div className="total-switch">
-                    <button
+                  <Segmented
+                    fullWidth
+                    className="total-switch"
+                    aria-label={pt ? "Totais" : "Totals"}
+                  >
+                    <ToggleButton
                       aria-pressed={!consumed}
                       onClick={() => track(false)}
                     >
                       {pt ? "Planejado" : "Planned"}
-                    </button>
-                    <button aria-pressed={consumed} onClick={() => track(true)}>
+                    </ToggleButton>
+                    <ToggleButton
+                      aria-pressed={consumed}
+                      onClick={() => track(true)}
+                    >
                       {pt ? "Consumido" : "Eaten"}
-                    </button>
-                  </div>
+                    </ToggleButton>
+                  </Segmented>
                 </div>
                 <div className="energy">
                   <div
@@ -662,7 +763,18 @@ export default function Page() {
               <div className="daily-card">
                 <div className="spread">
                   <h2>{t("Refeições do dia")}</h2>
-                  {fillButton}
+                  <div className="day-actions">
+                    {keys[d] >= today && (
+                      <button
+                        className="repeat-from"
+                        onClick={() => show("copy")}
+                      >
+                        <Repeat2 size={15} />
+                        {t("Repetir dia")}
+                      </button>
+                    )}
+                    {fillButton}
+                  </div>
                 </div>
                 {meals.map((m) =>
                   m.id < 0 ? (
@@ -689,16 +801,18 @@ export default function Page() {
                         <Plate id={m.id} />
                         <span>
                           <small>
-                            {t(labels[m.i])} · {m.time || m.percent + "%"}
+                            {t(labels[m.i])}
+                            {m.time ? " · " + m.time : ""}
+                            {m.eaten && <Check size={14} />}
+                            {favs.includes(m.id) && (
+                              <Heart size={12} fill="currentColor" />
+                            )}
                             {m.remind && !m.eaten && <Bell size={11} />}
                           </small>
-                          <b className="dish-title">
-                            <SymbolMark pt={pt} kind={catalog[m.id].primary} />
-                            {t(recipes[m.id].title)}
-                          </b>
+                          <b className="dish-title">{t(recipes[m.id].title)}</b>
                           <small className="mini">
                             {["P", "C", t("G")].map((a, i) => (
-                              <span
+                              <Badge
                                 key={a}
                                 aria-label={
                                   macros[i + 1] +
@@ -710,7 +824,7 @@ export default function Page() {
                                 className={"color" + i}
                               >
                                 {round(m.total[i + 1])}g {a}
-                              </span>
+                              </Badge>
                             ))}
                           </small>
                         </span>
@@ -718,29 +832,71 @@ export default function Page() {
                           {round(m.total[0])} <em>kcal</em>
                         </strong>
                       </button>
-                      <button
-                        className="icon eaten"
-                        aria-label={
-                          (pt ? "Consumido · " : "Eaten · ") + t(labels[m.i])
-                        }
-                        aria-pressed={!!m.eaten}
-                        disabled={keys[d] > today}
-                        onClick={() => eat(m.i)}
-                      >
-                        <Check size={16} />
-                      </button>
-                      {favorite(m.id)}
-                      <button
-                        className="icon"
-                        disabled={!!m.eaten}
-                        aria-label={t("Trocar ") + t(labels[m.i])}
-                        onClick={() => {
-                          swap(m.i);
-                          show("swap");
-                        }}
-                      >
-                        <ArrowRightLeft size={18} />
-                      </button>
+                      <Menu.Root modal={false}>
+                        <Menu.Trigger
+                          className="more-meal"
+                          aria-label={
+                            (pt ? "Opções" : "Options") + " · " + t(labels[m.i])
+                          }
+                        >
+                          <Ellipsis size={16} />
+                        </Menu.Trigger>
+                        <Menu.Portal>
+                          <Menu.Content
+                            className="meal-menu"
+                            align="end"
+                            sideOffset={4}
+                            collisionPadding={12}
+                          >
+                            <Menu.Item
+                              className="eaten"
+                              disabled={keys[d] > today}
+                              onSelect={() => eat(m.i)}
+                            >
+                              <Check size={16} />
+                              {m.eaten
+                                ? pt
+                                  ? "Desmarcar consumo"
+                                  : "Undo eaten"
+                                : pt
+                                  ? "Marcar consumido"
+                                  : "Mark eaten"}
+                            </Menu.Item>
+                            <Menu.Item
+                              className="fav-action"
+                              onSelect={() => toggleFav(m.id)}
+                            >
+                              <Heart size={16} />
+                              {favs.includes(m.id)
+                                ? pt
+                                  ? "Retirar dos favoritos"
+                                  : "Unfavorite"
+                                : pt
+                                  ? "Favoritar"
+                                  : "Favorite"}
+                            </Menu.Item>
+                            <Menu.Item
+                              className="switch-meal"
+                              disabled={!!m.eaten}
+                              onSelect={() => {
+                                swap(m.i);
+                                show("swap");
+                              }}
+                            >
+                              <ArrowRightLeft size={16} />
+                              {pt ? "Trocar prato" : "Swap meal"}
+                            </Menu.Item>
+                            <Menu.Item
+                              className="discard"
+                              disabled={!!m.eaten}
+                              onSelect={() => remove(m.i)}
+                            >
+                              <Trash2 size={16} />
+                              {pt ? "Remover" : "Remove"}
+                            </Menu.Item>
+                          </Menu.Content>
+                        </Menu.Portal>
+                      </Menu.Root>
                     </article>
                   ),
                 )}
@@ -757,16 +913,22 @@ export default function Page() {
               </p>
             )}
             {tab === 2 && !favs.some((id) => compatible(id, x.diet)) ? (
-              <section className="empty">
-                <Heart />
-                <h2>{t("Salve seus pratos preferidos")}</h2>
-                <p>
-                  {t("Toque no coração de uma receita para encontrá-la aqui.")}
-                </p>
+              <EmptyState
+                icon={<Heart size={22} />}
+                title={t("Salve seus pratos preferidos")}
+                description={t(
+                  "Toque no coração de uma receita para encontrá-la aqui.",
+                )}
+              >
                 <Button onClick={() => go(1)}>{t("Explorar receitas")}</Button>
-              </section>
+              </EmptyState>
             ) : (
               <Library
+                add={(id) => {
+                  select(id);
+                  swap(-1);
+                  show("schedule");
+                }}
                 key={tab}
                 pt={pt}
                 diet={x.diet}
@@ -796,7 +958,19 @@ export default function Page() {
                 {
                   (
                     {
-                      recipe: t(r.title),
+                      recipe: (
+                        <>
+                          <Plate id={item} />
+                          <span>
+                            {t(r.title)}
+                            {meal && (
+                              <small>
+                                {short(d)} · {t(labels[meal.i])}
+                              </small>
+                            )}
+                          </span>
+                        </>
+                      ),
                       settings: settingsLabel,
                       swap:
                         meal?.id === -1
@@ -811,18 +985,17 @@ export default function Page() {
                         : pt
                           ? "Escolher dia"
                           : "Choose day",
+                      schedule: pt ? "Adicionar ao plano" : "Add to plan",
                       copy: t("Repetir dia"),
                       identity: pt ? "Meu perfil" : "My Profile",
                       profile: pt ? "Perfil nutricional" : "Nutrition profile",
 
                       week: t("Minha semana"),
-                    } as Record<string, string>
+                    } as Record<string, React.ReactNode>
                   )[modal]
                 }
               </Dialog.Title>
-              <Dialog.Close aria-label={t("Fechar")}>
-                <X />
-              </Dialog.Close>
+              <CloseButton label={t("Fechar")} />
             </div>
             {(modal === "settings" || returnSettings) && (
               <Options
@@ -832,17 +1005,18 @@ export default function Page() {
                   returnToSettings(true);
                   show("profile");
                 }}
-                weekly={x.weekly ?? 7 * x.count}
+                counts={Array.from({ length: 7 }, (_, i) => dayCount(x, i))}
                 pt={pt}
                 preferences={preferences}
                 diet={x.diet}
                 imperial={!!data.imperial}
                 cancel={() => show("")}
                 failure={fail}
-                save={(prefs, imperial, language, weekly) => {
-                  const resized = weekly !== (x.weekly ?? x.count * 7);
+                save={(prefs, imperial, language, counts) => {
+                  const weekly = counts.reduce((a, b) => a + b, 0);
+                  const resized = counts.some((n, i) => n !== dayCount(x, i));
                   const distribution = resized
-                    ? { weekly, count: Math.floor(weekly / 7) }
+                    ? { weekly, counts, count: Math.floor(weekly / 7) }
                     : {};
                   const configured = { ...x, ...prefs, ...distribution };
 
@@ -869,6 +1043,7 @@ export default function Page() {
                         imperial,
                         preferences: prefs,
                         weekly: configured.weekly,
+                        counts: configured.counts,
                         pt: language,
 
                         profile: confirmed,
@@ -907,8 +1082,44 @@ export default function Page() {
                 </section>
               </Options>
             )}
+            {modal === "schedule" && (
+              <AddRecipe
+                id={item}
+                initial={keys[d] < today ? today : keys[d]}
+                x={x}
+                calendar={calendar}
+                blocked={!!blocked}
+                today={today}
+                pt={pt}
+                close={() => show("")}
+                resolve={() => {
+                  show("");
+                  go(0);
+                }}
+                save={(key, plan) => {
+                  if (!compatible(item, x.diet) || blocked || key < today)
+                    return;
+                  if (
+                    !set(
+                      { ...data, calendar: { ...calendar, [key]: plan } },
+                      true,
+                    )
+                  )
+                    return;
+                  const value = new Date(key + "T12:00:00"),
+                    index = (value.getDay() + 6) % 7;
+                  start(offsetDate(value, -index));
+                  choose(index);
+                  view(false);
+                  go(0);
+                  show("");
+                }}
+              />
+            )}
             {modal === "copy" && (
               <CopyDay
+                calendar={calendar}
+                destination={weekly ? undefined : d}
                 plans={plans}
                 keys={keys}
                 names={dates.map((a, i) => a + " " + date(i).getDate())}
@@ -977,6 +1188,7 @@ export default function Page() {
                         ...data,
                         draft: undefined,
                         weekly: profile.weekly,
+                        counts: profile.counts,
                         calendar: revise(
                           calendar,
                           { ...demo, ...profile },
@@ -1016,7 +1228,6 @@ export default function Page() {
             {modal === "recipe" && (
               <>
                 <div className="intro">
-                  <Plate id={item} />
                   <span>
                     <b>{meal ? t("1 porção ajustada") : t("1 porção base")}</b>
                     <small>
@@ -1028,7 +1239,7 @@ export default function Page() {
                     {favorite(item)}
                     {meal && (
                       <>
-                        <button
+                        <ActionButton
                           aria-label={pt ? "Trocar" : "Swap"}
                           title={pt ? "Trocar" : "Swap"}
                           className="swap-link"
@@ -1037,28 +1248,26 @@ export default function Page() {
                         >
                           <ArrowRightLeft size={15} />
                           <span>{pt ? "Trocar" : "Swap"}</span>
-                        </button>
-                        <button
+                        </ActionButton>
+                        <ActionButton
                           aria-label={pt ? "Remover" : "Remove"}
                           title={pt ? "Remover" : "Remove"}
                           disabled={meal.eaten}
                           className="swap-link remove"
+                          tone="danger"
                           onClick={() => remove(meal.i)}
                         >
                           <Trash2 size={15} />
                           <span>{pt ? "Remover" : "Remove"}</span>
-                        </button>
+                        </ActionButton>
                       </>
                     )}
                   </div>
                 </div>
                 {meal && (
                   <div className="meal-actions">
-                    <small>
-                      {short(d)} · {t(labels[meal.i])}
-                    </small>
                     {keys[d] <= today && (
-                      <button
+                      <ActionButton
                         className="swap-link"
                         aria-pressed={!!meal.eaten}
                         onClick={() => eat(meal.i)}
@@ -1071,11 +1280,11 @@ export default function Page() {
                           : pt
                             ? "Consumido"
                             : "Mark eaten"}
-                      </button>
+                      </ActionButton>
                     )}
+                    {timing}
                   </div>
                 )}
-                {timing}
                 <table className="ingredient-table">
                   <thead>
                     <tr>
@@ -1166,18 +1375,47 @@ export default function Page() {
                         "Pesos conforme indicado. Para frações de ovo, bata antes de pesar e cozinhe completamente. Confira os alergênicos nos rótulos.",
                       )}
                 </p>
-                <a
-                  target="_blank"
-                  rel="noreferrer"
-                  href={"https://www.receiteria.com.br/receita/" + r.slug + "/"}
-                >
-                  {t("Inspiração no Receiteria ↗")}
-                </a>
-                <p>
-                  {t(
-                    "Versão adaptada. Tempos com ingredientes pré-cozidos quando indicado. Macros estimados.",
-                  )}
-                </p>
+                <footer className="source-line">
+                  <a
+                    target="_blank"
+                    rel="noreferrer"
+                    href={
+                      r.slug.startsWith("https:")
+                        ? r.slug
+                        : "https://www.receiteria.com.br/receita/" +
+                          r.slug +
+                          "/"
+                    }
+                  >
+                    {pt ? "Fonte ↗" : "Source ↗"}
+                  </a>
+                  <span>{pt ? "Macros estimados" : "Estimated macros"}</span>
+                  <InfoButton pt={pt} label={pt ? "Créditos" : "Credits"}>
+                    <div>
+                      {t(
+                        "Versão adaptada. Tempos com ingredientes pré-cozidos quando indicado. Macros estimados.",
+                      )}{" "}
+                      {pt
+                        ? "Foto ilustrativa recortada em WebP por MealMate. Ingredientes e apresentação podem variar. "
+                        : "Reference photo cropped to WebP by MealMate. Ingredients and presentation may vary. "}
+                      <a
+                        href={photos[item].source}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {photos[item].credit}
+                      </a>{" "}
+                      ·{" "}
+                      <a
+                        href={photos[item].link}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {photos[item].license}
+                      </a>
+                    </div>
+                  </InfoButton>
+                </footer>
               </>
             )}
           </Dialog.Content>

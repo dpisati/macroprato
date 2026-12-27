@@ -1,6 +1,15 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 const build = readFileSync(".next/BUILD_ID", "utf8").trim();
 writeFileSync(
   "public/sw.js",
-  readFileSync("scripts/sw.template.js", "utf8").replace("__BUILD__", build),
+  readFileSync("scripts/sw.template.js", "utf8")
+    .replace("__BUILD__", build)
+    .replace(
+      '"__MEALS__"',
+      JSON.stringify(
+        readdirSync("public/meals")
+          .filter((f) => f.endsWith(".webp"))
+          .map((f) => "/meals/" + f),
+      ).slice(1, -1),
+    ),
 );

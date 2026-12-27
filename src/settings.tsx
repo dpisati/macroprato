@@ -1,7 +1,16 @@
+import {
+  DialogActions,
+  Input,
+  ControlGroup,
+  Select,
+  Button,
+  Segmented,
+  ToggleButton,
+} from "./ui";
 import { diets } from "./catalog";
 import { translator } from "./i18n";
 import { useLayoutEffect, useRef } from "react";
-import { Button } from "./button";
+
 import { type Profile } from "./plan";
 export function useFormViewport() {
   const form = useRef<HTMLFormElement>(null);
@@ -109,19 +118,21 @@ export function ProfileForm({
     field?.focus();
     field?.scrollIntoView({ block: "center" });
   }
+  const mixed =
+    x.counts?.some((n) => n !== x.counts?.[0]) || !!(x.weekly && x.weekly % 7);
   function field(
     k: keyof Profile,
     title: string,
     options?: [number, string][],
   ) {
     const props = {
-      value: Number(x[k]) || (options ? 0 : ""),
+      value: k === "count" && mixed ? "" : Number(x[k]) || (options ? 0 : ""),
       onChange: (e: { target: { value: string } }) =>
         change(
           {
             ...x,
             [k]: Number(e.target.value),
-            ...(k === "count" ? { weekly: undefined } : {}),
+            ...(k === "count" ? { weekly: undefined, counts: undefined } : {}),
           },
           drafts,
           imperial,
@@ -131,15 +142,20 @@ export function ProfileForm({
       <label>
         {title}
         {options ? (
-          <select name={k} aria-invalid={issue?.[0] === k} {...props}>
+          <Select name={k} aria-invalid={issue?.[0] === k} {...props}>
+            {k === "count" && mixed && (
+              <option disabled value="">
+                {pt ? "Por dia" : "Custom"}
+              </option>
+            )}
             {options.map(([n, l]) => (
               <option key={n} value={n}>
                 {l}
               </option>
             ))}
-          </select>
+          </Select>
         ) : (
-          <input
+          <Input
             name={k}
             aria-invalid={issue?.[0] === k}
             required
@@ -173,7 +189,7 @@ export function ProfileForm({
         else save(x);
       }}
     >
-      <div className="profile-body">
+      <ControlGroup uiSize="sm" className="profile-body nutrition-fields">
         <Units
           pt={pt}
           imperial={imperial}
@@ -224,7 +240,7 @@ export function ProfileForm({
               t("Refeições por dia"),
               [3, 4, 5, 6].map((i) => [i, String(i)]),
             )}
-            {x.weekly && x.weekly % 7 !== 0 ? (
+            {mixed ? (
               <small>
                 {x.weekly}
                 {pt
@@ -242,8 +258,8 @@ export function ProfileForm({
             ]),
           )}
         </div>
-      </div>
-      <div className="profile-actions">
+      </ControlGroup>
+      <DialogActions className="profile-actions">
         <div aria-live="polite">
           {failure ? (
             <strong role="alert">
@@ -266,8 +282,10 @@ export function ProfileForm({
             </span>
           )}
         </div>
-        <Button type="submit">{t("Salvar perfil")}</Button>
-      </div>
+        <Button size="sm" type="submit">
+          {t("Salvar perfil")}
+        </Button>
+      </DialogActions>
     </form>
   );
 }
@@ -352,12 +370,16 @@ export function Units({
   choose: (v: boolean) => void;
 }) {
   return (
-    <div role="group" className="units" aria-label={pt ? "Unidades" : "Units"}>
+    <Segmented
+      role="group"
+      className="units"
+      aria-label={pt ? "Unidades" : "Units"}
+    >
       {[
         pt ? "Métrico · kg, cm" : "Metric · kg, cm",
         pt ? "Imperial · lb, pol" : "Imperial · lb, in",
       ].map((text, i) => (
-        <button
+        <ToggleButton
           key={i}
           type="button"
           aria-pressed={imperial === !!i}
@@ -366,9 +388,9 @@ export function Units({
           }}
         >
           {text}
-        </button>
+        </ToggleButton>
       ))}
-    </div>
+    </Segmented>
   );
 }
 export function switchRaw(

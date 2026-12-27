@@ -1,3 +1,7 @@
+import { MatchMode } from "./MatchMode";
+import { matchesTags } from "./catalog";
+import { MultiSelect } from "./ui";
+import { InfoButton, Pill, Select, ToggleButton } from "./ui";
 import type { Meal } from "./calendar";
 import { useState, type ReactNode } from "react";
 import {
@@ -77,7 +81,7 @@ export function Week({
           role="group"
         >
           {kinds.map((pair, i) => (
-            <button
+            <Pill
               key={i}
               aria-label={pair[lang]}
               aria-pressed={highlight.includes(i)}
@@ -92,7 +96,7 @@ export function Week({
             >
               <SymbolMark kind={i} pt={pt} />
               {pair[lang]}
-            </button>
+            </Pill>
           ))}
           <button
             className="reset-highlights"
@@ -102,6 +106,16 @@ export function Week({
             {pt ? "Limpar" : "Clear"}
           </button>
         </div>
+        <InfoButton
+          pt={pt}
+          label={pt ? "Como usar a semana" : "Using week view"}
+        >
+          <p>
+            {pt
+              ? "Toque no prato para ver a receita, trocar ou favoritar."
+              : "Tap a dish for details, swaps and favorites."}
+          </p>
+        </InfoButton>
         {fillButton}
       </div>
       <table aria-label={pt ? "Cardápio semanal" : "Weekly menu"}>
@@ -235,11 +249,6 @@ export function Week({
           <ArrowRightLeft size={17} />
         </button>
       </div>
-      <p>
-        {pt
-          ? "Toque no prato para ver a receita, trocar ou favoritar."
-          : "Tap a dish for details, swaps and favorites."}
-      </p>
     </section>
   );
 }
@@ -255,17 +264,19 @@ export function Swap({
   favorite: (id: number) => ReactNode;
   apply: (id: number) => void;
 }) {
-  const [group, filter] = useState(groupFor(slot)),
+  const [any, setAny] = useState(false);
+  const [group, filter] = useState([groupFor(slot)]),
     [selected, change] = useState<number[]>([]),
     [only, star] = useState(false);
   const lang = +pt,
     t = translator(pt);
-  const pool = matching(x.diet, group).filter(
-    (id) => !only || favs.includes(id),
-  );
-  const results = pool.filter((id) =>
-    selected.every((f) => catalog[id].tags.includes(f)),
-  );
+  const pool = matching(x.diet, -1)
+    .filter(
+      (id) =>
+        !group.length || catalog[id].groups.some((g) => group.includes(g)),
+    )
+    .filter((id) => !only || favs.includes(id));
+  const results = pool.filter((id) => matchesTags(id, selected, any));
   return (
     <>
       <div className="filterbox">
@@ -276,69 +287,66 @@ export function Swap({
           <button
             className="link"
             onClick={() => {
-              filter(-1);
+              filter([]);
               change([]);
               star(false);
+              setAny(false);
             }}
           >
             {pt ? "Limpar" : "Reset"}
           </button>
         </div>
-        <div
-          className="chips"
-          role="group"
-          aria-label={pt ? "Tipo de refeição" : "Meal type"}
-        >
-          {[...groups, ["All", "Todas"]].map((g, i) => {
-            const num = i === 4 ? -1 : i;
-            return (
-              <button
-                key={i}
-                aria-pressed={group === num}
-                onClick={() => {
-                  filter(num);
-                  change([]);
-                }}
-              >
-                {g[lang]}
-              </button>
-            );
-          })}
-        </div>
-        <div
-          className="chips elements"
-          role="group"
-          aria-label={pt ? "Ingredientes e pratos" : "Ingredients and dishes"}
-        >
-          <button
+        <div className="swap-controls">
+          <MultiSelect
+            label={pt ? "Tipo de refeição" : "Meal type"}
+            all={pt ? "Todas" : "All meals"}
+            pt={pt}
+            options={groups.map((g) => g[lang])}
+            value={group}
+            onChange={filter}
+          />
+          <Select
+            aria-label={pt ? "Ingredientes e pratos" : "Ingredients and dishes"}
+            value=""
+            onChange={(e) => change([...selected, Number(e.target.value)])}
+          >
+            <option value="" disabled>
+              {pt ? "Filtros" : "Filters"}
+            </option>
+            {tags.map((tag, i) =>
+              !selected.includes(i) && matching(x.diet, -1, [i]).length > 0 ? (
+                <option key={i} value={i}>
+                  {tag[lang]}
+                </option>
+              ) : null,
+            )}
+          </Select>
+          <ToggleButton
+            className="favorites-only"
+            aria-label={t("Favoritos")}
+            title={t("Favoritos")}
             aria-pressed={only}
             onClick={() => {
               star(!only);
-              change([]);
             }}
           >
-            <Heart size={13} />
-            {t("Favoritos")}
-          </button>
-          {tags.map((tag, i) =>
-            selected.includes(i) ||
-            results.some((id) => catalog[id].tags.includes(i)) ? (
-              <button
-                key={i}
-                aria-pressed={selected.includes(i)}
-                onClick={() =>
-                  change(
-                    selected.includes(i)
-                      ? selected.filter((a) => a !== i)
-                      : [...selected, i],
-                  )
-                }
-              >
-                {tag[lang]}
-              </button>
-            ) : null,
-          )}
+            <Heart size={17} fill={only ? "currentColor" : "none"} />
+          </ToggleButton>
         </div>
+        {selected.length > 1 && <MatchMode pt={pt} any={any} change={setAny} />}
+        {!!selected.length && (
+          <div className="chips applied">
+            {selected.map((i) => (
+              <Pill
+                key={i}
+                aria-label={(pt ? "Remover " : "Remove ") + tags[i][lang]}
+                onClick={() => change(selected.filter((a) => a !== i))}
+              >
+                {tags[i][lang]} <span aria-hidden>×</span>
+              </Pill>
+            ))}
+          </div>
+        )}
       </div>
       {!results.length && (
         <p>
@@ -353,7 +361,7 @@ export function Swap({
           return (
             <article key={id}>
               <button onClick={() => apply(id)}>
-                <SymbolMark pt={pt} kind={catalog[id].primary} />
+                <Plate id={id} />
                 <span>
                   <b>{t(a.title)}</b>
                   <small>

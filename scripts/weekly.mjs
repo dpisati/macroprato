@@ -17,7 +17,7 @@ try {
       const click = (s) => p.locator(s).first().click();
       const config = ".settings-link",
         save = ".identity-actions [type=submit]",
-        weekly = "[name=weekly]";
+        weekly = "[name=daily]";
       const store = () =>
         p.evaluate(() => JSON.parse(localStorage.getItem("plateplan.v1")));
       const shot = async (name) => {
@@ -42,15 +42,23 @@ try {
         if (pt) await shot("health");
         await click("#tab-1");
         const prev = await p.inputValue(weekly);
-        assert.equal(prev, pt ? "30" : "28");
-        const n = pt ? 33 : 30;
-        await p.selectOption(weekly, String(n));
+        assert.equal(prev, pt ? "" : "4");
+        const n = pt ? 28 : 23;
+        const apply = async () => {
+          await p.selectOption(weekly, pt ? "4" : "3");
+          if (!pt) {
+            for (const i of [5, 6])
+              await p.selectOption("[name=day-" + i + "]", "4");
+          }
+        };
+
+        await apply();
         if (pt) await shot("food");
         await click(".identity-actions .cancel");
         await click(config);
         await click("#tab-1");
         assert.equal(await p.inputValue(weekly), prev);
-        await p.selectOption(weekly, String(n));
+        await apply();
         await click("#tab-2");
         await p.selectOption("[name=risk]", "0");
         await click("#tab-0");
@@ -60,8 +68,14 @@ try {
         await click(".profile-actions [type=submit]");
         await p.locator(".settings-tabs").waitFor();
         await click("#tab-1");
-        assert.equal(await p.inputValue(weekly), String(n));
-        const dist = await p.locator(".distribution b").allTextContents();
+        assert.equal(await p.inputValue(weekly), pt ? "4" : "");
+        const dist = await p
+          .locator(".distribution select")
+          .evaluateAll((a) => a.map((s) => s.value));
+        assert.deepEqual(
+          dist.map(Number),
+          pt ? [4, 4, 4, 4, 4, 4, 4] : [3, 3, 3, 3, 3, 4, 4],
+        );
         assert.equal(
           dist.reduce((a, b) => a + Number(b), 0),
           n,
@@ -70,7 +84,7 @@ try {
         await click(".settings-profile");
         await p.keyboard.press("Escape");
         await click("#tab-1");
-        assert.equal(await p.inputValue(weekly), String(n));
+        assert.equal(await p.inputValue(weekly), pt ? "4" : "");
         await click(save);
         await p.reload();
         await p.locator(".plan").waitFor();

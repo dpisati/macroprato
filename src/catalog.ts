@@ -23,7 +23,8 @@ export const diets = [
   ["Vegan", "Vegana"],
 ];
 const kind = [
-  0, 0, 1, 0, 4, 4, 4, 2, 4, 4, 3, 4, 0, 5, 0, 5, 5, 5, 5, 5, 6, 0, 5, 5,
+  0, 0, 1, 0, 4, 4, 4, 2, 4, 4, 3, 4, 0, 5, 0, 5, 5, 5, 5, 5, 6, 0, 5, 5, 5, 4,
+  2, 5, 2, 4, 5, 6, 4, 5, 2, 4, 0, 6, 0, 0, 5, 3, 2, 2, 4, 4, 0,
 ];
 const mealGroups = [
   "01",
@@ -50,6 +51,29 @@ const mealGroups = [
   "01",
   "23",
   "23",
+  "23",
+  "23",
+  "012",
+  "23",
+  "23",
+  "23",
+  "123",
+  "023",
+  "23",
+  "23",
+  "23",
+  "123",
+  "01",
+  "01",
+  "01",
+  "01",
+  "23",
+  "23",
+  "23",
+  "23",
+  "23",
+  "23",
+  "01",
 ];
 export const tags = [
   ...kinds,
@@ -67,6 +91,10 @@ export const tags = [
   ["Pasta", "Massas"],
   ["Dairy", "Laticínios"],
   ["Smoothies", "Vitaminas"],
+  ["Shrimp", "Camarão"],
+  ["Beans", "Feijão"],
+  ["Soups", "Sopas"],
+  ["Wraps", "Wraps"],
 ];
 export const catalog = recipes.map(({ ingredients }, id) => {
   const contains = (...keys: string[]) =>
@@ -77,6 +105,9 @@ export const catalog = recipes.map(({ ingredients }, id) => {
     "Frango cozido",
     "Tilápia assada",
     "Patinho magro cozido",
+    "Atum em água escorrido",
+    "Camarão cozido",
+    "Salmão assado",
   )
     ? 0
     : dairy || egg
@@ -86,7 +117,7 @@ export const catalog = recipes.map(({ ingredients }, id) => {
   const flags = [
     primary === 0,
     primary !== 0,
-    primary === 2,
+    primary === 2 && id !== 34,
     primary === 3,
     primary === 4,
     level === 2,
@@ -104,12 +135,16 @@ export const catalog = recipes.map(({ ingredients }, id) => {
       "Bebida de soja",
       "Proteína isolada de soja",
     ),
-    [4, 19].includes(id),
+    [4, 19, 26].includes(id),
     contains("Batata cozida", "Batata-doce cozida"),
     contains("Morango"),
     contains("Penne cozido"),
     dairy,
-    [3, 14].includes(id),
+    [3, 14, 39].includes(id),
+    contains("Camarão cozido"),
+    contains("Feijão preto cozido"),
+    [10, 23, 24, 32, 33, 44].includes(id),
+    [25, 35, 42].includes(id),
   ];
   return {
     id,
@@ -131,4 +166,9 @@ export function matching(diet: number, group: number, filters: number[] = []) {
         filters.every((f) => c.tags.includes(f)),
     )
     .map((c) => c.id);
+}
+
+export function matchesTags(id: number, selected: number[], any: boolean) {
+  const has = (tag: number) => catalog[id].tags.includes(tag);
+  return !selected.length || (any ? selected.some(has) : selected.every(has));
 }

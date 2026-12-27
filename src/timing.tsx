@@ -1,3 +1,4 @@
+import { InfoButton } from "./ui";
 import { Bell, Clock3, CalendarPlus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { dateKey, type Calendar, type Meal } from "./calendar";
@@ -202,11 +203,16 @@ export function Timing({
               <CalendarPlus size={16} />
               {pt ? "Alarme no calendário (.ics)" : "Calendar alarm (.ics)"}
             </a>
-            <p>
-              {pt
-                ? "Com o app fechado, use o calendário. Importe uma vez e confira o alarme. Edite ou exclua a cópia no próprio calendário."
-                : "For alerts with the app closed, import once and check the alarm. Edit or remove the copy in your calendar."}
-            </p>
+            <InfoButton
+              pt={pt}
+              label={pt ? "Como importar o alarme" : "Importing the alarm"}
+            >
+              <p>
+                {pt
+                  ? "Com o app fechado, use o calendário. Importe uma vez e confira o alarme. Edite ou exclua a cópia no próprio calendário."
+                  : "For alerts with the app closed, import once and check the alarm. Edit or remove the copy in your calendar."}
+              </p>
+            </InfoButton>
           </>
         )}
       </div>

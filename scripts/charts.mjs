@@ -85,7 +85,8 @@ try {
           return result.totals;
         };
         const before = await read();
-        await click(".plan article .icon:last-child");
+        await click(".more-meal");
+        await click(".switch-meal");
         await p
           .locator(".dialog .library article button:first-child")
           .nth(lang === "pt" ? 3 : 0)
@@ -94,9 +95,11 @@ try {
         assert.notDeepEqual(before, after);
         await click(".total-switch button:last-child");
         await read(true);
-        await click(".eaten");
+        await click(".more-meal");
+        await click(".meal-menu .eaten");
         await read(true);
-        await click(".eaten");
+        await click(".more-meal");
+        await click(".meal-menu .eaten");
         await click(".total-switch button:first-child");
         console.log(width, lang, before, after);
       }

@@ -1,4 +1,84 @@
 const english: Record<string, string> = {
+  "Feijão preto cozido": "Cooked black beans",
+  "Tortilha integral vegana": "Vegan whole wheat tortilla",
+  "Atum em água escorrido": "Water-packed tuna, drained",
+  "Quinoa cozida": "Cooked quinoa",
+  "Salmão assado": "Baked salmon",
+  "Aspargo cozido": "Cooked asparagus",
+  "Camarão cozido": "Cooked shrimp",
+  Mirtilo: "Blueberries",
+  Manga: "Mango",
+  "Curry em pó": "Curry powder",
+  "Leite de coco light": "Light coconut milk",
+  "Sopa de feijão preto": "Black bean soup",
+  "Cozinhe a cebola e o tomate com um pouco de água por 5 min. Bata com o feijão e água quente. Aqueça até ferver. Finalize com limão e tiras de tortilha tostadas.":
+    "Simmer onion and tomato in a little water for 5 min. Blend with the beans and hot water. Bring to a boil. Top with lime and toasted tortilla strips.",
+  "Fajitas de frango": "Chicken fajitas",
+  "Doure a cebola e o pimentão em tiras no azeite por 5 min. Aqueça o frango em tiras com os legumes. Regue com limão. Recheie as tortilhas quentes.":
+    "Sauté onion and pepper strips in oil for 5 min. Heat the chicken strips with the vegetables. Add lime juice. Fill the warm tortillas.",
+  "Sanduíche de atum": "Tuna sandwich",
+  "Misture o atum escorrido com iogurte e limão. Toste o pão. Monte com o creme de atum e rodelas de tomate.":
+    "Mix drained tuna with yogurt and lime. Toast the bread. Layer with tuna spread and tomato slices.",
+  "Salada de quinoa e grão-de-bico": "Quinoa and chickpea salad",
+  "Solte os grãos de quinoa com um garfo. Misture com o grão-de-bico, tomate e cebola. Tempere com limão e azeite.":
+    "Fluff the quinoa with a fork. Toss with chickpeas, tomato and onion. Dress with lime and olive oil.",
+  "Salmão com aspargos": "Salmon with asparagus",
+  "Aqueça as batatas em cubos numa frigideira antiaderente. Junte os aspargos e o salmão assado. Tampe até aquecer por completo. Finalize com limão.":
+    "Warm diced potatoes in a nonstick skillet. Add asparagus and baked salmon. Cover until hot throughout. Finish with lime.",
+  "Bowl mexicano de frango": "Chicken burrito bowl",
+  "Aqueça o arroz com o feijão. Distribua o frango aquecido em cubos por cima. Misture tomate, abacate e limão. Coloque sobre o frango.":
+    "Heat rice with beans. Layer hot diced chicken on top. Mix tomato, avocado and lime. Spoon over the chicken.",
+  "Falafel assado de aveia": "Baked oat falafel",
+  "Amasse o grão-de-bico escorrido. Incorpore cebola, espinafre picado, aveia e limão. Modele discos pequenos. Pincele com azeite. Asse a 200 °C por 20 min, virando na metade.":
+    "Mash drained chickpeas. Fold in onion, chopped spinach, oats and lime. Shape small patties. Brush with oil. Bake at 200 °C for 20 min, flipping halfway.",
+  "Shakshuka com pão integral": "Shakshuka with toast",
+  "Refogue cebola e pimentão no azeite. Cozinhe o tomate junto por 10 min. Abra cavidades no molho para os ovos. Tampe até claras e gemas firmarem. Sirva com torradas.":
+    "Sauté onion and pepper in oil. Cook with tomato for 10 min. Nestle eggs in wells in the sauce. Cover until yolks and whites are firm. Serve with toast.",
+  "Sopa de frango com macarrão": "Chicken noodle soup",
+  "Ferva cebola e cenoura em cubos em água temperada até amaciar. Junte frango desfiado e penne. Cozinhe por 3 min. Acrescente espinafre até murchar.":
+    "Boil diced onion and carrot in seasoned water until tender. Add shredded chicken and penne. Simmer for 3 min. Add spinach until wilted.",
+  "Sopa de lentilha e cenoura": "Carrot lentil soup",
+  "Doure a cebola no azeite. Cozinhe a cenoura com água até amaciar. Adicione a lentilha. Bata metade da sopa para engrossar. Finalize com limão.":
+    "Brown the onion in oil. Simmer carrot in water until tender. Add lentils. Blend half the soup to thicken. Finish with lime.",
+  "Camarão com brócolis": "Shrimp and broccoli stir-fry",
+  "Salteie o brócolis em azeite por 2 min. Aqueça o camarão com o brócolis. Tempere com limão. Sirva sobre arroz quente.":
+    "Stir-fry broccoli in oil for 2 min. Warm shrimp with the broccoli. Season with lime. Serve over hot rice.",
+  "Wrap de frango e abacate": "Chicken avocado wrap",
+  "Amasse o abacate com limão. Espalhe na tortilha morna. Adicione frango desfiado e tomate. Dobre as laterais e enrole.":
+    "Mash avocado with lime. Spread on the warm tortilla. Add shredded chicken and tomato. Fold in the sides and roll tightly.",
+  "Pudim de chia com banana": "Banana chia pudding",
+  "Bata a bebida de soja com metade da banana e a proteína. Misture a chia. Refrigere por 2 h. Cubra com a banana restante em rodelas.":
+    "Blend soy milk with half the banana and the protein powder. Stir in chia. Chill for 2 h. Top with the remaining sliced banana.",
+  "Torrada com abacate e ovo": "Avocado egg toast",
+  "Cozinhe os ovos sem casca em água fervente suave até ficarem firmes. Toste o pão. Amasse o abacate com limão. Monte com cottage, abacate e ovos.":
+    "Poach the eggs in simmering water until firm. Toast the bread. Mash avocado with lime. Layer cottage cheese, avocado and eggs on toast.",
+  "Parfait de mirtilo": "Blueberry parfait",
+  "Toste a aveia na frigideira seca por 3 min. Deixe esfriar. Alterne camadas de iogurte, mirtilos e aveia. Finalize com chia.":
+    "Toast oats in a dry pan for 3 min. Leave to cool. Layer yogurt with blueberries and oats. Sprinkle with chia.",
+  "Vitamina de manga e banana": "Mango banana smoothie",
+  "Corte a manga e a banana geladas. Bata com a bebida de soja. Acrescente a proteína. Bata até ficar homogêneo.":
+    "Chop chilled mango and banana. Blend with soy milk. Add protein powder. Blend until smooth.",
+  "Curry de grão-de-bico": "Chickpea curry",
+  "Doure a cebola e o curry no azeite. Acrescente tomate e um pouco de água. Cozinhe com o grão-de-bico por 12 min. Sirva com arroz aquecido.":
+    "Toast onion and curry powder in oil. Add tomato and a splash of water. Simmer with chickpeas for 12 min. Serve with warm rice.",
+  "Patinho com brócolis": "Beef and broccoli",
+  "Salteie a cebola no azeite. Acrescente o brócolis e o patinho. Aqueça por completo. Sirva com arroz quente.":
+    "Stir-fry onion in oil. Add broccoli and beef. Heat thoroughly. Serve with hot rice.",
+  "Tacos de tilápia": "Tilapia tacos",
+  "Separe o peixe aquecido em lascas. Misture tomate e abacate com limão. Aqueça as tortilhas. Recheie com peixe e salsa.":
+    "Flake the warm fish. Combine tomato and avocado with lime. Warm the tortillas. Fill with fish and salsa.",
+  "Moqueca leve de peixe": "Light Brazilian fish stew",
+  "Distribua cebola, pimentão e tomate em camadas na panela. Regue com leite de coco e um pouco de água. Cozinhe tampado por 12 min. Aqueça o peixe no molho sem desmanchar. Sirva com arroz.":
+    "Layer onion, pepper and tomato in a pan. Pour in coconut milk and a splash of water. Cover and simmer for 12 min. Warm the fish in the sauce without breaking it up. Serve with rice.",
+  "Canja de galinha": "Brazilian chicken rice soup",
+  "Refogue a cebola no azeite. Cubra com água e cozinhe a cenoura em cubos até amaciar. Junte o frango desfiado, o arroz e a batata. Ferva por 5 min.":
+    "Sauté onion in oil. Cover with water and simmer diced carrot until tender. Add shredded chicken, rice and potato. Simmer for 5 min.",
+  "Prato feito de frango e feijão": "Brazilian chicken, rice and beans",
+  "Aqueça o frango, o arroz e o feijão separadamente. Prepare o ovo no azeite até a gema firmar. Monte o prato com o ovo e rodelas de tomate.":
+    "Warm chicken, rice and beans separately. Cook the egg in oil until the yolk is firm. Plate with the egg and sliced tomato.",
+  "Tapioca de banana e cottage": "Banana and cottage cheese tapioca",
+  "Peneire a goma em uma frigideira seca. Aqueça até formar um disco. Recheie com cottage e banana em fatias. Dobre ao meio.":
+    "Sift tapioca starch into a dry skillet. Heat until it forms a disk. Fill with cottage cheese and sliced banana. Fold in half.",
   "Proteína isolada de soja": "Soy protein isolate",
   "Bebida de soja": "Unsweetened soy milk",
   "Tofu firme": "Firm tofu",

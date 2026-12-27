@@ -1,0 +1,16 @@
+/* OKLCH hue 172.1 degrees. Chroma tapers toward white and black. */
+:root {
+  --primary-25: #f6f9f8;
+  --primary-50: #f0f5f3;
+  --primary-100: #e5f0ec;
+  --primary-150: #dceae5;
+  --primary-200: #cee3db;
+  --primary-300: #b0d4c7;
+  --primary-400: #8fc5b3;
+  --primary-500: #3b977e;
+  --primary-600: #197d65;
+  --primary-700: #09634f;
+  --primary-800: #135041;
+  --primary-900: #143c31;
+  --primary-950: #0d261f;
+}

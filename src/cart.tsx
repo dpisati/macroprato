@@ -1,7 +1,13 @@
+import { InfoButton, Checkbox, Segmented, ToggleButton } from "./ui";
 import { Info } from "lucide-react";
 import { useState } from "react";
 import { translator } from "./i18n";
-import { shopping, departments, purchaseStatus } from "./shopping";
+import {
+  approximateUnits,
+  shopping,
+  departments,
+  purchaseStatus,
+} from "./shopping";
 import { recipes } from "./food";
 import type { Weights, prep } from "./prep";
 export function Cart({
@@ -24,6 +30,7 @@ export function Cart({
   const [pending, filter] = useState(false);
   const rows = shopping(items, dates).map((r) => ({
       ...r,
+      units: approximateUnits(r.ingredient, r.buy, pt),
       ...purchaseStatus(r, checks, first),
     })),
     t = translator(pt);
@@ -31,9 +38,59 @@ export function Cart({
   const fmt = (g: number) => g.toLocaleString(pt ? "pt-BR" : "en-US") + " g";
   return (
     <section className="cart">
-      <div className="spread">
+      <div className="cart-heading">
         <h2 aria-live="polite">
-          {pt ? "Lista de compras" : "Shopping list"} · {checked}/{rows.length}
+          <span className="wide-name">
+            {pt ? "Lista de compras" : "Shopping list"}
+          </span>
+          <span className="short-name">{pt ? "Compras" : "Cart"}</span>{" "}
+          <span className="buy-count">
+            {checked}/{rows.length}
+          </span>
+          <InfoButton pt={pt} label={pt ? "Como estimamos" : "How we estimate"}>
+            <p>
+              {pt
+                ? "≈ Peso cru ou seco estimado. Demais itens no estado indicado."
+                : "≈ Estimated raw or dry weight. Other items as listed."}
+            </p>
+
+            <p>
+              {pt
+                ? "Dividimos o peso preparado pelo fator de cocção e arredondamos para cima. Usamos filés grelhados como aproximação para o frango e o peixe. Confira o rendimento real ao cozinhar."
+                : "We divide prepared grams by a cooking factor and round up. Grilled fillets are a proxy for chicken and fish. Verify actual yields when cooking."}{" "}
+              <a
+                href="https://ntr.crp.ufv.br/wp-content/uploads/2023/06/Guia-Pratico-de-Indicadores-de-Pre-preparo-e-Preparo-dos-Alimentos-Fator-de-Correcao-e-Fator-de-Coccao_compressed-1-1.pdf"
+                target="_blank"
+                rel="noreferrer"
+              >
+                UFV · 35, 42, 55–56 ↗
+              </a>
+            </p>
+            <p>
+              {pt
+                ? "Unidades arredondadas para cima. Tamanhos e perdas variam. Referências de porção comestível da FDA para "
+                : "Counts round up. Size and trimming losses vary. FDA edible serving references for "}
+              <a
+                href="https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/raw-fruits-poster-text-version-accessible-version"
+                target="_blank"
+                rel="noreferrer"
+              >
+                {pt ? "frutas" : "fruit"}
+              </a>{" "}
+              {pt ? "e" : "and"}{" "}
+              <a
+                href="https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/nutrition-information-raw-vegetables"
+                target="_blank"
+                rel="noreferrer"
+              >
+                {pt ? "legumes" : "vegetables"}
+              </a>
+              .{" "}
+              {pt
+                ? "Estimamos 50 g por ovo sem casca ou tortilha, 28 g por fatia de pão e 30 g de suco por limão. Confira a embalagem."
+                : "We assume 50 g per shelled egg or tortilla, 28 g per bread slice and 30 g juice per lime. Check the package."}
+            </p>
+          </InfoButton>
         </h2>
         <button
           className="link"
@@ -46,21 +103,22 @@ export function Cart({
         >
           {pt ? "Desmarcar" : "Uncheck all"}
         </button>
-      </div>
-      <div className="market-tools">
-        <div role="group" aria-label={pt ? "Mostrar" : "Show"}>
-          <button aria-pressed={!pending} onClick={() => filter(false)}>
-            {pt ? "Todos" : "All"}
-          </button>
-          <button aria-pressed={pending} onClick={() => filter(true)}>
-            {pt ? "Só falta" : "Remaining"} · {rows.length - checked}
-          </button>
+        <div className="market-tools">
+          <Segmented role="group" aria-label={pt ? "Mostrar" : "Show"}>
+            <ToggleButton aria-pressed={!pending} onClick={() => filter(false)}>
+              {pt ? "Todos" : "All"}
+            </ToggleButton>
+            <ToggleButton aria-pressed={pending} onClick={() => filter(true)}>
+              {pt ? "Só falta" : "Remaining"}
+              <span className="left-count"> · {rows.length - checked}</span>
+            </ToggleButton>
+          </Segmented>
+          <progress
+            aria-label={pt ? "No carrinho" : "In cart"}
+            max={rows.length}
+            value={checked}
+          />
         </div>
-        <progress
-          aria-label={pt ? "No carrinho" : "In cart"}
-          max={rows.length}
-          value={checked}
-        />
       </div>
       {checked === rows.length && (
         <div className="market-done" role="status">
@@ -72,26 +130,7 @@ export function Cart({
           )}
         </div>
       )}
-      <p>
-        {pt
-          ? "≈ Peso cru ou seco estimado. Demais itens no estado indicado."
-          : "≈ Estimated raw or dry weight. Other items as listed."}
-      </p>
-      <details>
-        <summary>{pt ? "Como estimamos" : "How we estimate"}</summary>
-        <p>
-          {pt
-            ? "Dividimos o peso preparado pelo fator de cocção e arredondamos para cima. Usamos filés grelhados como aproximação para o frango e o peixe. Confira o rendimento real ao cozinhar."
-            : "We divide prepared grams by a cooking factor and round up. Grilled fillets are a proxy for chicken and fish. Verify actual yields when cooking."}{" "}
-          <a
-            href="https://ntr.crp.ufv.br/wp-content/uploads/2023/06/Guia-Pratico-de-Indicadores-de-Pre-preparo-e-Preparo-dos-Alimentos-Fator-de-Correcao-e-Fator-de-Coccao_compressed-1-1.pdf"
-            target="_blank"
-            rel="noreferrer"
-          >
-            UFV · 35, 42, 55–56 ↗
-          </a>
-        </p>
-      </details>
+
       <div className="cart-grid">
         {departments.map((names, i) => {
           const group = rows.filter((r) => r.group === i);
@@ -102,8 +141,7 @@ export function Cart({
             <fieldset key={i} data-dept={i}>
               <legend>
                 <label>
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={done}
                     ref={(input) => {
                       if (input) input.indeterminate = partial;
@@ -137,8 +175,7 @@ export function Cart({
               {list.map((r) => (
                 <div className="buy-row" data-food={r.ingredient} key={r.key}>
                   <label>
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={r.done}
                       onChange={(e) => {
                         const next = { ...checks };
@@ -160,6 +197,9 @@ export function Cart({
                     <b>
                       {r.factor ? "≈ " : ""}
                       {fmt(r.buy)}
+                      {r.units && (
+                        <small className="unit-estimate">{r.units.text}</small>
+                      )}
                     </b>
                   </label>
                   <details>
@@ -172,6 +212,15 @@ export function Cart({
                       <Info size={17} aria-hidden />
                     </summary>
                     <div>
+                      {r.units && (
+                        <small>
+                          {fmt(r.buy)} ÷{" "}
+                          {r.units.weight.toLocaleString(
+                            pt ? "pt-BR" : "en-US",
+                          )}{" "}
+                          g {pt ? "por unidade" : "per unit"} · {r.units.text}
+                        </small>
+                      )}
                       {batches
                         .filter((b) => b.totals[r.ingredient])
                         .map((b) => (

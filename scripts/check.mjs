@@ -43,12 +43,13 @@ try {
     };
     await click("Recipes");
     await p.getByRole("searchbox").fill("banana");
+    await click("Filters");
     await click("Pancakes");
     assert.equal(await p.locator(".library article").count(), 2);
     await p.getByRole("spinbutton").fill("99");
     await p.getByText(/No recipes found/).waitFor();
     await click("Clear filters");
-    assert.equal(await p.locator(".library article").count(), 24);
+    assert.equal(await p.locator(".library article").count(), 47);
     await p.locator(".library article button").first().click();
     await p.getByText("Directions", { exact: true }).waitFor();
     const row = p.locator(".ingredient-table tbody tr").first();
@@ -268,11 +269,17 @@ try {
     );
     await click("Remover");
     await p.locator(".add").first().click();
-    await click("Panquecas");
-    await click("Ovos");
+    await p.selectOption(".swap-controls select", {
+      label: "Panquecas",
+    });
+    await p.selectOption(".swap-controls select", {
+      label: "Ovos",
+    });
     await p.locator(".dialog .library article button").first().click();
-    await p.locator(".plan [aria-label^=Favoritar]").first().click();
-    await p.locator(".plan .eaten").first().click();
+    await p.locator(".more-meal").first().click();
+    await p.locator(".fav-action").click();
+    await p.locator(".more-meal").first().click();
+    await p.locator(".meal-menu .eaten").click();
     await click("Consumido");
     assert.notEqual(await p.locator(".ring strong").innerText(), "0");
     await click("Planejado");
@@ -283,8 +290,12 @@ try {
     assert.ok(original.eaten && original.manual);
     await click("Próxima semana");
     await p.locator(".add").first().click();
-    await click("Panquecas");
-    await click("Ovos");
+    await p.selectOption(".swap-controls select", {
+      label: "Panquecas",
+    });
+    await p.selectOption(".swap-controls select", {
+      label: "Ovos",
+    });
     await p.locator(".dialog .library article button").first().click();
     const futureKey = (
       await p.locator(".date-select").getAttribute("aria-label")
@@ -304,14 +315,14 @@ try {
     assert.ok(
       await p.getByRole("button", { name: "Confirmar cópia" }).isDisabled(),
     );
-    await p.locator(".copy select").selectOption("0");
+    await p.locator(".source-grid button").first().click();
     await p.locator(".copy fieldset button").nth(1).click();
     assert.ok(await p.locator(".copy [role=alert]").isVisible());
     await click("Cancelar");
     assert.deepEqual((await stored()).calendar, beforeCopy);
     await setLang("EN");
     await click("Repeat day");
-    await p.locator(".copy select").selectOption("0");
+    await p.locator(".source-grid button").first().click();
     await p.locator(".copy fieldset button").nth(1).click();
     await p.locator(".copy fieldset button").nth(2).click();
     await click("Confirm copy");
@@ -356,11 +367,11 @@ try {
     assert.ok(await p.locator(".reset-highlights").isHidden());
     assert.equal(await p.locator("[data-highlight]").count(), 0);
     assert.deepEqual(await cells(), originalBoxes);
-    await click("Marmitas");
+    await click("Ferramentas");
     await click("Semana inteira");
     await p.locator(".prep-grid").waitFor();
     assert.equal(await p.locator(".box").count(), 35);
-    await p.getByLabel("Planejar congelamento").check();
+    await p.getByLabel("Congelar").check();
     await click("Expandir");
     await layout();
     await setLang("EN");
@@ -370,7 +381,7 @@ try {
     await checkbox.check();
     await layout();
     await p.reload();
-    await click("Meal Prep");
+    await click("Tools");
     await click("Shopping list");
     assert.ok(await checkbox.isChecked());
     await setLang("PT");
@@ -430,11 +441,18 @@ try {
     await p.locator(".swap-link").first().click();
 
     assert.equal(
-      await p.getByRole("button", { name: "Ovos", exact: true }).count(),
+      await p
+        .locator(".swap-controls option")
+        .filter({ hasText: "Ovos" })
+        .count(),
       0,
     );
-    await click("Panquecas");
-    await click("Banana");
+    await p.selectOption(".swap-controls select", {
+      label: "Panquecas",
+    });
+    await p.selectOption(".swap-controls select", {
+      label: "Banana",
+    });
     assert.equal(await p.locator(".dialog .library article").count(), 1);
     await p.locator(".dialog .library article button").first().click();
     assert.equal((await stored()).profile.diet, 2);

@@ -1,20 +1,66 @@
-import { weekCounts, calculate } from "./plan";
-import { Languages, Ruler, HeartPulse } from "lucide-react";
+import { MatchMode } from "./MatchMode";
+import { matchesTags } from "./catalog";
+import { DialogActions, MultiSelect } from "./ui";
+import {
+  ActionButton,
+  Select,
+  Button,
+  Segmented,
+  ToggleButton,
+  Pill,
+} from "./ui";
+import { calculate } from "./plan";
+import { Plus, Languages, Ruler, HeartPulse } from "lucide-react";
 import {
   Accordion,
   AccordionTrigger,
   AccordionContent,
   AccordionItem,
-} from "./accordion";
+} from "./ui";
 import { Units, useFormViewport } from "./settings";
-import { Button } from "./button";
+
 import { useState, type ReactNode } from "react";
 import type { Profile } from "./plan";
-import { Camera, Upload, ChevronRight, Search, UserRound } from "lucide-react";
+import {
+  SlidersHorizontal,
+  Camera,
+  Upload,
+  ChevronRight,
+  Search,
+  UserRound,
+} from "lucide-react";
 import { translator } from "./i18n";
 import { recipes, nutrients } from "./food";
 import { matching, catalog, tags, groups } from "./catalog";
 import { Plate } from "./Plate";
+export function BmiLink({
+  profile,
+  pt,
+  open,
+}: {
+  profile: Profile;
+  pt: boolean;
+  open: () => void;
+}) {
+  const title = pt ? "Perfil nutricional" : "Nutrition profile";
+  return (
+    <button
+      type="button"
+      className="bmi-link"
+      aria-haspopup="dialog"
+      title={title}
+      onClick={open}
+    >
+      {pt ? "IMC" : "BMI"}{" "}
+      {(profile.weight / (profile.height / 100) ** 2).toLocaleString(
+        pt ? "pt-BR" : "en-US",
+        { minimumFractionDigits: 1, maximumFractionDigits: 1 },
+      )}
+      <ChevronRight size={15} aria-hidden />
+      <span className="sr-only">{title}</span>
+    </button>
+  );
+}
 export type Person = {
   photo?: string;
   first?: string;
@@ -144,16 +190,7 @@ export function Identity({
                   {fmt(profile.height / (imperial ? 2.54 : 1))}{" "}
                   {imperial ? (pt ? "pol" : "in") : "cm"}
                 </small>
-                <span>
-                  {t("IMC")}{" "}
-                  {(
-                    profile.weight /
-                    (profile.height / 100) ** 2
-                  ).toLocaleString(pt ? "pt-BR" : "en-US", {
-                    minimumFractionDigits: 1,
-                    maximumFractionDigits: 1,
-                  })}
-                </span>
+                <BmiLink profile={profile} pt={pt} open={nutrition} />
               </>
             ) : (
               <small>
@@ -241,7 +278,7 @@ export function Identity({
           <ChevronRight size={19} />
         </button>
       </div>
-      <div className="profile-actions identity-actions">
+      <DialogActions className="profile-actions identity-actions">
         {failure && (
           <small role="alert">
             {pt
@@ -255,7 +292,7 @@ export function Identity({
         <Button disabled={busy} type="submit">
           {pt ? "Salvar" : "Save"}
         </Button>
-      </div>
+      </DialogActions>
     </form>
   );
 }
@@ -266,27 +303,38 @@ export function Library({
   diet,
   favorite,
   open,
+  add,
   favs,
 }: {
   pt: boolean;
   diet: number;
   favorite: (id: number) => ReactNode;
   open: (id: number) => void;
+  add: (id: number) => void;
   favs?: number[];
 }) {
   const t = translator(pt),
     lang = +pt;
   const [q, search] = useState(""),
     [min, minimum] = useState(""),
-    [group, filter] = useState(-1),
+    [group, filter] = useState<number[]>([]),
     [chosen, pick] = useState<number[]>([]);
+  const [any, setAny] = useState(false);
+  const [expanded, toggleFilters] = useState(false);
+  const active = chosen.length + Number(Number(min) > 0);
   const reset = () => {
     search("");
     minimum("");
-    filter(-1);
+    setAny(false);
+    filter([]);
     pick([]);
   };
-  const pool = matching(diet, group).filter((id) => !favs || favs.includes(id));
+  const pool = matching(diet, -1)
+    .filter(
+      (id) =>
+        !group.length || catalog[id].groups.some((g) => group.includes(g)),
+    )
+    .filter((id) => !favs || favs.includes(id));
   const results = pool.filter((id) => {
     const a = recipes[id];
     const content = normalize(
@@ -299,32 +347,52 @@ export function Library({
         .split(/\s+/)
         .every((v) => content.includes(v)) &&
       nutrients(a.ingredients)[1] >= Number(min) &&
-      chosen.every((i) => catalog[id].tags.includes(i))
+      matchesTags(id, chosen, any)
     );
   });
   return (
     <>
-      <section className="search-panel">
-        <div className="search-inputs">
+      <section className="search-panel finder">
+        <div className="finder-row">
           <label>
-            {pt ? "Nome ou ingrediente" : "Name or ingredient"}
-            <span>
-              <Search size={16} />
-              <input
-                type="search"
-                value={q}
-                onChange={(e) => search(e.target.value)}
-                placeholder={pt ? "Ex. frango, aveia…" : "Try chicken, oats…"}
-              />
-            </span>
+            <Search size={17} />
+            <input
+              type="search"
+              aria-label={pt ? "Nome ou ingrediente" : "Name or ingredient"}
+              placeholder={
+                pt ? "Receita ou ingrediente" : "Recipe or ingredient"
+              }
+              value={q}
+              onChange={(e) => search(e.target.value)}
+            />
           </label>
+          <MultiSelect
+            label={pt ? "Tipo de refeição" : "Meal type"}
+            all={pt ? "Todas" : "All meals"}
+            pt={pt}
+            options={groups.map((g) => g[lang])}
+            value={group}
+            onChange={filter}
+          />
+          <button
+            className="filter-toggle"
+            aria-expanded={expanded}
+            aria-controls="recipe-filters"
+            onClick={() => toggleFilters(!expanded)}
+          >
+            <SlidersHorizontal size={16} />
+            {pt ? "Filtros" : "Filters"}
+            {active > 0 && <b>{active}</b>}
+          </button>
+        </div>
+        <div id="recipe-filters" hidden={!expanded}>
           <label>
-            {pt ? "Proteína mín. (g/porção)" : "Min protein (g/serving)"}
+            {pt ? "Proteína mínima por porção" : "Min protein per serving"}
             <input
               type="number"
-              inputMode="decimal"
               min={0}
               step="any"
+              inputMode="decimal"
               placeholder="0"
               value={min}
               onChange={(e) =>
@@ -334,46 +402,41 @@ export function Library({
                     : String(Math.max(0, Number(e.target.value))),
                 )
               }
-            />
+            />{" "}
+            g
           </label>
-          <button className="link" onClick={reset}>
-            {pt ? "Limpar filtros" : "Clear filters"}
+          <MatchMode pt={pt} any={any} change={setAny} />
+          <div className="chips elements">
+            {tags.map((pair, i) =>
+              chosen.includes(i) || matching(diet, -1, [i]).length > 0 ? (
+                <Pill
+                  key={i}
+                  aria-pressed={chosen.includes(i)}
+                  onClick={() =>
+                    pick(
+                      chosen.includes(i)
+                        ? chosen.filter((k) => k !== i)
+                        : [...chosen, i],
+                    )
+                  }
+                >
+                  {pair[lang]}
+                </Pill>
+              ) : null,
+            )}
+          </div>
+          <button
+            className="apply-filters"
+            onClick={() => toggleFilters(false)}
+          >
+            {pt ? "Ver resultados" : "Show results"} · {results.length}
           </button>
         </div>
-        <div className="chips">
-          {[["All", "Todas"], ...groups].map((pair, i) => (
-            <button
-              key={i}
-              aria-pressed={group === i - 1}
-              onClick={() => {
-                filter(i - 1);
-                pick([]);
-              }}
-            >
-              {pair[lang]}
-            </button>
-          ))}
-        </div>
-        <div className="chips elements">
-          {tags.map((pair, i) =>
-            chosen.includes(i) ||
-            results.some((id) => catalog[id].tags.includes(i)) ? (
-              <button
-                key={i}
-                aria-pressed={chosen.includes(i)}
-                onClick={() =>
-                  pick(
-                    chosen.includes(i)
-                      ? chosen.filter((k) => k !== i)
-                      : [...chosen, i],
-                  )
-                }
-              >
-                {pair[lang]}
-              </button>
-            ) : null,
-          )}
-        </div>
+        {(active > 0 || q || group.length > 0) && (
+          <button className="link reset-search" onClick={reset}>
+            {pt ? "Limpar filtros" : "Clear filters"}
+          </button>
+        )}
       </section>
       <p className="count" role="status">
         {results.length
@@ -404,6 +467,17 @@ export function Library({
                 </span>
               </button>
               {favorite(id)}
+              <ActionButton
+                className="schedule-add"
+                aria-label={
+                  (pt ? "Adicionar ao plano" : "Add to plan") +
+                  " · " +
+                  t(a.title)
+                }
+                onClick={() => add(id)}
+              >
+                <Plus size={17} />
+              </ActionButton>
             </article>
           );
         })}
@@ -414,7 +488,7 @@ export function Library({
 
 type Preferences = { risk: number; likes: number[] };
 export function Options({
-  weekly,
+  counts,
   profile,
   edit,
   editing,
@@ -429,13 +503,18 @@ export function Options({
 }: {
   pt: boolean;
   diet: number;
-  weekly: number;
+  counts: number[];
   profile: Profile | null;
   edit: () => void;
   editing: boolean;
   preferences: Preferences;
   imperial: boolean;
-  save: (p: Preferences, i: boolean, language: boolean, weekly: number) => void;
+  save: (
+    p: Preferences,
+    i: boolean,
+    language: boolean,
+    counts: number[],
+  ) => void;
   cancel: () => void;
   failure: boolean;
   children: ReactNode;
@@ -448,8 +527,14 @@ export function Options({
     : ["General", "Food", "Health", "About"];
   const [pendingUnits, choose] = useState<boolean>();
   const units = pendingUnits ?? imperial;
-  const [pendingCount, setCount] = useState<number>();
-  const total = pendingCount ?? weekly;
+  const [pendingCount, setCount] = useState<number[]>();
+  const days = pendingCount ?? counts;
+  const uniform = days.every((n) => n === days[0]);
+  const numbers = [3, 4, 5, 6].map((n) => (
+    <option key={n} value={n}>
+      {n}
+    </option>
+  ));
   const fmt = (v: number) =>
     v.toLocaleString(pt ? "pt-BR" : "en-US", { maximumFractionDigits: 1 });
   const nutrition = profile ? calculate(profile) : null;
@@ -462,16 +547,16 @@ export function Options({
       ref={form}
       onSubmit={(e) => {
         e.preventDefault();
-        save(prefs, units, language, total);
+        save(prefs, units, language, days);
       }}
     >
-      <div
+      <Segmented
         className="settings-tabs"
         role="tablist"
         aria-label={pt ? "Configurações" : "Settings"}
       >
         {names.map((name, i) => (
-          <button
+          <ToggleButton
             type="button"
             id={"tab-" + i}
             key={i}
@@ -496,9 +581,9 @@ export function Options({
             }}
           >
             {name}
-          </button>
+          </ToggleButton>
         ))}
-      </div>
+      </Segmented>
       <div className="profile-body options-body" key={section}>
         <div
           role="tabpanel"
@@ -513,14 +598,14 @@ export function Options({
               <Languages size={19} />
               {pt ? "Idioma" : "Language"}
             </span>
-            <select
+            <Select
               name="language"
               value={language ? "pt" : "en"}
               onChange={(e) => setLanguage(e.target.value === "pt")}
             >
               <option value="en">English</option>
               <option value="pt">Português</option>
-            </select>
+            </Select>
           </label>
           <div className="option-line">
             <span>
@@ -572,32 +657,43 @@ export function Options({
         >
           {" "}
           <label className="meal-count">
-            {pt ? "Refeições por semana" : "Meals per week"}
-            <select
-              name="weekly"
-              value={total}
-              onChange={(e) => setCount(Number(e.target.value))}
+            {pt ? "Refeições por dia" : "Meals per day"}
+            <Select
+              name="daily"
+              value={uniform ? days[0] : ""}
+              onChange={(e) => setCount(Array(7).fill(Number(e.target.value)))}
             >
-              {Array.from({ length: 22 }, (_, i) => (
-                <option key={i} value={i + 21}>
-                  {i + 21}
+              <option value="" disabled>
+                {pt ? "Personalizado" : "Custom"}
+              </option>
+              {[3, 4, 5, 6].map((n) => (
+                <option key={n} value={n}>
+                  {pt ? "Todos" : "All days"} · {n}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <div className="distribution">
-            {weekCounts(total).map((n, i) => (
-              <span key={i}>
+            {days.map((n, i) => (
+              <label key={i}>
                 {t(["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"][i])}
-                <b>{n}</b>
-              </span>
+                <Select
+                  compact
+                  name={"day-" + i}
+                  value={n}
+                  onChange={(e) =>
+                    setCount(
+                      days.map((v, j) =>
+                        i === j ? Number(e.target.value) : v,
+                      ),
+                    )
+                  }
+                >
+                  {numbers}
+                </Select>
+              </label>
             ))}
           </div>
-          <small>
-            {pt
-              ? "Horários manuais e refeições consumidas são preservados."
-              : "Manual slots and eaten meals are kept."}
-          </small>
           <Accordion
             className="likes"
             type="single"
@@ -615,7 +711,7 @@ export function Options({
                     if (!matching(diet, -1, [i]).length) return null;
                     const active = prefs.likes.includes(i);
                     return (
-                      <button
+                      <Pill
                         key={i}
                         type="button"
                         aria-pressed={active}
@@ -629,7 +725,7 @@ export function Options({
                         }
                       >
                         {tag[+pt]}
-                      </button>
+                      </Pill>
                     );
                   })}
                 </div>
@@ -658,7 +754,7 @@ export function Options({
               </p>
             </details>
           </div>
-          <select
+          <Select
             id="health"
             aria-describedby="conditions"
             name="risk"
@@ -668,7 +764,7 @@ export function Options({
             <option value={-1}>{t("Selecione para continuar")}</option>
             <option value={0}>{t("Nenhuma dessas condições")}</option>
             <option value={1}>{t("Sim ou tenho dúvida")}</option>
-          </select>
+          </Select>
         </div>
         <div
           role="tabpanel"
@@ -680,7 +776,7 @@ export function Options({
           {children}
         </div>
       </div>{" "}
-      <div className="profile-actions identity-actions">
+      <DialogActions className="profile-actions identity-actions">
         {failure && (
           <small role="alert">
             {pt
@@ -692,7 +788,7 @@ export function Options({
           {pt ? "Cancelar" : "Cancel"}
         </button>
         <Button type="submit">{pt ? "Salvar" : "Save"}</Button>
-      </div>
+      </DialogActions>
     </form>
   );
 }

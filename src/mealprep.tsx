@@ -1,8 +1,10 @@
+import * as Dialog from "@radix-ui/react-dialog";
+import { Check, X, ChefHat } from "lucide-react";
 import { Cart } from "./cart";
 import { useState } from "react";
 import { Printer, Snowflake } from "lucide-react";
 import { dateKey, offsetDate, emptyDay, type Calendar } from "./calendar";
-import { prep, grams, type Weights } from "./prep";
+import { prep, boxKey, stages, grams, type Weights } from "./prep";
 import { recipes } from "./food";
 import { labels, type Profile } from "./plan";
 import { translator } from "./i18n";
@@ -12,6 +14,9 @@ export type Selection = {
   days: number[];
   freeze: boolean;
   eaten: boolean;
+  excluded?: string[];
+  finished?: Record<string, string>;
+  custom?: boolean;
 };
 export function MealPrep({
   calendar,
@@ -46,7 +51,7 @@ export function MealPrep({
       month: "short",
       day: "numeric",
     });
-  const report =
+  const available =
     days.length >= 2
       ? prep(
           calendar,
@@ -55,15 +60,66 @@ export function MealPrep({
           eaten,
         )
       : null;
-  const entries = (weights: Weights) =>
-    Object.entries(weights).map(([k, v]) => (
-      <div key={k}>
-        <span>{t(k)}</span>
-        <b>{f(v)}</b>
-      </div>
-    ));
+  const excluded = selection.excluded ?? [];
+  const report =
+    available && excluded.length
+      ? prep(
+          calendar,
+          days.map((i) => list[i]),
+          emptyDay(x).meals,
+          eaten,
+          excluded,
+        )
+      : available;
+  const full = list.every((_, i) => days.includes(i));
+  const selected = (ids: string[], checked: boolean) => {
+    const next = new Set(excluded);
+    for (const k of ids) {
+      if (checked) next.delete(k);
+      else next.add(k);
+    }
+    change({ ...selection, excluded: [...next] });
+  };
   const perishable = [1, 3, 4, 11, 14, 15];
+  const [editDates, changeDates] = useState(false);
   const [cart, shop] = useState(false);
+  const [focus, pick] = useState("");
+  const operations = stages(report?.batches ?? [], pt);
+  const op = operations.find((r) => "food:" + r.food === focus);
+  const dish = report?.batches.find((b) => "recipe:" + b.id === focus);
+  const finished = selection.finished ?? {};
+  const signature = (key: string) =>
+    JSON.stringify(
+      report?.boxes.flatMap(({ date, meal }) => {
+        const food = key.slice(5);
+        if (key.startsWith("food:"))
+          return meal.ingredients[food]
+            ? [[boxKey(date, meal), meal.ingredients[food]]]
+            : [];
+        return key === "recipe:" + meal.id
+          ? [
+              [
+                boxKey(date, meal),
+                grams(meal.ingredients),
+                JSON.stringify(meal.ingredients),
+              ],
+            ]
+          : [];
+      }),
+    );
+  const complete = (key: string) => finished[key] === signature(key);
+  const launch = (key: string, name: string) => (
+    <button
+      className="cook-now"
+      aria-label={(pt ? "Preparar " : "Prepare ") + name}
+      aria-pressed={complete(key)}
+      data-done={complete(key)}
+      onClick={() => pick(key)}
+    >
+      {complete(key) ? <Check size={17} /> : <ChefHat size={17} />}
+      <span>{name}</span>
+    </button>
+  );
   const [all, expand] = useState(false);
   return (
     <section className="prep">
@@ -90,7 +146,24 @@ export function MealPrep({
           {pt ? "Lista de compras" : "Shopping list"}
         </button>
       </div>
-      <div className="prep-controls">
+      {cart && (
+        <button
+          className="market-date"
+          aria-expanded={editDates}
+          aria-controls="date-controls"
+          onClick={() => changeDates(!editDates)}
+        >
+          {pt ? "Datas" : "Dates"} ·{" "}
+          {days.length ? date(list[Math.min(...days)]) : "—"} · {days.length}{" "}
+          {pt ? "dias" : "days"}
+          <span>{editDates ? "−" : "+"}</span>
+        </button>
+      )}
+      <div
+        className="prep-controls"
+        id="date-controls"
+        hidden={cart && !editDates}
+      >
         <div className="prep-line">
           <label>
             {pt ? "A partir de" : "Starting on"}
@@ -99,20 +172,24 @@ export function MealPrep({
               value={first}
               onChange={(e) => {
                 if (e.target.value)
-                  change({ ...selection, first: e.target.value });
+                  change({ ...selection, first: e.target.value, custom: true });
               }}
             />
           </label>
           <button
+            className="full-week"
+            aria-label={pt ? "Semana inteira" : "Full week"}
+            aria-pressed={full}
             onClick={() =>
               change({
                 ...selection,
-                first: dateKey(monday),
+                first: selection.custom || full ? first : dateKey(monday),
+                custom: true,
                 days: [0, 1, 2, 3, 4, 5, 6],
               })
             }
           >
-            {pt ? "Semana inteira" : "Whole week"}
+            {pt ? "Semana inteira" : "Full week"}
           </button>
           <label>
             <input
@@ -156,33 +233,247 @@ export function MealPrep({
             >
               {date(key)}
               <small>
-                {calendar[key]?.meals.filter(
-                  (m) => m.id >= 0 && (eaten || !m.eaten),
-                ).length ?? 0}{" "}
-                {pt ? "porções" : "servings"}
+                {(() => {
+                  const n =
+                    calendar[key]?.meals.filter(
+                      (m) =>
+                        m.id >= 0 &&
+                        (eaten || !m.eaten) &&
+                        !excluded.includes(boxKey(key, m)),
+                    ).length ?? 0;
+                  return (
+                    n +
+                    " " +
+                    (pt
+                      ? n === 1
+                        ? "porção"
+                        : "porções"
+                      : n === 1
+                        ? "serving"
+                        : "servings")
+                  );
+                })()}
               </small>
             </button>
           ))}
         </div>
       </div>
+      <Dialog.Root
+        open={!!(dish || op)}
+        onOpenChange={(v) => {
+          if (!v) pick("");
+        }}
+      >
+        <Dialog.Portal>
+          <Dialog.Overlay className="overlay" />
+          <Dialog.Content
+            className="dialog cook-mode"
+            aria-describedby={undefined}
+          >
+            <div className="spread">
+              <Dialog.Title>
+                {op ? t(op.food) : dish ? t(recipes[dish.id].title) : ""}
+              </Dialog.Title>
+              <Dialog.Close aria-label={t("Fechar")}>
+                <X size={19} />
+              </Dialog.Close>
+            </div>
+            <div className="cook-body">
+              {op && (
+                <>
+                  <h2>{f(op.total)}</h2>
+                  <p>
+                    {op.start
+                      ? op.start +
+                        " · " +
+                        (pt ? "peso após o preparo" : "prepared weight")
+                      : pt
+                        ? "Pese no estado indicado e separe por receita."
+                        : "Weigh as listed and divide by recipe."}
+                  </p>
+                  {op.parts.map((part) => (
+                    <section key={part.method}>
+                      <h3>
+                        {op.start &&
+                        ["portion", "hydrate"].includes(part.method)
+                          ? pt
+                            ? "Dividir"
+                            : "Divide"
+                          : part.action}{" "}
+                        · {f(part.total)}
+                      </h3>
+                      {part.uses.map((u) => (
+                        <div key={u.id}>
+                          <b>
+                            {t(recipes[u.id].title)} · {f(u.g)}
+                          </b>
+                          {report?.batches
+                            .find((b) => b.id === u.id)
+                            ?.boxes.map(({ date: k, meal }) => (
+                              <p key={k + meal.i}>
+                                {date(k)} · {t(labels[meal.i])} ·{" "}
+                                {f(meal.ingredients[op.food])}
+                              </p>
+                            ))}
+                        </div>
+                      ))}
+                    </section>
+                  ))}
+                </>
+              )}
+              {dish && (
+                <>
+                  <h2>
+                    {f(grams(dish.totals))} · {dish.boxes.length}{" "}
+                    {pt ? "marmitas" : "containers"}
+                  </h2>
+                  <div className="weights">
+                    {Object.entries(dish.totals).map(([name, g]) => (
+                      <div key={name}>
+                        <span>{t(name)}</span>
+                        <b>{f(g)}</b>
+                      </div>
+                    ))}
+                  </div>
+                  <ol>
+                    {t(recipes[dish.id].steps)
+                      .split(/(?<=\.)\s+/)
+                      .map((step, i) => (
+                        <li key={i}>{step}</li>
+                      ))}
+                  </ol>
+                  {dish.boxes.map(({ date: k, meal, weight }) => (
+                    <section key={k + meal.i}>
+                      <b>
+                        {date(k)} · {t(labels[meal.i])} · {f(weight)}
+                      </b>
+                      <p>
+                        {Object.entries(meal.ingredients)
+                          .map(([name, g]) => f(g) + " " + t(name))
+                          .join(" · ")}
+                      </p>
+                    </section>
+                  ))}
+                </>
+              )}
+            </div>
+            <div className="cook-actions">
+              <Dialog.Close>{pt ? "Voltar" : "Back"}</Dialog.Close>
+              <button
+                onClick={() => {
+                  const next = { ...finished };
+                  if (complete(focus)) delete next[focus];
+                  else next[focus] = signature(focus);
+                  change({ ...selection, finished: next });
+                  pick("");
+                }}
+              >
+                {complete(focus)
+                  ? pt
+                    ? "Desfazer"
+                    : "Undo"
+                  : pt
+                    ? "Concluir"
+                    : "Done"}
+              </button>
+            </div>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
       {!report ? (
         <p>{pt ? "Selecione de 2 a 7 dias." : "Choose 2 to 7 days."}</p>
       ) : (
         <>
-          <div className="prep-note">
+          {!!available?.boxes.length && (
+            <details className="choose-prep">
+              <summary>
+                {pt ? "Escolher refeições" : "Choose meals"} ·{" "}
+                {report.boxes.length}/{available.boxes.length}
+              </summary>
+              <div className="choice-tools">
+                <button
+                  onClick={() =>
+                    selected(
+                      available.boxes.map((b) => boxKey(b.date, b.meal)),
+                      true,
+                    )
+                  }
+                >
+                  {pt ? "Todas" : "Select all"}
+                </button>
+                <button
+                  onClick={() =>
+                    selected(
+                      available.boxes.map((b) => boxKey(b.date, b.meal)),
+                      false,
+                    )
+                  }
+                >
+                  {pt ? "Nenhuma" : "Clear selection"}
+                </button>
+              </div>
+              <div className="choice-list">
+                {available.batches.map(({ id, boxes }) => {
+                  const ids = boxes.map((b) => boxKey(b.date, b.meal));
+                  const n = ids.filter((k) => !excluded.includes(k)).length;
+                  return (
+                    <fieldset key={id}>
+                      <legend>
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={n === ids.length}
+                            ref={(el) => {
+                              if (el)
+                                el.indeterminate = n > 0 && n < ids.length;
+                            }}
+                            onChange={(e) => selected(ids, e.target.checked)}
+                          />
+                          {t(recipes[id].title)} · {n}/{ids.length}
+                        </label>
+                      </legend>
+                      {boxes.map((b) => {
+                        const k = boxKey(b.date, b.meal);
+                        return (
+                          <label key={k}>
+                            <input
+                              type="checkbox"
+                              checked={!excluded.includes(k)}
+                              onChange={(e) => selected([k], e.target.checked)}
+                            />
+                            {date(b.date)} · {t(labels[b.meal.i])} ·{" "}
+                            {f(b.weight)}
+                          </label>
+                        );
+                      })}
+                    </fieldset>
+                  );
+                })}
+              </div>
+            </details>
+          )}
+          <div
+            className="prep-note"
+            hidden={cart && !!report.boxes.length && !editDates}
+          >
             <h2>
               {days.length} {pt ? "dias" : "days"} · {report.boxes.length}{" "}
-              {pt ? "marmitas" : "containers"} · {report.batches.length}{" "}
-              {pt ? "receitas" : "recipes"}
+              {pt
+                ? report.boxes.length === 1
+                  ? "marmita"
+                  : "marmitas"
+                : report.boxes.length === 1
+                  ? "container"
+                  : "containers"}{" "}
+              · {report.batches.length}{" "}
+              {pt
+                ? report.batches.length === 1
+                  ? "receita"
+                  : "receitas"
+                : report.batches.length === 1
+                  ? "recipe"
+                  : "recipes"}
             </h2>
-            <p>
-              {days
-                .slice()
-                .sort()
-                .map((i) => date(list[i]))
-                .join(" · ")}{" "}
-              · {start.getFullYear()}
-            </p>
             {report.eaten > 0 && (
               <p>
                 {pt
@@ -207,16 +498,22 @@ export function MealPrep({
             )}
             {!report.boxes.length ? (
               <p>
-                {pt
-                  ? "Adicione refeições ao calendário ou escolha outros dias."
-                  : "Add meals to your plan or choose other dates."}
+                {available?.boxes.length
+                  ? pt
+                    ? "Selecione ao menos uma refeição."
+                    : "Select at least one meal."
+                  : pt
+                    ? "Adicione refeições ou escolha outros dias."
+                    : "Add meals or choose other dates."}
               </p>
             ) : (
-              <p>
-                {pt
-                  ? "Uma marmita por refeição, incluindo lanches. Pese cada ingrediente no estado indicado. Arroz cozido, leguminosas cozidas, carnes prontas e soja hidratada já estão nesse estado na pesagem. Os totais somam os ingredientes antes da montagem. Água, evaporação e rendimento final não são estimados."
-                  : "One container per meal, including snacks. Weigh each ingredient as listed. Weigh cooked rice, cooked legumes, prepared meats and hydrated soy after preparation. Totals are ingredient weights before assembly. Added water, evaporation and final yield are not estimated."}
-              </p>
+              !cart && (
+                <p>
+                  {pt
+                    ? "Pese no estado indicado, antes de montar. O peso final pode variar. Separe as porções antes de misturar."
+                    : "Weigh as listed before assembly. Final weight may vary. Portion before mixing."}
+                </p>
+              )
             )}
             {freeze && !cart && (
               <p className="ice">
@@ -238,6 +535,8 @@ export function MealPrep({
               pt={pt}
               dates={days.map((i) => list[i])}
               items={report.totals}
+              first={first}
+              batches={report.batches}
               checks={checks}
               save={saveChecks}
             />
@@ -245,13 +544,48 @@ export function MealPrep({
             !!report.boxes.length && (
               <div className="prep-grid">
                 <section>
-                  <h2>{pt ? "Ingredientes totais" : "Total ingredients"}</h2>
-                  <div className="weights">{entries(report.totals)}</div>
-                  <strong>{f(grams(report.totals))}</strong>
+                  <h2>{pt ? "1 · Preparar juntos" : "1 · Prep together"}</h2>
+                  {operations.map(({ food, total, start, parts }) => (
+                    <div className="food-stage" key={food}>
+                      {launch("food:" + food, t(food))}
+                      <details className="operation" open={all}>
+                        <summary>
+                          <span>
+                            <small>
+                              {start ?? parts.map((p) => p.action).join(" · ")}
+                            </small>
+                          </span>
+                          <b>{f(total)}</b>
+                        </summary>
+                        {parts.map(({ method, action, uses, total: g }) => (
+                          <div key={method}>
+                            {(parts.length > 1 ||
+                              (start &&
+                                method !== "portion" &&
+                                method !== "hydrate")) && (
+                              <b>
+                                {action} · {f(g)}
+                              </b>
+                            )}
+                            {uses.map((u) => (
+                              <div key={u.id}>
+                                <span>{t(recipes[u.id].title)}</span>
+                                <b>{f(u.g)}</b>
+                              </div>
+                            ))}
+                          </div>
+                        ))}
+                      </details>
+                    </div>
+                  ))}
                 </section>
                 <div>
                   <div className="spread">
-                    <h2>{pt ? "Preparo em lote" : "Batch cooking"}</h2>
+                    <h2>
+                      {pt
+                        ? "2 · Finalizar e dividir"
+                        : "2 · Finish and portion"}
+                    </h2>
                     <button className="link" onClick={() => expand(!all)}>
                       {all
                         ? pt
@@ -263,54 +597,52 @@ export function MealPrep({
                     </button>
                   </div>
                   {report.batches.map(({ id, totals, boxes }) => (
-                    <details
-                      className="batch"
-                      key={id}
-                      open={all || report.batches.length === 1}
-                    >
-                      <summary>
-                        <Plate id={id} />
-                        <b>{t(recipes[id].title)}</b>
-                        <span>
-                          × {boxes.length} · {f(grams(totals))}
-                        </span>
-                      </summary>
-                      <div className="batch-body">
-                        <div className="weights">{entries(totals)}</div>
-                        <p>
-                          {pt
-                            ? "Prepare os componentes em lote e separe pelas quantidades abaixo. Se as proporções variarem, misture cada porção separadamente."
-                            : "Prepare components in bulk and portion according to the weights below. If ratios differ, mix each serving separately."}{" "}
-                          {t(recipes[id].steps)}
-                        </p>
-                        {freeze && !cart && (
-                          <p className="ice">
-                            {perishable.includes(id)
-                              ? pt
-                                ? "Monte na hora. Mantenha os itens frescos separados."
-                                : "Assemble fresh. Keep fresh components separate."
-                              : pt
-                                ? "Separe as porções antes de congelar. Adicione guarnições frescas ao servir."
-                                : "Portion before freezing. Add fresh toppings when serving."}
-                          </p>
-                        )}
-                        {boxes.map(({ date: key, meal, weight }) => (
-                          <section className="box" key={key + meal.i}>
-                            <b>
-                              {date(key)} · {t(labels[meal.i])} · {f(weight)}
-                            </b>
-                            <p>
-                              {Object.entries(meal.ingredients)
-                                .map(
-                                  ([k, v]) =>
-                                    f(v) + " " + t(k).toLocaleLowerCase(locale),
-                                )
-                                .join(" · ")}
+                    <div className="recipe-stage" key={id}>
+                      {launch("recipe:" + id, t(recipes[id].title))}
+                      <details
+                        className="batch"
+                        open={all || report.batches.length === 1}
+                      >
+                        <summary>
+                          <Plate id={id} />
+                          <b>{pt ? "Porções" : "Servings"}</b>
+                          <span>
+                            × {boxes.length} · {f(grams(totals))}
+                          </span>
+                        </summary>
+                        <div className="batch-body">
+                          <p>{t(recipes[id].steps)}</p>
+                          {freeze && !cart && (
+                            <p className="ice">
+                              {perishable.includes(id)
+                                ? pt
+                                  ? "Monte na hora. Mantenha os itens frescos separados."
+                                  : "Assemble fresh. Keep fresh components separate."
+                                : pt
+                                  ? "Separe as porções antes de congelar. Adicione guarnições frescas ao servir."
+                                  : "Portion before freezing. Add fresh toppings when serving."}
                             </p>
-                          </section>
-                        ))}
-                      </div>
-                    </details>
+                          )}
+                          {boxes.map(({ date: key, meal, weight }) => (
+                            <section className="box" key={key + meal.i}>
+                              <b>
+                                {date(key)} · {t(labels[meal.i])} · {f(weight)}
+                              </b>
+                              <p>
+                                {Object.entries(meal.ingredients)
+                                  .map(
+                                    ([k, v]) =>
+                                      f(v) +
+                                      " " +
+                                      t(k).toLocaleLowerCase(locale),
+                                  )
+                                  .join(" · ")}
+                              </p>
+                            </section>
+                          ))}
+                        </div>
+                      </details>
+                    </div>
                   ))}
                 </div>
               </div>

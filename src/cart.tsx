@@ -1,45 +1,80 @@
+import { useState } from "react";
 import { translator } from "./i18n";
-import { shopping, departments } from "./shopping";
-import type { Weights } from "./prep";
+import { shopping, departments, purchaseStatus } from "./shopping";
+import { recipes } from "./food";
+import type { Weights, prep } from "./prep";
 export function Cart({
   pt,
   items,
+  first,
+  batches,
   dates,
   checks,
   save,
 }: {
   pt: boolean;
   items: Weights;
+  first: string;
+  batches: ReturnType<typeof prep>["batches"];
   dates: string[];
   checks: Weights;
   save: (c: Weights) => void;
 }) {
-  const rows = shopping(items, dates),
+  const [pending, filter] = useState(false);
+  const rows = shopping(items, dates).map((r) => ({
+      ...r,
+      ...purchaseStatus(r, checks, first),
+    })),
     t = translator(pt);
-  const checked = rows.filter((r) => checks[r.key] === r.grams).length;
+  const checked = rows.filter((r) => r.done).length;
   const fmt = (g: number) => g.toLocaleString(pt ? "pt-BR" : "en-US") + " g";
   return (
     <section className="cart">
       <div className="spread">
-        <h2>
+        <h2 aria-live="polite">
           {pt ? "Lista de compras" : "Shopping list"} · {checked}/{rows.length}
         </h2>
         <button
           className="link"
-          disabled={!checked}
+          disabled={!rows.some((r) => r.done || r.more)}
           onClick={() => {
             const next = { ...checks };
-            for (const r of rows) delete next[r.key];
+            for (const r of rows) next[r.key] = 0;
             save(next);
           }}
         >
           {pt ? "Desmarcar" : "Uncheck all"}
         </button>
       </div>
+      <div className="market-tools">
+        <div role="group" aria-label={pt ? "Mostrar" : "Show"}>
+          <button aria-pressed={!pending} onClick={() => filter(false)}>
+            {pt ? "Todos" : "All"}
+          </button>
+          <button aria-pressed={pending} onClick={() => filter(true)}>
+            {pt ? "Só falta" : "Remaining"} · {rows.length - checked}
+          </button>
+        </div>
+        <progress
+          aria-label={pt ? "No carrinho" : "In cart"}
+          max={rows.length}
+          value={checked}
+        />
+      </div>
+      {checked === rows.length && (
+        <div className="market-done" role="status">
+          {pt ? "Tudo comprado!" : "All items in cart!"}
+          {pending && (
+            <button onClick={() => filter(false)}>
+              {pt ? "Conferir todos" : "Review all"}
+            </button>
+          )}
+        </div>
+      )}
       <p>
         {pt
-          ? "≈ indica uma estimativa de peso cru limpo ou seco. Nos demais itens, compre o peso líquido no estado indicado, inclusive itens prontos. Confira perdas, embalagens e modo de preparo."
-          : "≈ marks estimated trimmed raw or dry weight. For other items, buy the net weight in the state listed, including ready-to-use foods. Allow for trimming, packaging and cooking method."}
+          ? "≈ Peso cru ou seco estimado. Demais itens no estado indicado."
+          : "≈ Estimated raw or dry weight. Other items as listed."}
       </p>
       <details>
         <summary>{pt ? "Como estimamos" : "How we estimate"}</summary>
@@ -58,36 +93,69 @@ export function Cart({
       </details>
       <div className="cart-grid">
         {departments.map((names, i) => {
-          const list = rows.filter((r) => r.group === i);
+          const list = rows.filter(
+            (r) => r.group === i && (!pending || !r.done),
+          );
           return !list.length ? null : (
-            <fieldset key={i}>
+            <fieldset key={i} data-dept={i}>
               <legend>{names[+pt]}</legend>
               {list.map((r) => (
-                <label key={r.key}>
-                  <input
-                    type="checkbox"
-                    checked={checks[r.key] === r.grams}
-                    onChange={(e) => {
-                      const next = { ...checks };
-                      if (e.target.checked) next[r.key] = r.grams;
-                      else delete next[r.key];
-                      save(next);
-                    }}
-                  />
-                  <span>
-                    {r.factor ? r.factor[pt ? 2 : 1] : t(r.ingredient)}
-                    {r.factor && (
-                      <small>
-                        {fmt(r.grams)} · {t(r.ingredient)} ÷{" "}
-                        {r.factor[0].toLocaleString(pt ? "pt-BR" : "en-US")}
-                      </small>
-                    )}
-                  </span>
-                  <b>
-                    {r.factor ? "≈ " : ""}
-                    {fmt(r.buy)}
-                  </b>
-                </label>
+                <div className="buy-row" data-food={r.ingredient} key={r.key}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={r.done}
+                      onChange={(e) => {
+                        const next = { ...checks };
+                        if (e.target.checked) next[r.key] = r.grams;
+                        else next[r.key] = 0;
+                        save(next);
+                      }}
+                    />
+                    <span>
+                      {r.factor ? r.factor[pt ? 2 : 1] : t(r.ingredient)}
+                      {!!r.more && (
+                        <small className="more">
+                          {pt ? "Faltam " : "Still need "}
+                          {r.factor ? "≈ " : ""}
+                          {fmt(r.more)}
+                        </small>
+                      )}
+                    </span>
+                    <b>
+                      {r.factor ? "≈ " : ""}
+                      {fmt(r.buy)}
+                    </b>
+                  </label>
+                  <details>
+                    <summary
+                      aria-label={
+                        (pt ? "Ver cálculo de " : "Show calculation for ") +
+                        t(r.ingredient)
+                      }
+                    >
+                      ⓘ
+                    </summary>
+                    <div>
+                      {batches
+                        .filter((b) => b.totals[r.ingredient])
+                        .map((b) => (
+                          <p key={b.id}>
+                            {t(recipes[b.id].title)} ·{" "}
+                            {fmt(b.totals[r.ingredient])}
+                          </p>
+                        ))}
+                      <b>
+                        {t(r.ingredient)} · {fmt(r.grams)}
+                        {r.factor &&
+                          " ÷ " +
+                            r.factor[0].toLocaleString(pt ? "pt-BR" : "en-US") +
+                            " ≈ " +
+                            fmt(r.buy)}
+                      </b>
+                    </div>
+                  </details>
+                </div>
               ))}
             </fieldset>
           );

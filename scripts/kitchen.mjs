@@ -1,0 +1,143 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { emptyDay, editMeal } from "../src/calendar.ts";
+import { demo } from "../src/plan.ts";
+const first = "2027-01-04",
+  second = "2027-01-05";
+const calendar = {
+  [first]: editMeal(editMeal(emptyDay(demo), 2, 6), 4, 11),
+  [second]: editMeal(emptyDay(demo), 2, 8),
+};
+const chicken = "Frango cozido";
+const total = Object.values(calendar)
+  .flatMap((d) => d.meals)
+  .reduce((n, m) => n + (m.ingredients[chicken] || 0), 0);
+const browser = await chromium.launch({ channel: "chrome" });
+try {
+  await Promise.all(
+    [320, 375, 390, 430, 1366].map(async (width) => {
+      for (const pt of [false, true]) {
+        const p = await browser.newPage({
+          viewport: { width, height: 790 },
+          hasTouch: width < 760,
+          isMobile: width < 760,
+        });
+        p.setDefaultTimeout(5000);
+        await p.addInitScript(
+          (data) => {
+            if (!localStorage.getItem("plateplan.v1"))
+              localStorage.setItem("plateplan.v1", JSON.stringify(data));
+          },
+          {
+            pt,
+            calendar,
+            prepSelection: {
+              first,
+              custom: true,
+              days: [0, 1],
+              eaten: false,
+              freeze: false,
+            },
+          },
+        );
+        await p.goto(process.env.APP_URL || "http://127.0.0.1:5184");
+        await p.evaluate(async () => {
+          await navigator.serviceWorker.ready;
+        });
+        const tap = async (s) =>
+          p.locator(s).first()[width < 760 ? "tap" : "click"]();
+        const photo = async (name) => {
+          if (process.env.PREVIEW && pt && [320, 1366].includes(width))
+            await p.screenshot({
+              path: process.env.PREVIEW + "/" + name + width + ".png",
+              fullPage: true,
+            });
+        };
+        const prep = "nav button:last-child",
+          cart = ".subnav button:last-child",
+          cook = ".subnav button:first-child",
+          row = '[data-food="Frango cozido"]',
+          item = ".food-stage:first-child .cook-now";
+        await tap(prep);
+        const full = p.locator(".full-week");
+        const bg = () =>
+          full.evaluate(async (el) => {
+            await Promise.all(el.getAnimations().map((a) => a.finished));
+            return getComputedStyle(el).backgroundColor;
+          });
+        const initial = await bg();
+        assert.equal(await full.getAttribute("aria-pressed"), "false");
+        await tap(".full-week");
+        assert.notEqual(await bg(), initial);
+        await tap(".prep-dates button:last-child");
+        assert.equal(await bg(), initial);
+        await tap(".prep-dates button:last-child");
+        assert.equal(await full.getAttribute("aria-pressed"), "true");
+        assert.equal(await p.locator(".box").count(), 3);
+        await photo("prep");
+        const chickenButton = p
+          .locator(".food-stage .cook-now")
+          .filter({ hasText: /Frango cozido|Cooked chicken/i });
+        await chickenButton.click();
+        assert.equal(await p.locator(".cook-body section p").count(), 3);
+        assert.equal(await p.locator(".cook-body section").count(), 2);
+        assert.equal(
+          await p.locator(".cook-body h2").innerText(),
+          total + " g",
+        );
+        await photo("cook");
+        await tap(".cook-actions button:last-child");
+        assert.equal(await chickenButton.getAttribute("data-done"), "true");
+        await tap(".recipe-stage .cook-now");
+        assert.ok((await p.locator(".cook-body li").count()) >= 1);
+        await tap(".cook-actions button");
+        await p.reload();
+        await tap(prep);
+        assert.equal(await chickenButton.getAttribute("data-done"), "true");
+        await tap(".choose-prep summary");
+        const one = ".choice-list fieldset:first-child>label";
+        await tap(one);
+        assert.equal(await chickenButton.getAttribute("data-done"), "false");
+        assert.equal(await p.locator(".box").count(), 2);
+        await tap(cart);
+        await tap(row + " label");
+        assert.ok(await p.locator(row + " input").isChecked());
+        await tap(one);
+        assert.ok(await p.locator(row + " .more").isVisible());
+        const extra = await p.locator(row + " .more").innerText();
+        await tap(".choose-prep summary");
+        await tap(row + " summary");
+        assert.equal(await p.locator(row + " details p").count(), 3);
+        await photo("market");
+        await tap(row + " summary");
+        await tap(row + " label");
+        assert.equal(
+          await p
+            .locator(row + " label span")
+            .evaluate((e) => getComputedStyle(e).textDecorationLine),
+          "line-through",
+        );
+        await p.reload();
+        await tap(prep);
+        await tap(cart);
+        assert.ok(await p.locator(row + " input").isChecked());
+        await tap(".market-tools button:last-child");
+        assert.equal(await p.locator(row).count(), 0);
+        const n = await p.locator(".buy-row").count();
+        for (let i = 0; i < n; i++) await tap(".buy-row label");
+        await tap(".market-done button");
+        await tap(row + " label");
+        assert.equal(await p.locator(".market-done").count(), 0);
+        assert.ok(
+          await p.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+        console.log(width, pt, total, extra, n + 1, "OK");
+        await p.close();
+      }
+    }),
+  );
+} finally {
+  await browser.close();
+}

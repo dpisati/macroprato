@@ -352,7 +352,7 @@ try {
     await click("Expandir");
     await layout();
     await setLang("EN");
-    await p.getByText("Whole week").waitFor();
+    await p.getByText("Full week").waitFor();
     await click("Shopping list");
     const checkbox = p.locator(".cart input").first();
     await checkbox.check();

@@ -13,6 +13,7 @@ export function prep(
   dates: string[],
   empty: Meal[],
   includeEaten = false,
+  excluded: string[] = [],
 ) {
   const keys = [...new Set(dates)].sort();
   if (keys.length < 2 || keys.length > 7) throw new RangeError("2–7 days");
@@ -31,6 +32,7 @@ export function prep(
         eaten++;
         continue;
       }
+      if (excluded.includes(boxKey(date, meal))) continue;
       const batch = batches.get(meal.id) ?? {
         id: meal.id,
         totals: {},
@@ -45,4 +47,117 @@ export function prep(
     }
   }
   return { totals, boxes, batches: [...batches.values()], gaps, eaten };
+}
+
+export const boxKey = (date: string, m: Meal) => [date, m.i, m.id].join("/");
+
+// Ingredient names retain the weighing state. Only combine compatible operations.
+const methodNames = {
+  portion: ["Weigh out", "Pesar"],
+  cook: ["Cook together, then weigh", "Cozinhar em lote e pesar"],
+  hydrate: ["Hydrate and drain", "Hidratar e escorrer"],
+  shred: ["Shred", "Desfiar"],
+  dice: ["Dice", "Cortar em cubos"],
+  grate: ["Grate", "Ralar"],
+  slice: ["Slice", "Fatiar"],
+  sticks: ["Cut into sticks", "Cortar em palitos"],
+  strips: ["Cut into strips", "Cortar em tiras"],
+  mash: ["Mash", "Amassar"],
+  blend: ["For blending", "Para bater"],
+  chop: ["Chop", "Picar"],
+  squeeze: ["Squeeze dry", "Espremer"],
+  toast: ["Toast", "Torrar"],
+  beat: ["Beat by serving", "Bater por porção"],
+  wash: ["Wash", "Higienizar"],
+  crumble: ["Crumble", "Esmigalhar"],
+  grill: ["Pat dry and slice for grilling", "Secar e fatiar para grelhar"],
+  bake: ["Bake and weigh", "Assar e pesar"],
+  juice: ["Extract juice", "Extrair o suco"],
+} as const;
+type Method = keyof typeof methodNames;
+const base: Record<string, Method> = {
+  "Soja texturizada hidratada": "hydrate",
+  "Tilápia assada": "bake",
+  "Ovo sem casca": "beat",
+  Cenoura: "grate",
+  Cebola: "dice",
+  Tomate: "chop",
+  Morango: "wash",
+  Espinafre: "wash",
+  Limão: "juice",
+  Abacate: "mash",
+  Pimentão: "dice",
+};
+const cuts: Record<string, Record<number, Method>> = {
+  "Frango cozido": {
+    4: "shred",
+    5: "shred",
+    6: "dice",
+    8: "dice",
+    9: "shred",
+    11: "shred",
+  },
+  "Batata cozida": {
+    5: "slice",
+    7: "dice",
+    10: "blend",
+    18: "dice",
+    20: "slice",
+  },
+  "Batata-doce cozida": { 9: "mash" },
+  "Lentilha cozida": { 19: "mash" },
+  "Soja texturizada hidratada": { 19: "squeeze" },
+  Banana: { 0: "mash", 12: "mash", 3: "blend", 14: "blend" },
+  Cenoura: { 15: "sticks" },
+  Cebola: { 18: "strips" },
+  Pimentão: { 18: "strips" },
+  Tomate: { 19: "slice" },
+  "Pão integral vegano": { 13: "toast" },
+  "Tofu firme": {
+    13: "crumble",
+    15: "blend",
+    17: "blend",
+    22: "grill",
+    23: "dice",
+  },
+};
+export function stages(batches: Batch[], pt: boolean) {
+  const byFood = new Map<
+    string,
+    { total: number; parts: Map<Method, { id: number; g: number }[]> }
+  >();
+  for (const { id, totals } of batches) {
+    for (const [food, g] of Object.entries(totals)) {
+      const row = byFood.get(food) ?? {
+        total: 0,
+        parts: new Map<Method, { id: number; g: number }[]>(),
+      };
+      const method = cuts[food]?.[id] ?? base[food] ?? "portion";
+      row.total += g;
+      const part = row.parts.get(method) ?? [];
+      part.push({ id, g });
+      row.parts.set(method, part);
+      byFood.set(food, row);
+    }
+  }
+  return [...byFood]
+    .map(([food, { total, parts }]) => {
+      const start = / cozid[oa]$/.test(food)
+        ? "cook"
+        : base[food] === "hydrate"
+          ? "hydrate"
+          : null;
+      return {
+        food,
+        total,
+        start: start ? methodNames[start][+pt] : null,
+        parts: [...parts].map(([method, uses]) => ({
+          method,
+          action: methodNames[method][+pt],
+          uses,
+          total: uses.reduce((n, u) => n + u.g, 0),
+        })),
+      };
+    })
+    .sort((a, b) => Number(!!b.start) - Number(!!a.start) || b.total - a.total);
 }

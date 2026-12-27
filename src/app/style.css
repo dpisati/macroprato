@@ -4216,3 +4216,358 @@ button {
     gap: 1px;
   }
 }
+
+.prep-line .full-week {
+  background: white;
+  box-shadow: inset 0 0 0 1px #acc3b9;
+}
+.prep-line .full-week[aria-pressed="true"] {
+  background: #13483d;
+  color: white;
+  box-shadow: none;
+}
+.full-week[aria-pressed="true"]:before {
+  content: "✓ ";
+  font-weight: bold;
+}
+.choose-prep,
+.recipe-stage {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 14px;
+  padding: 12px;
+  margin: 10px 0;
+}
+.choice-tools,
+.choice-list label,
+.cook-now,
+.cook-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.choice-tools {
+  margin: 10px 0;
+  font-size: 13px;
+  color: #136044;
+  font-weight: 700;
+  gap: 18px;
+}
+.choice-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 12px;
+}
+.choice-list fieldset {
+  min-width: 0;
+}
+.choice-list input {
+  height: 17px;
+  width: 17px;
+  flex: none;
+  margin: 0;
+  accent-color: #14543d;
+}
+.choice-list label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 450;
+  min-height: 35px;
+  cursor: pointer;
+}
+.choice-list legend label {
+  font-weight: 750;
+}
+.food-stage {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.cook-now {
+  width: 100%;
+  text-align: left;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 8px;
+  background: #edf4e7;
+  border-radius: 10px;
+}
+.cook-now svg {
+  flex: none;
+}
+.cook-now[data-done="true"] {
+  background: var(--green);
+  color: white;
+}
+.cook-now:after {
+  content: "›";
+  margin-left: auto;
+}
+.operation summary,
+.operation > div > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding-top: 5px;
+}
+.operation summary:after {
+  content: "+";
+}
+.operation[open] summary:after {
+  content: "−";
+}
+.operation summary span {
+  margin-right: auto;
+}
+.operation b {
+  white-space: nowrap;
+}
+.operation > div {
+  font-size: 13px;
+  margin-top: 6px;
+}
+.recipe-stage .batch {
+  margin: 6px 0 0;
+  padding: 0;
+  border: 0;
+}
+.recipe-stage .batch summary svg {
+  width: 30px;
+}
+.dialog.cook-mode {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+.cook-body {
+  min-height: 0;
+  overflow: auto;
+  padding-bottom: 10px;
+}
+.cook-body section {
+  background: #f5f7f2;
+  padding: 12px;
+  border-radius: 12px;
+  margin: 12px 0;
+}
+.cook-body section h3 {
+  margin: 0 0 8px;
+}
+.cook-body section p {
+  margin: 4px 0 8px;
+}
+.cook-body ol {
+  list-style: decimal;
+  padding-left: 22px;
+  font-size: 16px;
+}
+.cook-body li {
+  padding: 5px;
+}
+.cook-actions {
+  padding: 12px 0 max(14px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+.cook-actions button {
+  flex: 1;
+  border-radius: 12px;
+  background: #eff3ec;
+  padding: 11px;
+  font-weight: 700;
+}
+.cook-actions button:last-child {
+  color: white;
+  background: var(--green);
+}
+.cart-grid {
+  display: block;
+  columns: 3 285px;
+  column-gap: 16px;
+  margin-top: 12px;
+}
+.cart-grid fieldset {
+  break-inside: avoid;
+  margin: 0 0 12px;
+}
+.cart-grid legend {
+  background: var(--dept);
+  width: 100%;
+  padding: 6px 9px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+[data-dept="0"] {
+  --dept: #e1f2db;
+}
+[data-dept="1"] {
+  --dept: #fae4dd;
+}
+[data-dept="2"] {
+  --dept: #e2effb;
+}
+[data-dept="3"] {
+  --dept: #faefcf;
+}
+[data-dept="4"] {
+  --dept: #ede6fb;
+}
+.buy-row {
+  position: relative;
+  border-bottom: 1px solid var(--line);
+}
+.cart .buy-row label {
+  padding: 5px 35px 5px 3px;
+  min-height: 36px;
+  border: 0;
+  gap: 7px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.buy-row details {
+  margin: 0;
+}
+.buy-row summary {
+  position: absolute;
+  right: 0;
+  top: 0;
+  list-style: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 36px;
+  font-size: 16px;
+}
+.buy-row details div {
+  padding: 6px 9px;
+  background: #f4f7f2;
+  border-radius: 8px;
+}
+.buy-row details p {
+  font-size: 12px;
+  margin: 0 0 3px;
+}
+.cart label small.more {
+  color: #9a441f;
+  font-size: 12px;
+  font-weight: bold;
+}
+@media (max-width: 760px) {
+  main.wrap {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+  .cart .buy-row label {
+    min-height: 40px;
+  }
+  .prep-grid .spread h2 {
+    font-size: 15px;
+  }
+}
+@media print {
+  .choose-prep,
+  .cook-now svg,
+  .cook-now:after,
+  .buy-row summary {
+    display: none;
+  }
+  .cart-grid {
+    columns: 1;
+  }
+}
+
+.market-tools,
+.market-done,
+.market-tools > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.market-tools {
+  margin: 10px 0;
+  flex-wrap: wrap;
+}
+.market-tools > div {
+  background: #eff3ed;
+  border-radius: 11px;
+  padding: 3px;
+  gap: 2px;
+}
+.market-tools button,
+.market-done button {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 11px;
+  border-radius: 9px;
+}
+.market-tools [aria-pressed="true"],
+.market-done button {
+  color: white;
+  background: #145243;
+}
+.market-tools progress {
+  flex: 1 1 68px;
+  min-width: 0;
+  max-width: 200px;
+  height: 9px;
+  accent-color: #28674d;
+}
+.market-done {
+  background: #edf8df;
+  border-radius: 10px;
+  padding: 8px;
+  justify-content: space-between;
+  font-weight: 650;
+  font-size: 13px;
+}
+.cart label:has(:checked) b {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.prep-grid {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+}
+@media (max-width: 900px) {
+  .prep-grid {
+    grid-template-columns: 100%;
+  }
+}
+@media print {
+  .market-tools,
+  .market-done {
+    display: none;
+  }
+}
+
+.market-date {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 9px 12px;
+  background: #e9f0e4;
+  color: #245243;
+  font-size: 14px;
+  font-weight: 650;
+  border-radius: 12px;
+}
+.market-date span {
+  font-size: 16px;
+}
+.market-tools progress {
+  appearance: none;
+  background: #e3ebe5;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.market-tools progress::-webkit-progress-bar {
+  background: #e3ebe5;
+}
+.market-tools progress::-webkit-progress-value {
+  background: #21694f;
+}
+@media print {
+  .market-date {
+    display: none;
+  }
+}

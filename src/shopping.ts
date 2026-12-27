@@ -44,3 +44,20 @@ export function shopping(items: Weights, dates: string[]) {
     };
   });
 }
+
+export function purchaseStatus(
+  row: ReturnType<typeof shopping>[number],
+  checks: Weights,
+  first: string,
+) {
+  const key = "basket:" + first + "|" + row.ingredient;
+  const bought = checks[key] ?? checks[row.key] ?? 0;
+  const purchased = row.factor
+    ? Math.ceil(bought / row.factor[0] - 1e-9)
+    : bought;
+  return {
+    key,
+    done: purchased >= row.buy,
+    more: purchased > 0 ? Math.max(0, row.buy - purchased) : 0,
+  };
+}

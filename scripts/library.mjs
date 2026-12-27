@@ -25,7 +25,7 @@ try {
           localStorage.setItem(
             "plateplan.v1",
             JSON.stringify({
-              profile: { ...demo, risk: -1 },
+              profile: { ...demo, risk: 0 },
               calendar: {},
               pt,
             }),
@@ -34,7 +34,8 @@ try {
         { pt, demo },
       );
       await p.reload();
-      await click(".health-step .bmi-link");
+      await click(".myprofile");
+      await click(".bmi-link");
       await p.locator("[name=weight]").waitFor();
       await photo("nutrition");
       if (width < 600) {
@@ -47,8 +48,7 @@ try {
         );
       }
       await p.keyboard.press("Escape");
-      await p.selectOption("#check-risk", "0");
-      await click(".health-step [type=submit]");
+
       await click(".calnav>button:nth-child(3)");
       await click("nav button:nth-child(2)");
       assert.ok(

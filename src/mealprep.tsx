@@ -1,3 +1,4 @@
+import { DateField } from "./ui";
 import {
   DialogActions,
   Accordion,
@@ -190,13 +191,11 @@ export function MealPrep({
         <div className="prep-line">
           <label>
             {pt ? "A partir de" : "Starting on"}
-            <input
-              type="date"
+            <DateField
+              label={pt ? "A partir de" : "Starting on"}
+              pt={pt}
               value={first}
-              onChange={(e) => {
-                if (e.target.value)
-                  change({ ...selection, first: e.target.value, custom: true });
-              }}
+              onChange={(v) => change({ ...selection, first: v, custom: true })}
             />
           </label>
           <button
@@ -319,7 +318,7 @@ export function MealPrep({
                         : "Weigh as listed and divide by recipe."}
                   </p>
                   {op.parts.map((part) => (
-                    <section key={part.method}>
+                    <section className="batch-part" key={part.method}>
                       <h3>
                         {op.start &&
                         ["portion", "hydrate"].includes(part.method)
@@ -332,14 +331,17 @@ export function MealPrep({
                       {part.uses.map((u) => (
                         <div key={u.id}>
                           <b>
-                            {t(recipes[u.id].title)} · {f(u.g)}
+                            <span>{t(recipes[u.id].title)}</span>
+                            <span>{f(u.g)}</span>
                           </b>
                           {report?.batches
                             .find((b) => b.id === u.id)
                             ?.boxes.map(({ date: k, meal }) => (
                               <p key={k + meal.i}>
-                                {date(k)} · {t(labels[meal.i])} ·{" "}
-                                {f(meal.ingredients[op.food])}
+                                <span>
+                                  {date(k)} · {t(labels[meal.i])}
+                                </span>
+                                <span>{f(meal.ingredients[op.food])}</span>
                               </p>
                             ))}
                         </div>

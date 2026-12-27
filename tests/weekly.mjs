@@ -8,8 +8,8 @@ const keys = Array.from(
   { length: 7 },
   (_, i) => "2027-01-" + String(i + 4).padStart(2, "0"),
 );
-test("All weekly totals distribute complete daily targets across 3–6 available slots", () => {
-  for (let weekly = 21; weekly <= 42; weekly++) {
+test("All weekly totals distribute complete daily targets across 1–6 available slots", () => {
+  for (let weekly = 7; weekly <= 42; weekly++) {
     const x = { ...demo, weekly };
     const plans = keys.map((date) => emptyDay(x, date));
     assert.equal(plans.flatMap((p) => p.meals).length, weekly);
@@ -18,7 +18,7 @@ test("All weekly totals distribute complete daily targets across 3–6 available
       weekCounts(weekly),
     );
     for (const plan of plans) {
-      assert.ok(plan.meals.length >= 3 && plan.meals.length <= 6);
+      assert.ok(plan.meals.length >= 1 && plan.meals.length <= 6);
       plan.target.forEach((v, i) =>
         assert.ok(
           Math.abs(plan.meals.reduce((n, m) => n + m.aim[i], 0) - v) < 0.001,

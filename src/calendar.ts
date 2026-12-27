@@ -1,3 +1,4 @@
+import { recipes, nutrients } from "./food.ts";
 import {
   calculate,
   dayCount,
@@ -56,10 +57,9 @@ export function migrate(
   legacy: boolean,
 ) {
   const calendar: Calendar = {};
-  if (calculate(x).error) return calendar;
+  if (!legacy || calculate(x).error) return calendar;
   for (let i = 0; i < 7; i++) {
     const key = dateKey(offsetDate(monday, i));
-    if (key < today && !legacy) continue;
     calendar[key] = {
       ...emptyDay(x, key),
       meals: day(x, i, swaps).map((m) => ({
@@ -73,7 +73,7 @@ export function migrate(
 // Rebase only open and future dates. Dated history and eaten amounts are snapshots.
 export function revise(calendar: Calendar, x: Profile, today: string) {
   const updated = { ...calendar };
-  if (calculate(x).error) return updated;
+  const manualOnly = !!calculate(x).error;
   for (const [key, old] of Object.entries(calendar)) {
     if (key < today) continue;
     const next = emptyDay(x, key);
@@ -130,7 +130,9 @@ export function revise(calendar: Calendar, x: Profile, today: string) {
         id: prior.id,
         manual: prior.manual,
         ...(prior.remind ? { remind: true } : {}),
-        ...portion(prior.id, m.aim),
+        ...(manualOnly
+          ? { ingredients: prior.ingredients, total: prior.total }
+          : portion(prior.id, m.aim)),
       };
     });
 
@@ -139,7 +141,12 @@ export function revise(calendar: Calendar, x: Profile, today: string) {
   }
   return updated;
 }
-export function editMeal(plan: Schedule, i: number, id: number): Schedule {
+export function editMeal(
+  plan: Schedule,
+  i: number,
+  id: number,
+  baseServing = false,
+): Schedule {
   return {
     ...plan,
     meals: plan.meals.map((m) =>
@@ -153,7 +160,12 @@ export function editMeal(plan: Schedule, i: number, id: number): Schedule {
             eaten: false,
             ...(id < 0
               ? { ingredients: {}, total: [0, 0, 0, 0] }
-              : portion(id, m.aim)),
+              : baseServing
+                ? {
+                    ingredients: { ...recipes[id].ingredients },
+                    total: nutrients(recipes[id].ingredients),
+                  }
+                : portion(id, m.aim)),
           },
     ),
   };

@@ -957,7 +957,7 @@ body [data-ui-size] label {
   line-height: 1.35;
 }
 body .dialog .nutrition-fields {
-  --field-gap: 14px;
+  --field-gap: 21px;
   display: flex;
   flex-direction: column;
   gap: var(--field-gap);
@@ -1106,4 +1106,52 @@ body .dialog .add-recipe [data-ui="dialog-actions"] {
 }
 #recipe-filters > label {
   max-width: 420px;
+}
+
+.dialog .nutrition-fields .pair {
+  column-gap: 16px;
+}
+body .dialog .nutrition-fields :is(input, select)[data-ui] {
+  margin-top: 7px;
+}
+
+body button[data-ui="date-field"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--primary-200);
+  border-radius: var(--control-radius);
+  padding: 0 11px;
+  min-height: 38px;
+  background: var(--primary-25);
+  color: var(--primary-800);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+body .overlay.date-overlay {
+  z-index: 1010;
+}
+body .dialog.date-dialog {
+  z-index: 1011;
+  width: min(360px, calc(100% - 20px));
+  padding: 12px 16px 16px;
+}
+.date-dialog .spread h2 {
+  font-size: 17px;
+}
+.date-dialog .picker {
+  font-size: 14px;
+}
+body .picker .pickrow button:disabled {
+  opacity: 0.33;
+  cursor: default;
+  background: none;
+}
+body .picker .pickrow button[aria-pressed="true"],
+body .picker .pickrow button[aria-pressed="true"] span {
+  background: var(--primary-700);
+  color: white;
+  opacity: 1;
 }

@@ -519,7 +519,10 @@ export function Options({
   failure: boolean;
   children: ReactNode;
 }) {
-  const [prefs, update] = useState(preferences);
+  const [prefs, update] = useState({
+    ...preferences,
+    risk: preferences.risk === -1 ? 0 : preferences.risk,
+  });
   const [language, setLanguage] = useState(pt);
   const [section, openSection] = useState(0);
   const names = pt
@@ -530,7 +533,7 @@ export function Options({
   const [pendingCount, setCount] = useState<number[]>();
   const days = pendingCount ?? counts;
   const uniform = days.every((n) => n === days[0]);
-  const numbers = [3, 4, 5, 6].map((n) => (
+  const numbers = [1, 2, 3, 4, 5, 6].map((n) => (
     <option key={n} value={n}>
       {n}
     </option>
@@ -666,7 +669,7 @@ export function Options({
               <option value="" disabled>
                 {pt ? "Personalizado" : "Custom"}
               </option>
-              {[3, 4, 5, 6].map((n) => (
+              {[1, 2, 3, 4, 5, 6].map((n) => (
                 <option key={n} value={n}>
                   {pt ? "Todos" : "All days"} · {n}
                 </option>
@@ -761,7 +764,6 @@ export function Options({
             value={prefs.risk}
             onChange={(e) => update({ ...prefs, risk: Number(e.target.value) })}
           >
-            <option value={-1}>{t("Selecione para continuar")}</option>
             <option value={0}>{t("Nenhuma dessas condições")}</option>
             <option value={1}>{t("Sim ou tenho dúvida")}</option>
           </Select>

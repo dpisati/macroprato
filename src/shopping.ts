@@ -19,13 +19,13 @@ const ratios: Record<string, [number, string, string]> = {
 };
 function department(k: string) {
   if (
-    /Banana|Morango|Tomate|Abacate|Cenoura|Batata|Pimentão|Cebola|Brócolis|Espinafre|Abóbora|Limão|Aspargo|Mirtilo|Manga/.test(
+    /Hortelã|Beterraba|Banana|Morango|Tomate|Abacate|Cenoura|Batata|Pimentão|Cebola|Brócolis|Espinafre|Abóbora|Limão|Aspargo|Mirtilo|Manga/.test(
       k,
     )
   )
     return 0;
   if (/Frango|Tilápia|Patinho|Atum|Camarão|Salmão/.test(k)) return 1;
-  if (/Tofu|Iogurte|Cottage|Bebida|Ovo/.test(k)) return 2;
+  if (/Tofu|Iogurte|Cottage|Bebida|Clara de ovo|Ovo/.test(k)) return 2;
   if (
     /Aveia|Pão|Arroz|Penne|Lentilha|Grão|Ervilha|Tortilha|Quinoa|Feijão/.test(k)
   )

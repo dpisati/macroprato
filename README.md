@@ -47,8 +47,8 @@ Settings → Food sets 3–6 meals for all days or each weekday individually. Re
 
 ## Recipe library and components
 
-The 47 recipes are adaptations. See the source and credits in each recipe and [photo credits](PHOTO_CREDITS.md) for image licenses. Each image is cached locally for offline use. Prepared weights and nutritional estimates can vary by brand and method.
+The 77 recipes are adaptations. See the source and credits in each recipe and [photo credits](PHOTO_CREDITS.md) for image licenses. Each image is cached locally for offline use. Prepared weights and nutritional estimates can vary by brand and method.
 
 Use the exports in src/ui for shared controls. Segmented groups use ToggleButton with aria-pressed, or role=tab with aria-selected and keyboard navigation for tab panels. Use Pill for multiselect filters, Badge for static macro values, Select for native choices, Checkbox for checklist states, and Button for actions. Edit shared colors and sizing in src/ui/primitives.css.
 
-Run `node scripts/audit.mjs` to verify BMI navigation, Tuesday to Friday copying, calendar contrast, full-width controls and all 47 offline photographs.
+Run `node scripts/audit.mjs` to verify BMI navigation, Tuesday to Friday copying, calendar contrast, full-width controls and all 77 offline photographs.

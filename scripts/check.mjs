@@ -37,6 +37,8 @@ try {
       await navigator.serviceWorker.ready;
     });
     await p.locator(".date-select").waitFor();
+    assert.equal(await p.locator(".meal").count(), 0);
+    assert.equal(await p.locator(".daily-card .add").count(), 4);
     const nutrition = async () => {
       await p.locator(".myprofile").click();
       await p.locator(".nutrition-link").click();
@@ -45,11 +47,11 @@ try {
     await p.getByRole("searchbox").fill("banana");
     await click("Filters");
     await click("Pancakes");
-    assert.equal(await p.locator(".library article").count(), 2);
+    assert.equal(await p.locator(".library article").count(), 3);
     await p.getByRole("spinbutton").fill("99");
     await p.getByText(/No recipes found/).waitFor();
     await click("Clear filters");
-    assert.equal(await p.locator(".library article").count(), 47);
+    assert.equal(await p.locator(".library article").count(), 77);
     await p.locator(".library article button").first().click();
     await p.getByText("Directions", { exact: true }).waitFor();
     const row = p.locator(".ingredient-table tbody tr").first();
@@ -201,7 +203,8 @@ try {
     assert.match(await p.locator(".preview").innerText(), /BMI 36.9/);
     await save.click();
     assert.equal(await p.locator("[role=dialog]").count(), 0);
-    await p.locator(".limited").waitFor();
+    await p.locator(".finder-row").waitFor();
+    assert.equal(await p.locator(".limited").count(), 0);
     await p.reload();
     await nutrition();
     assert.equal(await p.getByLabel("Weight (lb)").inputValue(), "250");
@@ -217,8 +220,9 @@ try {
     await layout();
     await p.getByLabel("Peso (kg)").fill("110");
     await click("Salvar perfil");
-    await p.locator(".limited").waitFor();
-    assert.match(await p.locator(".limited h2").innerText(), /IMC 35,8/);
+    await p.locator(".finder-row").waitFor();
+    assert.equal(await p.locator(".limited").count(), 0);
+
     await nutrition();
     assert.equal(await p.getByLabel("Peso (kg)").inputValue(), "110");
     await p.getByLabel("Peso (kg)").fill("74");

@@ -23,9 +23,9 @@ export const weekCounts = (weekly: number) =>
   );
 export const dayCount = (x: Profile, i: number) =>
   x.counts?.length === 7 &&
-  x.counts.every((n) => Number.isInteger(n) && n >= 3 && n <= 6)
+  x.counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 6)
     ? x.counts[i]
-    : x.weekly && Number.isInteger(x.weekly) && x.weekly >= 21 && x.weekly <= 42
+    : x.weekly && Number.isInteger(x.weekly) && x.weekly >= 7 && x.weekly <= 42
       ? weekCounts(x.weekly)[i]
       : x.count;
 
@@ -38,6 +38,8 @@ export const labels = [
   "Ceia",
 ];
 export const splits: Record<number, number[]> = {
+  1: [0, 0, 100, 0, 0, 0],
+  2: [0, 0, 50, 0, 50, 0],
   3: [30, 0, 35, 0, 35, 0],
   4: [25, 0, 35, 15, 25, 0],
   5: [20, 10, 30, 15, 25, 0],

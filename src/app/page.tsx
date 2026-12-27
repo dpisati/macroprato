@@ -10,7 +10,6 @@ import {
   ToggleButton,
   Badge,
 } from "../ui";
-import { BmiLink } from "../extras";
 
 import { Directions } from "../Directions";
 import { Timing, useAlerts } from "../timing";
@@ -18,7 +17,7 @@ import * as Menu from "@radix-ui/react-dropdown-menu";
 import { MealPrep, type Selection } from "../mealprep";
 import { AddRecipe } from "../AddRecipe";
 import { CopyDay } from "../copy";
-import { Picker } from "../picker";
+import { Picker } from "../ui";
 import { Avatar, Options, Identity, Library, type Person } from "../extras";
 import {
   dateKey,
@@ -140,7 +139,7 @@ export default function Page() {
     } else show("");
   }
   const [weekly, view] = useState(false);
-  const [tab, go] = useState(0),
+  const [requestedTab, go] = useState(-1),
     [d, choose] = useState(0),
     [monday, start] = useState(new Date(2026, 0, 5)),
     [modal, show] = useState(""),
@@ -226,7 +225,7 @@ export default function Page() {
         };
 
   const preferences = data.preferences ?? {
-    risk: data.draft?.fields.risk ?? profile?.risk ?? -1,
+    risk: data.draft?.fields.risk ?? profile?.risk ?? 0,
     likes: data.draft?.fields.likes ?? profile?.likes ?? [],
   };
   useAlerts(key, data.calendar);
@@ -243,9 +242,21 @@ export default function Page() {
   const selected = plans[d];
   const { target, tdee, meals } = selected;
   const blocked = calculate(x).error;
+  const tab = requestedTab === -1 ? (blocked ? 1 : 0) : requestedTab;
   const totals = sum(meals.filter((m) => !consumed || m.eaten));
   const delta = Math.round(totals[0]) - Math.round(target[0]);
-  const progress = (i: number) => Math.round((100 * totals[i]) / target[i]);
+  const planned = sum(meals);
+  const eaten = sum(meals.filter((m) => m.eaten));
+  const progress = (i: number) =>
+    blocked
+      ? i === 0
+        ? planned[0]
+          ? Math.round((eaten[0] * 100) / planned[0])
+          : 0
+        : totals[0]
+          ? Math.round((100 * totals[i] * (i === 3 ? 9 : 4)) / totals[0])
+          : 0
+      : Math.round((100 * totals[i]) / target[i]);
   const short = (n: number) =>
     date(n)
       .toLocaleDateString(locale, { day: "numeric", month: "short" })
@@ -347,7 +358,7 @@ export default function Page() {
   };
   function apply(id: number) {
     if (!meal || meal.eaten || !compatible(id, x.diet)) return;
-    update(editMeal(selected, slot, id));
+    update(editMeal(selected, slot, id, !!blocked));
     show("");
   }
   const switcher = (
@@ -418,7 +429,7 @@ export default function Page() {
           <span>{pt ? "Hoje" : "Today"}</span>
         </button>
       </div>
-      <div className="modebar">{switcher}</div>
+      <div className="modebar">{!blocked && switcher}</div>
     </div>
   );
   const fillButton = (
@@ -497,7 +508,7 @@ export default function Page() {
             {t("Armazenamento indisponível. As alterações podem ser perdidas.")}
           </p>
         )}
-        {tab === 0 && !blocked && toolbar}
+        {tab === 0 && toolbar}
         {tab === 3 && selection ? (
           <MealPrep
             pt={pt}
@@ -509,90 +520,7 @@ export default function Page() {
             checks={data.checks ?? {}}
             saveChecks={(checks) => set({ ...data, checks })}
           />
-        ) : tab === 0 && blocked ? (
-          x.risk === -1 ? (
-            <form
-              className="health-step"
-              onSubmit={(event) => {
-                event.preventDefault();
-                const value = new FormData(event.currentTarget).get("risk");
-                if (value !== "0" && value !== "1") return;
-                const risk = Number(value);
-                const configured = { ...x, risk };
-                set(
-                  {
-                    ...data,
-                    preferences: { ...preferences, risk },
-                    profile: configured,
-                    draft: data.draft
-                      ? {
-                          ...data.draft,
-                          fields: { ...data.draft.fields, risk },
-                        }
-                      : undefined,
-                    calendar: revise(calendar, configured, today),
-                  },
-                  true,
-                );
-              }}
-            >
-              <h2>
-                {pt
-                  ? "Antes de calcular suas metas"
-                  : "Before we calculate your targets"}
-              </h2>
-              <BmiLink profile={x} pt={pt} open={() => show("profile")} />
-              <label htmlFor="check-risk">
-                {pt
-                  ? "Alguma destas situações se aplica a você?"
-                  : "Do any of these apply to you?"}
-              </label>
-              <p id="risk-note">
-                {pt
-                  ? "Gestação, lactação, diabetes, doença renal, transtorno alimentar ou dieta médica."
-                  : "Pregnancy, nursing, diabetes, kidney disease, an eating disorder or a prescribed diet."}
-              </p>
-              <Select
-                id="check-risk"
-                name="risk"
-                required
-                defaultValue=""
-                aria-describedby="risk-note"
-              >
-                <option value="" disabled>
-                  {pt ? "Escolha uma resposta" : "Choose an answer"}
-                </option>
-                <option value="0">{t("Nenhuma dessas condições")}</option>
-                <option value="1">{t("Sim ou tenho dúvida")}</option>
-              </Select>
-              <div>
-                <button type="button" className="link" onClick={() => go(1)}>
-                  {t("Explorar receitas")}
-                </button>
-                <Button type="submit">{pt ? "Continuar" : "Continue"}</Button>
-              </div>
-            </form>
-          ) : (
-            <section className="empty limited">
-              <h2>
-                <BmiLink profile={x} pt={pt} open={() => show("profile")} />
-              </h2>
-              <p>
-                {blocked.startsWith("Revise") || blocked.startsWith("Meta")
-                  ? t(blocked)
-                  : pt
-                    ? "Perfil salvo. Metas automáticas indisponíveis para este perfil."
-                    : "Profile saved. Automatic targets are unavailable for this profile."}
-              </p>
-              {x.risk === 1 && (
-                <button className="link" onClick={() => show("settings")}>
-                  {pt ? "Revisar dados de saúde" : "Review health settings"}
-                </button>
-              )}
-              <Button onClick={() => go(1)}>{t("Explorar receitas")}</Button>
-            </section>
-          )
-        ) : tab === 0 && weekly ? (
+        ) : tab === 0 && weekly && !blocked ? (
           <Week
             fillButton={
               <div className="week-tools">
@@ -600,7 +528,7 @@ export default function Page() {
                   <Repeat2 size={15} />
                   {t("Repetir dia")}
                 </button>
-                {fillButton}
+                {!blocked && fillButton}
               </div>
             }
             plans={plans.map((p) => p.meals)}
@@ -654,17 +582,17 @@ export default function Page() {
                     style={{
                       background:
                         "conic-gradient(var(--energy-light) " +
-                        Math.min(100, (totals[0] / target[0]) * 100) +
+                        Math.min(100, progress(0)) +
                         "%,#ffffff26 0)",
                     }}
                   >
                     <div>
                       <Flame size={24} />
                       <span className="percentage">{progress(0)}%</span>
-                      <strong>{round(totals[0])}</strong>
+                      <strong>{round(blocked ? eaten[0] : totals[0])}</strong>
                       <small>
                         {t("de ")}
-                        {round(target[0])} kcal
+                        {round(blocked ? planned[0] : target[0])} kcal
                       </small>
                     </div>
                   </div>
@@ -672,24 +600,40 @@ export default function Page() {
                     <div className="energy-number">
                       <b>{round(totals[0])}</b> kcal
                     </div>
-                    <span className="energy-target">
-                      {pt ? "Meta" : "Target"} · {round(target[0])} kcal
-                    </span>
-                    <p className="status">
-                      {delta === 0
-                        ? pt
-                          ? "Meta atingida"
-                          : "Target reached"
-                        : round(Math.abs(delta)) +
-                          " kcal " +
-                          (delta > 0
+                    {blocked ? (
+                      <>
+                        <span className="energy-target">
+                          {pt ? "Consumido" : "Eaten"} · {round(eaten[0])} /{" "}
+                          {round(planned[0])} kcal
+                        </span>
+                        <p className="status">
+                          {pt
+                            ? "% das calorias por macro"
+                            : "% of calories by macro"}
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <span className="energy-target">
+                          {pt ? "Meta" : "Target"} · {round(target[0])} kcal
+                        </span>
+                        <p className="status">
+                          {delta === 0
                             ? pt
-                              ? "acima"
-                              : "over"
-                            : pt
-                              ? "restantes"
-                              : "remaining")}
-                    </p>
+                              ? "Meta atingida"
+                              : "Target reached"
+                            : round(Math.abs(delta)) +
+                              " kcal " +
+                              (delta > 0
+                                ? pt
+                                  ? "acima"
+                                  : "over"
+                                : pt
+                                  ? "restantes"
+                                  : "remaining")}
+                        </p>
+                      </>
+                    )}
                   </div>
                 </div>
                 {macros.slice(1).map((a, i) => (
@@ -697,7 +641,8 @@ export default function Page() {
                     <div className="spread">
                       <span>{a}</span>
                       <span>
-                        <b>{round(totals[i + 1])}</b> / {round(target[i + 1])} g{" "}
+                        <b>{round(totals[i + 1])}</b>
+                        {!blocked && " / " + round(target[i + 1])} g{" "}
                         <em>{progress(i + 1)}%</em>
                       </span>
                     </div>
@@ -708,25 +653,41 @@ export default function Page() {
                     >
                       <div
                         style={{
-                          width:
-                            Math.min(
-                              100,
-                              (totals[i + 1] / target[i + 1]) * 100,
-                            ) + "%",
+                          width: Math.min(100, progress(i + 1)) + "%",
                         }}
                       />
                     </div>
                   </div>
                 ))}
-                <div className="spread burn">
+                <button
+                  type="button"
+                  className="spread burn"
+                  onClick={() => show("profile")}
+                  aria-label={
+                    (pt ? "Perfil nutricional" : "Nutrition profile") +
+                    " · " +
+                    t("Gasto estimado")
+                  }
+                >
                   <span>{t("Gasto estimado")}</span>
                   <b>
-                    {round(tdee)}
-                    {t(" kcal/dia")}
+                    {profile &&
+                    [
+                      profile.age,
+                      profile.weight,
+                      profile.height,
+                      profile.activity,
+                    ].every((v) => Number.isFinite(v) && v > 0) &&
+                    [0, 1].includes(profile.sex)
+                      ? round(calculate(x).tdee) + t(" kcal/dia")
+                      : pt
+                        ? "Completar perfil"
+                        : "Complete profile"}{" "}
+                    ›
                   </b>
-                </div>
+                </button>
               </section>
-              {profile && (
+              {profile && !blocked && (
                 <div className="notice">
                   <span>
                     <b>
@@ -764,7 +725,7 @@ export default function Page() {
                 <div className="spread">
                   <h2>{t("Refeições do dia")}</h2>
                   <div className="day-actions">
-                    {keys[d] >= today && (
+                    {!blocked && keys[d] >= today && (
                       <button
                         className="repeat-from"
                         onClick={() => show("copy")}
@@ -773,7 +734,7 @@ export default function Page() {
                         {t("Repetir dia")}
                       </button>
                     )}
-                    {fillButton}
+                    {!blocked && fillButton}
                   </div>
                 </div>
                 {meals.map((m) =>
@@ -789,7 +750,11 @@ export default function Page() {
                         <Plus size={18} />
                         {t(labels[m.i])}
                         {m.time && " · " + m.time}
-                        <small data-nutrient="0">{round(m.aim[0])} kcal</small>
+                        {!blocked && (
+                          <small data-nutrient="0">
+                            {round(m.aim[0])} kcal
+                          </small>
+                        )}
                       </button>
                     </article>
                   ) : (
@@ -1092,13 +1057,8 @@ export default function Page() {
                 today={today}
                 pt={pt}
                 close={() => show("")}
-                resolve={() => {
-                  show("");
-                  go(0);
-                }}
                 save={(key, plan) => {
-                  if (!compatible(item, x.diet) || blocked || key < today)
-                    return;
+                  if (!compatible(item, x.diet) || key < today) return;
                   if (
                     !set(
                       { ...data, calendar: { ...calendar, [key]: plan } },
@@ -1209,7 +1169,8 @@ export default function Page() {
                   )
                     return;
                   dismiss();
-                  if (!returnSettings) go(0);
+                  if (!returnSettings)
+                    go(calculate(profile).error && profile.risk !== -1 ? 1 : 0);
                 }}
               />
             )}
@@ -1229,7 +1190,11 @@ export default function Page() {
               <>
                 <div className="intro">
                   <span>
-                    <b>{meal ? t("1 porção ajustada") : t("1 porção base")}</b>
+                    <b>
+                      {meal && !blocked
+                        ? t("1 porção ajustada")
+                        : t("1 porção base")}
+                    </b>
                     <small>
                       {r.min}
                       {t(" min de preparo")}
@@ -1237,6 +1202,15 @@ export default function Page() {
                   </span>
                   <div className="quick-actions">
                     {favorite(item)}
+                    {!meal && (
+                      <ActionButton
+                        aria-label={pt ? "Adicionar ao plano" : "Add to plan"}
+                        title={pt ? "Adicionar ao plano" : "Add to plan"}
+                        onClick={() => show("schedule")}
+                      >
+                        <Plus size={16} />
+                      </ActionButton>
+                    )}
                     {meal && (
                       <>
                         <ActionButton
@@ -1308,25 +1282,26 @@ export default function Page() {
                         </th>
                       ))}
                     </tr>
-                    {[nutrients(ingredients), ...(meal ? [meal.aim] : [])].map(
-                      (values, row) => (
-                        <tr
-                          key={row}
-                          className={row ? "target-row" : "total-row"}
-                        >
-                          <th scope="row">
-                            {row ? (pt ? "Meta" : "Target") : "Total"}
-                          </th>
-                          {values.map((v, i) => (
-                            <td key={i} data-nutrient={i}>
-                              {v.toLocaleString(locale, {
-                                maximumFractionDigits: i ? 1 : 0,
-                              })}
-                            </td>
-                          ))}
-                        </tr>
-                      ),
-                    )}
+                    {[
+                      nutrients(ingredients),
+                      ...(meal && !blocked ? [meal.aim] : []),
+                    ].map((values, row) => (
+                      <tr
+                        key={row}
+                        className={row ? "target-row" : "total-row"}
+                      >
+                        <th scope="row">
+                          {row ? (pt ? "Meta" : "Target") : "Total"}
+                        </th>
+                        {values.map((v, i) => (
+                          <td key={i} data-nutrient={i}>
+                            {v.toLocaleString(locale, {
+                              maximumFractionDigits: i ? 1 : 0,
+                            })}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
                     <tr>
                       <th scope="col">{t("Ingredientes")}</th>
                       <th scope="col" data-nutrient="0">

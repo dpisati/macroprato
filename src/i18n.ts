@@ -1,4 +1,101 @@
 const english: Record<string, string> = {
+  "Clara de ovo": "Egg white",
+  Hortelã: "Mint",
+  "Beterraba cozida": "Cooked beet",
+  "Ovos mexidos com torrada integral": "Scrambled eggs on whole wheat toast",
+  "Torre o pão. Bata os ovos com as claras. Mexa no azeite até firmar por completo. Sirva com a banana.":
+    "Toast the bread. Beat the eggs with the whites. Stir in olive oil until fully set. Serve with banana.",
+  "Frango desfiado com batata inglesa e salada":
+    "Shredded chicken with potatoes and salad",
+  "Desfie o frango. Corte a batata cozida em cubos. Misture com a cenoura ralada, o tomate e o espinafre lavados. Tempere com azeite e limão.":
+    "Shred the chicken. Dice the boiled potato. Toss with grated carrot, washed tomato and spinach. Dress with oil and lime.",
+  "Wrap de carne moída com salada": "Ground beef salad wrap",
+  "Aqueça o patinho no azeite. Aqueça as tortilhas. Espalhe o abacate amassado. Recheie com carne, espinafre, tomate e cenoura ralada. Enrole e sirva com a salada restante.":
+    "Warm the cooked beef in oil. Warm the tortillas. Spread with mashed avocado. Add beef, spinach, tomato and grated carrot. Roll up and serve with the remaining salad.",
+  "Panquecas de aveia e claras": "Oat and egg white pancakes",
+  "Bata a banana com a aveia e as claras. Cozinhe discos pequenos em frigideira antiaderente até firmar dos dois lados. Cubra com iogurte.":
+    "Blend banana with oats and egg whites. Cook small rounds in a nonstick pan until set on both sides. Top with yogurt.",
+  "Vitamina de morango e banana": "Strawberry banana smoothie",
+  "Fatie a banana. Bata com morango, iogurte e bebida de soja. Sirva gelada.":
+    "Slice the banana. Blend with strawberries, yogurt and soy milk. Serve chilled.",
+  "Sanduíche de salpicão leve": "Chicken salad sandwich",
+  "Desfie o frango. Misture com iogurte, limão e cenoura ralada. Monte o sanduíche com folhas de espinafre.":
+    "Shred the chicken. Mix with yogurt, lime and grated carrot. Layer with spinach between bread slices.",
+  "Omelete de pimentão e batata": "Pepper and potato omelet",
+  "Doure o pimentão no azeite. Junte a batata em fatias. Cubra com os ovos e claras batidos. Tampe até firmar completamente.":
+    "Soften peppers in oil. Add sliced potato. Pour over beaten eggs and whites. Cover until fully set.",
+  "Penne de frango ao pesto de espinafre": "Chicken penne with spinach pesto",
+  "Bata o espinafre com azeite, cottage e limão. Aqueça o penne com o frango em cubos. Misture o molho fora do fogo.":
+    "Blend spinach with oil, cottage cheese and lime. Heat the penne with diced chicken. Stir in the sauce off the heat.",
+  "Salada de quinoa, grão-de-bico e tofu": "Quinoa, chickpea and tofu salad",
+  "Solte a quinoa com um garfo. Junte o grão-de-bico, a cebola e o tofu em cubos. Regue com azeite e limão.":
+    "Fluff quinoa with a fork. Fold in chickpeas, onion and cubed tofu. Drizzle with olive oil and lime.",
+  "Salada de grão-de-bico com espinafre": "Spinach and chickpea salad",
+  "Lave as folhas. Misture com tomate, feijão e grão-de-bico escorridos. Tempere com limão e azeite.":
+    "Wash the leaves. Toss with tomato, drained beans and chickpeas. Season with lime and oil.",
+  "Homus rosado com palitos de legumes": "Pink hummus with veggie sticks",
+  "Bata o grão-de-bico com tofu, beterraba e limão. Corte cenoura e pimentão em tiras. Sirva com o creme.":
+    "Blend chickpeas with tofu, beet and lime. Cut carrots and peppers into sticks. Serve with the dip.",
+  "Hambúrguer de feijão preto": "Black bean burger",
+  "Amasse o feijão. Misture com soja escorrida e aveia. Modele e doure no azeite dos dois lados. Sirva no pão com tomate.":
+    "Mash the beans. Stir in drained soy mince and oats. Shape and brown in oil on both sides. Serve on bread with tomato.",
+  "Creme verde de ervilha com hortelã": "Minted green pea soup",
+  "Refogue a cebola em azeite. Aqueça a ervilha com espinafre e água. Bata com tofu e hortelã. Volte à panela até borbulhar.":
+    "Soften onion in oil. Heat peas with spinach and water. Blend with tofu and mint. Return to the pot until bubbling.",
+  "Falafel de forno com aveia": "Baked oat falafel",
+  "Triture o grão-de-bico escorrido com cebola e limão. Misture a aveia. Modele bolinhos achatados. Pincele azeite e asse a 200 °C por 22 minutos, virando na metade.":
+    "Pulse drained chickpeas with onion and lime. Mix in oats. Shape into flat patties. Brush with oil and bake at 200 °C for 22 minutes, turning halfway.",
+  "Chia com mirtilo e iogurte": "Blueberry yogurt chia cups",
+  "Mexa a chia com iogurte e bebida de soja. Refrigere por 4 horas. Cubra com mirtilos.":
+    "Stir chia into yogurt and soy milk. Refrigerate for 4 hours. Top with blueberries.",
+  "Torrada de abacate e cottage": "Avocado cottage toast",
+  "Torre o pão. Amasse o abacate com limão. Espalhe sobre a torrada e cubra com cottage.":
+    "Toast the bread. Mash avocado with lime. Spread on toast and top with cottage cheese.",
+  "Aveia de geladeira com morango e amendoim":
+    "Peanut strawberry overnight oats",
+  "Misture a bebida de soja e a proteína. Junte aveia e pasta de amendoim. Cubra com morangos e refrigere por 6 horas.":
+    "Whisk soy milk with protein isolate. Stir in oats and peanut butter. Add strawberries and chill for 6 hours.",
+  "Lassi de manga": "Mango lassi",
+  "Descasque e pique a manga. Bata com iogurte e bebida de soja gelada. Sirva imediatamente.":
+    "Peel and dice mango. Blend with yogurt and cold soy milk. Serve immediately.",
+  "Burrito de feijão e pimentão": "Bean and pepper burrito",
+  "Refogue o pimentão e a cebola com um pouco de água. Adicione soja, feijão e arroz. Aqueça as tortilhas e enrole o recheio.":
+    "Soften peppers and onion with a splash of water. Add soy mince, beans and rice. Warm tortillas and roll around the filling.",
+  "Arroz e feijão preto com soja": "Black beans and rice with soy mince",
+  "Doure a cebola e a soja no azeite. Junte o feijão com um pouco de água. Deixe engrossar e sirva com arroz quente.":
+    "Brown onion and soy mince in oil. Add black beans with a little water. Simmer until thickened and serve with hot rice.",
+  "Frango agridoce de manga com arroz": "Sweet chili mango chicken with rice",
+  "Doure o pimentão e a cebola no azeite. Bata a manga com água. Aqueça o frango em cubos no molho com os legumes. Sirva com arroz.":
+    "Brown pepper and onion in oil. Blend mango with water. Heat diced chicken in the sauce with vegetables. Serve with rice.",
+  "Escondidinho de patinho com batata-doce": "Sweet potato cottage pie",
+  "Refogue cebola e cenoura no azeite. Junte o patinho. Cubra com a batata-doce amassada. Asse a 200 °C por 18 minutos.":
+    "Cook onion and carrot in oil. Add the cooked beef. Cover with mashed sweet potato. Bake at 200 °C for 18 minutes.",
+  "Creme de abóbora e lentilha ao curry": "Curried pumpkin lentil soup",
+  "Refogue a cebola e o curry no azeite. Junte abóbora, lentilha, tofu e água. Bata até ficar liso. Volte a aquecer até ferver.":
+    "Soften onion and curry in oil. Add pumpkin, lentils, tofu and water. Blend until smooth. Reheat to a boil.",
+  "Torrada de tofu ao curry e abacate": "Curried tofu and avocado toast",
+  "Esfarele o tofu. Refogue com tomate e curry. Torre o pão e espalhe o abacate. Sirva com o tofu.":
+    "Crumble tofu. Cook with tomato and curry. Toast the bread and spread with avocado. Serve with the tofu.",
+  "Homus de beterraba no pão integral": "Beet hummus on whole wheat bread",
+  "Bata a beterraba cozida com o grão-de-bico, limão e azeite. Torre o pão. Espalhe o creme.":
+    "Blend cooked beet with chickpeas, lime and oil. Toast bread. Spread with the dip.",
+  "Omelete de espinafre com torrada e frutas":
+    "Spinach omelet with toast and fruit",
+  "Murche o espinafre na frigideira. Cubra com ovos e claras batidos. Cozinhe até firmar. Sirva com pão torrado e morangos.":
+    "Wilt spinach in a skillet. Pour over beaten eggs and whites. Cook until fully set. Serve with toast and strawberries.",
+  "Tofu assado com brócolis e batata": "Baked tofu with broccoli and potatoes",
+  "Seque o tofu e corte em cubos. Tempere com azeite e limão. Asse a 210 °C por 20 minutos. Sirva com brócolis e batata quentes.":
+    "Pat tofu dry and dice. Toss with oil and lime. Bake at 210 °C for 20 minutes. Serve with hot broccoli and potatoes.",
+  "Frango em tiras com pimentão e quinoa": "Pepper chicken strips with quinoa",
+  "Corte o frango e o pimentão em tiras. Salteie com cebola e azeite. Finalize com limão e sirva sobre a quinoa.":
+    "Slice chicken and peppers into strips. Stir-fry with onion and oil. Finish with lime and serve over quinoa.",
+  "Sopa de cenoura e ervilha amarela com especiarias":
+    "Spiced carrot split pea soup",
+  "Refogue a cenoura ralada com cebola, azeite e curry. Junte ervilha amarela e água. Cozinhe por 10 minutos. Bata com bebida de soja sem açúcar.":
+    "Cook grated carrot with onion, oil and curry. Add yellow split peas and water. Simmer for 10 minutes. Blend with unsweetened soy milk.",
+  "Curry de soja com tomate e coco": "Tomato coconut soy curry",
+  "Refogue a cebola e o tomate com água. Adicione o curry e a soja escorrida. Cozinhe no leite de coco por 8 minutos. Sirva com arroz.":
+    "Soften onion and tomato with water. Add curry powder and drained soy mince. Simmer in coconut milk for 8 minutes. Serve with rice.",
   "Feijão preto cozido": "Cooked black beans",
   "Tortilha integral vegana": "Vegan whole wheat tortilla",
   "Atum em água escorrido": "Water-packed tuna, drained",

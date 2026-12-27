@@ -18,13 +18,15 @@ export const groups = [
 export const groupFor = (slot: number) =>
   slot === 0 ? 0 : slot === 2 ? 2 : slot === 4 ? 3 : 1;
 export const diets = [
-  ["Omnivore", "Onívora"],
+  ["I eat everything", "Como de tudo"],
   ["Vegetarian", "Vegetariana"],
   ["Vegan", "Vegana"],
+  ["Pescatarian", "Pescetariana"],
 ];
 const kind = [
   0, 0, 1, 0, 4, 4, 4, 2, 4, 4, 3, 4, 0, 5, 0, 5, 5, 5, 5, 5, 6, 0, 5, 5, 5, 4,
-  2, 5, 2, 4, 5, 6, 4, 5, 2, 4, 0, 6, 0, 0, 5, 3, 2, 2, 4, 4, 0,
+  2, 5, 2, 4, 5, 6, 4, 5, 2, 4, 0, 6, 0, 0, 5, 3, 2, 2, 4, 4, 0, 6, 4, 3, 0, 0,
+  4, 6, 4, 5, 5, 5, 5, 5, 5, 0, 1, 0, 0, 5, 5, 4, 3, 5, 5, 5, 6, 5, 4, 5, 5,
 ];
 const mealGroups = [
   "01",
@@ -74,6 +76,36 @@ const mealGroups = [
   "23",
   "23",
   "01",
+  "01",
+  "23",
+  "23",
+  "01",
+  "01",
+  "012",
+  "023",
+  "23",
+  "23",
+  "23",
+  "1",
+  "23",
+  "23",
+  "123",
+  "01",
+  "01",
+  "01",
+  "01",
+  "23",
+  "23",
+  "23",
+  "23",
+  "23",
+  "01",
+  "1",
+  "01",
+  "23",
+  "23",
+  "23",
+  "23",
 ];
 export const tags = [
   ...kinds,
@@ -100,7 +132,7 @@ export const catalog = recipes.map(({ ingredients }, id) => {
   const contains = (...keys: string[]) =>
     keys.some((k) => Object.hasOwn(ingredients, k));
   const dairy = contains("Cottage", "Whey", "Iogurte grego natural zero");
-  const egg = contains("Ovo sem casca");
+  const egg = contains("Ovo sem casca", "Clara de ovo");
   const level = contains(
     "Frango cozido",
     "Tilápia assada",
@@ -122,7 +154,7 @@ export const catalog = recipes.map(({ ingredients }, id) => {
     primary === 4,
     level === 2,
     egg,
-    [0, 12].includes(id),
+    [0, 12, 50].includes(id),
     contains("Aveia"),
     contains("Banana"),
     contains("Tofu firme"),
@@ -135,16 +167,16 @@ export const catalog = recipes.map(({ ingredients }, id) => {
       "Bebida de soja",
       "Proteína isolada de soja",
     ),
-    [4, 19, 26].includes(id),
+    [4, 19, 26, 52, 58].includes(id),
     contains("Batata cozida", "Batata-doce cozida"),
     contains("Morango"),
     contains("Penne cozido"),
     dairy,
-    [3, 14, 39].includes(id),
+    [3, 14, 39, 51, 64].includes(id),
     contains("Camarão cozido"),
     contains("Feijão preto cozido"),
-    [10, 23, 24, 32, 33, 44].includes(id),
-    [25, 35, 42].includes(id),
+    [10, 23, 24, 32, 33, 44, 59, 69, 75].includes(id),
+    [25, 35, 42, 49, 65].includes(id),
   ];
   return {
     id,
@@ -155,7 +187,12 @@ export const catalog = recipes.map(({ ingredients }, id) => {
   };
 });
 export function compatible(id: number, diet = 0) {
-  return !!catalog[id] && catalog[id].level >= diet;
+  return (
+    !!catalog[id] &&
+    (diet === 3
+      ? catalog[id].level > 0 || catalog[id].primary === 2
+      : catalog[id].level >= diet)
+  );
 }
 export function matching(diet: number, group: number, filters: number[] = []) {
   return catalog

@@ -1,15 +1,17 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { dateKey, offsetDate } from "./calendar";
+import { dateKey, offsetDate } from "../calendar";
 export function Picker({
   pt,
   weekly,
+  min,
   selected,
   today,
   pick,
 }: {
   pt: boolean;
   weekly: boolean;
+  min?: string;
   selected: Date;
   today: string;
   pick: (d: Date) => void;
@@ -32,6 +34,7 @@ export function Picker({
       <div className="spread">
         <button
           aria-label={pt ? "Mês anterior" : "Previous month"}
+          disabled={!!min && dateKey(month) <= min}
           onClick={() => nav(-1)}
         >
           <ChevronLeft />
@@ -82,6 +85,8 @@ export function Picker({
             {days.map((a) => (
               <button
                 key={dateKey(a)}
+                data-date={dateKey(a)}
+                disabled={!!min && dateKey(a) < min}
                 aria-label={day(a)}
                 aria-pressed={dateKey(a) === dateKey(selected)}
                 onClick={() => pick(a)}
@@ -93,5 +98,69 @@ export function Picker({
         );
       })}
     </div>
+  );
+}
+
+import * as Dialog from "@radix-ui/react-dialog";
+import { CalendarDays, X } from "lucide-react";
+export function DateField({
+  pt,
+  value,
+  min,
+  label,
+  onChange,
+}: {
+  pt: boolean;
+  value: string;
+  min?: string;
+  label: string;
+  onChange: (value: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const date = new Date(value + "T12:00:00");
+  const formatted = date.toLocaleDateString(pt ? "pt-BR" : "en-US", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+  return (
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Trigger
+        type="button"
+        data-ui="date-field"
+        aria-label={label + " · " + formatted}
+      >
+        <CalendarDays size={16} />
+        {formatted}
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Overlay className="overlay date-overlay" />
+        <Dialog.Content
+          className="dialog date-dialog"
+          aria-describedby={undefined}
+        >
+          <div className="spread">
+            <Dialog.Title>{label}</Dialog.Title>
+            <Dialog.Close
+              className="ui-close"
+              aria-label={pt ? "Fechar" : "Close"}
+            >
+              <X size={16} />
+            </Dialog.Close>
+          </div>
+          <Picker
+            pt={pt}
+            min={min}
+            selected={date}
+            weekly={false}
+            today={dateKey(new Date())}
+            pick={(d) => {
+              onChange(dateKey(d));
+              setOpen(false);
+            }}
+          />
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

@@ -1,3 +1,4 @@
+import { measure } from "./measure";
 import { InfoButton, Checkbox, Segmented, ToggleButton } from "./ui";
 import { Info } from "lucide-react";
 import { useState } from "react";
@@ -190,13 +191,13 @@ export function Cart({
                         <small className="more">
                           {pt ? "Faltam " : "Still need "}
                           {r.factor ? "≈ " : ""}
-                          {fmt(r.more)}
+                          {measure(r.ingredient, r.more, pt, false)}
                         </small>
                       )}
                     </span>
                     <b>
                       {r.factor ? "≈ " : ""}
-                      {fmt(r.buy)}
+                      {measure(r.ingredient, r.buy, pt, false)}
                       {r.units && (
                         <small className="unit-estimate">{r.units.text}</small>
                       )}
@@ -226,16 +227,22 @@ export function Cart({
                         .map((b) => (
                           <p key={b.id}>
                             {t(recipes[b.id].title)} ·{" "}
-                            {fmt(b.totals[r.ingredient])}
+                            {measure(
+                              r.ingredient,
+                              b.totals[r.ingredient],
+                              pt,
+                              false,
+                            )}
                           </p>
                         ))}
                       <b>
-                        {t(r.ingredient)} · {fmt(r.grams)}
+                        {t(r.ingredient)} ·{" "}
+                        {measure(r.ingredient, r.grams, pt, false)}
                         {r.factor &&
                           " ÷ " +
                             r.factor[0].toLocaleString(pt ? "pt-BR" : "en-US") +
                             " ≈ " +
-                            fmt(r.buy)}
+                            measure(r.ingredient, r.buy, pt, false)}
                       </b>
                     </div>
                   </details>

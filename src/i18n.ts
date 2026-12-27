@@ -502,11 +502,11 @@ const english: Record<string, string> = {
   "Proteína, carboidrato e gordura": "Protein, carbs and fat",
   "Para adultos saudáveis, a referência de proteína é 0,8 g/kg/dia. A ":
     "The reference protein intake for healthy adults is 0.8 g/kg/day. The ",
-  " descreve 1,4 a 2 g/kg para muitos praticantes de exercícios. O app restringe a até 1,2 com pouca atividade. Reservamos 25% das calorias para gordura, 10–30% para proteína e o restante para carboidratos, dentro das ":
-    " suggests 1.4 to 2 g/kg for many people who exercise. We cap protein at 1.2 for low activity. Fat accounts for 25% of calories, protein 10–30%, and carbs the remainder, within the ",
+  " descreve 1,4 a 2 g/kg para muitos praticantes de exercícios. O app restringe a até 1,2 com pouca atividade. No padrão, reservamos 25% das calorias para gordura, 10–30% para proteína e o restante para carboidratos, dentro das ":
+    " suggests 1.4 to 2 g/kg for many people who exercise. We cap protein at 1.2 for low activity. By default, fat accounts for 25% of calories, protein 10–30%, and carbs the remainder, within the ",
   "faixas de referência": "reference ranges",
-  "O resumo mostra o planejado, não o consumo. Usamos valores típicos aproximados por 100 g, sem validação por marca. Consulte o ":
-    "The overview shows planned meals, not actual intake. Estimates use typical values per 100 g and may vary by brand. See ",
+  "O planejado inclui todas as refeições do dia. O consumido soma apenas as marcadas como consumidas. Usamos valores típicos aproximados por 100 g, sem validação por marca. Consulte o ":
+    "Planned includes all meals for the day. Eaten counts only meals marked as eaten. Estimates use typical values per 100 g and may vary by brand. See ",
   " e rótulos. Cada grama de proteína ou carboidrato conta 4 kcal e de gordura, 9. A divisão por refeição é uma convenção. Porções priorizam calorias, e os macros reais do plano podem divergir das metas. Não avaliamos micronutrientes ou alergias.":
     " and package labels. Protein and carbs provide 4 kcal per gram, fat provides 9. Meal splits are a planning convention. Portions prioritize calories, so planned macros may differ from targets. We do not check micronutrients or allergies.",
   "Preparo semanal": "Weekly meal prep",

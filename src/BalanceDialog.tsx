@@ -1,3 +1,4 @@
+import { measure } from "./measure";
 import { AccordionRow } from "./ui";
 import { useState, useMemo } from "react";
 import { balance } from "./balance";
@@ -169,8 +170,10 @@ export function BalanceDialog({
                     <div className="spread" key={k}>
                       {t(k)}
                       <b>
-                        {old.ingredients[k] ? old.ingredients[k] + " → " : ""}
-                        {v} g
+                        {old.ingredients[k]
+                          ? measure(k, old.ingredients[k], pt, false) + " → "
+                          : ""}
+                        {measure(k, v, pt, false)}
                       </b>
                     </div>
                   ))}

@@ -49,3 +49,30 @@ test("trocas e repetição", () => {
   for (const r of recipes)
     assert.ok(nutrients(r.ingredients).every((v) => v > 0));
 });
+
+import { measure } from "../src/measure.ts";
+test("Display measures cover the catalog and preserve weights", () => {
+  for (const recipe of recipes) {
+    const before = nutrients(recipe.ingredients);
+    for (const [key, g] of Object.entries(recipe.ingredients)) {
+      for (const pt of [true, false])
+        assert.match(measure(key, g, pt), /^\d+[.,]?\d* (g|mL)/);
+    }
+    assert.deepEqual(nutrients(recipe.ingredients), before);
+  }
+  assert.equal(measure("Bebida de soja", 204, true), "200 mL");
+  assert.equal(measure("Azeite", 91, false), "100 mL");
+  assert.equal(measure("Pão integral", 56, true), "56 g (≈ 2 fatias)");
+});
+test("Profile macro split preserves energy and existing restrictions", () => {
+  const { target } = calculate(demo);
+  assert.deepEqual(calculate({ ...demo, pattern: 1 }).target, target);
+  for (const pattern of [2, 3]) {
+    const x = { ...demo, pattern, carbGrams: 70 };
+    const [k, p, c, f] = calculate(x).target;
+    assert.equal(c, 70);
+    assert.equal(k, 4 * (p + c) + 9 * f);
+    assert.equal(calculate({ ...x, carbGrams: 800 }).reason, "carbs");
+    assert.equal(calculate({ ...x, risk: 1 }).reason, "profile");
+  }
+});

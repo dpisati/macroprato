@@ -1,3 +1,4 @@
+import { measure } from "./measure";
 import {
   shopping,
   purchaseStatus,
@@ -92,13 +93,13 @@ export function PrintReport({
                           {!!status.more && (
                             <small>
                               {pt ? " Faltam " : " Need "}
-                              {g(status.more)}
+                              {measure(r.ingredient, status.more, pt, false)}
                             </small>
                           )}
                         </span>
                         <b>
                           {r.factor ? "≈ " : ""}
-                          {g(r.buy)}
+                          {measure(r.ingredient, r.buy, pt, false)}
                         </b>
                       </div>
                     );
@@ -116,7 +117,7 @@ export function PrintReport({
               <section key={op.food}>
                 <h3>
                   {t(op.food)}
-                  <b>{g(op.total)}</b>
+                  <b>{measure(op.food, op.total, pt, false)}</b>
                 </h3>
 
                 {op.parts.map((part) => (
@@ -124,12 +125,15 @@ export function PrintReport({
                     <strong>
                       {op.start ? op.start + " · " : ""}
                       {part.action}
-                      {op.parts.length > 1 && " · " + g(part.total)}
+                      {op.parts.length > 1 &&
+                        " · " + measure(op.food, part.total, pt, false)}
                     </strong>
                     {part.uses.map((u) => (
                       <div className="paper-line" key={u.id}>
                         <span>{t(recipes[u.id].title)}</span>
-                        {part.uses.length > 1 && <b>{g(u.g)}</b>}
+                        {part.uses.length > 1 && (
+                          <b>{measure(op.food, u.g, pt, false)}</b>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -161,7 +165,7 @@ export function PrintReport({
                       {date(key)} · {t(labels[meal.i])}
                     </strong>
                     {Object.entries(meal.ingredients)
-                      .map(([k, v]) => g(v) + " " + t(k))
+                      .map(([k, v]) => measure(k, v, pt, false) + " " + t(k))
                       .join(" · ")}
                   </span>
                   <b>{g(weight)}</b>

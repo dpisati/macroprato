@@ -67,6 +67,12 @@ try {
             );
             return {
               totals: totals.map(Math.round),
+              comparison: num(".energy-copy dd"),
+              daily: [
+                target[0],
+                meals.reduce((sum, m) => sum + m.total[0], 0),
+                meals.reduce((sum, m) => sum + (m.eaten ? m.total[0] : 0), 0),
+              ].map(Math.round),
               actual: num(".energy-number b,.macro b"),
               expected,
               percent: num(".percentage,.macro em"),
@@ -75,6 +81,7 @@ try {
               bars,
             };
           }, eaten);
+          assert.deepEqual(result.comparison, result.daily);
           assert.deepEqual(result.actual, result.totals);
           assert.deepEqual(result.percent, result.expected);
           assert.ok(

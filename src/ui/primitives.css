@@ -1676,10 +1676,13 @@ body
     line-height: 1.45;
   }
 }
-body .dialog .context-note, .recipe-video .context-note {
+body .dialog .context-note,
+.recipe-video .context-note {
   margin: 0;
   color: var(--muted);
-  font: 500 13px/1.45 "DM Sans Variable", sans-serif;
+  font:
+    500 13px/1.45 "DM Sans Variable",
+    sans-serif;
   white-space: normal;
 }
 .recipe-video .video-consent {
@@ -2957,7 +2960,8 @@ body .dialog .swap-controls > button {
     --cta-active: var(--primary-900);
     --cta-text: white;
   }
-  html[data-theme="dark"], .summary .adjustments {
+  html[data-theme="dark"],
+  .summary .adjustments {
     --cta: #87e0c0;
     --cta-hover: #a5e6cd;
     --cta-active: #69cfad;
@@ -2967,8 +2971,12 @@ body .dialog .swap-controls > button {
     background: var(--cta) !important;
     color: var(--cta-text) !important;
     transition: background-color 120ms ease;
-    &:enabled:hover { background: var(--cta-hover) !important; }
-    &:enabled:active { background: var(--cta-active) !important; }
+    &:enabled:hover {
+      background: var(--cta-hover) !important;
+    }
+    &:enabled:active {
+      background: var(--cta-active) !important;
+    }
     &:focus-visible {
       outline: 2px solid var(--cta);
       outline-offset: 3px;
@@ -2990,4 +2998,156 @@ body .dialog .swap-controls > button {
   .profile-actions:has(.skip-profile) > [aria-live] {
     grid-column: 1 / -1;
   }
+}
+
+/* The calorie comparison stays visible when the macro view changes. */
+.summary .energy {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: clamp(88px, 30%, 125px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(14px, 6%, 26px);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.summary .energy .ring {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 7px;
+}
+.summary .energy .percentage {
+  display: block;
+  font:
+    800 21px/1.2 "Manrope Variable",
+    sans-serif;
+  color: white;
+}
+.summary .energy .ring small {
+  display: block;
+  color: #d4eee5;
+  font-size: 11px;
+  text-align: center;
+  line-height: 1.1;
+}
+.summary .energy .ring svg {
+  width: 16px;
+  height: 16px;
+}
+.summary dl.energy-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  min-width: 0;
+  font-size: clamp(12px, 4.5cqi, 15px);
+}
+.summary .energy-copy > div,
+.summary .calorie-balance {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px;
+  color: #d4eee5;
+}
+.summary .energy-copy dd {
+  margin: 0;
+  white-space: nowrap;
+  display: block;
+  font-size: inherit;
+  font-weight: 650;
+}
+.summary .energy-copy dd b {
+  font: inherit;
+  letter-spacing: normal;
+}
+.summary .energy-copy .daily-target {
+  color: white;
+  font-weight: 750;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #ffffff30;
+}
+.summary .energy-copy [data-selected="true"] {
+  color: #9af1d2;
+}
+.summary .calorie-balance {
+  margin: 16px 0 10px;
+  background: #ffffff0f;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  align-items: center;
+}
+.summary .calorie-balance strong {
+  color: white;
+  text-align: right;
+}
+.summary .calorie-balance button {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  width: 100%;
+}
+@media (max-width: 380px), (min-width: 761px) and (max-width: 1100px) {
+  .summary .calorie-balance {
+    font-size: 12px;
+  }
+}
+@container (max-width: 260px) {
+  .summary .energy .ring {
+    display: none;
+  }
+  .summary dl.energy-copy {
+    grid-column: 1 / -1;
+  }
+}
+.daily-preview {
+  background: var(--surface);
+  border: 1px solid var(--primary-200);
+  border-radius: 14px;
+  padding: 14px;
+  font-size: 14px;
+}
+.daily-preview dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 12px 0 0;
+}
+.daily-preview dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.macro-gaps:not(:empty) {
+  display: flex;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #d4eee5;
+  margin-top: 12px;
+}
+.macro-gaps strong {
+  width: 100%;
+  color: white;
+}
+
+.summary .energy-copy .daily-target dd {
+  font-size: clamp(13px, 5.3cqi, 19px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+.summary .energy-copy dt {
+  white-space: nowrap;
+}
+.summary .energy-copy [data-selected="true"] dd {
+  color: #9af1d2;
+}
+.summary .energy .ring div {
+  gap: 2px;
+}
+.summary .energy .percentage {
+  font-size: clamp(18px, 6.6cqi, 26px);
 }

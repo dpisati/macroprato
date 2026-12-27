@@ -204,6 +204,10 @@ export function fillPlan(
         mismatch +
         (used.has(id) ? 1 : 0) -
         (preferred ? 0.6 : 0) -
+        (x.pattern === 1 &&
+        catalog[id].tags.some((tag) => [2, 12, 13, 22].includes(tag))
+          ? 0.6
+          : 0) -
         (favs.includes(id) ? 0.45 : 0) +
         (0.28 * ((id * 31 + seed * 17 + m.i * 7) % 23)) / 23;
       if (cost < best) {

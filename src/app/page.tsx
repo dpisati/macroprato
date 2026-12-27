@@ -1,4 +1,5 @@
 "use client";
+import { measure } from "../measure";
 import {
   DateButton,
   EmptyState,
@@ -12,6 +13,7 @@ import {
   Badge,
 } from "../ui";
 
+import { snackSlots } from "../snacks";
 import { SnackDialog } from "../SnackDialog";
 import { BalanceDialog } from "../BalanceDialog";
 import { RecipeVideo, Version } from "../Video";
@@ -368,12 +370,25 @@ export default function Page() {
     }
   }
   const tab = requestedTab === -1 ? (blocked ? 1 : 0) : requestedTab;
-  const totals = sum(meals.filter((m) => !consumed || m.eaten));
-  const delta = Math.round(totals[0]) - Math.round(target[0]);
   const planned = sum(meals);
   const eaten = sum(meals.filter((m) => m.eaten));
+  const totals = consumed ? eaten : planned;
+  const hasTarget =
+    complete && !blocked && target.every((v) => Number.isFinite(v) && v > 0);
+  const gaps = macros
+    .slice(1)
+    .map((name, i) => ({
+      name,
+      gap: Math.round(target[i + 1]) - Math.round(totals[i + 1]),
+    }))
+    .filter(({ gap }) => gap > 0);
+  const canSnack =
+    hasTarget &&
+    target[0] - planned[0] >= 60 &&
+    snackSlots(selected).length > 0;
+  const delta = Math.round(totals[0]) - Math.round(target[0]);
   const progress = (i: number) =>
-    blocked
+    !hasTarget
       ? i === 0
         ? planned[0]
           ? Math.round((eaten[0] * 100) / planned[0])
@@ -836,52 +851,87 @@ export default function Page() {
                     <div>
                       <Flame size={24} />
                       <span className="percentage">{progress(0)}%</span>
-                      <strong>{round(blocked ? eaten[0] : totals[0])}</strong>
                       <small>
-                        {t("de ")}
-                        {round(blocked ? planned[0] : target[0])} kcal
+                        {hasTarget
+                          ? pt
+                            ? "da meta"
+                            : "of target"
+                          : pt
+                            ? "do plano consumido"
+                            : "of plan eaten"}
                       </small>
                     </div>
                   </div>
-                  <div className="energy-copy">
-                    <div className="energy-number">
-                      <b>{round(totals[0])}</b> kcal
+                  <dl className="energy-copy">
+                    <div className="daily-target">
+                      <dt>{pt ? "Meta diária" : "Daily target"}</dt>
+                      <dd>{hasTarget ? <>{round(target[0])} kcal</> : "—"}</dd>
                     </div>
-                    {blocked ? (
-                      <>
-                        <span className="energy-target">
-                          {pt ? "Consumido" : "Eaten"} · {round(eaten[0])} /{" "}
-                          {round(planned[0])} kcal
-                        </span>
-                        <p className="status">
-                          {pt
-                            ? "% das calorias por macro"
-                            : "% of calories by macro"}
-                        </p>
-                      </>
-                    ) : (
-                      <>
-                        <span className="energy-target">
-                          {pt ? "Meta" : "Target"} · {round(target[0])} kcal
-                        </span>
-                        <p className="status">
-                          {delta === 0
+                    {[planned, eaten].map((values, index) => (
+                      <div key={index} data-selected={values === totals}>
+                        <dt>
+                          {index === 0
                             ? pt
-                              ? "Meta atingida"
-                              : "Target reached"
-                            : round(Math.abs(delta)) +
-                              " kcal " +
-                              (delta > 0
+                              ? "Planejado"
+                              : "Planned"
+                            : pt
+                              ? "Consumido"
+                              : "Eaten"}
+                        </dt>
+                        <dd
+                          className={
+                            values === totals ? "energy-number" : undefined
+                          }
+                        >
+                          <b>{round(values[0])}</b> kcal
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+                <div className="calorie-balance" aria-live="polite">
+                  {hasTarget ? (
+                    <>
+                      <span>
+                        {consumed
+                          ? pt
+                            ? "Consumido"
+                            : "Eaten"
+                          : pt
+                            ? "Planejado"
+                            : "Planned"}
+                      </span>
+                      <strong>
+                        {delta === 0
+                          ? pt
+                            ? "Meta atingida"
+                            : "Target reached"
+                          : round(Math.abs(delta)) +
+                            " kcal " +
+                            (delta > 0
+                              ? pt
+                                ? "acima da meta"
+                                : "over target"
+                              : consumed
                                 ? pt
-                                  ? "acima"
-                                  : "over"
+                                  ? "para consumir"
+                                  : "left to eat"
                                 : pt
-                                  ? "restantes"
-                                  : "remaining")}
-                        </p>
-                      </>
-                    )}
-                  </div>
+                                  ? "para planejar"
+                                  : "left to plan")}
+                      </strong>
+                    </>
+                  ) : (
+                    <button type="button" onClick={() => show("profile")}>
+                      {complete
+                        ? pt
+                          ? "Meta indisponível · Ver perfil"
+                          : "Target unavailable · View profile"
+                        : pt
+                          ? "Complete o perfil para estimar a meta"
+                          : "Complete profile to estimate your target"}
+                    </button>
+                  )}
                 </div>
                 {macros.slice(1).map((a, i) => (
                   <div className={"macro color" + i} key={a}>
@@ -889,7 +939,7 @@ export default function Page() {
                       <span>{a}</span>
                       <span>
                         <b>{round(totals[i + 1])}</b>
-                        {!blocked && " / " + round(target[i + 1])} g{" "}
+                        {hasTarget && " / " + round(target[i + 1])} g{" "}
                         <em>{progress(i + 1)}%</em>
                       </span>
                     </div>
@@ -906,6 +956,24 @@ export default function Page() {
                     </div>
                   </div>
                 ))}
+                {hasTarget && gaps.length > 0 && (
+                  <div className="macro-gaps">
+                    <strong>
+                      {consumed
+                        ? pt
+                          ? "Falta consumir"
+                          : "Left to eat"
+                        : pt
+                          ? "Falta planejar"
+                          : "Left to plan"}
+                    </strong>
+                    {gaps.map(({ name, gap }) => (
+                      <span key={name}>
+                        {name} · {gap} g
+                      </span>
+                    ))}
+                  </div>
+                )}
                 <div className="summary-footer">
                   {" "}
                   <div className="adjustments">
@@ -932,7 +1000,13 @@ export default function Page() {
                       onClick={() => requestAdjustment("snack")}
                     >
                       <Apple size={16} aria-hidden="true" />{" "}
-                      {pt ? "Sugerir lanche" : "Suggest snack"}
+                      {canSnack
+                        ? pt
+                          ? "Adicionar lanche"
+                          : "Add snack"
+                        : pt
+                          ? "Sugerir lanche"
+                          : "Suggest snack"}
                     </Button>
                     {meals.every((m) => m.id < 0) && (
                       <button
@@ -1696,7 +1770,7 @@ export default function Page() {
                     {Object.entries(ingredients).map(([a, g]) => (
                       <tr key={a}>
                         <td>
-                          <b>{g} g</b>
+                          <b>{measure(a, g, pt)}</b>
                           {pt ? " de " : " "}
                           {t(a).toLocaleLowerCase(locale)}
                         </td>

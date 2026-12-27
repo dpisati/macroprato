@@ -120,7 +120,19 @@ export function ProfileForm({
       return ["age", pt ? "Idade de 20 a 64 anos" : "Age must be 20–64"];
     return null;
   }
-  const issue = validation();
+  const manualCarbs = x.pattern === 2 || x.pattern === 3;
+  const issue: [keyof Profile, string] | null =
+    validation() ??
+    (manualCarbs &&
+    (!(x.carbGrams && x.carbGrams > 0) ||
+      4 * (x.weight * x.protein + x.carbGrams) >= calculate(x).target[0])
+      ? [
+          "carbGrams",
+          pt
+            ? "Ajuste os carboidratos para sobrar energia para gordura"
+            : "Adjust carbs to leave energy for fat",
+        ]
+      : null);
   const bmi = x.weight / (x.height / 100) ** 2;
   const { reason, target, tdee } = calculate(x);
   const tr = (en: string, br: string) => (pt ? br : en);
@@ -340,6 +352,58 @@ export function ProfileForm({
             ]),
           )}
         </div>
+        {field("pattern", tr("Eating pattern", "Padrão alimentar"), [
+          [0, tr("Standard", "Padrão")],
+          [1, tr("Mediterranean", "Mediterrânea")],
+          [2, tr("Keto · manual", "Cetogênica · manual")],
+          [3, tr("Custom", "Personalizado")],
+        ])}
+        {x.pattern === 1 && (
+          <small>
+            {tr(
+              "Auto-fill prioritizes fish and legumes within your diet. The standard macro split stays in place.",
+              "O preenchimento prioriza peixes e leguminosas compatíveis com sua dieta. A divisão padrão dos macros é mantida.",
+            )}
+          </small>
+        )}
+        {manualCarbs && (
+          <>
+            <small>
+              {tr(
+                "Use a carb target agreed with your dietitian. Remaining energy goes to fat. Recipes may exceed this target.",
+                "Use uma meta de carboidratos definida com seu nutricionista. O restante da energia vai para gordura. As receitas podem exceder essa meta.",
+              )}
+            </small>
+            {field(
+              "carbGrams",
+              tr("Total carbs (g/day)", "Carboidratos totais (g/dia)"),
+            )}
+          </>
+        )}
+        <section className="daily-preview" aria-live="polite">
+          <strong>
+            {tr("Estimated daily targets", "Metas diárias estimadas")}
+          </strong>
+          {issue || reason ? (
+            <p>{note}</p>
+          ) : (
+            <dl>
+              {[
+                tr("Energy", "Energia"),
+                tr("Protein", "Proteína"),
+                tr("Carbs", "Carboidratos"),
+                tr("Fat", "Gordura"),
+              ].map((label, i) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>
+                    {Math.round(target[i])} {i ? "g" : "kcal"}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </section>
       </ControlGroup>
       <DialogActions className="profile-actions">
         <div aria-live="polite">
@@ -515,7 +579,7 @@ export function Science({ pt }: { pt: boolean }) {
             )}
             <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/">ISSN</a>
             {t(
-              " descreve 1,4 a 2 g/kg para muitos praticantes de exercícios. O app restringe a até 1,2 com pouca atividade. Reservamos 25% das calorias para gordura, 10–30% para proteína e o restante para carboidratos, dentro das ",
+              " descreve 1,4 a 2 g/kg para muitos praticantes de exercícios. O app restringe a até 1,2 com pouca atividade. No padrão, reservamos 25% das calorias para gordura, 10–30% para proteína e o restante para carboidratos, dentro das ",
             )}
             <a href="https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-macronutrients.html">
               {t("faixas de referência")}
@@ -524,12 +588,20 @@ export function Science({ pt }: { pt: boolean }) {
           </p>
           <p>
             {t(
-              "O resumo mostra o planejado, não o consumo. Usamos valores típicos aproximados por 100 g, sem validação por marca. Consulte o ",
+              "O planejado inclui todas as refeições do dia. O consumido soma apenas as marcadas como consumidas. Usamos valores típicos aproximados por 100 g, sem validação por marca. Consulte o ",
             )}
             <a href="https://fdc.nal.usda.gov/">FoodData Central</a>
             {t(
               " e rótulos. Cada grama de proteína ou carboidrato conta 4 kcal e de gordura, 9. A divisão por refeição é uma convenção. Porções priorizam calorias, e os macros reais do plano podem divergir das metas. Não avaliamos micronutrientes ou alergias.",
             )}
+          </p>
+          <p>
+            {pt
+              ? "Volumes em mL, unidades e fatias são aproximados. Usamos pesos em gramas nos cálculos e densidades estimadas para converter líquidos. Confira o rótulo."
+              : "Volumes in mL, pieces and slices are approximate. Calculations use grams and estimated densities for liquids. Check the package."}{" "}
+            <a href="https://www.fao.org/fileadmin/templates/food_composition/documents/density_DB_v2_0_01.pdf">
+              FAO/INFOODS
+            </a>
           </p>
         </AccordionContent>
       </AccordionItem>

@@ -1,3 +1,4 @@
+import { measure } from "./measure";
 import { AccordionRow } from "./ui";
 import { PrintReport } from "./PrintReport";
 import { DateField } from "./ui";
@@ -307,7 +308,7 @@ export function MealPrep({
             <div className="cook-body">
               {op && (
                 <>
-                  <h2>{f(op.total)}</h2>
+                  <h2>{measure(op.food, op.total, pt)}</h2>
                   <p>
                     {op.start
                       ? op.start +
@@ -326,13 +327,13 @@ export function MealPrep({
                             ? "Dividir"
                             : "Divide"
                           : part.action}{" "}
-                        · {f(part.total)}
+                        · {measure(op.food, part.total, pt)}
                       </h3>
                       {part.uses.map((u) => (
                         <div key={u.id}>
                           <b>
                             <span>{t(recipes[u.id].title)}</span>
-                            <span>{f(u.g)}</span>
+                            <span>{measure(op.food, u.g, pt)}</span>
                           </b>
                           {report?.batches
                             .find((b) => b.id === u.id)
@@ -341,7 +342,13 @@ export function MealPrep({
                                 <span>
                                   {date(k)} · {t(labels[meal.i])}
                                 </span>
-                                <span>{f(meal.ingredients[op.food])}</span>
+                                <span>
+                                  {measure(
+                                    op.food,
+                                    meal.ingredients[op.food],
+                                    pt,
+                                  )}
+                                </span>
                               </p>
                             ))}
                         </div>
@@ -360,7 +367,7 @@ export function MealPrep({
                     {Object.entries(dish.totals).map(([name, g]) => (
                       <div key={name}>
                         <span>{t(name)}</span>
-                        <b>{f(g)}</b>
+                        <b>{measure(name, g, pt)}</b>
                       </div>
                     ))}
                   </div>
@@ -372,7 +379,9 @@ export function MealPrep({
                       </b>
                       <p>
                         {Object.entries(meal.ingredients)
-                          .map(([name, g]) => f(g) + " " + t(name))
+                          .map(
+                            ([name, g]) => measure(name, g, pt) + " " + t(name),
+                          )
                           .join(" · ")}
                       </p>
                     </section>
@@ -689,9 +698,13 @@ export function MealPrep({
                         start ?? parts.map((p) => p.action).join(" · "),
                       )}
                       <details className="operation" open={all}>
-                        <summary aria-label={t(food) + " · " + f(total)}>
+                        <summary
+                          aria-label={
+                            t(food) + " · " + measure(food, total, pt)
+                          }
+                        >
                           {" "}
-                          <b>{f(total)}</b>
+                          <b>{measure(food, total, pt)}</b>
                         </summary>
                         {parts.map(({ method, action, uses, total: g }) => (
                           <div key={method}>
@@ -700,13 +713,13 @@ export function MealPrep({
                                 method !== "portion" &&
                                 method !== "hydrate")) && (
                               <b>
-                                {action} · {f(g)}
+                                {action} · {measure(food, g, pt)}
                               </b>
                             )}
                             {uses.map((u) => (
                               <div key={u.id}>
                                 <span>{t(recipes[u.id].title)}</span>
-                                <b>{f(u.g)}</b>
+                                <b>{measure(food, u.g, pt)}</b>
                               </div>
                             ))}
                           </div>
@@ -782,7 +795,7 @@ export function MealPrep({
                                 {Object.entries(meal.ingredients)
                                   .map(
                                     ([k, v]) =>
-                                      f(v) +
+                                      measure(k, v, pt) +
                                       " " +
                                       t(k).toLocaleLowerCase(locale),
                                   )

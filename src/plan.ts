@@ -15,7 +15,12 @@ export const demo = {
   risk: 0,
   protein: 1.6,
 };
-export type Profile = typeof demo & { weekly?: number; counts?: number[] };
+export type Profile = typeof demo & {
+  pattern?: number;
+  carbGrams?: number;
+  weekly?: number;
+  counts?: number[];
+};
 export const weekCounts = (weekly: number) =>
   Array.from(
     { length: 7 },
@@ -54,8 +59,13 @@ export function calculate(x: Profile) {
   const tdee = Math.round(rest * activity);
   const kcal = Math.round(tdee * (1 + (goal * pace) / 100));
   const p = weight * protein,
-    f = (kcal * 0.25) / 9,
-    c = (kcal - 4 * p - 9 * f) / 4;
+    manual = x.pattern === 2 || x.pattern === 3,
+    carbs = x.carbGrams ?? 0,
+    invalid =
+      manual &&
+      (!Number.isFinite(carbs) || carbs <= 0 || 4 * (p + carbs) >= kcal),
+    c = manual && !invalid ? carbs : (kcal * 0.75 - 4 * p) / 4,
+    f = (kcal - 4 * (p + c)) / 9;
   let error = "",
     reason = "";
   if (
@@ -93,6 +103,10 @@ export function calculate(x: Profile) {
     reason = "protein";
     error =
       "Revise a proteína. Use até 1,2 g/kg com pouca atividade e mantenha 10–30% das calorias em proteína.";
+  }
+  if (!error && invalid) {
+    reason = "carbs";
+    error = "Revise os carboidratos para deixar espaço para gordura.";
   }
   return { rest, tdee, target: [kcal, p, c, f], reason, error };
 }

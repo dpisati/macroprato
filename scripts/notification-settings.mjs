@@ -129,7 +129,11 @@ try {
           window.dispatchEvent(new Event("focus"));
         });
         await gear();
-        await p.waitForSelector(toggle + ":disabled");
+        await p.waitForSelector(toggle + ":enabled[aria-checked=false]");
+        assert.match(
+          await p.innerText("#alert-note"),
+          /Toque para tentar|Tap to retry/,
+        );
         assert.equal(await p.evaluate(() => window.asked), 0);
         await close();
         await p.addInitScript(() => {

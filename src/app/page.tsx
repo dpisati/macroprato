@@ -947,7 +947,10 @@ export default function Page() {
             }}
           >
             <img src="/icon.svg?heart=2" width="40" alt="" />
-            <span aria-live="polite">{sectionTitle}</span>
+            <span className="app-name">MealMate</span>
+            <span className="section-name" aria-live="polite">
+              {sectionTitle}
+            </span>
           </button>
           <nav aria-label={pt ? "Principal" : "Main"}>
             {[LayoutDashboard, BookOpen, Heart, Wrench].map((Icon, i) => (

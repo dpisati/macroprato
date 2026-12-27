@@ -26,6 +26,13 @@ try {
     );
     await p.goto(process.env.BASE_URL ?? "http://127.0.0.1:5184/");
     await p.click(".settings-link");
+    const checkLogo = async (pt) => {
+      assert.equal(
+        await p.innerText("header .logo"),
+        width > 760 ? "MealMate" : pt ? "Plano do dia" : "Day plan",
+      );
+    };
+    await checkLogo(pt);
     const box = () => p.locator(".profile-dialog").boundingBox();
     await p.waitForSelector(".settings-profile");
     const before = await box();
@@ -95,6 +102,7 @@ try {
     const stored = () =>
       p.evaluate(() => JSON.parse(localStorage.getItem("plateplan.v1")));
     assert.equal((await stored()).pt, !pt);
+    await checkLogo(!pt);
     assert.equal(await p.innerText("#tab-0"), pt ? "General" : "Geral");
     await p.click(".appearance button:last-child");
     await p.click(".app-options .units button:last-child");

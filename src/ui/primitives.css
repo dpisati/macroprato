@@ -4104,6 +4104,16 @@ body > header .wrap .logo img {
   mask: radial-gradient(closest-side, transparent 84%, black 86%);
 }
 
+@media (max-width: 760px) {
+  body > header .wrap .logo > .app-name {
+    display: none;
+  }
+}
+@media (width > 760px) {
+  body > header .wrap .logo > .section-name {
+    display: none;
+  }
+}
 body > header .wrap .logo > span {
   display: block;
   line-height: 1.08;
@@ -4118,9 +4128,7 @@ body > header .wrap .logo > span {
     font-size: 22px;
     gap: 6px;
   }
-  body > header .wrap .logo[data-long="true"] {
-    font-size: 19px;
-  }
+
   body > header .wrap nav[aria-label] button {
     padding-inline: 6px;
   }

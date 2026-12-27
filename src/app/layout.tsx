@@ -9,7 +9,10 @@ export const metadata = {
   description: "Plan your meals and track weekly targets.",
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: "/launch/android-192.png",
+    icon: [
+      { url: "/mealmate-tab.png", sizes: "32x32", type: "image/png" },
+      { url: "/mealmate-tab.svg", sizes: "any", type: "image/svg+xml" },
+    ],
     apple: "/apple-touch-icon.png?v=9",
   },
 };

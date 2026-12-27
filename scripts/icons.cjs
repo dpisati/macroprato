@@ -28,6 +28,10 @@ const svg = (w, h) =>
   art +
   "</g></svg>";
 async function build() {
+  await sharp("public/mealmate-tab.svg")
+    .resize(32)
+    .png()
+    .toFile("public/mealmate-tab.png");
   fs.mkdirSync("public/launch", { recursive: true });
   for (const [name, size] of [
     ["launch/android-192", 192],

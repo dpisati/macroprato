@@ -275,6 +275,7 @@ export function Week({
       {active && (
         <details
           key={col + "-" + current.i + "-" + current.id}
+          open
           className="week-detail"
         >
           <summary>

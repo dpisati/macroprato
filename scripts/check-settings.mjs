@@ -33,10 +33,16 @@ try {
           return [r.x, r.width, r.height];
         }),
       );
-    assert.deepEqual(
-      await columns(".appearance button"),
-      await columns(".transfer-buttons button"),
-    );
+    const actions = await columns(".transfer-buttons button");
+    assert.equal(actions.length, 2);
+    assert.ok(Math.abs(actions[0][1] - actions[1][1]) < 1);
+    assert.equal(await p.locator(".transfer-buttons button svg").count(), 2);
+    assert.ok(await p.locator(".transfer-guide").isVisible());
+    const [profile] = await columns(".settings-profile");
+    const [close] = await columns(".profile-dialog > .spread .ui-close");
+    const gap = close[0] - profile[0] - profile[1];
+    console.log("Header gap", gap);
+    assert.ok(gap >= 12);
     const style = (selector) =>
       p.locator(selector).evaluate((e) => {
         const c = getComputedStyle(e);

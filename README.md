@@ -87,4 +87,4 @@ Run `node scripts/icons.cjs` to generate white-on-green installation icons and p
 ### Personal meals (beta)
 In Recipes, choose Create meal. Combine ingredients or enter a product label per 100 g or per weighed serving. Camera frames stay on the device. Scanning or looking up a barcode sends the number through MealMate to [Open Food Facts](https://world.openfoodfacts.org/) (ODbL). Coverage varies. Check the package and enter missing values manually.
 
-In Settings, export a copy and import it on another device. Native file sharing depends on browser support. The JSON file is unencrypted and can include health data and a photo. Keep it private. Import replaces local data only after confirmation.
+In Settings, export a copy and import it on another device. Send the downloaded file privately to the other device. The JSON file is unencrypted and can include health data and a photo. Keep it private. Import replaces local data only after confirmation.

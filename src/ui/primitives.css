@@ -5050,7 +5050,7 @@ body .dialog .transfer {
   background: var(--primary-50);
   box-shadow: inset 0 0 0 1px var(--line);
   border-radius: 14px;
-  padding: 14px 12px 4px;
+  padding: 9px 12px 12px;
   text-align: left;
   min-width: 0;
 }
@@ -5141,6 +5141,7 @@ body
 }
 body .dialog .settings-slot {
   margin-inline-start: auto;
+  margin-inline-end: 12px;
 }
 body .dialog .settings-slot .settings-profile {
   display: inline-flex;
@@ -5178,17 +5179,25 @@ body .dialog .transfer .transfer-row {
 body .dialog .transfer .transfer-row h3 {
   min-width: 0;
 }
-body .dialog .transfer .transfer-buttons[role] {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+body .dialog .transfer .transfer-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
   width: 100%;
 }
-body .transfer-buttons button[data-slot="button"] {
-  min-width: 0;
+body .dialog .transfer .transfer-buttons button[data-slot="button"] {
   width: 100%;
-  height: var(--control-height);
-  min-height: var(--control-height);
-  padding: 0 2px;
+  min-width: 0;
+  gap: 6px;
+  padding-inline: 4px;
+}
+.transfer-guide h4 {
   font-size: 14px;
+  font-weight: 650;
+  margin: 12px 0 6px;
+}
+.transfer-guide small {
+  margin-top: 8px;
 }
 @media (max-width: 760px) {
   body .dialog .transfer .transfer-row {

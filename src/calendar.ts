@@ -16,7 +16,12 @@ export type Meal = ReturnType<typeof day>[number] & {
   manual?: boolean;
   extra?: boolean;
 };
-export type Schedule = { meals: Meal[]; target: number[]; tdee: number };
+export type Schedule = {
+  fillKey?: string;
+  meals: Meal[];
+  target: number[];
+  tdee: number;
+};
 export type Calendar = Record<string, Schedule>;
 export const dateKey = (date: Date) =>
   [
@@ -79,6 +84,7 @@ export function revise(calendar: Calendar, x: Profile, today: string) {
   for (const [key, old] of Object.entries(calendar)) {
     if (key < today) continue;
     const next = emptyDay(x, key);
+    next.fillKey = old.fillKey;
     const requested = next.meals.length;
     // Preserve selected and timed slots, replacing unassigned slots first.
     const pinned = old.meals.filter(
@@ -237,21 +243,49 @@ export function editMeal(
       ),
   };
 }
+// Only reconsider automatic suggestions on an explicit fill after settings change.
+function fillKey(x: Profile) {
+  return JSON.stringify([
+    x.diet,
+    x.pattern ?? 0,
+    [...(x.likes ?? [])].sort(),
+    calculate(x).target,
+  ]);
+}
+export function staleSuggestions(plan: Schedule, x: Profile) {
+  return plan.meals.some(
+    (m) =>
+      m.id >= 0 &&
+      !m.manual &&
+      !m.eaten &&
+      (!compatible(m.id, x.diet) ||
+        (plan.fillKey !== undefined
+          ? plan.fillKey !== fillKey(x)
+          : !!(x.likes?.length || x.pattern || x.macroShares))),
+  );
+}
 export function fillPlan(
   plan: Schedule,
   x: Profile,
   favs: number[],
   seed: number,
 ): Schedule {
-  if (calculate(x).error) return plan;
-  const meals = [...plan.meals],
-    used = new Set(meals.map((m) => m.id));
-  const left = plan.target.map(
+  const { target, tdee, error } = calculate(x);
+  if (error) return plan;
+  const refresh = staleSuggestions(plan, x);
+  const meals = plan.meals.map((m) =>
+    refresh && m.id >= 0 && !m.manual && !m.eaten
+      ? { ...m, id: -1, ingredients: {}, total: [0, 0, 0, 0] }
+      : m,
+  );
+  const used = new Set(meals.map((m) => m.id));
+  const carbBudget = x.pattern === 2 || x.pattern === 3 || !!x.macroShares;
+  const left = target.map(
     (v, k) => v - meals.reduce((s, m) => s + m.total[k], 0),
   );
   let weight = meals.reduce((s, m) => s + (m.id < 0 ? m.percent : 0), 0);
   meals.forEach((m, index) => {
-    if (m.id >= 0 || left[0] < 40) return;
+    if (m.id >= 0 || left[0] < 40 || weight <= 0) return;
     const aim = left.map((v, k) =>
       Math.max(k ? 1 : 0, (v * m.percent) / weight),
     );
@@ -259,23 +293,28 @@ export function fillPlan(
     let best = Infinity;
     for (const id of ids) {
       const fit = portion(id, aim);
+      // A favourite never bypasses the diet, meal type or explicit carb budget.
+      if (carbBudget && fit.total[2] > left[2]) continue;
       const mismatch = fit.total.reduce(
         (s, v, k) =>
           s +
-          (Math.abs(v - aim[k]) / Math.max(aim[k], m.aim[k] * 0.3)) *
-            [4, 1, 0.5, 0.5][k],
+          (Math.abs(v - aim[k]) /
+            Math.max(aim[k], target[k] * m.percent * 0.003)) *
+            [5, 1, carbBudget ? 2 : 0.5, 0.5][k],
         0,
       );
-      const preferred = x.likes?.some((tag) => catalog[id].tags.includes(tag));
+      const preferred = catalog[id].tags.filter((tag) =>
+        x.likes?.includes(tag),
+      ).length;
       const cost =
         mismatch +
-        (used.has(id) ? 1 : 0) -
-        (preferred ? 0.6 : 0) -
+        (used.has(id) ? 2 : 0) -
+        (preferred ? 2 + 0.35 * (preferred - 1) : 0) -
         (x.pattern === 1 &&
         catalog[id].tags.some((tag) => [2, 12, 13, 22].includes(tag))
-          ? 0.6
+          ? 1.25
           : 0) -
-        (favs.includes(id) ? 0.45 : 0) +
+        (favs.includes(id) ? 1.1 : 0) +
         (0.28 * ((id * 31 + seed * 17 + m.i * 7) % 23)) / 23;
       if (cost < best) {
         best = cost;
@@ -290,7 +329,7 @@ export function fillPlan(
     }
     weight -= m.percent;
   });
-  return { ...plan, meals };
+  return { ...plan, meals, target, tdee, fillKey: fillKey(x) };
 }
 
 export function copyDay(

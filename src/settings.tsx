@@ -692,6 +692,7 @@ export function ProfileForm({
             )}
           </section>
         </div>
+        {canPlot && <PatternNotes target={target} pt={pt} profile={preview} />}
       </ControlGroup>
       <DialogActions className="profile-actions">
         <div aria-live="polite">
@@ -950,6 +951,17 @@ export function switchRaw(
   return next;
 }
 
+function macroLegend(target: number[], pt: boolean) {
+  const [energy, protein, carbs] = target;
+  const first = (100 * protein * 4) / energy;
+  const second = first + (100 * carbs * 4) / energy;
+  // Distribute rounding across the largest remainders so labels total 100%.
+  const exact = [first, second - first, 100 - second];
+  const labels = pt
+    ? ["Proteína", "Carboidratos", "Gordura"]
+    : ["Protein", "Carbs", "Fat"];
+  return { energy, first, second, exact, labels };
+}
 function MacroChart({
   target,
   pt,
@@ -976,20 +988,13 @@ function MacroChart({
     selectMacro(index);
   }
   const tr = (en: string, br: string) => (pt ? br : en);
-  const [energy, protein, carbs] = target;
-  const first = (100 * protein * 4) / energy;
-  const second = first + (100 * carbs * 4) / energy;
-  // Distribute rounding across the largest remainders so labels total 100%.
-  const exact = [first, second - first, 100 - second];
+  const { energy, first, second, exact, labels } = macroLegend(target, pt);
   const shares = exact.map(Math.floor);
   const remainder = 100 - shares.reduce((sum, n) => sum + n, 0);
   const byFraction = [0, 1, 2].sort(
     (a, b) => exact[b] - shares[b] - (exact[a] - shares[a]),
   );
   for (const index of byFraction.slice(0, remainder)) shares[index]++;
-  const labels = pt
-    ? ["Proteína", "Carboidratos", "Gordura"]
-    : ["Protein", "Carbs", "Fat"];
   const colors = ["#f47e53", "#edb731", "#9870dc"];
   // A tiny positive target may round to zero. Keep it editable without
   // changing the underlying gram target until the user makes an edit.
@@ -1000,15 +1005,6 @@ function MacroChart({
     setPending(null);
     edit(rebalance(shares, selected, value));
   };
-  const outside = [
-    [15, 25],
-    [45, 65],
-    [20, 35],
-  ].flatMap(([lo, hi], i) =>
-    exact[i] < lo - 1e-7 || exact[i] > hi + 1e-7
-      ? [labels[i] + " " + lo + "–" + hi + "%"]
-      : [],
-  );
   return (
     <>
       <div className="macro-chart">
@@ -1163,6 +1159,35 @@ function MacroChart({
           )}
         </small>
       )}
+    </>
+  );
+}
+
+function PatternNotes({
+  target,
+  pt,
+  profile,
+}: {
+  target: number[];
+  pt: boolean;
+  profile: Profile;
+}) {
+  const tr = (en: string, br: string) => (pt ? br : en);
+  const { exact, labels } = macroLegend(target, pt);
+  const outside = [
+    [15, 25],
+    [45, 65],
+    [20, 35],
+  ].flatMap(([lo, hi], i) =>
+    exact[i] < lo - 1e-7 || exact[i] > hi + 1e-7
+      ? [labels[i] + " " + lo + "–" + hi + "%"]
+      : [],
+  );
+
+  if (!outside.length && profile.pattern !== 2) return null;
+  return (
+    <div className="pattern-notes" role="status">
+      {" "}
       {profile.pattern === 2 && (
         <p className="preview-warning">
           {tr(
@@ -1184,7 +1209,7 @@ function MacroChart({
           )}
         </p>
       )}
-    </>
+    </div>
   );
 }
 

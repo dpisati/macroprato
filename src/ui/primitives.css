@@ -3532,7 +3532,7 @@ body
   }
 }
 .daily-preview .preview-only,
-.daily-preview .preview-warning,
+:is(.daily-preview, .pattern-notes) .preview-warning,
 .daily-preview .empty-chart {
   margin: 12px 0 0;
   font-size: 13px;
@@ -3542,7 +3542,7 @@ body
 .daily-preview .preview-only {
   font-weight: 650;
 }
-.daily-preview .preview-warning {
+:is(.daily-preview, .pattern-notes) .preview-warning {
   background: var(--primary-50);
   padding: 10px 12px;
   border-radius: var(--control-radius);
@@ -3813,9 +3813,7 @@ body .dialog .nutrition-fields .split-editor > label {
     gap: 24px;
     padding-block: 20px;
   }
-  .pattern-fields > .profile-field:has(input) {
-    grid-column: 1/-1;
-  }
+
   .nutrition-targets,
   .nutrition-inputs {
     display: grid;
@@ -3831,34 +3829,22 @@ body .dialog .nutrition-fields .split-editor > label {
     min-width: 0;
   }
   .nutrition-fields .macro-chart {
-    grid-template-columns: 1fr;
-    gap: 12px;
-    margin-top: 16px;
-  }
-  .nutrition-fields .macro-pie {
-    width: clamp(156px, 21vh, 174px);
-    justify-self: center;
-  }
-  .nutrition-fields .macro-pie b {
-    font-size: 26px;
+    grid-template-columns: 32% minmax(0, 1fr);
+    gap: 4%;
+    margin-top: 14px;
   }
   .nutrition-fields .macro-chart dt button {
     min-height: 40px;
   }
-  .nutrition-fields .split-hint {
-    margin-top: 16px;
+  .nutrition-fields .pattern-fields > .profile-field:has(input) {
+    grid-column: 1;
   }
-}
-@media screen and (min-width: 900px) {
-  .nutrition-fields .daily-preview:has(.preview-warning) .macro-chart {
-    grid-template-columns: 30% 1fr;
-    gap: 4%;
+  .nutrition-fields .pattern-fields > small {
+    grid-column: 2;
+    align-self: center;
   }
-  .nutrition-fields .daily-preview:has(.preview-warning) .macro-pie {
-    width: 100%;
-  }
-  .nutrition-fields .daily-preview:has(.preview-warning) .macro-pie b {
-    font-size: 18px;
+  .nutrition-fields .daily-preview:has(.split-editor) {
+    padding-block: 14px;
   }
 }
 
@@ -3995,5 +3981,40 @@ body > header .wrap .logo > span {
   }
   body > header .wrap nav[aria-label] button {
     padding-inline: 6px;
+  }
+}
+
+.profile-dialog
+  :is(.profile-actions, .split-actions)
+  button[data-variant="default"] {
+  --cta: #09634f;
+  --cta-text: white;
+  --cta-hover: #084e40;
+  --cta-active: #143c32;
+}
+
+.pattern-notes {
+  grid-column: 1/-1;
+  display: grid;
+  gap: 10px;
+}
+.nutrition-fields .pattern-notes .preview-warning {
+  margin: 0;
+}
+@media screen and (min-width: 900px) {
+  .pattern-notes:has(p + p) {
+    grid-template-columns: 1fr 1fr;
+  }
+  .nutrition-fields
+    .daily-preview:not(:has(.split-editor, .preview-warning))
+    .macro-chart {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .nutrition-fields
+    .daily-preview:not(:has(.split-editor, .preview-warning))
+    .macro-pie {
+    width: 136px;
+    justify-self: center;
   }
 }

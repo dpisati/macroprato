@@ -45,6 +45,7 @@ import {
   addExtra,
   duplicateMeal,
   fillPlan,
+  staleSuggestions,
   type Calendar,
   type Schedule,
 } from "../calendar";
@@ -195,6 +196,10 @@ export default function Page() {
       show("settings");
     } else show("");
   }
+  const [attempt, recordFill] = useState<{
+    calendar: Calendar;
+    scope: string;
+  }>();
   const [weekly, view] = useState(false);
   const [cart, shop] = useState(false);
   const [requestedTab, go] = useState(-1),
@@ -309,7 +314,11 @@ export default function Page() {
   }
   const { profile, favs } = data,
     x: Profile = profile
-      ? { ...demo, ...profile }
+      ? {
+          ...demo,
+          ...profile,
+          likes: data.preferences?.likes ?? profile.likes ?? [],
+        }
       : {
           ...demo,
           weekly: data.weekly,
@@ -460,11 +469,23 @@ export default function Page() {
   }
   const scope = weekly
     ? plans.map((_, i) => i).filter((i) => keys[i] >= today)
-    : [d];
-  const hasOpen = scope.some((n) => plans[n].meals.some((m) => m.id < 0));
+    : keys[d] >= today
+      ? [d]
+      : [];
+  const scopeKey = scope.map((n) => keys[n]).join();
+  const incomplete =
+    attempt?.calendar === calendar &&
+    attempt.scope === scopeKey &&
+    scope.some((n) => plans[n].meals.some((m) => m.id < 0));
   const hasAuto = scope.some((n) =>
     plans[n].meals.some((m) => m.id >= 0 && !m.eaten && !m.manual),
   );
+  const hasOpen =
+    (!incomplete || !hasAuto) &&
+    scope.some(
+      (n) =>
+        plans[n].meals.some((m) => m.id < 0) || staleSuggestions(plans[n], x),
+    );
   function fill() {
     const next = { ...calendar };
     for (const n of scope) {
@@ -488,6 +509,7 @@ export default function Page() {
         next[keys[n]] = cleared;
       }
     }
+    recordFill(hasOpen ? { calendar: next, scope: scopeKey } : undefined);
     set({ ...data, calendar: next });
   }
   const toggleFav = (id: number) =>
@@ -843,6 +865,13 @@ export default function Page() {
           </p>
         )}
         {tab === 0 && toolbar}
+        {tab === 0 && incomplete && (
+          <p role="status">
+            {pt
+              ? "Algumas vagas ficaram abertas. Nenhuma porção disponível combina com a dieta e as metas restantes. Use + para escolher uma refeição ou revise as metas."
+              : "Some slots stayed open. No available portion fits the diet and remaining targets. Use + to choose a meal or review your targets."}
+          </p>
+        )}
         {tab === 3 && selection ? (
           <MealPrep
             cart={cart}

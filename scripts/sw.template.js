@@ -10,6 +10,7 @@ self.addEventListener("install", (e) =>
         "/icon.svg",
         "/icon192.png",
         "/icon512.png",
+        "/maskable.png",
         "/manifest.webmanifest",
       ]);
       for (const [, url] of html.matchAll(

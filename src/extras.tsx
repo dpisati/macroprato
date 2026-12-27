@@ -4,7 +4,7 @@ import {
   AccordionContent,
   AccordionItem,
 } from "./accordion";
-import { useFormViewport } from "./settings";
+import { Units, useFormViewport } from "./settings";
 import { Button } from "./button";
 import { useState, type ReactNode } from "react";
 import type { Profile } from "./plan";
@@ -42,8 +42,7 @@ export function Identity({
   person: initial,
   profile,
   imperial,
-  diet,
-  preferences,
+
   save,
   cancel,
   failure,
@@ -53,19 +52,12 @@ export function Identity({
   person: Person;
   profile: Profile | null;
   imperial: boolean;
-  diet: number;
-  preferences: { risk: number; likes: number[] };
-  save: (
-    person: Person,
-    preferences: { risk: number; likes: number[] },
-    language: boolean,
-  ) => void;
+
+  save: (person: Person) => void;
   cancel: () => void;
   failure: boolean;
   nutrition: () => void;
 }) {
-  const [language, setLanguage] = useState(pt);
-  const [prefs, update] = useState(preferences);
   const t = translator(pt);
   const [person, change] = useState(initial);
   const form = useFormViewport();
@@ -121,7 +113,7 @@ export function Identity({
       ref={form}
       onSubmit={(event) => {
         event.preventDefault();
-        save(person, prefs, language);
+        save(person);
       }}
     >
       <div className="identity profile-body">
@@ -235,17 +227,6 @@ export function Identity({
           ))}
         </div>
 
-        <label>
-          {pt ? "Idioma" : "Language"}
-          <select
-            name="language"
-            value={language ? "pt" : "en"}
-            onChange={(e) => setLanguage(e.target.value === "pt")}
-          >
-            <option value="en">English</option>
-            <option value="pt">Português</option>
-          </select>
-        </label>
         <button type="button" className="nutrition-link" onClick={nutrition}>
           <span>
             {pt ? "Perfil nutricional" : "Nutrition profile"}
@@ -257,68 +238,6 @@ export function Identity({
           </span>
           <ChevronRight size={19} />
         </button>
-        <Accordion
-          className="likes"
-          type="single"
-          collapsible
-          defaultValue="preferences"
-        >
-          <AccordionItem value="preferences">
-            <AccordionTrigger>
-              {pt ? "Preferências para preencher" : "Fill preferences"} ·{" "}
-              {prefs.likes.length}
-            </AccordionTrigger>
-            <AccordionContent>
-              <div className="chips elements">
-                {tags.map((tag, i) => {
-                  if (!matching(diet, -1, [i]).length) return null;
-                  const active = prefs.likes.includes(i);
-                  return (
-                    <button
-                      key={i}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() =>
-                        update({
-                          ...prefs,
-                          likes: active
-                            ? prefs.likes.filter((v) => v !== i)
-                            : [...prefs.likes, i],
-                        })
-                      }
-                    >
-                      {tag[+pt]}
-                    </button>
-                  );
-                })}
-              </div>
-            </AccordionContent>
-          </AccordionItem>
-        </Accordion>
-        <div className="screening">
-          <label htmlFor="health">
-            {pt ? "Alguma condição de saúde?" : "Any health conditions?"}
-          </label>
-          <details>
-            <summary>{pt ? "Ver lista" : "View list"}</summary>
-            <p id="conditions">
-              {pt
-                ? "Gestação, lactação, diabetes, doença renal, transtorno alimentar ou dieta médica."
-                : "Pregnancy, nursing, diabetes, kidney disease, an eating disorder or a prescribed diet."}
-            </p>
-          </details>
-        </div>
-        <select
-          id="health"
-          aria-describedby="conditions"
-          name="risk"
-          value={prefs.risk}
-          onChange={(e) => update({ ...prefs, risk: Number(e.target.value) })}
-        >
-          <option value={-1}>{t("Selecione para continuar")}</option>
-          <option value={0}>{t("Nenhuma dessas condições")}</option>
-          <option value={1}>{t("Sim ou tenho dúvida")}</option>
-        </select>
       </div>
       <div className="profile-actions identity-actions">
         {failure && (
@@ -488,5 +407,205 @@ export function Library({
         })}
       </div>
     </>
+  );
+}
+
+type Preferences = { risk: number; likes: number[] };
+export function Options({
+  pt,
+  diet,
+  preferences,
+  imperial,
+  save,
+  cancel,
+  failure,
+  children,
+}: {
+  pt: boolean;
+  diet: number;
+  preferences: Preferences;
+  imperial: boolean;
+  save: (p: Preferences, i: boolean, language: boolean) => void;
+  cancel: () => void;
+  failure: boolean;
+  children: ReactNode;
+}) {
+  const [prefs, update] = useState(preferences);
+  const [language, setLanguage] = useState(pt);
+  const [section, openSection] = useState(0);
+  const names = pt
+    ? ["Geral", "Alimentação", "Saúde", "Sobre"]
+    : ["General", "Food", "Health", "About"];
+  const [units, choose] = useState(imperial);
+  const form = useFormViewport();
+  const t = translator(pt);
+  return (
+    <form
+      ref={form}
+      onSubmit={(e) => {
+        e.preventDefault();
+        save(prefs, units, language);
+      }}
+    >
+      <div
+        className="settings-tabs"
+        role="tablist"
+        aria-label={pt ? "Configurações" : "Settings"}
+      >
+        {names.map((name, i) => (
+          <button
+            type="button"
+            id={"tab-" + i}
+            key={i}
+            role="tab"
+            aria-controls={"panel-" + i}
+            aria-selected={section === i}
+            tabIndex={i === section ? 0 : -1}
+            onClick={() => openSection(i)}
+            onKeyDown={(e) => {
+              const next = (
+                {
+                  Home: 0,
+                  End: 3,
+                  ArrowRight: (i + 1) % 4,
+                  ArrowLeft: (i + 3) % 4,
+                } as Record<string, number>
+              )[e.key];
+              if (next === undefined) return;
+              e.preventDefault();
+              openSection(next);
+              document.getElementById("tab-" + next)?.focus();
+            }}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <div className="profile-body options-body" key={section}>
+        <div
+          role="tabpanel"
+          id="panel-0"
+          aria-labelledby="tab-0"
+          hidden={section !== 0}
+          tabIndex={0}
+        >
+          {" "}
+          <label>
+            {pt ? "Idioma" : "Language"}
+            <select
+              name="language"
+              value={language ? "pt" : "en"}
+              onChange={(e) => setLanguage(e.target.value === "pt")}
+            >
+              <option value="en">English</option>
+              <option value="pt">Português</option>
+            </select>
+          </label>
+          <Units pt={pt} imperial={units} choose={choose} />
+        </div>
+        <div
+          role="tabpanel"
+          id="panel-1"
+          aria-labelledby="tab-1"
+          hidden={section !== 1}
+          tabIndex={0}
+        >
+          {" "}
+          <Accordion
+            className="likes"
+            type="single"
+            collapsible
+            defaultValue="preferences"
+          >
+            <AccordionItem value="preferences">
+              <AccordionTrigger>
+                {pt ? "Preferências para preencher" : "Fill preferences"} ·{" "}
+                {prefs.likes.length}
+              </AccordionTrigger>
+              <AccordionContent>
+                <div className="chips elements">
+                  {tags.map((tag, i) => {
+                    if (!matching(diet, -1, [i]).length) return null;
+                    const active = prefs.likes.includes(i);
+                    return (
+                      <button
+                        key={i}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() =>
+                          update({
+                            ...prefs,
+                            likes: active
+                              ? prefs.likes.filter((v) => v !== i)
+                              : [...prefs.likes, i],
+                          })
+                        }
+                      >
+                        {tag[+pt]}
+                      </button>
+                    );
+                  })}
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </div>
+        <div
+          role="tabpanel"
+          id="panel-2"
+          aria-labelledby="tab-2"
+          hidden={section !== 2}
+          tabIndex={0}
+        >
+          {" "}
+          <div className="screening">
+            <label htmlFor="health">
+              {pt ? "Alguma condição de saúde?" : "Any health conditions?"}
+            </label>
+            <details>
+              <summary>{pt ? "Ver lista" : "View list"}</summary>
+              <p id="conditions">
+                {pt
+                  ? "Gestação, lactação, diabetes, doença renal, transtorno alimentar ou dieta médica."
+                  : "Pregnancy, nursing, diabetes, kidney disease, an eating disorder or a prescribed diet."}
+              </p>
+            </details>
+          </div>
+          <select
+            id="health"
+            aria-describedby="conditions"
+            name="risk"
+            value={prefs.risk}
+            onChange={(e) => update({ ...prefs, risk: Number(e.target.value) })}
+          >
+            <option value={-1}>{t("Selecione para continuar")}</option>
+            <option value={0}>{t("Nenhuma dessas condições")}</option>
+            <option value={1}>{t("Sim ou tenho dúvida")}</option>
+          </select>
+        </div>
+        <div
+          role="tabpanel"
+          id="panel-3"
+          aria-labelledby="tab-3"
+          hidden={section !== 3}
+          tabIndex={0}
+        >
+          {children}
+        </div>
+      </div>{" "}
+      <div className="profile-actions identity-actions">
+        {failure && (
+          <small role="alert">
+            {pt
+              ? "Sem espaço ou acesso ao armazenamento."
+              : "Storage full or unavailable."}
+          </small>
+        )}
+        <button type="button" className="cancel" onClick={cancel}>
+          {pt ? "Cancelar" : "Cancel"}
+        </button>
+        <Button type="submit">{pt ? "Salvar" : "Save"}</Button>
+      </div>
+    </form>
   );
 }

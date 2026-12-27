@@ -132,13 +132,14 @@ export function Week({
                         aria-label={[
                           dates[n],
                           t(labels[r]),
+                          m.time ?? "",
                           pt ? "Adicionar" : "Add",
                         ].join(" ")}
                         onFocus={() => inspect([n, r])}
                         onMouseEnter={() => inspect([n, r])}
                         onClick={() => open(n, r, -1)}
                       >
-                        +
+                        +{m.time && <time>{m.time}</time>}
                       </button>
                     </td>
                   );
@@ -161,6 +162,7 @@ export function Week({
                       aria-label={[
                         dates[n],
                         t(labels[m.i]),
+                        m.time ?? "",
                         title,
                         kinds[catalog[m.id].primary][lang],
                         amount(m.total[0]) + " kcal",
@@ -173,6 +175,7 @@ export function Week({
                     >
                       <SymbolMark kind={catalog[m.id].primary} pt={pt} />
                       <span>{title}</span>
+                      {m.time && <time>{m.time}</time>}
                       {m.eaten && (
                         <b
                           className="tick"

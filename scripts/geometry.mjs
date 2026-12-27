@@ -16,7 +16,7 @@ try {
     await p.locator(".view-switch button").last().tap();
     for (const lang of ["en", "pt"]) {
       if (lang === "pt") {
-        await p.locator(".myprofile").tap();
+        await p.locator(".settings-link").tap();
         await p.locator("[name=language]").selectOption("pt");
         await p.locator(".identity-actions [type=submit]").tap();
       }

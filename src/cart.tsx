@@ -1,3 +1,4 @@
+import { Info } from "lucide-react";
 import { useState } from "react";
 import { translator } from "./i18n";
 import { shopping, departments, purchaseStatus } from "./shopping";
@@ -93,12 +94,46 @@ export function Cart({
       </details>
       <div className="cart-grid">
         {departments.map((names, i) => {
-          const list = rows.filter(
-            (r) => r.group === i && (!pending || !r.done),
-          );
+          const group = rows.filter((r) => r.group === i);
+          const list = group.filter((r) => !pending || !r.done);
+          const done = group.every((r) => r.done);
+          const partial = !done && group.some((r) => r.done || r.more > 0);
           return !list.length ? null : (
             <fieldset key={i} data-dept={i}>
-              <legend>{names[+pt]}</legend>
+              <legend>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={done}
+                    ref={(input) => {
+                      if (input) input.indeterminate = partial;
+                    }}
+                    aria-label={
+                      (done
+                        ? pt
+                          ? "Desmarcar categoria"
+                          : "Uncheck category"
+                        : pt
+                          ? "Marcar categoria"
+                          : "Check category") +
+                      " · " +
+                      names[+pt]
+                    }
+                    onChange={() => {
+                      const next = { ...checks };
+                      for (const r of group) {
+                        if (done) next[r.key] = 0;
+                        else if (!r.done) next[r.key] = r.grams;
+                      }
+                      save(next);
+                    }}
+                  />
+                  {names[+pt]}
+                  <small>
+                    {group.filter((r) => r.done).length}/{group.length}
+                  </small>
+                </label>
+              </legend>
               {list.map((r) => (
                 <div className="buy-row" data-food={r.ingredient} key={r.key}>
                   <label>
@@ -134,7 +169,7 @@ export function Cart({
                         t(r.ingredient)
                       }
                     >
-                      ⓘ
+                      <Info size={17} aria-hidden />
                     </summary>
                     <div>
                       {batches

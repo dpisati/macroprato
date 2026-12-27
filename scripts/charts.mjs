@@ -15,7 +15,8 @@ try {
       });
       await p.locator(".date-select").waitFor();
       const click = async (selector) => p.locator(selector).first().click();
-      await click(".myprofile");
+      await click(".settings-link");
+      await p.locator("#tab-2").click();
       await p.locator("select[name=risk]").selectOption("0");
       await click(".identity-actions [type=submit]");
       await click(".myprofile");
@@ -24,7 +25,7 @@ try {
       await click("button[type=submit]");
       for (const lang of ["en", "pt"]) {
         if (lang === "pt") {
-          await click(".myprofile");
+          await click(".settings-link");
           await p.locator("select[name=language]").selectOption("pt");
           await click(".identity-actions [type=submit]");
         }

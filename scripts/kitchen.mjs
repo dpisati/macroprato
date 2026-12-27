@@ -74,7 +74,25 @@ try {
         await tap(".prep-dates button:last-child");
         assert.equal(await full.getAttribute("aria-pressed"), "true");
         assert.equal(await p.locator(".box").count(), 3);
+        const dimensions = await p
+          .locator(".cook-now")
+          .evaluateAll((bs) =>
+            bs.map((b) => [
+              b.offsetWidth,
+              b.offsetHeight,
+              b.scrollWidth - b.clientWidth,
+            ]),
+          );
+        assert.ok(
+          dimensions.every(([w, h, overflow]) => h >= 48 && overflow <= 1),
+        );
+        console.log("prep", width, pt, dimensions[0]);
         await photo("prep");
+        const firstRow = p.locator(".food-stage").first();
+        const rect = await firstRow.boundingBox();
+        await firstRow.click({ position: { x: rect.width - 3, y: 2 } });
+        await tap(".cook-actions button");
+
         const chickenButton = p
           .locator(".food-stage .cook-now")
           .filter({ hasText: /Frango cozido|Cooked chicken/i });
@@ -84,6 +102,13 @@ try {
         assert.equal(
           await p.locator(".cook-body h2").innerText(),
           total + " g",
+        );
+        assert.ok(
+          await p
+            .locator(".cook-actions button")
+            .evaluateAll((bs) =>
+              bs.every((b) => b.offsetHeight >= 48 && b.offsetWidth <= 160),
+            ),
         );
         await photo("cook");
         await tap(".cook-actions button:last-child");
@@ -108,6 +133,12 @@ try {
         await tap(".choose-prep summary");
         await tap(row + " summary");
         assert.equal(await p.locator(row + " details p").count(), 3);
+        assert.ok(
+          await p
+            .locator('[data-dept="1"] legend input')
+            .evaluate((b) => b.indeterminate),
+        );
+        assert.equal(await p.locator(row + " input").isChecked(), false);
         await photo("market");
         await tap(row + " summary");
         await tap(row + " label");
@@ -121,7 +152,59 @@ try {
         await tap(prep);
         await tap(cart);
         assert.ok(await p.locator(row + " input").isChecked());
+        const group = '[data-dept="0"]',
+          header = group + " legend input";
+        const single = group + " .buy-row";
+        const items = p.locator(group + " .buy-row input");
+        assert.ok(
+          await p
+            .locator(".cart-grid label")
+            .evaluateAll((labels) =>
+              labels.every(
+                (l) =>
+                  l.scrollWidth <= l.clientWidth + 1 &&
+                  l.offsetHeight >= 36 &&
+                  l.querySelector("input").offsetWidth === 14,
+              ),
+            ),
+        );
+        const icon = p.locator(single + " summary svg").first();
+        await p.mouse.move(1, 1);
+        await p.waitForTimeout(200);
+        assert.equal(
+          await icon.evaluate((e) => getComputedStyle(e).opacity),
+          "0.2",
+        );
+        await p
+          .locator(single + " summary")
+          .first()
+          .focus();
+        await p.waitForTimeout(200);
+        assert.equal(
+          await icon.evaluate((e) => getComputedStyle(e).opacity),
+          "1",
+        );
+        await p.keyboard.press("Enter");
+        assert.equal(await items.first().isChecked(), false);
+        await p.keyboard.press("Enter");
+        await tap(single + " label");
+        assert.ok(await p.locator(header).evaluate((b) => b.indeterminate));
+        await tap(group + " legend label");
+        assert.ok(await items.evaluateAll((bs) => bs.every((b) => b.checked)));
+        await p.reload();
+        await tap(prep);
+        await tap(cart);
+        assert.ok(await p.locator(header).isChecked());
+        await p.locator(header).press("Space");
+        assert.ok(await items.evaluateAll((bs) => bs.every((b) => !b.checked)));
+        assert.ok(await p.locator(row + " input").isChecked());
         await tap(".market-tools button:last-child");
+        await tap(group + " legend label");
+        assert.equal(await p.locator(group).count(), 0);
+        await tap(".market-tools button:first-child");
+        await tap(group + " legend label");
+        await tap(".market-tools button:last-child");
+
         assert.equal(await p.locator(row).count(), 0);
         const n = await p.locator(".buy-row").count();
         for (let i = 0; i < n; i++) await tap(".buy-row label");

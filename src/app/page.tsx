@@ -1,8 +1,9 @@
 "use client";
+import { Timing, useAlerts } from "../timing";
 import { MealPrep, type Selection } from "../mealprep";
 import { CopyDay } from "../copy";
 import { Picker } from "../picker";
-import { Avatar, Identity, Library, type Person } from "../extras";
+import { Avatar, Options, Identity, Library, type Person } from "../extras";
 import {
   dateKey,
   offsetDate,
@@ -20,6 +21,7 @@ import { translator } from "../i18n";
 import { useEffect, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
+  Bell,
   ArrowRightLeft,
   CalendarDays,
   CalendarCheck,
@@ -42,7 +44,7 @@ import { Button } from "../button";
 import { recipes, nutrients } from "../food";
 import { Plate } from "../Plate";
 import { day, calculate, demo, sum, labels, type Profile } from "../plan";
-import { ProfileForm, Science } from "../settings";
+import { ProfileForm, switchRaw, Science } from "../settings";
 const key = "plateplan.v1";
 type Data = {
   prepSelection?: Selection;
@@ -69,8 +71,8 @@ export default function Page() {
   useEffect(() => {
     document.documentElement.lang = locale;
     document.title = pt
-      ? "PortionQuilt • Planejamento alimentar"
-      : "PortionQuilt • Meal planner";
+      ? "MealMate • Planejamento alimentar"
+      : "MealMate • Meal planner";
   }, [locale, pt]);
   const round = (n: number) => Math.round(n).toLocaleString(locale);
   const macros = [
@@ -86,7 +88,7 @@ export default function Page() {
     pt ? "Marmitas" : "Meal Prep",
   ];
   const settingsLabel = pt ? "Configurações" : "Settings";
-  const [previous, remember] = useState(0);
+
   const selection = data.prepSelection;
   const setSelection = (prepSelection: Selection) =>
     set({ ...data, prepSelection });
@@ -189,6 +191,7 @@ export default function Page() {
     risk: data.draft?.fields.risk ?? profile?.risk ?? -1,
     likes: data.draft?.fields.likes ?? profile?.likes ?? [],
   };
+  useAlerts(key, data.calendar);
   const calendar = data.calendar ?? {};
   const date = (n: number) => offsetDate(monday, n);
   const keys = dates.map((_, i) => dateKey(date(i)));
@@ -283,6 +286,22 @@ export default function Page() {
     </button>
   );
   const meal = meals.find((m) => m.i === slot);
+  const timing = meal && (
+    <Timing
+      key={keys[d] + meal.i}
+      date={keys[d]}
+      pt={pt}
+      meal={meal}
+      save={(time, remind) =>
+        update({
+          ...selected,
+          meals: meals.map((m) =>
+            m.i === meal.i ? { ...m, time, remind } : m,
+          ),
+        })
+      }
+    />
+  );
   const r = recipes[item],
     ingredients = meal?.ingredients ?? r.ingredients;
   const detail = (id: number, i = -1) => {
@@ -347,9 +366,6 @@ export default function Page() {
               )
               .join("–")}
           </b>
-          <span className="date-chevron" aria-hidden="true">
-            ⌄
-          </span>
         </button>
         <button
           aria-label={pt ? "Próxima semana" : "Next week"}
@@ -391,7 +407,7 @@ export default function Page() {
         <div className="wrap">
           <button className="logo" onClick={() => go(0)}>
             <img src="/icon.svg" width="40" alt="" />
-            PortionQuilt
+            MealMate
           </button>
           <nav>
             {[LayoutDashboard, BookOpen, Heart, CookingPot].map((Icon, i) => (
@@ -415,25 +431,19 @@ export default function Page() {
             ))}
           </nav>
           <div className="tools">
-            <button
-              className="settings-link"
-              aria-label={settingsLabel}
-              title={settingsLabel}
-              aria-current={tab === 4 ? "page" : undefined}
-              onClick={() => {
-                if (tab === 4) go(previous);
-                else {
-                  remember(tab);
-                  go(4);
-                }
-              }}
-            >
-              <Settings size={19} />
-            </button>
             <button className="myprofile" onClick={() => show("identity")}>
               <Avatar index={data.person?.avatar} photo={data.person?.photo} />
               {pt ? "Meu perfil" : "My Profile"}
             </button>
+            <button
+              className="settings-link"
+              aria-haspopup="dialog"
+              aria-label={settingsLabel}
+              title={settingsLabel}
+              onClick={() => show("settings")}
+            >
+              <Settings size={19} />
+            </button>{" "}
           </div>
         </div>
       </header>
@@ -444,24 +454,7 @@ export default function Page() {
           </p>
         )}
         {tab === 0 && !blocked && toolbar}
-        {tab === 4 ? (
-          <section className="settings-page">
-            <button className="return-link" onClick={() => go(previous)}>
-              <ChevronLeft size={16} />
-              {nav[previous]}
-            </button>
-            <h1>{settingsLabel}</h1>
-            <div className="device-status">
-              <Check size={18} />
-              {offline ? t("Disponível offline") : t("Dados neste navegador")}
-              {t(" · Sem login")}
-            </div>
-            <div className="sources">
-              <h2>{t("Como calculamos · Fontes científicas")}</h2>
-              <Science pt={pt} />
-            </div>
-          </section>
-        ) : tab === 3 && selection ? (
+        {tab === 3 && selection ? (
           <MealPrep
             pt={pt}
             calendar={calendar}
@@ -484,8 +477,8 @@ export default function Page() {
             <p>
               {x.risk === -1
                 ? pt
-                  ? "Responda à pergunta de saúde em Meu perfil."
-                  : "Answer the health question in My Profile."
+                  ? "Responda à pergunta de saúde em Configurações."
+                  : "Answer the health question in Settings."
                 : blocked.startsWith("Revise") || blocked.startsWith("Meta")
                   ? t(blocked)
                   : pt
@@ -672,6 +665,7 @@ export default function Page() {
                       >
                         <Plus size={18} />
                         {t(labels[m.i])}
+                        {m.time && " · " + m.time}
                         <small data-nutrient="0">{round(m.aim[0])} kcal</small>
                       </button>
                     </article>
@@ -684,7 +678,8 @@ export default function Page() {
                         <Plate id={m.id} />
                         <span>
                           <small>
-                            {t(labels[m.i])} · {m.percent}%
+                            {t(labels[m.i])} · {m.time || m.percent + "%"}
+                            {m.remind && !m.eaten && <Bell size={11} />}
                           </small>
                           <b className="dish-title">
                             <SymbolMark pt={pt} kind={catalog[m.id].primary} />
@@ -694,6 +689,12 @@ export default function Page() {
                             {["P", "C", t("G")].map((a, i) => (
                               <span
                                 key={a}
+                                aria-label={
+                                  macros[i + 1] +
+                                  " " +
+                                  round(m.total[i + 1]) +
+                                  " g"
+                                }
                                 data-nutrient={i + 1}
                                 className={"color" + i}
                               >
@@ -771,7 +772,9 @@ export default function Page() {
           <Dialog.Overlay className="overlay" />
           <Dialog.Content
             className={
-              modal === "identity" || modal === "profile"
+              modal === "settings" ||
+              modal === "identity" ||
+              modal === "profile"
                 ? "dialog profile-dialog"
                 : "dialog"
             }
@@ -783,6 +786,7 @@ export default function Page() {
                   (
                     {
                       recipe: t(r.title),
+                      settings: settingsLabel,
                       swap:
                         meal?.id === -1
                           ? pt
@@ -809,6 +813,64 @@ export default function Page() {
                 <X />
               </Dialog.Close>
             </div>
+            {modal === "settings" && (
+              <Options
+                pt={pt}
+                preferences={preferences}
+                diet={x.diet}
+                imperial={!!data.imperial}
+                cancel={() => show("")}
+                failure={fail}
+                save={(prefs, imperial, language) => {
+                  const confirmed = profile ? { ...x, ...prefs } : null;
+                  const draft = data.draft
+                    ? {
+                        ...data.draft,
+                        raw: switchRaw(
+                          data.draft.raw,
+                          !!data.imperial,
+                          imperial,
+                        ),
+                        fields: { ...data.draft.fields, ...prefs },
+                      }
+                    : undefined;
+                  if (
+                    set(
+                      {
+                        ...data,
+                        imperial,
+                        preferences: prefs,
+                        pt: language,
+
+                        profile: confirmed,
+                        draft,
+                        calendar:
+                          confirmed && x.risk !== prefs.risk
+                            ? revise(calendar, confirmed, today)
+                            : calendar,
+                      },
+                      true,
+                    )
+                  )
+                    show("");
+                }}
+              >
+                <section className="settings-page">
+                  {" "}
+                  <div className="device-status">
+                    <Check size={18} />
+                    {offline
+                      ? t("Disponível offline")
+                      : t("Dados neste navegador")}
+                    {t(" · Sem login")}
+                  </div>
+                  <div className="sources">
+                    <h2>{t("Como calculamos · Fontes científicas")}</h2>
+                    <Science pt={pt} />
+                  </div>
+                </section>
+              </Options>
+            )}
             {modal === "copy" && (
               <CopyDay
                 plans={plans}
@@ -848,37 +910,11 @@ export default function Page() {
                 profile={profile}
                 imperial={!!data.imperial}
                 person={data.person ?? {}}
-                preferences={preferences}
-                diet={x.diet}
                 pt={pt}
                 failure={fail}
                 cancel={() => show("")}
-                save={(person, prefs, language) => {
-                  const confirmed = profile ? { ...x, ...prefs } : null;
-                  const draft = data.draft
-                    ? {
-                        ...data.draft,
-                        fields: { ...data.draft.fields, ...prefs },
-                      }
-                    : undefined;
-                  if (
-                    set(
-                      {
-                        ...data,
-                        person,
-                        preferences: prefs,
-                        pt: language,
-                        profile: confirmed,
-                        draft,
-                        calendar:
-                          confirmed && x.risk !== prefs.risk
-                            ? revise(calendar, confirmed, today)
-                            : calendar,
-                      },
-                      true,
-                    )
-                  )
-                    show("");
+                save={(person) => {
+                  if (set({ ...data, person }, true)) show("");
                 }}
                 nutrition={() => show("profile")}
               />
@@ -929,6 +965,7 @@ export default function Page() {
               />
             )}
 
+            {modal === "swap" && meal?.id === -1 && timing}
             {modal === "swap" && (
               <Swap
                 x={x}
@@ -1001,36 +1038,57 @@ export default function Page() {
                     )}
                   </div>
                 )}
-                <div className="facts">
-                  {nutrients(ingredients).map((v, k) => (
-                    <span key={k} data-nutrient={k}>
-                      {macros[k]}
-                      <b>
-                        {round(v)} {k ? "g" : "kcal"}
-                      </b>
-                    </span>
-                  ))}
-                </div>
-                {meal && (
-                  <div className="meal-target">
-                    <strong>{pt ? "Meta" : "Target"}</strong>
-                    {meal.aim.map((v, k) => (
-                      <span key={k} data-nutrient={k}>
-                        {round(v)}
-                        {[" kcal", "g P", "g C", "g " + t("G")][k]}
-                      </span>
-                    ))}
-                  </div>
-                )}
-                <h3>{t("Ingredientes")}</h3>
-
+                {timing}
                 <table className="ingredient-table">
                   <thead>
                     <tr>
-                      <th>{pt ? "Quantidade" : "Amount"}</th>
-                      <th data-nutrient="0">kcal</th>
+                      <th scope="col">{pt ? "Porção" : "Serving"}</th>
+                      <th scope="col" data-nutrient="0">
+                        kcal
+                      </th>
                       {macros.slice(1).map((a, i) => (
                         <th
+                          scope="col"
+                          data-nutrient={i + 1}
+                          key={i}
+                          aria-label={a + " (g)"}
+                          title={a}
+                        >
+                          <span className="long-macro">{a}</span>
+                          <span className="short-macro">
+                            {["P", "C", t("G")][i]}
+                          </span>{" "}
+                          (g)
+                        </th>
+                      ))}
+                    </tr>
+                    {[nutrients(ingredients), ...(meal ? [meal.aim] : [])].map(
+                      (values, row) => (
+                        <tr
+                          key={row}
+                          className={row ? "target-row" : "total-row"}
+                        >
+                          <th scope="row">
+                            {row ? (pt ? "Meta" : "Target") : "Total"}
+                          </th>
+                          {values.map((v, i) => (
+                            <td key={i} data-nutrient={i}>
+                              {v.toLocaleString(locale, {
+                                maximumFractionDigits: i ? 1 : 0,
+                              })}
+                            </td>
+                          ))}
+                        </tr>
+                      ),
+                    )}
+                    <tr>
+                      <th scope="col">{t("Ingredientes")}</th>
+                      <th scope="col" data-nutrient="0">
+                        kcal
+                      </th>
+                      {macros.slice(1).map((a, i) => (
+                        <th
+                          scope="col"
                           data-nutrient={i + 1}
                           key={i}
                           aria-label={a + " (g)"}

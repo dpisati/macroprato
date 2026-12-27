@@ -28,7 +28,7 @@ try {
     const click = (name) =>
       p.getByRole("button", { name, exact: true }).click();
     const setLang = async (lang) => {
-      await p.locator(".myprofile").click();
+      await p.locator(".settings-link").click();
       await p.locator("select[name=language]").selectOption(lang.toLowerCase());
       await p.locator(".identity-actions button[type=submit]").click();
     };
@@ -57,19 +57,25 @@ try {
     await layout();
     await click("Close");
     await click("My plan");
-    await click("My Profile");
-    await click("Change avatar");
-    await click("Avatar 3");
+    await click("Settings");
+    await p.locator("#tab-2").click();
     await p.locator("select[name=risk]").selectOption("0");
+    await p.locator("#tab-1").click();
     const acc = p.locator(".likes [data-slot=accordion-trigger]");
     assert.equal(await acc.getAttribute("aria-expanded"), "true");
     await acc.click();
     assert.equal(await acc.getAttribute("aria-expanded"), "false");
     await acc.click();
     await click("Oats");
+    await p.locator("#tab-2").click();
     await p.locator(".screening summary").click();
     await p.getByText(/Pregnancy/).waitFor();
 
+    await click("Save");
+    await click("My Profile");
+    await click("Change avatar");
+    await click("Avatar 3");
+    assert.equal(await p.locator("select[name=risk],.likes").count(), 0);
     await p.getByLabel("First name").fill("Test");
     await p.getByLabel("Last name").fill("User");
     await p.setViewportSize({ width, height: 340 });
@@ -84,7 +90,7 @@ try {
     await p.setViewportSize({ width, height: 850 });
     await click("My Profile");
     await p.getByLabel("First name").fill("Unsaved");
-    await p.locator("select[name=language]").selectOption("pt");
+    assert.equal(await p.locator("[name=language]").count(), 0);
     await click("Change avatar");
     const file = p.locator("input[type=file]");
     await file.setInputFiles({
@@ -99,6 +105,9 @@ try {
       await p.locator(".portrait img").evaluate((a) => a.naturalWidth),
       256,
     );
+    await click("Cancel");
+    await click("Settings");
+    await p.locator("[name=language]").selectOption("pt");
     await click("Cancel");
     await p.reload();
     await click("My Profile");
@@ -196,7 +205,7 @@ try {
     await nutrition();
     assert.equal(await p.getByLabel("Weight (lb)").inputValue(), "250");
     await click("Close");
-    await click("My Profile");
+    await click("Settings");
     await p.locator("select[name=language]").selectOption("pt");
     await click("Save");
     await p.reload();
@@ -213,16 +222,19 @@ try {
     assert.equal(await p.getByLabel("Peso (kg)").inputValue(), "110");
     await p.getByLabel("Peso (kg)").fill("74");
     await click("Fechar");
-    await click("Meu perfil");
+    await click("Configurações");
+    await p.locator("#tab-2").click();
     await p.locator("select[name=risk]").selectOption("1");
     await click("Cancelar");
     assert.equal((await stored()).profile.risk, 0);
-    await click("Meu perfil");
+    await click("Configurações");
+    await p.locator("#tab-2").click();
     assert.equal(await p.locator("select[name=risk]").inputValue(), "0");
     await p.locator("select[name=risk]").selectOption("1");
     await click("Salvar");
     await p.reload();
-    await click("Meu perfil");
+    await click("Configurações");
+    await p.locator("#tab-2").click();
     assert.equal(await p.locator("select[name=risk]").inputValue(), "1");
     await p.locator("select[name=risk]").selectOption("0");
     await click("Salvar");
@@ -354,7 +366,7 @@ try {
     await setLang("EN");
     await p.getByText("Full week").waitFor();
     await click("Shopping list");
-    const checkbox = p.locator(".cart input").first();
+    const checkbox = p.locator(".cart .buy-row input").first();
     await checkbox.check();
     await layout();
     await p.reload();
@@ -395,8 +407,9 @@ try {
     await nutrition();
     await p.locator("select[name=diet]").selectOption("2");
     await click("Salvar perfil");
-    await click("Meu perfil");
+    await click("Configurações");
 
+    await p.locator("#tab-1").click();
     await click("Tofu");
     await click("Salvar");
     assert.ok((await stored()).profile.likes.includes(10));

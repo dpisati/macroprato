@@ -1,6 +1,6 @@
-# PortionQuilt
+# MealMate
 
-A bilingual meal planner built with Next.js App Router, React, Tailwind CSS, shadcn/ui Button and Radix Dialog. English is the default. Choose Português in My Profile for Brazilian Portuguese.
+A bilingual meal planner built with Next.js App Router, React, Tailwind CSS, shadcn/ui Button and Radix Dialog. English is the default. Choose Português in Settings for Brazilian Portuguese.
 
 ## Local development
 
@@ -21,9 +21,9 @@ Install from the browser menu after the first online load. Open Settings and wai
 
 ## Data and scope
 
-The app stores a confirmed profile, optional 256 px photo, nutrition drafts, units, language, favorites and dated meal records in localStorage under the original storage key for backward compatibility. Nutrition drafts persist on input. Identity, photo, language and food preferences in My Profile are committed on Save. Profile validity and eligibility for automated recommendations are checked separately. Clearing site data deletes everything. There is no cloud sync, account, encryption or analytics. Avoid shared browser profiles for sensitive information.
+The app stores a confirmed profile, optional 256 px photo, nutrition drafts, units, language, favorites and dated meal records in localStorage under the original storage key for backward compatibility. Nutrition drafts persist on input. My Profile saves identity and photo. Settings saves language, measurement units, fill preferences and health screening. The nutrition form shares the unit preference and keeps partially entered drafts. Profile validity and eligibility for automated recommendations are checked separately. Clearing site data deletes everything. There is no cloud sync, account, encryption or analytics. Avoid shared browser profiles for sensitive information.
 
-The planner stores meals by local calendar date. The first load migrates legacy weekday choices into the current week. Weekly filling skips past dates. A confirmed copy overwrites only matching, compatible and uneaten slots on chosen destinations. Historical portions are preserved on profile changes. Nutrition values are approximate. The ingredient table uses typical values per 100 g. Energy uses 4/4/9 kcal per gram. Portions prioritize energy and then macronutrient fit. The Settings page explains screening rules and assumptions. Each adapted recipe links to its inspiration. This tool does not provide medical care, allergy checks or individual dietary prescriptions.
+The planner stores meals by local calendar date. The first load migrates legacy weekday choices into the current week. Weekly filling skips past dates. A confirmed copy overwrites only matching, compatible and uneaten slots on chosen destinations. Historical portions are preserved on profile changes. Nutrition values are approximate. The ingredient table uses typical values per 100 g. Energy uses 4/4/9 kcal per gram. Portions prioritize energy and then macronutrient fit. The Settings dialog explains screening rules and assumptions. Each adapted recipe links to its inspiration. This tool does not provide medical care, allergy checks or individual dietary prescriptions.
 
 ## Meal prep and shopping
 
@@ -32,3 +32,11 @@ Choose 2–7 days in Meal Prep, or use the whole calendar week. Each planned ser
 ## Responsive checks
 
 Run `node scripts/kitchen.mjs` for batch and grocery workflows, `node scripts/settings.mjs` for settings and recipe details, and `node scripts/charts.mjs` for planned and consumed totals. Run `npm run mobile` for Chrome checks in English and Portuguese at 320, 375, 390, 430, 768, 820 and 1366 pixels. Run `node scripts/geometry.mjs` to compare header, body and footer alignment in the weekly mobile calendar. These tests emulate touch and screen size. They do not cover physical iOS or Android keyboards, browser-specific install menus or printer drivers. Small screens scroll vertically to keep all actions available.
+
+## Local reminders
+
+Open a calendar meal in Day or Week and use Set time. Times use local wall time per date and slot. A swap retains the slot time. Removing the recipe disables its alert. Eaten meals are skipped. Turn alert on requests browser permission on demand. The open page checks the current minute and uses service worker notifications. No push backend receives your data. Suspended or closed apps can miss alarms. See [browser timer limits](https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout#timeouts_in_inactive_tabs) and [web notifications](https://developer.mozilla.org/en-US/docs/Web/API/Notifications_API/Using_the_Notifications_API).
+
+For reminders outside the app, import the .ics event and verify the alarm. This exports a local-time, 30-minute event with a display alarm at its start. Calendar clients can ignore imported alarms. Imported copies are independent. Edit or delete them in the calendar and avoid enabling two alarms for the same meal.
+
+Run `node scripts/reminders.mjs` for isolated Chrome tests with simulated permissions and notifications. Regenerate PNGs from the sprout SVG with `node scripts/icons.cjs`.

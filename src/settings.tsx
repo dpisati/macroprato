@@ -70,9 +70,11 @@ export function ProfileForm({
   function update(k: keyof Profile, v: string) {
     const valid = k === "age" ? /^\d+$/.test(v) : /^\d+([.,]\d{1,4})?$/.test(v);
     const value = Number(v.replace(",", ".")) * factor(k);
+    const next = { ...drafts, [k]: v };
+    delete next[k + ":" + !imperial];
     change(
       { ...x, [k]: valid && Number.isFinite(value) ? value : 0 },
-      { ...drafts, [k]: v },
+      next,
       imperial,
     );
   }
@@ -164,37 +166,11 @@ export function ProfileForm({
       }}
     >
       <div className="profile-body">
-        <div
-          role="group"
-          className="units"
-          aria-label={pt ? "Unidades" : "Units"}
-        >
-          {[
-            pt ? "Métrico · kg, cm" : "Metric · kg, cm",
-            pt ? "Imperial · lb, pol" : "Imperial · lb, in",
-          ].map((text, i) => (
-            <button
-              key={i}
-              type="button"
-              aria-pressed={imperial === !!i}
-              onClick={() => {
-                if (imperial !== !!i) {
-                  change(
-                    x,
-                    Object.fromEntries(
-                      Object.entries(drafts).filter(
-                        ([key]) => key === "age" || !x[key as keyof Profile],
-                      ),
-                    ),
-                    !!i,
-                  );
-                }
-              }}
-            >
-              {text}
-            </button>
-          ))}
-        </div>
+        <Units
+          pt={pt}
+          imperial={imperial}
+          choose={(next) => change(x, switchRaw(drafts, imperial, next), next)}
+        />{" "}
         <div className="pair">
           {field(
             "weight",
@@ -346,4 +322,51 @@ export function Science({ pt }: { pt: boolean }) {
       </p>
     </>
   );
+}
+
+export function Units({
+  pt,
+  imperial,
+  choose,
+}: {
+  pt: boolean;
+  imperial: boolean;
+  choose: (v: boolean) => void;
+}) {
+  return (
+    <div role="group" className="units" aria-label={pt ? "Unidades" : "Units"}>
+      {[
+        pt ? "Métrico · kg, cm" : "Metric · kg, cm",
+        pt ? "Imperial · lb, pol" : "Imperial · lb, in",
+      ].map((text, i) => (
+        <button
+          key={i}
+          type="button"
+          aria-pressed={imperial === !!i}
+          onClick={() => {
+            if (imperial !== !!i) choose(!!i);
+          }}
+        >
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}
+export function switchRaw(
+  raw: Record<string, string>,
+  from: boolean,
+  to: boolean,
+) {
+  if (from === to) return raw;
+  const next = { ...raw };
+  for (const k of ["weight", "height"]) {
+    const keep = k + ":" + from,
+      restore = k + ":" + to;
+    if (k in raw) next[keep] = raw[k];
+    delete next[k];
+    if (restore in raw) next[k] = raw[restore];
+    delete next[restore];
+  }
+  return next;
 }

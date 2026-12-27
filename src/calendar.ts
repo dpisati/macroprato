@@ -1,6 +1,8 @@
 import { calculate, day, splits, portion, type Profile } from "./plan.ts";
 import { catalog, compatible, matching, groupFor } from "./catalog.ts";
 export type Meal = ReturnType<typeof day>[number] & {
+  time?: string;
+  remind?: boolean;
   eaten?: boolean;
   manual?: boolean;
 };
@@ -68,11 +70,14 @@ export function revise(calendar: Calendar, x: Profile, today: string) {
     next.meals = next.meals.map((m) => {
       const prior = old.meals.find((a) => a.i === m.i);
       if (prior?.eaten) return prior;
-      if (!prior || !compatible(prior.id, x.diet)) return m;
+      if (!prior) return m;
+      if (prior.time) m.time = prior.time;
+      if (!compatible(prior.id, x.diet)) return m;
       return {
         ...m,
         id: prior.id,
         manual: prior.manual,
+        ...(prior.remind ? { remind: true } : {}),
         ...portion(prior.id, m.aim),
       };
     });
@@ -94,6 +99,7 @@ export function editMeal(plan: Schedule, i: number, id: number): Schedule {
             ...m,
             id,
             manual: id >= 0,
+            ...(id < 0 ? { remind: false } : {}),
             eaten: false,
             ...(id < 0
               ? { ingredients: {}, total: [0, 0, 0, 0] }
@@ -164,6 +170,8 @@ export function copyDay(source: Schedule, dest: Schedule, diet: number) {
     if (m.id >= 0) replaced++;
     return {
       ...structuredClone(match),
+      time: m.time,
+      remind: m.remind,
       manual: true,
       eaten: false,
       key: m.key,

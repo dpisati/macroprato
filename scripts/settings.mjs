@@ -18,7 +18,7 @@ try {
       const click = (s) => p.locator(s).first().click();
       for (const pt of [false, true]) {
         if (pt) {
-          await click(".myprofile");
+          await click(".settings-link");
           await p.locator("select[name=language]").selectOption("pt");
           await click(".identity-actions [type=submit]");
         }
@@ -40,6 +40,35 @@ try {
             exact: true,
           })
           .click();
+        const tabs = p.getByRole("tab");
+        assert.equal(await tabs.count(), 4);
+        const tabWidths = await tabs.evaluateAll((bs) =>
+          bs.map((b) => [b.clientWidth, b.scrollWidth]),
+        );
+        assert.ok(tabWidths.every(([a, b]) => a >= b));
+        await tabs.first().press("ArrowRight");
+        await p.locator(".likes").waitFor();
+        await p.locator(".likes .chips button").first().click();
+        await tabs.nth(1).press("ArrowRight");
+        await p.selectOption("[name=risk]", "1");
+        await tabs.nth(2).press("Home");
+        await p.locator(".units button:last-child").click();
+        await tabs.first().press("End");
+        await tabs.last().press("ArrowLeft");
+        assert.equal(await p.inputValue("[name=risk]"), "1");
+        await tabs.nth(2).press("ArrowLeft");
+        assert.equal(
+          await p
+            .locator(".likes .chips button")
+            .first()
+            .getAttribute("aria-pressed"),
+          "true",
+        );
+        if (process.env.PREVIEW && pt)
+          await p.screenshot({
+            path: process.env.PREVIEW + "/tabs" + width + ".png",
+          });
+        await tabs.nth(1).press("End");
         await p
           .locator(".device-status")
           .getByText(/Available offline|Disponível offline/)
@@ -50,7 +79,30 @@ try {
             () => document.documentElement.scrollWidth <= innerWidth,
           ),
         );
-        await click(".return-link");
+        await p.locator("[role=dialog] .sources").waitFor();
+        assert.ok(
+          await p.evaluate(
+            () =>
+              document.querySelector(".settings-link").getBoundingClientRect()
+                .left >=
+              document.querySelector(".myprofile").getBoundingClientRect()
+                .right,
+          ),
+        );
+        await p.keyboard.press("Escape");
+        await p.locator(".dialog").waitFor({ state: "hidden" });
+        assert.ok(
+          await p
+            .locator(".mini")
+            .evaluateAll((rows) =>
+              rows.every(
+                (row) =>
+                  row.scrollWidth <= row.clientWidth + 1 &&
+                  row.firstElementChild.offsetHeight ===
+                    row.lastElementChild.offsetHeight,
+              ),
+            ),
+        );
         await click(".meal");
         const buttons = p.locator(".quick-actions button");
         assert.equal(await buttons.count(), 3);
@@ -84,12 +136,13 @@ try {
               (e) => getComputedStyle(e).color,
             );
           return [
-            colors(".facts span"),
-            colors(".meal-target span"),
+            colors(".total-row td"),
+            colors(".target-row td"),
             colors(".ingredient-table tbody tr:first-child [data-nutrient]"),
             document.querySelector(".dialog").scrollWidth -
               document.querySelector(".dialog").clientWidth,
-            document.querySelector(".meal-target").offsetHeight,
+            document.querySelector(".target-row th").scrollWidth -
+              document.querySelector(".target-row th").clientWidth,
           ];
         });
         console.log(width, pt, boxes[0], details.slice(3));

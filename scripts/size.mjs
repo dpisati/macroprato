@@ -17,7 +17,7 @@ try {
       hasTouch: width < 600,
     });
     const setLang = async (lang) => {
-      await p.locator(".myprofile").click();
+      await p.locator(".settings-link").click();
       await p.locator("select[name=language]").selectOption(lang.toLowerCase());
       await p.locator(".identity-actions button[type=submit]").click();
     };
@@ -26,7 +26,8 @@ try {
       await navigator.serviceWorker.ready;
     });
     await p.locator(".date-select").waitFor();
-    await p.locator(".myprofile").click();
+    await p.locator(".settings-link").click();
+    await p.locator("#tab-2").click();
     await p.locator("select[name=risk]").selectOption("0");
     await p.locator(".identity-actions button[type=submit]").click();
     await p.locator(".myprofile").click();

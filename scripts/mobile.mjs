@@ -17,7 +17,7 @@ try {
     const manifest = await p.evaluate(async () =>
       (await fetch(document.querySelector("link[rel=manifest]").href)).json(),
     );
-    assert.equal(manifest.name, "PortionQuilt");
+    assert.equal(manifest.name, "MealMate");
     assert.equal(manifest.display, "standalone");
     assert.ok(
       await p.evaluate(() => navigator.serviceWorker.controller !== null),
@@ -48,7 +48,7 @@ try {
           });
       };
       if (lang === "pt") {
-        await tap(".myprofile");
+        await tap(".settings-link");
         await p.locator("select[name=language]").selectOption("pt");
         await tap(".identity-actions [type=submit]");
       }
@@ -58,10 +58,10 @@ try {
       assert.ok(await p.locator(".myprofile").isVisible());
       if (width < 761) {
         const summary = await p.locator(".summary").boundingBox(),
-          days = await p.locator(".days").boundingBox();
+          card = await p.locator(".daily-card").boundingBox();
         assert.ok(
-          days.y - summary.y - summary.height < 13 &&
-            days.y - summary.y - summary.height >= 8,
+          summary.y >= card.y + card.height - 1 &&
+            summary.y < card.y + card.height + 20,
         );
       }
       if (width < 761) {

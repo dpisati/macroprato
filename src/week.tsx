@@ -1,3 +1,4 @@
+import { MacroBadges } from "./ui/MacroBadges";
 import { useTabState, indexList } from "./navigation";
 import { SegmentedChoice } from "./ui";
 import { macroLegend, inMacroOrder, progressPie } from "./macroLegend";
@@ -560,6 +561,7 @@ export function Week({
   );
 }
 export function Swap({
+  preview,
   editDiet,
   pt,
   x,
@@ -569,6 +571,7 @@ export function Swap({
   favorite,
   apply,
 }: Common & {
+  preview: (id: number) => number[] | undefined;
   editDiet: () => void;
   slot: number;
   extra?: boolean;
@@ -691,9 +694,10 @@ export function Swap({
       <div className="library">
         {results.map((id) => {
           const a = recipes[id];
+          const total = preview(id) ?? nutrients(a.ingredients);
           return (
             <article key={id}>
-              <button onClick={() => apply(id)}>
+              <button className="meal-option" onClick={() => apply(id)}>
                 <Plate id={id} />
                 <span>
                   <b>{t(a.title)}</b>
@@ -704,12 +708,15 @@ export function Swap({
                         : "My meal"
                       : a.min + " min"}{" "}
                     ·{" "}
-                    <strong data-nutrient="1">
-                      {Math.round(nutrients(a.ingredients)[1])}
-                      {t(" g de proteína")}
+                    <strong data-nutrient="0">
+                      {Math.round(total[0]).toLocaleString(
+                        pt ? "pt-BR" : "en-US",
+                      )}{" "}
+                      kcal
                     </strong>
                   </small>
                 </span>
+                <MacroBadges total={total} pt={pt} />
               </button>
               {favorite(id)}
             </article>

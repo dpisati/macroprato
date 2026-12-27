@@ -4582,26 +4582,26 @@ button {
   font-weight: 600;
   line-height: 1.3;
 }
-.plan .mini span {
+:is(.plan, .meal-option) .mini span {
   display: inline-flex;
   align-items: center;
   white-space: nowrap;
   border-radius: 30px;
   padding: 3px 8px;
 }
-.plan .mini span:before {
+:is(.plan, .meal-option) .mini span:before {
   display: none;
 }
-.plan .mini .color0 {
+:is(.plan, .meal-option) .mini .color0 {
   font-weight: 800;
   background: #ffe1d2;
   color: #932e10;
   box-shadow: inset 0 0 0 1px #fac8ae;
 }
-.plan .mini .color1 {
+:is(.plan, .meal-option) .mini .color1 {
   background: #fbf1cf;
 }
-.plan .mini .color2 {
+:is(.plan, .meal-option) .mini .color2 {
   background: #f0ebff;
 }
 @media (max-width: 1024px) {
@@ -4609,7 +4609,7 @@ button {
     font-size: 12px;
     gap: 4px;
   }
-  .plan .mini span {
+  :is(.plan, .meal-option) .mini span {
     padding: 3px 6px;
   }
 }
@@ -4618,7 +4618,7 @@ button {
     font-size: 12px;
     gap: 3px;
   }
-  .plan .mini span {
+  :is(.plan, .meal-option) .mini span {
     padding: 3px 5px;
   }
   .plan .meal .mini .color0 {
@@ -4629,7 +4629,7 @@ button {
   .plan .meal .mini {
     font-size: 11.5px;
   }
-  .plan .mini span {
+  :is(.plan, .meal-option) .mini span {
     padding: 3px 4px;
   }
   .plan .meal .mini .color0 {
@@ -4637,11 +4637,11 @@ button {
   }
 }
 
-.plan .mini span {
+:is(.plan, .meal-option) .mini span {
   min-height: 23px;
 }
 @media (max-width: 760px) {
-  .plan .mini span {
+  :is(.plan, .meal-option) .mini span {
     min-height: 22px;
   }
 }

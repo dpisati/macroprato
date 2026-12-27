@@ -26,7 +26,6 @@ import {
   Button,
   Segmented,
   ToggleButton,
-  Badge,
 } from "../ui";
 
 import { snackSlots } from "../snacks";
@@ -60,6 +59,7 @@ import {
   type Calendar,
   type Schedule,
 } from "../calendar";
+import { MacroBadges } from "../ui/MacroBadges";
 import { Week, Swap, SymbolMark } from "../week";
 import { allCatalog as catalog, compatible, diets } from "../catalog";
 import { translator } from "../i18n";
@@ -687,14 +687,15 @@ export default function Page() {
     select(id);
     show("recipe");
   };
+  function withRecipe(id: number) {
+    return slot === extra && !meal
+      ? addExtra(selected, id, x, !!hasTarget)
+      : editMeal(selected, slot, id, !!blocked);
+  }
   function apply(id: number) {
-    if (slot === extra && !meal) {
-      update(addExtra(selected, id, x, !!hasTarget));
-      show("");
+    if ((!meal && slot !== extra) || meal?.eaten || !compatible(id, x.diet))
       return;
-    }
-    if (!meal || meal.eaten || !compatible(id, x.diet)) return;
-    update(editMeal(selected, slot, id, !!blocked));
+    update(withRecipe(id));
     show("");
   }
   function mealActions(m: (typeof meals)[number], day = d, cell = false) {
@@ -1584,23 +1585,7 @@ export default function Page() {
                             )}
                           </small>
                           <b className="dish-title">{t(recipes[m.id].title)}</b>
-                          <small className="mini">
-                            {inMacroOrder(["P", "C", t("G")], (a, i) => (
-                              <Badge
-                                key={a}
-                                aria-label={
-                                  macros[i + 1] +
-                                  " " +
-                                  round(m.total[i + 1]) +
-                                  " g"
-                                }
-                                data-nutrient={i + 1}
-                                className={"color" + i}
-                              >
-                                {round(m.total[i + 1])}g {a}
-                              </Badge>
-                            ))}
-                          </small>
+                          <MacroBadges total={m.total} pt={pt} />
                         </span>
                         <MealEnergy value={round(m.total[0])} />
                       </button>
@@ -2324,6 +2309,9 @@ export default function Page() {
 
               {modal === "swap" && (
                 <Swap
+                  preview={(id) =>
+                    withRecipe(id).meals.find((m) => m.i === slot)?.total
+                  }
                   editDiet={() => {
                     show("profile");
                   }}

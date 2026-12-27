@@ -5536,23 +5536,38 @@ a:focus-visible {
     display: contents;
   }
   .prep .prep-line label:first-child {
-    grid-column: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     min-width: 0;
-    width: auto;
+    width: 100%;
     font-size: 0;
     gap: 0;
   }
-  .prep .prep-line input[type="date"] {
+  .prep .prep-line :is(button[data-ui="date-field"], button.full-week) {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
     width: 100%;
-    font-size: 12px;
-    min-height: 35px;
-    padding: 4px 7px;
+    min-width: 0;
+    margin: 0;
+    height: 39px;
+    min-height: 39px;
+    padding: 0 4px;
+    gap: 6px;
+    font-size: clamp(11px, 3.25vw, 13px);
+    font-weight: 650;
+    line-height: 1.2;
+    border-radius: 10px;
+    white-space: nowrap;
   }
-  .prep .prep-line button.full-week {
-    justify-self: end;
-    min-height: 35px;
-    font-size: 12px;
-    padding: 5px 9px;
+  .prep .prep-line button[data-ui="date-field"] {
+    background: white;
+  }
+  .prep .prep-line button.full-week[aria-pressed="true"] {
+    border: 1px solid var(--primary-200);
+  }
+  .prep .prep-line button.full-week::before {
+    line-height: 1;
   }
   .prep .prep-dates {
     grid-column: 1/-1;
@@ -5580,10 +5595,16 @@ a:focus-visible {
     display: none;
   }
   .prep .prep-line label:not(:first-child) {
-    font-size: 11px;
-    gap: 5px;
+    font-size: clamp(11px, 3.15vw, 13px);
+    gap: 7px;
+    justify-content: flex-start;
+    min-height: 36px;
+    padding: 0;
+    margin: 0;
   }
   .prep .prep-line input[type="checkbox"] {
+    flex: none;
+    margin: 0;
     height: 14px;
     width: 14px;
   }

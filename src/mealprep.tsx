@@ -14,7 +14,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Check, X, ChefHat } from "lucide-react";
 import { Cart } from "./cart";
 import { useState } from "react";
-import { Printer, Snowflake } from "lucide-react";
+import { Printer } from "lucide-react";
 import { dateKey, offsetDate, emptyDay, type Calendar } from "./calendar";
 import { prep, boxKey, stages, grams, type Weights } from "./prep";
 import { recipes } from "./food";
@@ -237,7 +237,7 @@ export function MealPrep({
                 change({ ...selection, freeze: e.target.checked })
               }
             />
-            <Snowflake size={15} />
+
             {pt ? "Congelar" : "Freeze"}
           </label>
           <label>

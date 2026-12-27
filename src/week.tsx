@@ -5,6 +5,7 @@ import { Directions } from "./Directions";
 import { useId, useSyncExternalStore } from "react";
 import { Quantity } from "./Quantity";
 
+import videos from "./videos.json";
 import { RecipeVideo } from "./Video";
 import { recipeQuery } from "./search";
 import { RecipeSearch } from "./ui";
@@ -156,9 +157,9 @@ function DayNutrition({
     </div>
   );
 }
-const desktopLegend = "(min-width: 761px)";
-function observeLegend(change: () => void) {
-  const media = window.matchMedia(desktopLegend);
+const desktopWeek = "(min-width: 761px)";
+function observeDesktopWeek(change: () => void) {
+  const media = window.matchMedia(desktopWeek);
   media.addEventListener("change", change);
   return () => media.removeEventListener("change", change);
 }
@@ -198,8 +199,8 @@ export function Week({
     (a, b) => a - b,
   );
   const inline = useSyncExternalStore(
-    observeLegend,
-    () => window.matchMedia(desktopLegend).matches,
+    observeDesktopWeek,
+    () => window.matchMedia(desktopWeek).matches,
     () => false,
   );
   const [highlight, accent] = useTabState<number[]>("highlight", [], indexList);
@@ -210,6 +211,10 @@ export function Week({
   const [eatenOnly, setEatenOnly] = useTabState("weekEaten", false);
   const current = plans[col].find((m) => m.i === which) ?? plans[col][0];
   const active = recipes[current.id];
+  const beside = inline && !!videos[current.id];
+  const media = active && showVideo && (
+    <RecipeVideo id={current.id} pt={pt} title={t(active.title)} />
+  );
   const amount = (n: number) =>
     Math.round(n).toLocaleString(pt ? "pt-BR" : "en-US");
   return (
@@ -433,73 +438,82 @@ export function Week({
           ]}
         />
       </div>
-      <div className="peek" aria-live="polite">
-        <button
-          className="peek-open"
-          onClick={() => open(col, current.i, current.id)}
-        >
-          {active ? (
-            <>
-              <Plate id={current.id} />
-              <span>
-                <small>
-                  {dates[col]} · {t(labels[current.i])} · {active.min} min
-                </small>
-                <b>{t(active.title)}</b>
-                <small>
-                  {inMacroOrder(current.total, (v, i) => (
-                    <span key={i} data-nutrient={i}>
-                      {i > 0 ? " · " : ""}
-                      {amount(v) + [" kcal", "g P", "g C", "g " + t("G")][i]}
-                    </span>
-                  ))}{" "}
-                </small>
-              </span>
-            </>
-          ) : (
-            <b>
-              {dates[col]} · {t(labels[current.i])} · {pt ? "Adicionar" : "Add"}
-            </b>
-          )}
-        </button>
-        {active && actions(current, col)}
-      </div>
-      {active && (
-        <details
-          key={col + "-" + current.i + "-" + current.id}
-          open
-          className="week-detail"
-        >
-          <summary>
-            {pt ? "Detalhes da refeição" : "Meal details"}{" "}
-            <span>
-              {Object.values(current.ingredients).reduce((n, g) => n + g, 0)} g
-            </span>
-          </summary>
-          <div className="details-layout">
-            <div className="week-ingredients">
-              {Object.entries(current.ingredients).map(([name, g]) => (
-                <div key={name}>
-                  <span>{t(name)}</span>
-                  <strong>
-                    <Quantity food={name} grams={g} pt={pt} />
-                  </strong>
-                  <span className="ingredient-kcal" data-nutrient="0">
-                    {amount(nutrients({ [name]: g })[0])} kcal
+      <div className="week-preview" data-columns={beside ? 2 : 1}>
+        <div className="week-copy">
+          <div className="peek" aria-live="polite">
+            <button
+              className="peek-open"
+              onClick={() => open(col, current.i, current.id)}
+            >
+              {active ? (
+                <>
+                  <Plate id={current.id} />
+                  <span>
+                    <small>
+                      {dates[col]} · {t(labels[current.i])} · {active.min} min
+                    </small>
+                    <b>{t(active.title)}</b>
+                    <small>
+                      {inMacroOrder(current.total, (v, i) => (
+                        <span key={i} data-nutrient={i}>
+                          {i > 0 ? " · " : ""}
+                          {amount(v) +
+                            [" kcal", "g P", "g C", "g " + t("G")][i]}
+                        </span>
+                      ))}{" "}
+                    </small>
                   </span>
-                </div>
-              ))}
-            </div>
-            <div className="week-steps">
-              <h3>{t("Preparo")}</h3>
-              <Directions id={current.id} pt={pt} />
-            </div>
-            {showVideo && (
-              <RecipeVideo id={current.id} pt={pt} title={t(active.title)} />
-            )}
+                </>
+              ) : (
+                <b>
+                  {dates[col]} · {t(labels[current.i])} ·{" "}
+                  {pt ? "Adicionar" : "Add"}
+                </b>
+              )}
+            </button>
+            {active && actions(current, col)}
           </div>
-        </details>
-      )}
+          {active && (
+            <details
+              key={col + "-" + current.i + "-" + current.id}
+              open
+              className="week-detail"
+            >
+              <summary>
+                {pt ? "Detalhes da refeição" : "Meal details"}{" "}
+                <span>
+                  {Object.values(current.ingredients).reduce(
+                    (n, g) => n + g,
+                    0,
+                  )}{" "}
+                  g
+                </span>
+              </summary>
+              <div className="details-layout">
+                <div className="week-ingredients">
+                  {Object.entries(current.ingredients).map(([name, g]) => (
+                    <div key={name}>
+                      <span>{t(name)}</span>
+                      <strong>
+                        <Quantity food={name} grams={g} pt={pt} />
+                      </strong>
+                      <span className="ingredient-kcal" data-nutrient="0">
+                        {amount(nutrients({ [name]: g })[0])} kcal
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <div className="week-steps">
+                  <h3>{t("Preparo")}</h3>
+                  <Directions id={current.id} pt={pt} />
+                </div>
+                {!beside && media}
+              </div>
+            </details>
+          )}
+        </div>
+        {beside && media}
+      </div>
     </section>
   );
 }

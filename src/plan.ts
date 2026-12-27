@@ -17,6 +17,7 @@ export const demo = {
 };
 export type Profile = typeof demo & {
   pattern?: number;
+  macroShares?: number[];
   carbGrams?: number;
   carbChoices?: Record<number, number>;
   weekly?: number;
@@ -51,6 +52,22 @@ export const splits: Record<number, number[]> = {
   5: [20, 10, 30, 15, 25, 0],
   6: [20, 10, 30, 10, 20, 10],
 };
+export function validShares(values?: number[]) {
+  return (
+    Array.isArray(values) &&
+    values.length === 3 &&
+    values.every((n) => Number.isInteger(n) && n > 0) &&
+    values.reduce((a, b) => a + b, 0) === 100
+  );
+}
+// Protein and carb edits use fat as the balance. Fat edits keep protein fixed.
+export function rebalance(values: number[], index: number, percent: number) {
+  const next = [...values];
+  const other = index === 2 ? 1 : 2;
+  next[other] += next[index] - percent;
+  next[index] = percent;
+  return [0, 1, 2].includes(index) && validShares(next) ? next : values;
+}
 export function calculate(x: Profile) {
   const { age, weight, height, sex, goal, activity, pace, protein } = x;
   const bmi = weight / (height / 100) ** 2;
@@ -59,13 +76,18 @@ export function calculate(x: Profile) {
   );
   const tdee = Math.round(rest * activity);
   const kcal = Math.round(tdee * (1 + (goal * pace) / 100));
-  const p = weight * protein,
-    manual = x.pattern === 2 || x.pattern === 3,
+  const split = validShares(x.macroShares) ? x.macroShares : undefined;
+  const p = split ? (kcal * split[0]) / 400 : weight * protein,
+    manual = !split && (x.pattern === 2 || x.pattern === 3),
     carbs = x.carbGrams ?? 0,
     invalid =
       manual &&
       (!Number.isFinite(carbs) || carbs <= 0 || 4 * (p + carbs) >= kcal),
-    c = manual && !invalid ? carbs : (kcal * 0.75 - 4 * p) / 4,
+    c = split
+      ? (kcal * split[1]) / 400
+      : manual && !invalid
+        ? carbs
+        : (kcal * 0.75 - 4 * p) / 4,
     f = (kcal - 4 * (p + c)) / 9;
   let error = "",
     reason = "";
@@ -97,13 +119,17 @@ export function calculate(x: Profile) {
     error =
       "Meta fora dos limites do app. Reduza o ritmo ou procure orientação profissional.";
   } else if (
-    (protein > 1.2 && activity < 1.55) ||
-    (p * 4) / kcal > 0.3 ||
-    (p * 4) / kcal < 0.1
+    ((split ? p / weight : protein) > 1.2 && activity < 1.55) ||
+    (split ? split[0] > 30 : (p * 4) / kcal > 0.3) ||
+    (split ? split[0] < 10 : (p * 4) / kcal < 0.1)
   ) {
     reason = "protein";
     error =
       "Revise a proteína. Use até 1,2 g/kg com pouca atividade e mantenha 10–30% das calorias em proteína.";
+  }
+  if (!error && x.macroShares !== undefined && !split) {
+    reason = "split";
+    error = "Revise os percentuais. O total deve ser 100%.";
   }
   if (!error && invalid) {
     reason = "carbs";

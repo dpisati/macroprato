@@ -112,6 +112,14 @@ type Data = {
   swaps: Record<string, number>;
 };
 const empty: Data = { profile: null, favs: [], swaps: {} };
+function MealEnergy({ value }: { value: string }) {
+  return (
+    <strong className="meal-energy" data-nutrient="0">
+      {value} <em>kcal</em>
+    </strong>
+  );
+}
+
 export default function Page() {
   const [data, render] = useState(empty),
     [fail, warn] = useState(false),
@@ -1215,11 +1223,7 @@ export default function Page() {
                           {t(labels[m.i])}
                           {m.time && " · " + m.time}
                         </span>
-                        {!blocked && (
-                          <small data-nutrient="0">
-                            {round(m.aim[0])} kcal
-                          </small>
-                        )}
+                        {!blocked && <MealEnergy value={round(m.aim[0])} />}
                       </button>
                     </article>
                   ) : (
@@ -1260,9 +1264,7 @@ export default function Page() {
                             ))}
                           </small>
                         </span>
-                        <strong data-nutrient="0">
-                          {round(m.total[0])} <em>kcal</em>
-                        </strong>
+                        <MealEnergy value={round(m.total[0])} />
                       </button>
                       {mealActions(m)}
                     </article>

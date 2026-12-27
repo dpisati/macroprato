@@ -1304,8 +1304,7 @@ body .dialog .filterbox [data-ui="recipe-search"] {
   body
     :is(
       .library article,
-      .daily-card article .add,
-      .daily-card article:has(.meal),
+      .daily-card article:is(:has(.meal), :has(.add)),
       .matrix .tile,
       .snack-option,
       .nutrition-link
@@ -1318,8 +1317,7 @@ body .dialog .filterbox [data-ui="recipe-search"] {
   body
     :is(
       .library article,
-      .daily-card article .add,
-      .daily-card article:has(.meal),
+      .daily-card article:is(:has(.meal), :has(.add)),
       .matrix .tile,
       .snack-option,
       .nutrition-link
@@ -1347,8 +1345,7 @@ body
   body
     :is(
       .library article,
-      .daily-card article .add,
-      .daily-card article:has(.meal),
+      .daily-card article:is(:has(.meal), :has(.add)),
       .matrix .tile,
       .snack-option,
       .nutrition-link
@@ -2603,7 +2600,7 @@ body
     --tile-size: 66px;
     --tile-gap: 20px;
     --tile-radius: 17px;
-    --action-space: 160px;
+    --action-space: 196px;
   }
   body .plan .daily-card article:has(.add) {
     padding-inline: var(--meal-gutter);
@@ -2636,9 +2633,7 @@ body
   .slot-name {
     overflow-wrap: anywhere;
   }
-  body .plan .daily-card article button.add small {
-    white-space: nowrap;
-  }
+
   body .plan .daily-card .spread .day-actions .fill {
     border-radius: 10px;
     background: var(--primary-100);
@@ -2659,7 +2654,7 @@ body
 }
 @media screen and (max-width: 999px) {
   .plan .daily-card {
-    --action-space: 43px;
+    --action-space: 42px;
   }
 }
 @media screen and (max-width: 760px) {
@@ -3462,23 +3457,17 @@ body .balance .quantity-pair {
   gap: 4px;
 }
 .macro-chart dd {
+  font-variant-numeric: tabular-nums;
   text-align: right;
   white-space: nowrap;
 }
 .macro-chart dd + dd {
   color: var(--muted);
 }
-.share-track {
-  grid-column: 1/-1;
-  border-radius: 4px;
-  background: var(--primary-100);
-  height: 5px;
-  overflow: hidden;
-}
-.share-track span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
+.macro-chart dt {
+  display: flex;
+  gap: 8px;
+  align-items: center;
 }
 @container (max-width:310px) {
   .macro-chart {
@@ -3591,8 +3580,14 @@ body
   background: var(--primary-100);
   color: var(--ink);
 }
+.activity-guide tr > th:first-child {
+  position: relative;
+  padding-inline-start: 1.55em;
+}
 .activity-guide tr[aria-current] th::before {
-  content: "✓ ";
+  content: "✓";
+  position: absolute;
+  inset-inline-start: 0.25em;
 }
 .activity-guide tr > :last-child {
   text-align: right;
@@ -3631,4 +3626,165 @@ body
 }
 .plan .daily-card .meal .mini span {
   padding-inline: clamp(7px, calc(5vw - 9px), 12px);
+}
+.macro-chart dt > button {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font: inherit;
+  color: inherit;
+  background: none;
+  padding: 0;
+  min-height: 36px;
+  border: none;
+}
+.macro-chart dt > button[aria-expanded="true"] {
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.macro-chart dt button span {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+}
+.macro-chart dl > div {
+  position: relative;
+  align-items: center;
+}
+.macro-chart dt button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.daily-preview .macro-chart dl {
+  gap: 4px;
+}
+.macro-pie {
+  cursor: pointer;
+}
+.split-editor {
+  display: grid;
+  grid-template-columns: 1fr 40px 86px 40px;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+.split-editor > button,
+.split-reset {
+  background: var(--primary-100);
+  color: inherit;
+  border: 0;
+  border-radius: 10px;
+  min-height: 40px;
+  font-weight: 700;
+}
+.split-editor > button {
+  font-size: 19px;
+}
+.split-editor small {
+  grid-column: 1/-1;
+}
+.split-hint,
+.split-reset,
+.derived-protein output {
+  display: block;
+  margin-top: 10px;
+}
+.split-hint,
+.split-editor small,
+.split-reset,
+.derived-protein {
+  font-size: 13px;
+  line-height: 1.45;
+}
+.split-reset {
+  padding: 6px 12px;
+}
+.derived-protein {
+  font-weight: 700;
+}
+.derived-protein output {
+  font-weight: 500;
+}
+@container (max-width:310px) {
+  .split-editor {
+    grid-template-columns: 44px 1fr 44px;
+  }
+  .split-editor label {
+    grid-column: 1/-1;
+  }
+}
+
+.preview-heading {
+  display: flex;
+  gap: 6px 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.preview-heading span {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+@media screen {
+  body .plan .daily-card article button .meal-energy {
+    color: var(--accent-text, var(--accent));
+    font-size: clamp(13px, 3.6vw, 15px);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+    white-space: nowrap;
+    text-align: right;
+    padding: 0;
+    margin: 0 0 0 auto;
+    align-self: center;
+  }
+  body .plan .daily-card article button .meal-energy em {
+    font-style: normal;
+    font-weight: 500;
+    font-size: 0.8em;
+  }
+}
+@media screen and (min-width: 1000px) {
+  .plan .daily-card article .row-actions {
+    width: calc(var(--action-space) - 14px);
+    justify-content: flex-end;
+  }
+  body .plan .daily-card article button .meal-energy {
+    padding-right: 12px;
+    font-size: clamp(13px, 1.25vw, 17px);
+  }
+}
+
+@media screen {
+  body .plan .daily-card article:is(:has(.meal), :has(.add)) {
+    padding-block: 0;
+    border-block: 0;
+  }
+  body
+    .plan
+    .daily-card
+    article:is(:has(.meal), :has(.add)):not(:hover, :focus-within) {
+    box-shadow: inset 0 -1px var(--line);
+  }
+  body .plan .daily-card article > button:is(.meal, .add) {
+    align-self: stretch;
+    align-content: center;
+    height: auto;
+    padding-block: 4px;
+    background: transparent;
+    box-shadow: none;
+    border: 0;
+  }
+  body .plan .daily-card article:has(> button:is(.meal, .add):focus-visible) {
+    box-shadow: inset 0 0 0 2px var(--accent-text, var(--accent));
+  }
+  body .plan .daily-card article > button:is(.meal, .add):focus-visible {
+    outline: none;
+  }
 }

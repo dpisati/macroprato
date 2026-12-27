@@ -25,7 +25,7 @@ import { diets } from "./catalog";
 import { translator } from "./i18n";
 import { useLayoutEffect, useRef, useState } from "react";
 
-import { calculate, changePattern, type Profile } from "./plan";
+import { calculate, changePattern, rebalance, type Profile } from "./plan";
 export function useFormViewport() {
   const form = useRef<HTMLFormElement>(null);
   // A mobile keyboard may resize only the visual viewport, leaving dvh unchanged.
@@ -133,7 +133,8 @@ export function ProfileForm({
   const manualCarbs = x.pattern === 2 || x.pattern === 3;
   const issue: [keyof Profile, string] | null =
     validation() ??
-    (manualCarbs &&
+    (!x.macroShares &&
+    manualCarbs &&
     (!(x.carbGrams && x.carbGrams > 0) ||
       4 * (x.weight * x.protein + x.carbGrams) >= calculate(x).target[0])
       ? [
@@ -514,13 +515,28 @@ export function ProfileForm({
               </small>
             ) : null}
           </div>
-          {field(
-            "protein",
-            t("Proteína (g/kg/dia)"),
-            [0.8, 1, 1.2, 1.4, 1.6, 1.8, 2].map((i) => [
-              i,
-              i.toLocaleString(pt ? "pt-BR" : "en-US"),
-            ]),
+          {x.macroShares ? (
+            <div className="derived-protein">
+              {t("Proteína (g/kg/dia)")}
+              <output>
+                {x.weight && canPlot
+                  ? (target[1] / x.weight).toLocaleString(
+                      pt ? "pt-BR" : "en-US",
+                      { maximumFractionDigits: 2 },
+                    )
+                  : "—"}{" "}
+                · {tr("From chart", "Pelo gráfico")}
+              </output>
+            </div>
+          ) : (
+            field(
+              "protein",
+              t("Proteína (g/kg/dia)"),
+              [0.8, 1, 1.2, 1.4, 1.6, 1.8, 2].map((i) => [
+                i,
+                i.toLocaleString(pt ? "pt-BR" : "en-US"),
+              ]),
+            )
           )}
         </div>
         <div className="pattern-fields">
@@ -531,11 +547,12 @@ export function ProfileForm({
             [3, tr("Custom", "Personalizado")],
           ])}
           {manualCarbs &&
+            !x.macroShares &&
             field(
               "carbGrams",
               tr("Total carbs (g/day)", "Carboidratos (g/dia)"),
             )}
-          {manualCarbs && (
+          {manualCarbs && !x.macroShares && (
             <small>
               {x.pattern === 2
                 ? tr(
@@ -547,9 +564,20 @@ export function ProfileForm({
           )}
         </div>
         <section className="daily-preview" aria-live="polite">
-          <strong>
-            {tr("Estimated daily targets", "Metas diárias estimadas")}
-          </strong>
+          <div className="preview-heading">
+            <strong>
+              {tr("Estimated daily targets", "Metas diárias estimadas")}
+            </strong>
+            {x.weight > 0 && x.height > 0 && Number.isFinite(bmi) && (
+              <span>
+                {t("IMC")}{" "}
+                {bmi.toLocaleString(pt ? "pt-BR" : "en-US", {
+                  minimumFractionDigits: 1,
+                  maximumFractionDigits: 1,
+                })}
+              </span>
+            )}
+          </div>
           {previewOnly && canPlot && (
             <p className="preview-only">
               {tr(
@@ -559,7 +587,15 @@ export function ProfileForm({
             </p>
           )}
           {canPlot ? (
-            <MacroChart target={target} pt={pt} />
+            <MacroChart
+              key={x.pattern ?? 0}
+              target={target}
+              pt={pt}
+              profile={x}
+              edit={(macroShares) =>
+                change({ ...x, macroShares }, drafts, imperial)
+              }
+            />
           ) : (
             <div className="empty-chart">
               <span aria-hidden="true" />
@@ -570,6 +606,20 @@ export function ProfileForm({
             </div>
           )}
           {(issue || reason) && <p className="preview-warning">{note}</p>}
+          {x.macroShares && (
+            <button
+              className="split-reset"
+              type="button"
+              onClick={() =>
+                change({ ...x, macroShares: undefined }, drafts, imperial)
+              }
+            >
+              {tr(
+                "Restore protein and pattern settings",
+                "Restaurar proteína e padrão alimentar",
+              )}
+            </button>
+          )}
         </section>
       </ControlGroup>
       <DialogActions className="profile-actions">
@@ -585,15 +635,7 @@ export function ProfileForm({
             <button className="fix" type="button" onClick={focusIssue}>
               {issue[1]}
             </button>
-          ) : (
-            <span className="preview">
-              {t("IMC")}{" "}
-              {bmi.toLocaleString(pt ? "pt-BR" : "en-US", {
-                minimumFractionDigits: 1,
-                maximumFractionDigits: 1,
-              })}
-            </span>
-          )}
+          ) : null}
         </div>
         {skip && (
           <button type="button" className="cancel skip-profile" onClick={skip}>
@@ -837,7 +879,19 @@ export function switchRaw(
   return next;
 }
 
-function MacroChart({ target, pt }: { target: number[]; pt: boolean }) {
+function MacroChart({
+  target,
+  pt,
+  profile,
+  edit,
+}: {
+  target: number[];
+  pt: boolean;
+  profile: Profile;
+  edit: (values: number[]) => void;
+}) {
+  const [active, setActive] = useState<number | null>(null);
+  const tr = (en: string, br: string) => (pt ? br : en);
   const [energy, protein, carbs] = target;
   const first = (100 * protein * 4) / energy;
   const second = first + (100 * carbs * 4) / energy;
@@ -853,32 +907,148 @@ function MacroChart({ target, pt }: { target: number[]; pt: boolean }) {
     ? ["Proteína", "Carboidratos", "Gordura"]
     : ["Protein", "Carbs", "Fat"];
   const colors = ["#f47e53", "#edb731", "#9870dc"];
+  // A tiny positive target may round to zero. Keep it editable without
+  // changing the underlying gram target until the user makes an edit.
+  const selected = active ?? 0;
+  const other = selected === 2 ? 1 : 2;
+  const maximum = shares[selected] + shares[other] - 1;
+  const adjust = (value: number) => edit(rebalance(shares, selected, value));
+  const outside = [
+    [15, 25],
+    [45, 65],
+    [20, 35],
+  ].flatMap(([lo, hi], i) =>
+    exact[i] < lo - 1e-7 || exact[i] > hi + 1e-7
+      ? [labels[i] + " " + lo + "–" + hi + "%"]
+      : [],
+  );
   return (
-    <div className="macro-chart">
-      <div
-        className="macro-pie"
-        style={{
-          background: `conic-gradient(${colors[0]} 0 ${first}%, ${colors[1]} ${first}% ${second}%, ${colors[2]} ${second}% 100%)`,
-        }}
-      >
-        <div>
-          <b>{energy.toLocaleString(pt ? "pt-BR" : "en-US")}</b>
-          <span>{pt ? "kcal/dia" : "kcal/day"}</span>
-        </div>
-      </div>
-      <dl aria-label={pt ? "Distribuição das calorias" : "Share of calories"}>
-        {labels.map((label, i) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{Math.round(target[i + 1])} g</dd>
-            <dd>{shares[i]}%</dd>
-            <div aria-hidden="true" className="share-track">
-              <span style={{ background: colors[i], width: exact[i] + "%" }} />
-            </div>
+    <>
+      <div className="macro-chart">
+        <div
+          className="macro-pie"
+          aria-hidden="true"
+          onClick={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            const dx = e.clientX - r.left - r.width / 2,
+              dy = e.clientY - r.top - r.height / 2;
+            if (Math.hypot(dx, dy) < r.width * 0.38) return;
+            const pct = ((Math.atan2(dx, -dy) * 50) / Math.PI + 100) % 100;
+            setActive(pct < first ? 0 : pct < second ? 1 : 2);
+          }}
+          style={{
+            background: `conic-gradient(${colors[0]} 0 ${first}%, ${colors[1]} ${first}% ${second}%, ${colors[2]} ${second}% 100%)`,
+          }}
+        >
+          <div>
+            <b>{energy.toLocaleString(pt ? "pt-BR" : "en-US")}</b>
+            <span>{pt ? "kcal/dia" : "kcal/day"}</span>
           </div>
-        ))}
-      </dl>
-    </div>
+        </div>
+        <dl aria-label={pt ? "Distribuição das calorias" : "Share of calories"}>
+          {labels.map((label, i) => (
+            <div key={label}>
+              <dt>
+                <button
+                  type="button"
+                  aria-expanded={active === i}
+                  onClick={() => setActive(active === i ? null : i)}
+                  aria-label={
+                    tr("Adjust ", "Ajustar ") + label + " " + shares[i] + "%"
+                  }
+                >
+                  <span aria-hidden="true" style={{ background: colors[i] }} />
+                  {label}
+                </button>
+              </dt>
+              <dd>{Math.round(target[i + 1])} g</dd>
+              <dd>{shares[i]}%</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      {active === null ? (
+        <small className="split-hint">
+          {tr(
+            "Select a slice or nutrient to edit percentages.",
+            "Toque na fatia ou no nutriente para editar os percentuais.",
+          )}
+        </small>
+      ) : (
+        <div className="split-editor">
+          <label htmlFor="split-percent">{labels[selected]}</label>
+          <button
+            type="button"
+            aria-label={tr("Decrease", "Diminuir")}
+            disabled={shares[selected] <= 1}
+            onClick={() => adjust(shares[selected] - 1)}
+          >
+            −
+          </button>
+          <Select
+            id="split-percent"
+            value={shares[selected]}
+            onChange={(e) => adjust(Number(e.target.value))}
+          >
+            {Array.from({ length: maximum }, (_, i) => (
+              <option key={i} value={i + 1}>
+                {i + 1}%
+              </option>
+            ))}
+          </Select>
+          <button
+            type="button"
+            aria-label={tr("Increase", "Aumentar")}
+            disabled={shares[selected] >= maximum}
+            onClick={() => adjust(shares[selected] + 1)}
+          >
+            +
+          </button>
+          <small>
+            {labels[other]}{" "}
+            {tr(
+              "adjusts to keep the total at 100%.",
+              "se ajusta para manter o total em 100%.",
+            )}{" "}
+            {profile.goal === 0
+              ? tr("Maintenance", "Manutenção")
+              : profile.goal < 0
+                ? tr("Weight loss", "Perda de peso")
+                : tr("Weight gain", "Ganho de peso")}{" "}
+            · {energy} kcal.
+          </small>
+        </div>
+      )}
+      {profile.macroShares && (
+        <small className="split-hint">
+          {tr(
+            "Whole percentages replace protein and carb settings until reset. Grams may round.",
+            "Percentuais inteiros substituem as metas em gramas até restaurar. Os gramas podem mudar.",
+          )}
+        </small>
+      )}
+      {profile.pattern === 2 && (
+        <p className="preview-warning">
+          {tr(
+            "Keto · Review total carbs with a dietitian. A percentage alone cannot confirm ketosis.",
+            "Cetogênica · Revise os carboidratos totais com um nutricionista. O percentual não confirma cetose.",
+          )}
+        </p>
+      )}
+      {outside.length > 0 && (
+        <p className="preview-warning">
+          {tr(
+            "Outside general adult ranges (AU/NZ). Review",
+            "Fora das faixas gerais para adultos (AU/NZ). Confira",
+          )}{" "}
+          {outside.join(" · ")}.{" "}
+          {tr(
+            "Discuss a different split with a dietitian.",
+            "Discuta uma divisão diferente com um nutricionista.",
+          )}
+        </p>
+      )}
+    </>
   );
 }
 

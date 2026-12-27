@@ -58,11 +58,24 @@ async function build() {
           <path d="${utensils}" clip-path="url(#heart)" fill="${green}"/>
         </g>
       </svg>`;
-    await sharp(Buffer.from(launchIcon))
+    const raster = sharp(Buffer.from(launchIcon))
       .resize(size)
-      .flatten({ background: green })
+      .flatten({ background: green });
+    const output = "public/" + name + ".png";
+    if (name === "apple-touch-icon") {
+      await raster.png().toFile(output);
+      continue;
+    }
+    // Keep launcher, WebAPK splash and legacy fallbacks opaque and two-tone.
+    const pixels = await raster.removeAlpha().raw().toBuffer();
+    const ink = Buffer.from(green.slice(1), "hex");
+    for (let i = 0; i < pixels.length; i += 3) {
+      if (pixels[i] > 132) pixels.fill(255, i, i + 3);
+      else ink.copy(pixels, i);
+    }
+    await sharp(pixels, { raw: { width: size, height: size, channels: 3 } })
       .png()
-      .toFile("public/" + name + ".png");
+      .toFile(output);
   }
   if (process.argv.includes("--webapk")) return;
   fs.writeFileSync("public/launch.svg", svg(320, 340));

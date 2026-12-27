@@ -14,8 +14,8 @@ self.addEventListener("install", (e) =>
 
         "/logo-white.svg",
         "/apple-touch-icon.png?v=11",
-        "/icon192.png?v=11",
-        "/icon512.png?v=11",
+        "/icon192.png?v=13",
+        "/icon512.png?v=13",
         "__INSTALL_ICONS__",
         "/manifest.webmanifest",
       ]);

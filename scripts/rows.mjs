@@ -57,6 +57,27 @@ try {
       await p.reload();
       await p.waitForSelector(".dish-title");
       const after = await measure();
+      const gaps = await p.evaluate(() => {
+        const box = (s) => document.querySelector(s).getBoundingClientRect();
+        const actions = box(".adjustments"),
+          burn = box(".burn"),
+          goal = box(".summary-goal");
+        return [
+          actions.top - box(".macro.color2 .track").bottom,
+          burn.top - actions.bottom,
+          goal.top - burn.bottom,
+          box(".burn span").top - burn.top - 1,
+          box(".summary-goal span").top - goal.top - 1,
+        ];
+      });
+      console.log(width, gaps);
+      assert.ok(gaps.every((v) => Math.abs(v - 16) < 1));
+      if (process.env.PREVIEW)
+        await p
+          .locator(".summary")
+          .screenshot({
+            path: process.env.PREVIEW + "/summary" + width + ".png",
+          });
       console.log(width, JSON.stringify(before), JSON.stringify(after));
       assert.deepEqual(
         after.map((r) => r[0]),

@@ -1630,10 +1630,8 @@ body
   gap: 8px;
   font-size: 13px;
 }
-.version-check [role="status"]:empty {
-  display: none;
-}
 .version-check button {
+  width: min(210px, 100%);
   color: var(--accent);
   font-size: 14px;
   font-weight: 650;
@@ -2150,12 +2148,6 @@ body
   .summary > .spread:first-child {
     padding-top: 10px;
   }
-  body .plan .daily-card article:has(.meal) {
-    padding-block: var(--list-gap);
-  }
-  .plan .daily-card article:first-of-type {
-    margin-top: 10px;
-  }
 
   body main .library,
   body .dialog .library {
@@ -2224,19 +2216,42 @@ body
   }
 }
 @media screen and (max-width: 760px) {
-  body .plan .daily-card article:is(:has(.add), :has(.meal)) {
-    min-height: max(var(--meal-height), 7.4rem);
+  main.wrap:has(> .toolbar) {
+    padding-top: 14px;
+  }
+  main.wrap > .toolbar.spread {
+    margin-bottom: 18px;
+  }
+  .columns .plan .days {
+    margin-bottom: 20px;
   }
   .plan .daily-card {
-    --meal-height: 120px;
+    --meal-height: 102px;
+  }
+  body .plan .daily-card article:is(:has(.add), :has(.meal)) {
+    padding-block: 6px;
+  }
+  body .plan .daily-card article .add {
+    min-height: calc(var(--meal-height) - 14px);
+  }
+  body .plan .daily-card .meal {
+    row-gap: 3px;
+    column-gap: 7px;
+  }
+  body .plan .daily-card .meal .dish-title {
+    font-size: 15px;
+    line-height: 1.18;
   }
   body .plan .daily-card .meal .mini {
     grid-column: 2/4;
   }
 }
-@media screen and (max-width: 430px) {
+@media screen and (max-width: 360px) {
   .plan .daily-card {
-    --meal-height: 136px;
+    --meal-height: 108px;
+  }
+  body .plan .daily-card .meal .dish-title {
+    font-size: 14px;
   }
 }
 
@@ -2246,9 +2261,7 @@ body
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 0 2px;
-  margin-top: 12px;
-  border-top: 1px solid rgb(255 255 255 / 20%);
+
   text-align: left;
   background: transparent;
   color: white;
@@ -2268,4 +2281,54 @@ body
 }
 .summary .summary-goal:hover b {
   text-decoration: underline;
+}
+
+.summary {
+  --summary-gap: 16px;
+}
+.summary .macro:has(+ .summary-footer) {
+  margin-bottom: 0;
+}
+.summary .summary-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--summary-gap);
+  padding-top: var(--summary-gap);
+}
+.summary .summary-footer .adjustments {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.summary-footer .adjustments button {
+  width: 100%;
+  white-space: normal;
+  line-height: 1.25;
+}
+.summary-footer .adjustments button:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+}
+.summary .summary-footer button:is(.burn, .summary-goal) {
+  margin: 0;
+  padding: var(--summary-gap) 0 0;
+  min-height: 0;
+  border-top: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 0;
+}
+.summary .summary-footer .summary-goal span:first-child {
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .columns .summary {
+    padding-bottom: var(--summary-gap);
+  }
+}
+
+.columns .summary {
+  justify-content: flex-start;
+}
+
+.summary-footer .adjustments:has(> :nth-child(2):last-child) {
+  grid-template-columns: minmax(0, 1fr);
 }

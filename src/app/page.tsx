@@ -856,102 +856,104 @@ export default function Page() {
                     </div>
                   </div>
                 ))}
-                {!consumed && (
-                  <div className="adjustments">
-                    {meals.some((m) => m.id >= 0 && !m.eaten) && (
-                      <>
-                        <Button
-                          size="sm"
-                          onClick={() => requestAdjustment("adjust")}
-                        >
-                          {pt ? "Bater macros" : "Hit macros"}
-                        </Button>
-                        <Button
-                          size="sm"
-                          onClick={() => requestAdjustment("suggest")}
-                        >
-                          {pt ? "Sugerir trocas" : "Suggest swaps"}
-                        </Button>
-                      </>
-                    )}
-                    <Button
-                      size="sm"
-                      onClick={() => requestAdjustment("snack")}
-                    >
-                      {pt ? "Sugerir lanche" : "Suggest snack"}
-                    </Button>
-                    {meals.every((m) => m.id < 0) && (
-                      <button
-                        onClick={() => {
-                          swap(meals[0].i);
-                          show("swap");
-                        }}
+                <div className="summary-footer">
+                  {" "}
+                  {!consumed && (
+                    <div className="adjustments">
+                      {meals.some((m) => m.id >= 0 && !m.eaten) && (
+                        <>
+                          <Button
+                            size="sm"
+                            onClick={() => requestAdjustment("adjust")}
+                          >
+                            {pt ? "Bater macros" : "Hit macros"}
+                          </Button>
+                          <Button
+                            size="sm"
+                            onClick={() => requestAdjustment("suggest")}
+                          >
+                            {pt ? "Sugerir trocas" : "Suggest swaps"}
+                          </Button>
+                        </>
+                      )}
+                      <Button
+                        size="sm"
+                        onClick={() => requestAdjustment("snack")}
                       >
-                        {pt ? "Escolher refeições" : "Choose meals"}
-                      </button>
-                    )}
-                  </div>
-                )}
-                <button
-                  type="button"
-                  className="spread burn"
-                  onClick={() => show("profile")}
-                  aria-label={
-                    (pt ? "Perfil nutricional" : "Nutrition profile") +
-                    " · " +
-                    t("Gasto estimado")
-                  }
-                >
-                  <span>{t("Gasto estimado")}</span>
-                  <b>
-                    {profile &&
-                    [
-                      profile.age,
-                      profile.weight,
-                      profile.height,
-                      profile.activity,
-                    ].every((v) => Number.isFinite(v) && v > 0) &&
-                    [0, 1].includes(profile.sex)
-                      ? round(calculate(x).tdee) + t(" kcal/dia")
-                      : pt
-                        ? "Completar perfil"
-                        : "Complete profile"}{" "}
-                    ›
-                  </b>
-                </button>
-
-                {profile && !blocked && (
+                        {pt ? "Sugerir lanche" : "Suggest snack"}
+                      </Button>
+                      {meals.every((m) => m.id < 0) && (
+                        <button
+                          onClick={() => {
+                            swap(meals[0].i);
+                            show("swap");
+                          }}
+                        >
+                          {pt ? "Escolher refeições" : "Choose meals"}
+                        </button>
+                      )}
+                    </div>
+                  )}
                   <button
                     type="button"
-                    className="summary-goal"
+                    className="spread burn"
                     onClick={() => show("profile")}
+                    aria-label={
+                      (pt ? "Perfil nutricional" : "Nutrition profile") +
+                      " · " +
+                      t("Gasto estimado")
+                    }
                   >
-                    <span>
-                      <b>
-                        {
-                          [
-                            t("Perder peso"),
-                            t("Manter peso"),
-                            t("Ganhar peso"),
-                          ][x.goal + 1]
-                        }
-                      </b>
-                      <small>
-                        {meals.length +
-                          (meals.length === 1
-                            ? pt
-                              ? " refeição por dia"
-                              : " meal per day"
-                            : pt
-                              ? " refeições por dia"
-                              : " meals per day") +
-                          " · " +
-                          diets[x.diet][+pt]}
-                      </small>
-                    </span>
-                    <span aria-hidden="true">›</span>
+                    <span>{t("Gasto estimado")}</span>
+                    <b>
+                      {profile &&
+                      [
+                        profile.age,
+                        profile.weight,
+                        profile.height,
+                        profile.activity,
+                      ].every((v) => Number.isFinite(v) && v > 0) &&
+                      [0, 1].includes(profile.sex)
+                        ? round(calculate(x).tdee) + t(" kcal/dia")
+                        : pt
+                          ? "Completar perfil"
+                          : "Complete profile"}{" "}
+                      ›
+                    </b>
                   </button>
-                )}
+                  {profile && !blocked && (
+                    <button
+                      type="button"
+                      className="summary-goal"
+                      onClick={() => show("profile")}
+                    >
+                      <span>
+                        <b>
+                          {
+                            [
+                              t("Perder peso"),
+                              t("Manter peso"),
+                              t("Ganhar peso"),
+                            ][x.goal + 1]
+                          }
+                        </b>
+                        <small>
+                          {meals.length +
+                            (meals.length === 1
+                              ? pt
+                                ? " refeição por dia"
+                                : " meal per day"
+                              : pt
+                                ? " refeições por dia"
+                                : " meals per day") +
+                            " · " +
+                            diets[x.diet][+pt]}
+                        </small>
+                      </span>
+                      <span aria-hidden="true">›</span>
+                    </button>
+                  )}
+                </div>{" "}
               </section>
             </aside>
             <section className="plan">

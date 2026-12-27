@@ -90,6 +90,15 @@ try {
           .locator(".device-status")
           .getByText(/Available offline|Disponível offline/)
           .waitFor();
+        const update = p.locator(".version-check button");
+        const box = await update.boundingBox();
+        await update.click();
+        await p
+          .locator(".version-check button")
+          .filter({ hasText: pt ? "Versão atual" : "Up to date" })
+          .waitFor();
+        assert.deepEqual(await update.boundingBox(), box);
+        assert.equal(await p.locator(".version-check > *").count(), 1);
         for (const trigger of await p
           .locator(".sources [data-slot=accordion-trigger]")
           .all())

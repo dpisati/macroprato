@@ -93,9 +93,10 @@ export function RecipeVideo({
 export function Version({ pt }: { pt: boolean }) {
   const [status, set] = useState("");
   return (
-    <div className="version-check">
+    <div className="version-check" aria-live="polite" aria-atomic="true">
       <button
         type="button"
+        disabled={status === (pt ? "Verificando…" : "Checking…")}
         onClick={async () => {
           try {
             if (!navigator.onLine) throw Error();
@@ -120,9 +121,8 @@ export function Version({ pt }: { pt: boolean }) {
           }
         }}
       >
-        {pt ? "Verificar atualizações" : "Check for updates"}
+        {status || (pt ? "Verificar atualizações" : "Check for updates")}
       </button>
-      <span role="status">{status}</span>
     </div>
   );
 }

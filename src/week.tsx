@@ -318,16 +318,18 @@ export function Swap({
   x,
   favs,
   slot,
+  extra,
   favorite,
   apply,
 }: Common & {
   editDiet: () => void;
   slot: number;
+  extra?: boolean;
   favorite: (id: number) => ReactNode;
   apply: (id: number) => void;
 }) {
   const [any, setAny] = useState(true);
-  const [group, filter] = useState([groupFor(slot)]),
+  const [group, filter] = useState(extra ? [] : [groupFor(slot)]),
     [selected, change] = useState<number[]>([]),
     [only, star] = useState(false);
   const lang = +pt,
@@ -352,6 +354,11 @@ export function Swap({
   return (
     <>
       <div className="filterbox">
+        {extra && (
+          <small>
+            {pt ? "Só neste dia" : "This day only"} · {t(labels[slot])}
+          </small>
+        )}
         <div className="spread">
           <b role="status">
             <button className="diet-edit" onClick={editDiet}>

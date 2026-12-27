@@ -1228,8 +1228,10 @@ body .dialog .filterbox [data-ui="recipe-search"] {
 }
 .dialog > .spread > .timing summary {
   font-size: 12px;
-  padding: 5px 8px;
-  gap: 4px;
+  padding: 7px 14px;
+  gap: 7px;
+  white-space: nowrap;
+  justify-content: center;
 }
 .dialog > .spread > .timing summary:after {
   display: none;
@@ -1247,7 +1249,7 @@ body .dialog .filterbox [data-ui="recipe-search"] {
 @media (max-width: 370px) {
   .dialog > .spread > .timing summary {
     font-size: 11px;
-    padding-inline: 5px;
+    padding-inline: 10px;
   }
   body .swap-controls .multi-select {
     padding-inline: 6px;
@@ -3178,4 +3180,11 @@ body .dialog .swap-controls > button {
   .prep-period {
     display: none;
   }
+}
+.daily-card .add-extra {
+  width: 100%;
+  margin-top: 12px;
+  min-height: 42px;
+  border: 1px solid var(--primary-200);
+  color: var(--accent-text, var(--ink));
 }

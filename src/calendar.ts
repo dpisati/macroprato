@@ -1,6 +1,7 @@
 import { recipes, nutrients } from "./food.ts";
 import {
   calculate,
+  sum,
   dayCount,
   day,
   splits,
@@ -13,6 +14,7 @@ export type Meal = ReturnType<typeof day>[number] & {
   remind?: boolean;
   eaten?: boolean;
   manual?: boolean;
+  extra?: boolean;
 };
 export type Schedule = { meals: Meal[]; target: number[]; tdee: number };
 export type Calendar = Record<string, Schedule>;
@@ -129,6 +131,7 @@ export function revise(calendar: Calendar, x: Profile, today: string) {
         ...m,
         id: prior.id,
         manual: prior.manual,
+        extra: prior.extra,
         ...(prior.remind ? { remind: true } : {}),
         ...(manualOnly
           ? { ingredients: prior.ingredients, total: prior.total }
@@ -141,6 +144,43 @@ export function revise(calendar: Calendar, x: Profile, today: string) {
   }
   return updated;
 }
+export function extraSlot(plan: Schedule) {
+  return [3, 1, 5, 0, 2, 4].find((i) => !plan.meals.some((m) => m.i === i));
+}
+
+export function addExtra(
+  plan: Schedule,
+  id: number,
+  x: Profile,
+  adjust: boolean,
+): Schedule {
+  const i = extraSlot(plan);
+  if (i === undefined || !compatible(id, x.diet)) return plan;
+  const ingredients = recipes[id].ingredients;
+  const base = nutrients(ingredients);
+  const current = sum(plan.meals);
+  const left = plan.target.map((n, j) => n - current[j]);
+  const scale = adjust && left[0] >= 60 ? Math.min(1, left[0] / base[0]) : 1;
+  const aim = base.map((n, j) =>
+    j === 0 ? n * scale : Math.max(1, Math.min(n * scale, left[j])),
+  );
+  const fit =
+    adjust && left[0] >= 60
+      ? portion(id, aim)
+      : { ingredients: { ...ingredients }, total: base };
+  const extra = {
+    ...fit,
+    id,
+    i,
+    key: String(i),
+    manual: true,
+    extra: true,
+    eaten: false,
+    aim,
+    percent: Math.max(1, Math.round((100 * aim[0]) / plan.target[0])),
+  };
+  return { ...plan, meals: [...plan.meals, extra].sort((a, b) => a.i - b.i) };
+}
 export function editMeal(
   plan: Schedule,
   i: number,
@@ -149,25 +189,27 @@ export function editMeal(
 ): Schedule {
   return {
     ...plan,
-    meals: plan.meals.map((m) =>
-      m.i !== i
-        ? m
-        : {
-            ...m,
-            id,
-            manual: id >= 0,
-            ...(id < 0 ? { remind: false } : {}),
-            eaten: false,
-            ...(id < 0
-              ? { ingredients: {}, total: [0, 0, 0, 0] }
-              : baseServing
-                ? {
-                    ingredients: { ...recipes[id].ingredients },
-                    total: nutrients(recipes[id].ingredients),
-                  }
-                : portion(id, m.aim)),
-          },
-    ),
+    meals: plan.meals
+      .filter((m) => !(id < 0 && m.i === i && m.extra))
+      .map((m) =>
+        m.i !== i
+          ? m
+          : {
+              ...m,
+              id,
+              manual: id >= 0,
+              ...(id < 0 ? { remind: false } : {}),
+              eaten: false,
+              ...(id < 0
+                ? { ingredients: {}, total: [0, 0, 0, 0] }
+                : baseServing
+                  ? {
+                      ingredients: { ...recipes[id].ingredients },
+                      total: nutrients(recipes[id].ingredients),
+                    }
+                  : portion(id, m.aim)),
+            },
+      ),
   };
 }
 export function fillPlan(

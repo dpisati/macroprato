@@ -39,6 +39,8 @@ import {
   revise,
   emptyDay,
   editMeal,
+  extraSlot,
+  addExtra,
   fillPlan,
   type Calendar,
   type Schedule,
@@ -477,6 +479,7 @@ export default function Page() {
       <Heart size={19} fill={favs.includes(id) ? "#ed795f" : "none"} />
     </ActionButton>
   );
+  const extra = extraSlot(selected);
   const meal = meals.find((m) => m.i === slot);
   const timing = meal && (
     <Timing
@@ -504,6 +507,11 @@ export default function Page() {
     show("recipe");
   };
   function apply(id: number) {
+    if (slot === extra && !meal) {
+      update(addExtra(selected, id, x, !!hasTarget));
+      show("");
+      return;
+    }
     if (!meal || meal.eaten || !compatible(id, x.diet)) return;
     update(editMeal(selected, slot, id, !!blocked));
     show("");
@@ -1180,6 +1188,19 @@ export default function Page() {
                     </article>
                   ),
                 )}
+                {extra !== undefined && (
+                  <Button
+                    variant="outline"
+                    className="add-extra"
+                    onClick={() => {
+                      swap(extra);
+                      show("swap");
+                    }}
+                  >
+                    <Plus size={17} aria-hidden />
+                    {pt ? "Adicionar refeição extra" : "Add extra meal"}
+                  </Button>
+                )}
               </div>
             </section>
           </div>
@@ -1255,11 +1276,15 @@ export default function Page() {
                       ),
                       settings: settingsLabel,
                       swap:
-                        meal?.id === -1
+                        !meal && slot === extra
                           ? pt
-                            ? "Adicionar refeição"
-                            : "Add meal"
-                          : t("Trocar refeição"),
+                            ? "Adicionar refeição extra"
+                            : "Add extra meal"
+                          : meal?.id === -1
+                            ? pt
+                              ? "Adicionar refeição"
+                              : "Add meal"
+                            : t("Trocar refeição"),
                       picker: weekly
                         ? pt
                           ? "Escolher semana"
@@ -1627,6 +1652,7 @@ export default function Page() {
                 pt={pt}
                 favs={favs}
                 slot={slot}
+                extra={!meal && slot === extra}
                 favorite={favorite}
                 apply={apply}
               />

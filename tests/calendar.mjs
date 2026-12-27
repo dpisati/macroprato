@@ -50,3 +50,36 @@ test("A one-time copy keeps eaten portions and never copies consumption status",
   assert.equal(plan.meals[0].id, src.meals[0].id);
   assert.equal(dest.meals[0].id, -1);
 });
+
+test("Extra meal preserves existing portions and can be removed", async () => {
+  const { addExtra, extraSlot } = await import("../src/calendar.ts");
+  const plan = editMeal(emptyDay({ ...demo, count: 3 }), 2, 7);
+  const next = addExtra(plan, 0, demo, true);
+  assert.equal(next.meals.length, 4);
+  assert.deepEqual(
+    next.meals.find((m) => m.i === 2),
+    plan.meals.find((m) => m.i === 2),
+  );
+  assert.deepEqual(editMeal(next, extraSlot(plan), -1), plan);
+  assert.equal(extraSlot(emptyDay({ ...demo, count: 6 })), undefined);
+});
+test("Fruit matches ingredients in English and Portuguese", async () => {
+  const { recipeQuery } = await import("../src/search.ts");
+  const { recipes } = await import("../src/food.ts");
+  for (const word of ["fruit", "fruits", "fruta", "frutas"])
+    recipes.forEach((r, id) =>
+      assert.equal(
+        recipeQuery(word)(id),
+        Object.keys(r.ingredients).some((k) =>
+          [
+            "Banana",
+            "Morango",
+            "Mirtilo",
+            "Manga",
+            "Limão",
+            "Abacate",
+          ].includes(k),
+        ),
+      ),
+    );
+});

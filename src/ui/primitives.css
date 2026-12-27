@@ -2066,3 +2066,10 @@ body
     grid-column: 1/-1;
   }
 }
+
+.adjust-date {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0 0 12px;
+}

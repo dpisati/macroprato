@@ -74,7 +74,7 @@ Run `node scripts/audit.mjs` to verify BMI navigation, Tuesday to Friday copying
 
 A new calendar starts empty. Use + in Recipes to select a date and one or more meals. When automatic targets are unavailable, Recipes opens first and My plan uses standard servings. Planned and Eaten show nutritional estimates. Estimated burn opens the nutrition profile.
 
-Hit macros adjusts ingredient weights in whole grams for meals already on the day. Suggest swaps considers alternatives for that meal type and diet. Both show a preview and keep eaten meals fixed. The bounded search can miss an exact match. Portions only scales each dish proportionally. Suggest snack checks available slots and remaining calories against the saved profile. Missing profile details open the nutrition form. Historical days are preview only.
+Hit macros adjusts ingredient weights in whole grams for meals already on the day. Suggest swaps considers alternatives for that meal type and diet. Both show a preview and keep eaten meals fixed. The bounded search can miss an exact match. Portions only scales each dish proportionally. Suggest snack checks available slots and remaining calories against the saved profile. Missing profile details open the nutrition form. Apply adjustments and add snacks on any calendar date. Only the selected day changes. Previously eaten meals stay fixed.
 
 Print from Tools to save a branded PDF for the selected dates and meals. The shopping report includes checked items. Run node scripts/hit.mjs and node scripts/manual.mjs for browser tests.
 

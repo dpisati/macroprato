@@ -292,8 +292,14 @@ export default function Page() {
       profile.pace,
       profile.protein,
     ].every(Number.isFinite);
-  const past = keys[d] < today;
-  const macroTarget = past ? selected.target : calculation.target;
+  const macroTarget =
+    keys[d] < today &&
+    target.length === 4 &&
+    target.every((v) => Number.isFinite(v) && v > 0) &&
+    target[0] >= 1200 &&
+    target[0] <= 4000
+      ? target
+      : calculation.target;
   const adjusting = ["adjust", "suggest", "snack"].includes(modal);
   const review = adjusting && (!complete || !!blocked);
   function requestAdjustment(action: string) {
@@ -301,9 +307,17 @@ export default function Page() {
   }
   function saveAdjustment(plan: Schedule) {
     if (
-      !past &&
       !blocked &&
-      set({ ...data, calendar: { ...calendar, [keys[d]]: plan } }, true)
+      set(
+        {
+          ...data,
+          calendar: {
+            ...calendar,
+            [keys[d]]: { ...plan, target: macroTarget },
+          },
+        },
+        true,
+      )
     )
       show("");
   }
@@ -857,15 +871,13 @@ export default function Page() {
                         </Button>
                       </>
                     )}
-                    {!past && meals.some((m) => m.id >= 0) && (
-                      <Button
-                        size="sm"
-                        onClick={() => requestAdjustment("snack")}
-                      >
-                        {pt ? "Sugerir lanche" : "Suggest snack"}
-                      </Button>
-                    )}
-                    {!past && meals.every((m) => m.id < 0) && (
+                    <Button
+                      size="sm"
+                      onClick={() => requestAdjustment("snack")}
+                    >
+                      {pt ? "Sugerir lanche" : "Suggest snack"}
+                    </Button>
+                    {meals.every((m) => m.id < 0) && (
                       <button
                         onClick={() => {
                           swap(meals[0].i);
@@ -1247,6 +1259,16 @@ export default function Page() {
                 </section>
               </Options>
             )}
+            {adjusting && !review && (
+              <time className="adjust-date" dateTime={keys[d]}>
+                {date(d).toLocaleDateString(locale, {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}
+              </time>
+            )}
             {adjusting &&
               !review &&
               (modal === "snack" ? (
@@ -1265,7 +1287,6 @@ export default function Page() {
                   x={x}
                   plan={selected}
                   target={macroTarget}
-                  past={past}
                   swap={modal === "suggest"}
                   favs={favs}
                   close={() => show("")}

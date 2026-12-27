@@ -16,7 +16,6 @@ export function BalanceDialog({
   plan,
   x,
   target,
-  past,
   swap,
   favs,
   close,
@@ -26,7 +25,6 @@ export function BalanceDialog({
   plan: Schedule;
   x: Profile;
   target: number[];
-  past: boolean;
   swap: boolean;
   favs: number[];
   close: () => void;
@@ -45,31 +43,27 @@ export function BalanceDialog({
   const before = sum(plan.meals),
     after = sum(next.meals);
   const names = ["kcal", t("Proteínas"), t("Carboidratos"), t("Gorduras")];
-  const reason = past
+  const reason = !valid
     ? pt
-      ? "Data passada. Escolha hoje ou uma data futura no calendário."
-      : "Past date. Choose today or a future date in the calendar."
-    : !valid
-      ? pt
-        ? "Complete o perfil nutricional para calcular as metas."
-        : "Complete your nutrition profile to calculate targets."
-      : next !== plan
-        ? ""
-        : plan.meals.every((m) => m.id < 0 || m.eaten)
+      ? "Complete o perfil nutricional para calcular as metas."
+      : "Complete your nutrition profile to calculate targets."
+    : next !== plan
+      ? ""
+      : plan.meals.every((m) => m.id < 0 || m.eaten)
+        ? pt
+          ? "Adicione uma refeição ainda não consumida."
+          : "Add a meal you haven’t eaten yet."
+        : before.every((n, i) => Math.round(n) === Math.round(target[i]))
           ? pt
-            ? "Adicione uma refeição ainda não consumida."
-            : "Add a meal you haven’t eaten yet."
-          : before.every((n, i) => Math.round(n) === Math.round(target[i]))
+            ? "As metas já foram atingidas."
+            : "Your targets are already met."
+          : proportional
             ? pt
-              ? "As metas já foram atingidas."
-              : "Your targets are already met."
-            : proportional
-              ? pt
-                ? "As porções atuais já são a melhor opção. Tente Ingredientes."
-                : "Portions can’t improve this plan. Try Ingredients."
-              : pt
-                ? "Não há ajuste melhor. Tente trocar um prato."
-                : "No closer match. Try swapping a meal.";
+              ? "As porções atuais já são a melhor opção. Tente Ingredientes."
+              : "Portions can’t improve this plan. Try Ingredients."
+            : pt
+              ? "Não há ajuste melhor. Tente trocar um prato."
+              : "No closer match. Try swapping a meal.";
   return (
     <div className="balance">
       {!swap && (

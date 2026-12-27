@@ -5840,8 +5840,14 @@ header .wrap .logo img {
 }
 .finder-row {
   display: grid;
-  grid-template-columns: minmax(0, 480px) 165px 126px;
+  grid-template-columns: minmax(0, 1fr) 165px 136px;
   gap: 8px;
+}
+@media (min-width: 761px) {
+  .finder-row > [data-ui="recipe-search"] {
+    width: 100%;
+    max-width: 480px;
+  }
 }
 .finder-row :is(select, button),
 label[data-ui="recipe-search"] {

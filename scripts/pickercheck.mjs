@@ -27,7 +27,16 @@ try {
           assert.equal(await p.locator(".date-select svg").count(), 1);
           const date = p.locator(".date-select");
           const before = await date.getAttribute("aria-label");
-          assert.equal(await p.locator(".calnav>button").count(), 2);
+          assert.equal(
+            await p.locator(".calnav>button:visible").count(),
+            width > 760 ? 4 : 2,
+          );
+          if (width > 760) {
+            await p.locator(".week-step").first().click();
+            assert.notEqual(await date.getAttribute("aria-label"), before);
+            await p.locator(".week-step").last().click();
+            assert.equal(await date.getAttribute("aria-label"), before);
+          }
           await date.click();
           await p.locator(".prev-week").click();
           assert.notEqual(await date.getAttribute("aria-label"), before);
@@ -37,7 +46,7 @@ try {
           await date.click();
           await p
             .locator(
-              i
+              i === 0
                 ? "button.pickrow[aria-pressed=true]"
                 : ".pickrow button[aria-pressed=true]",
             )

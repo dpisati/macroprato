@@ -3479,3 +3479,25 @@ body
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+.toolbar .calnav button.week-step[data-ui] {
+  display: none;
+}
+@media (min-width: 761px) {
+  .toolbar .calnav button.week-step[data-ui] {
+    display: inline-grid;
+    place-items: center;
+    align-self: stretch;
+    width: 38px;
+    height: auto;
+    min-height: 38px;
+    padding: 0;
+    flex: none;
+    border-radius: var(--control-radius);
+    border: 1px solid var(--primary-200);
+    background: var(--surface, white);
+    color: var(--ink);
+  }
+  .toolbar .calnav button.week-step[data-ui]:hover {
+    background: var(--primary-100);
+  }
+}

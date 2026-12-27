@@ -60,6 +60,8 @@ import {
   Target,
   ArrowRightLeft,
   CalendarDays,
+  ChevronLeft,
+  ChevronRight,
   CalendarCheck,
   Plus,
   Check,
@@ -636,9 +638,31 @@ export default function Page() {
       </ToggleButton>
     </Segmented>
   );
+  function weekStep(direction: -1 | 1) {
+    const Icon = direction === -1 ? ChevronLeft : ChevronRight;
+    const label =
+      direction === -1
+        ? pt
+          ? "Semana anterior"
+          : "Previous week"
+        : pt
+          ? "Próxima semana"
+          : "Next week";
+    return (
+      <ActionButton
+        className="week-step"
+        aria-label={label}
+        title={label}
+        onClick={() => jump(direction)}
+      >
+        <Icon size={18} aria-hidden />
+      </ActionButton>
+    );
+  }
   const toolbar = (
     <div className="spread toolbar">
       <div className="calnav">
+        {weekStep(-1)}
         <DateButton
           className="date-select"
           aria-label={
@@ -669,6 +693,7 @@ export default function Page() {
               .join(" – ")}
           </b>
         </DateButton>
+        {weekStep(1)}
         <button
           className="today"
           aria-label={pt ? "Hoje" : "Today"}

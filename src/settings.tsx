@@ -3,6 +3,31 @@ import { translator } from "./i18n";
 import { useLayoutEffect, useRef } from "react";
 import { Button } from "./button";
 import { type Profile } from "./plan";
+export function useFormViewport() {
+  const form = useRef<HTMLFormElement>(null);
+  // A mobile keyboard may resize only the visual viewport, leaving dvh unchanged.
+  useLayoutEffect(() => {
+    const viewport = window.visualViewport;
+    const panel = form.current?.closest<HTMLElement>(".profile-dialog");
+    if (!panel || !viewport) return;
+    function position() {
+      if (!panel || !viewport) return;
+      panel.style.top = viewport.offsetTop + viewport.height / 2 + "px";
+      panel.style.maxHeight = Math.max(0, viewport.height - 16) + "px";
+      const active = document.activeElement;
+      if (active instanceof HTMLInputElement && panel.contains(active))
+        active.scrollIntoView({ block: "nearest" });
+    }
+    position();
+    viewport.addEventListener("resize", position);
+    viewport.addEventListener("scroll", position);
+    return () => {
+      viewport.removeEventListener("resize", position);
+      viewport.removeEventListener("scroll", position);
+    };
+  }, []);
+  return form;
+}
 export function ProfileForm({
   pt,
   fields: x,
@@ -28,28 +53,7 @@ export function ProfileForm({
 }) {
   const t = translator(pt);
 
-  const form = useRef<HTMLFormElement>(null);
-  // A mobile keyboard may resize only the visual viewport, leaving dvh unchanged.
-  useLayoutEffect(() => {
-    const viewport = window.visualViewport;
-    const panel = form.current?.closest<HTMLElement>(".profile-dialog");
-    if (!panel || !viewport) return;
-    function position() {
-      if (!panel || !viewport) return;
-      panel.style.top = viewport.offsetTop + viewport.height / 2 + "px";
-      panel.style.maxHeight = Math.max(0, viewport.height - 16) + "px";
-      const active = document.activeElement;
-      if (active instanceof HTMLInputElement && panel.contains(active))
-        active.scrollIntoView({ block: "nearest" });
-    }
-    position();
-    viewport.addEventListener("resize", position);
-    viewport.addEventListener("scroll", position);
-    return () => {
-      viewport.removeEventListener("resize", position);
-      viewport.removeEventListener("scroll", position);
-    };
-  }, []);
+  const form = useFormViewport();
   // Drafts keep decimal separators and partially typed values. Only user edits
   // change canonical kilograms and centimeters, never a display-unit toggle.
 
@@ -91,11 +95,6 @@ export function ProfileForm({
       ];
     if (!Number.isInteger(x.age) || x.age < 20 || x.age > 64)
       return ["age", pt ? "Idade de 20 a 64 anos" : "Age must be 20–64"];
-    if (x.risk !== 0 && x.risk !== 1)
-      return [
-        "risk",
-        pt ? "Responda à triagem de saúde." : "Answer the health question.",
-      ];
     return null;
   }
   const issue = validation();
@@ -249,17 +248,6 @@ export function ProfileForm({
             ]),
           )}
         </div>
-        {field(
-          "risk",
-          pt
-            ? "Gestação, lactação, diabetes, doença renal, transtorno alimentar ou dieta médica?"
-            : "Pregnancy, nursing, diabetes, kidney disease, eating disorder or medical diet?",
-          [
-            [-1, t("Selecione para continuar")],
-            [0, t("Nenhuma dessas condições")],
-            [1, t("Sim ou tenho dúvida")],
-          ],
-        )}
       </div>
       <div className="profile-actions">
         <div aria-live="polite">

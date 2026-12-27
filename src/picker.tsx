@@ -1,0 +1,97 @@
+import { useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { dateKey, offsetDate } from "./calendar";
+export function Picker({
+  pt,
+  weekly,
+  selected,
+  today,
+  pick,
+}: {
+  pt: boolean;
+  weekly: boolean;
+  selected: Date;
+  today: string;
+  pick: (d: Date) => void;
+}) {
+  const [month, setMonth] = useState(
+    new Date(selected.getFullYear(), selected.getMonth(), 1, 12),
+  );
+  const language = pt ? "pt-BR" : "en-US";
+  const first = offsetDate(month, -((month.getDay() + 6) % 7));
+  const title = month.toLocaleDateString(language, {
+    month: "long",
+    year: "numeric",
+  });
+  const day = (d: Date) =>
+    d.toLocaleDateString(language, { dateStyle: "full" });
+  const nav = (delta: number) =>
+    setMonth(new Date(month.getFullYear(), month.getMonth() + delta, 1, 12));
+  return (
+    <div className="picker">
+      <div className="spread">
+        <button
+          aria-label={pt ? "Mês anterior" : "Previous month"}
+          onClick={() => nav(-1)}
+        >
+          <ChevronLeft />
+        </button>
+        <b aria-live="polite">{title}</b>
+        <button
+          aria-label={pt ? "Próximo mês" : "Next month"}
+          onClick={() => nav(1)}
+        >
+          <ChevronRight />
+        </button>
+      </div>
+      <div className="pickrow">
+        {Array.from({ length: 7 }, (_, i) => (
+          <small key={i}>
+            {offsetDate(first, i).toLocaleDateString(language, {
+              weekday: "short",
+            })}
+          </small>
+        ))}
+      </div>
+      {Array.from({ length: 6 }, (_, r) => {
+        const start = offsetDate(first, 7 * r),
+          end = offsetDate(start, 6);
+        const days = Array.from({ length: 7 }, (_, i) => offsetDate(start, i));
+        const content = (date: Date) => (
+          <span
+            className={date.getMonth() !== month.getMonth() ? "muted" : ""}
+            aria-current={dateKey(date) === today ? "date" : undefined}
+          >
+            {date.getDate()}
+          </span>
+        );
+        return weekly ? (
+          <button
+            key={r}
+            className="pickrow"
+            aria-label={day(start) + (pt ? " a " : " to ") + day(end)}
+            aria-pressed={days.some((a) => dateKey(a) === dateKey(selected))}
+            onClick={() => pick(offsetDate(start, (selected.getDay() + 6) % 7))}
+          >
+            {days.map((a) => (
+              <div key={dateKey(a)}>{content(a)}</div>
+            ))}
+          </button>
+        ) : (
+          <div className="pickrow" key={r}>
+            {days.map((a) => (
+              <button
+                key={dateKey(a)}
+                aria-label={day(a)}
+                aria-pressed={dateKey(a) === dateKey(selected)}
+                onClick={() => pick(a)}
+              >
+                {content(a)}
+              </button>
+            ))}
+          </div>
+        );
+      })}
+    </div>
+  );
+}

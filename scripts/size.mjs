@@ -2,39 +2,85 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const b = await chromium.launch({ channel: "chrome" });
 try {
-  for (const width of [1366, 320, 390]) {
+  for (const [width, height] of [
+    [1366, 768],
+    [390, 844],
+    [320, 768],
+    [1600, 960],
+  ]) {
     const p = await b.newPage({
-      viewport: { width, height: 768 },
+      viewport: { width, height },
       isMobile: width < 600,
       hasTouch: width < 600,
     });
-    await p.goto("http://127.0.0.1:5184");
-    await p.getByText("Available offline", { exact: false }).waitFor();
+    await p.goto(process.env.APP_URL || "http://127.0.0.1:5184");
+    await p.getByText(/Available offline/).waitFor();
+    await p.locator(".myprofile").click();
+    await p.locator("select[name=risk]").selectOption("0");
+    await p.locator(".identity-actions button[type=submit]").click();
+    await p.locator(".myprofile").click();
+    await p.locator(".nutrition-link").click();
+    await p.locator("select[name=count]").selectOption("6");
+    await p.locator("button[type=submit]").click();
+    await p.evaluate(() => document.fonts.ready);
+    if (await p.locator(".add").count()) await p.locator(".fill").click();
     const measure = async (key) => {
-      const box = await p.evaluate(() => [
+      const result = await p.evaluate(() => [
         document.documentElement.scrollWidth,
         document.documentElement.scrollHeight,
       ]);
-      console.log(width, key, box);
+      console.log(width, key, result);
       if (process.env.PREVIEW)
         await p.screenshot({
           path: process.env.PREVIEW + "/" + width + key + ".png",
         });
-      assert.ok(box[0] <= width);
-      if (width === 1366) assert.ok(box[1] <= 768);
+      assert.ok(result[0] <= width);
+      if (width >= 1000) assert.equal(result[1], height);
     };
-    await measure("base");
-    await p.locator("header [data-slot=button]").click();
-    await p.locator("select[name=risk]").selectOption("0");
-    await p.locator("select[name=count]").selectOption("6");
-    await p.locator("button[type=submit]").click();
-    await measure("six");
-    await p.getByText("Week", { exact: true }).click();
-    await measure("week");
-    await p.getByText("PT", { exact: true }).click();
-    await measure("semana");
-    await p.getByText("Dia", { exact: true }).click();
-    await measure("dia");
+    const read = () =>
+      p.evaluate(() =>
+        [
+          ".toolbar",
+          ".view-switch",
+          ".view-switch button:first-child",
+          ".view-switch button:last-child",
+
+          ".date-select",
+          ".date-select svg",
+        ].map((s) => {
+          const r = document.querySelector(s).getBoundingClientRect();
+          return [r.x, r.y, r.width, r.height];
+        }),
+      );
+    const initial = await read();
+    assert.ok(initial.every((r) => r[2] > 0 && r[3] > 0));
+    console.log("fixed boxes", initial);
+    const selected = await p.locator(".days [aria-pressed=true]").innerText();
+    for (const lang of ["EN", "PT"]) {
+      await p.getByText(lang, { exact: true }).click();
+      await measure(lang + "day");
+      for (const selector of [
+        ".view-switch button:last-child",
+
+        ".view-switch button:first-child",
+
+        ".view-switch button:last-child",
+        ".view-switch button:first-child",
+      ]) {
+        await p.locator(selector).click();
+        assert.deepEqual(await read(), initial);
+        await p.waitForTimeout(65);
+        assert.deepEqual(await read(), initial);
+        await p.waitForTimeout(105);
+        assert.deepEqual(await read(), initial);
+        if (selector.endsWith("last-child")) await measure(lang + "week");
+      }
+    }
+    await p.getByText("EN", { exact: true }).click();
+    assert.equal(
+      await p.locator(".days [aria-pressed=true]").innerText(),
+      selected,
+    );
     await p.close();
   }
 } finally {

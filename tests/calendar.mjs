@@ -1,0 +1,52 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { demo, sum } from "../src/plan.ts";
+import {
+  emptyDay,
+  fillPlan,
+  editMeal,
+  revise,
+  migrate,
+  copyDay,
+  dateKey,
+  offsetDate,
+} from "../src/calendar.ts";
+import { compatible } from "../src/catalog.ts";
+test("Dates cross a local year boundary and legacy swaps migrate once", () => {
+  const monday = new Date(2026, 11, 28, 12);
+  assert.equal(dateKey(offsetDate(monday, 5)), "2027-01-02");
+  const old = migrate(monday, demo, { "0-0": 2 }, "2026-12-31", true);
+  assert.equal(old["2026-12-28"].meals[0].id, 2);
+  const before = structuredClone(old);
+  const next = revise(old, { ...demo, weight: 72, diet: 2 }, "2026-12-31");
+  assert.deepEqual(old, before);
+  assert.deepEqual(next["2026-12-28"], old["2026-12-28"]);
+  assert.ok(
+    next["2027-01-01"].meals.every((m) => m.id < 0 || compatible(m.id, 2)),
+  );
+});
+test("Fill uses residual energy, diet and preferences without overwriting manual choices", () => {
+  for (const diet of [0, 1, 2]) {
+    const x = { ...demo, diet, likes: [7] };
+    const blank = emptyDay(x);
+    const partial = editMeal(blank, 2, 16);
+    const planned = fillPlan(partial, x, [12], 42);
+    assert.deepEqual(planned.meals[1], partial.meals[1]);
+    assert.ok(planned.meals.every((m) => compatible(m.id, diet)));
+    assert.ok(Math.abs(sum(planned.meals)[0] - planned.target[0]) < 30);
+    assert.deepEqual(fillPlan(planned, x, [], 43), planned);
+    assert.equal(blank.meals[1].id, -1);
+  }
+});
+test("A one-time copy keeps eaten portions and never copies consumption status", () => {
+  const src = fillPlan(emptyDay(demo), demo, [], 5);
+  src.meals[0].eaten = true;
+  const dest = editMeal(emptyDay(demo), 2, 7);
+  dest.meals[1].eaten = true;
+  const { plan, count } = copyDay(src, dest, 0);
+  assert.equal(count, 3);
+  assert.deepEqual(plan.meals[1], dest.meals[1]);
+  assert.equal(plan.meals[0].eaten, false);
+  assert.equal(plan.meals[0].id, src.meals[0].id);
+  assert.equal(dest.meals[0].id, -1);
+});

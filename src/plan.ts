@@ -1,6 +1,7 @@
 import { matching, groupFor, compatible } from "./catalog.ts";
 import { recipes, nutrients, foods } from "./food.ts";
 export const demo = {
+  likes: [] as number[],
   diet: 0,
   weight: 75,
   height: 175,
@@ -23,7 +24,7 @@ export const labels = [
   "Jantar",
   "Ceia",
 ];
-const splits: Record<number, number[]> = {
+export const splits: Record<number, number[]> = {
   3: [30, 0, 35, 0, 35, 0],
   4: [25, 0, 35, 15, 25, 0],
   5: [20, 10, 30, 15, 25, 0],
@@ -85,55 +86,61 @@ export function day(x: Profile, d: number, swaps: Record<string, number> = {}) {
     const id = compatible(swaps[key], x.diet)
       ? swaps[key]
       : ids[(n + offset) % ids.length];
-    const base = recipes[id].ingredients;
     const aim = target.map((v) => (v * percent) / 100);
-    let best = Infinity,
-      ingredients: Record<string, number> = {},
-      total: number[] = [];
-    const lean = Object.keys(base).sort(
-      (a, b) => foods[b][0] * base[b] - foods[a][0] * base[a],
-    )[0];
-    const fat = Object.keys(base).find((k) =>
-      ["Azeite", "Pasta de amendoim", "Abacate"].includes(k),
-    );
-    for (let j = -6; j <= 6; j++)
-      for (let h = fat ? -3 : 0; h <= (fat ? 3 : 0); h++) {
-        const amounts = Object.fromEntries(
-          Object.entries(base).map(([k, v]) => [
-            k,
-            v *
-              (k === lean && k !== "Ovo sem casca"
-                ? 1 + j * 0.08
-                : k === fat
-                  ? 1 + h * 0.16
-                  : 1),
-          ]),
-        );
-        const ratio = aim[0] / nutrients(amounts)[0];
-        // Recalculate using the same whole grams shown in the recipe.
-        const candidate = Object.fromEntries(
-          Object.entries(amounts).map(([k, v]) => [
-            k,
-            Math.max(1, Math.round(v * ratio)),
-          ]),
-        );
-        const actual = nutrients(candidate);
-        const loss =
-          actual.reduce(
-            (sum, v, k) =>
-              sum + [20, 2, 1, 1][k] * ((v - aim[k]) / aim[k]) ** 2,
-            0,
-          ) +
-          j * j * 0.00012 +
-          h * h * 0.0002;
-        if (loss < best) {
-          best = loss;
-          ingredients = candidate;
-          total = actual;
-        }
-      }
+    const { ingredients, total } = portion(id, aim);
     return [{ i, key, id, ingredients, total, aim, percent }];
   });
 }
 export const sum = (meals: ReturnType<typeof day>) =>
   [0, 1, 2, 3].map((i) => meals.reduce((v, m) => v + m.total[i], 0));
+
+export function portion(id: number, aim: number[]) {
+  const base = recipes[id].ingredients;
+
+  let best = Infinity,
+    ingredients: Record<string, number> = {},
+    total: number[] = [];
+  const lean = Object.keys(base).sort(
+    (a, b) => foods[b][0] * base[b] - foods[a][0] * base[a],
+  )[0];
+  const fat = Object.keys(base).find((k) =>
+    ["Azeite", "Pasta de amendoim", "Abacate"].includes(k),
+  );
+  for (let j = -6; j <= 6; j++)
+    for (let h = fat ? -3 : 0; h <= (fat ? 3 : 0); h++) {
+      const amounts = Object.fromEntries(
+        Object.entries(base).map(([k, v]) => [
+          k,
+          v *
+            (k === lean && k !== "Ovo sem casca"
+              ? 1 + j * 0.08
+              : k === fat
+                ? 1 + h * 0.16
+                : 1),
+        ]),
+      );
+      const ratio = aim[0] / nutrients(amounts)[0];
+      // Recalculate using the same whole grams shown in the recipe.
+      const candidate = Object.fromEntries(
+        Object.entries(amounts).map(([k, v]) => [
+          k,
+          Math.max(1, Math.round(v * ratio)),
+        ]),
+      );
+      const actual = nutrients(candidate);
+      const loss =
+        actual.reduce(
+          (sum, v, k) => sum + [20, 2, 1, 1][k] * ((v - aim[k]) / aim[k]) ** 2,
+          0,
+        ) +
+        j * j * 0.00012 +
+        h * h * 0.0002;
+      if (loss < best) {
+        best = loss;
+        ingredients = candidate;
+        total = actual;
+      }
+    }
+
+  return { ingredients, total };
+}

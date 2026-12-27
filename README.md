@@ -17,8 +17,10 @@ Install from the browser menu after the first online load. Wait for the offline 
 - `npm test` checks targets, safety rules, portion calculations and weekly swaps.
 - `npm run check` runs Playwright against the running production app using locally installed Chrome in isolated contexts. Override APP_URL to change the origin.
 
+- `npm run layout` compares navigation geometry in both languages and checks dashboard dimensions at 320, 390, 1366 and 1600 pixels.
+
 ## Data and scope
 
-The app stores a confirmed profile, unfinished edits, units, language, favorites and swaps in localStorage under plateplan.v1. Drafts persist on input. Only a valid submission updates the plan. Clearing site data deletes everything. There is no cloud sync, account, encryption or analytics. Avoid shared browser profiles for sensitive information.
+The app stores a confirmed profile, optional 256 px photo, nutrition drafts, units, language, favorites and dated meal records in localStorage under plateplan.v1. Nutrition drafts persist on input. Identity, photo, language and food preferences in My Profile are committed on Save. Profile validity and eligibility for automated recommendations are checked separately. Clearing site data deletes everything. There is no cloud sync, account, encryption or analytics. Avoid shared browser profiles for sensitive information.
 
-The meal plan represents a recurring Monday–Sunday template. Nutrition values are approximate. The ingredient table uses typical values per 100 g. Energy uses 4/4/9 kcal per gram. Portions prioritize energy and then macronutrient fit. The sources dialog explains screening rules and assumptions. Each adapted recipe links to its inspiration. This tool does not provide medical care, allergy checks or individual dietary prescriptions.
+The planner stores meals by local calendar date. The first load migrates legacy weekday choices into the current week. Weekly filling skips past dates. A confirmed copy overwrites only matching, compatible and uneaten slots on chosen destinations. Historical portions are preserved on profile changes. Nutrition values are approximate. The ingredient table uses typical values per 100 g. Energy uses 4/4/9 kcal per gram. Portions prioritize energy and then macronutrient fit. The sources dialog explains screening rules and assumptions. Each adapted recipe links to its inspiration. This tool does not provide medical care, allergy checks or individual dietary prescriptions.

@@ -1,3 +1,4 @@
+import type { Meal } from "./calendar";
 import { useState, type ReactNode } from "react";
 import {
   Apple,
@@ -8,7 +9,6 @@ import {
   Leaf,
   Egg,
   Heart,
-  Repeat2,
   ArrowRightLeft,
 } from "lucide-react";
 import {
@@ -20,7 +20,7 @@ import {
   tags,
   diets,
 } from "./catalog";
-import { labels, day, sum, type Profile } from "./plan";
+import { labels, sum, type Profile } from "./plan";
 import { recipes, nutrients } from "./food";
 import { translator } from "./i18n";
 import { Plate } from "./Plate";
@@ -35,68 +35,74 @@ export function SymbolMark({ kind, pt }: { kind: number; pt: boolean }) {
 }
 type Common = { pt: boolean; x: Profile; favs: number[] };
 export function Week({
-  switcher,
+  fillButton,
+  plans,
   pt,
   x,
   favs,
-  swaps,
+
   d,
   dates,
   date,
   open,
   select,
-  repeat,
 }: Common & {
-  switcher: ReactNode;
-  swaps: Record<string, number>;
+  fillButton: ReactNode;
+  plans: Meal[][];
+
   d: number;
   dates: string[];
   date: (d: number) => Date;
   open: (d: number, i: number, id: number) => void;
   select: (d: number) => void;
-  repeat: () => void;
 }) {
   const t = translator(pt),
     lang = +pt;
-  const plans = dates.map((_, n) => day(x, n, swaps));
+  const rows = [...new Set(plans.flatMap((list) => list.map((m) => m.i)))].sort(
+    (a, b) => a - b,
+  );
+  const [highlight, accent] = useState<number[]>([]);
   const [hover, inspect] = useState<[number, number] | null>(null);
-  const [col, row] = hover ?? [d, 0];
-  const current = plans[col][row] ?? plans[col][0];
+  const [col, which] = hover ?? [d, rows[0]];
+  const current = plans[col].find((m) => m.i === which) ?? plans[col][0];
   const active = recipes[current.id];
   const amount = (n: number) =>
     Math.round(n).toLocaleString(pt ? "pt-BR" : "en-US");
   return (
     <section className="matrix">
-      <div className="spread toolbar">
-        {switcher}
-        <h2>
-          {date(0).toLocaleDateString(pt ? "pt-BR" : "en-US", {
-            day: "numeric",
-            month: "short",
-          })}{" "}
-          –{" "}
-          {date(6).toLocaleDateString(pt ? "pt-BR" : "en-US", {
-            day: "numeric",
-            month: "short",
-          })}
-        </h2>
-        <button className="toggle" onClick={repeat} aria-pressed={x.repeat}>
-          <Repeat2 size={16} />
-          {t("Repetir dia")}
-          <span />
-        </button>
-      </div>
-      <div
-        className="keyline"
-        aria-label={pt ? "Legenda" : "Legend"}
-        role="group"
-      >
-        {kinds.map((pair, i) => (
-          <span key={i}>
-            <SymbolMark kind={i} pt={pt} />
-            {pair[lang]}
-          </span>
-        ))}
+      <div className="spread matrix-filter">
+        <div
+          className="keyline"
+          aria-label={pt ? "Legenda" : "Legend"}
+          role="group"
+        >
+          {kinds.map((pair, i) => (
+            <button
+              key={i}
+              aria-label={pair[lang]}
+              aria-pressed={highlight.includes(i)}
+              className={"k" + i}
+              onClick={() =>
+                accent(
+                  highlight.includes(i)
+                    ? highlight.filter((v) => v !== i)
+                    : [...highlight, i],
+                )
+              }
+            >
+              <SymbolMark kind={i} pt={pt} />
+              {pair[lang]}
+            </button>
+          ))}
+          <button
+            className="reset-highlights"
+            disabled={highlight.length === 0}
+            onClick={() => accent([])}
+          >
+            {pt ? "Limpar" : "Clear"}
+          </button>
+        </div>
+        {fillButton}
       </div>
       <table aria-label={pt ? "Cardápio semanal" : "Weekly menu"}>
         <thead>
@@ -112,18 +118,46 @@ export function Week({
           </tr>
         </thead>
         <tbody>
-          {plans[0].map((first, r) => (
-            <tr key={first.i}>
-              <th scope="row">{t(labels[first.i])}</th>
+          {rows.map((r) => (
+            <tr key={r}>
+              <th scope="row">{t(labels[r])}</th>
               {plans.map((meals, n) => {
-                const m = meals[r],
-                  a = recipes[m.id],
+                const m = meals.find((meal) => meal.i === r);
+                if (!m) return <td key={n}>—</td>;
+                if (m.id < 0)
+                  return (
+                    <td key={n}>
+                      <button
+                        className="tile vacant"
+                        aria-label={[
+                          dates[n],
+                          t(labels[r]),
+                          pt ? "Adicionar" : "Add",
+                        ].join(" ")}
+                        onFocus={() => inspect([n, r])}
+                        onMouseEnter={() => inspect([n, r])}
+                        onClick={() => open(n, r, -1)}
+                      >
+                        +
+                      </button>
+                    </td>
+                  );
+                const a = recipes[m.id],
                   title = t(a.title),
                   fav = favs.includes(m.id);
                 return (
                   <td key={n}>
                     <button
                       className={"tile k" + catalog[m.id].primary}
+                      data-highlight={
+                        !highlight.length
+                          ? undefined
+                          : highlight.some((tag) =>
+                                catalog[m.id].tags.includes(tag),
+                              )
+                            ? "on"
+                            : "off"
+                      }
                       aria-label={[
                         dates[n],
                         t(labels[m.i]),
@@ -131,6 +165,7 @@ export function Week({
                         kinds[catalog[m.id].primary][lang],
                         amount(m.total[0]) + " kcal",
                         fav ? "♥" : "",
+                        m.eaten ? (pt ? "Consumido" : "Eaten") : "",
                       ].join(" ")}
                       onMouseEnter={() => inspect([n, r])}
                       onFocus={() => inspect([n, r])}
@@ -138,6 +173,14 @@ export function Week({
                     >
                       <SymbolMark kind={catalog[m.id].primary} pt={pt} />
                       <span>{title}</span>
+                      {m.eaten && (
+                        <b
+                          className="tick"
+                          aria-label={pt ? "Consumido" : "Eaten"}
+                        >
+                          ✓
+                        </b>
+                      )}
                       {fav && (
                         <Heart className="pin" size={12} fill="currentColor" />
                       )}
@@ -158,20 +201,29 @@ export function Week({
         </tfoot>
       </table>
       <div className="peek" aria-live="polite">
-        <Plate id={current.id} />
-        <div>
-          <small>
-            {dates[col]} · {t(labels[current.i])} · {active.min} min
-          </small>
-          <b>{t(active.title)}</b>
-          <small>
-            {current.total
-              .map(
-                (v, i) => amount(v) + [" kcal", "g P", "g C", "g " + t("G")][i],
-              )
-              .join(" · ")}
-          </small>
-        </div>
+        {active ? (
+          <>
+            <Plate id={current.id} />
+            <div>
+              <small>
+                {dates[col]} · {t(labels[current.i])} · {active.min} min
+              </small>
+              <b>{t(active.title)}</b>
+              <small>
+                {current.total
+                  .map(
+                    (v, i) =>
+                      amount(v) + [" kcal", "g P", "g C", "g " + t("G")][i],
+                  )
+                  .join(" · ")}
+              </small>
+            </div>
+          </>
+        ) : (
+          <b>
+            {dates[col]} · {t(labels[current.i])} · {pt ? "Adicionar" : "Add"}
+          </b>
+        )}
         <button
           className="icon"
           aria-label={pt ? "Abrir prato" : "Open dish"}
@@ -195,17 +247,14 @@ export function Swap({
   slot,
   favorite,
   apply,
-  weekday,
 }: Common & {
   slot: number;
   favorite: (id: number) => ReactNode;
-  apply: (id: number, all: boolean) => void;
-  weekday: string;
+  apply: (id: number) => void;
 }) {
   const [group, filter] = useState(groupFor(slot)),
     [selected, change] = useState<number[]>([]),
-    [only, star] = useState(false),
-    [all, scope] = useState(x.repeat);
+    [only, star] = useState(false);
   const lang = +pt,
     t = translator(pt);
   const pool = matching(x.diet, group).filter(
@@ -232,17 +281,6 @@ export function Swap({
             {pt ? "Limpar" : "Reset"}
           </button>
         </div>
-        {x.repeat && (
-          <div className="units">
-            <button aria-pressed={!all} onClick={() => scope(false)}>
-              {pt ? "Só " : "Only "}
-              {weekday}
-            </button>
-            <button aria-pressed={all} onClick={() => scope(true)}>
-              {pt ? "Semana inteira" : "All week"}
-            </button>
-          </div>
-        )}
         <div
           className="chips"
           role="group"
@@ -311,7 +349,7 @@ export function Swap({
           const a = recipes[id];
           return (
             <article key={id}>
-              <button onClick={() => apply(id, all)}>
+              <button onClick={() => apply(id)}>
                 <SymbolMark pt={pt} kind={catalog[id].primary} />
                 <span>
                   <b>{t(a.title)}</b>

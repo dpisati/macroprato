@@ -76,6 +76,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CalendarCheck,
+  ChartPie,
   Plus,
   Check,
   Trash2,
@@ -870,6 +871,347 @@ export default function Page() {
       day: "numeric",
       month: "short",
     });
+  const summaryLabel =
+    (pt ? "Resumo do dia" : "Daily summary") +
+    " · " +
+    dates[d] +
+    " " +
+    short(d);
+  const dailySummary = tab === 0 && (!weekly || modal === "daily-summary") && (
+    <section className="summary">
+      <div className="spread">
+        <Segmented
+          fullWidth
+          className="total-switch"
+          aria-label={pt ? "Totais" : "Totals"}
+        >
+          <ToggleButton aria-pressed={!consumed} onClick={() => track(false)}>
+            {pt ? "Planejado" : "Planned"}
+          </ToggleButton>
+          <ToggleButton aria-pressed={consumed} onClick={() => track(true)}>
+            {pt ? "Consumido" : "Eaten"}
+          </ToggleButton>
+        </Segmented>
+      </div>
+      <div className="energy">
+        <div
+          className="ring"
+          style={
+            {
+              "--progress": Math.max(0, Math.min(100, progress(0))) + "%",
+            } as React.CSSProperties
+          }
+        >
+          <div>
+            {hasTarget && <Flame size={24} />}
+            <span className="percentage" data-long={progress(0) >= 1000}>
+              {progress(0)}%
+            </span>
+            <small>
+              {hasTarget ? (
+                pt ? (
+                  "da meta"
+                ) : (
+                  "of target"
+                )
+              ) : pt ? (
+                <>
+                  consumido
+                  <br />
+                  do plano
+                </>
+              ) : (
+                <>
+                  of plan
+                  <br />
+                  eaten
+                </>
+              )}
+            </small>
+          </div>
+        </div>
+        <dl className="energy-copy">
+          <div className="daily-target">
+            <dt>{pt ? "Meta diária" : "Daily target"}</dt>
+            <dd>{hasTarget ? <>{round(target[0])} kcal</> : "—"}</dd>
+          </div>
+          {[planned, eaten].map((values, index) => (
+            <div key={index} data-selected={values === totals}>
+              <dt>
+                {index === 0
+                  ? pt
+                    ? "Planejado"
+                    : "Planned"
+                  : pt
+                    ? "Consumido"
+                    : "Eaten"}
+              </dt>
+              <dd className={values === totals ? "energy-number" : undefined}>
+                <b>{round(values[0])}</b> kcal
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div className="calorie-balance" aria-live="polite">
+        {hasTarget ? (
+          <>
+            <span>
+              {consumed
+                ? pt
+                  ? "Consumido"
+                  : "Eaten"
+                : pt
+                  ? "Planejado"
+                  : "Planned"}
+            </span>
+            <strong>
+              {delta === 0
+                ? pt
+                  ? "Meta atingida"
+                  : "Target reached"
+                : round(Math.abs(delta)) +
+                  " kcal " +
+                  (delta > 0
+                    ? pt
+                      ? "acima da meta"
+                      : "over target"
+                    : consumed
+                      ? pt
+                        ? "para consumir"
+                        : "left to eat"
+                      : pt
+                        ? "para planejar"
+                        : "left to plan")}
+            </strong>
+          </>
+        ) : (
+          <div
+            className={blocked ? "target-help manual-notice" : "target-help"}
+          >
+            {blocked && (
+              <p>
+                {explainLimit(x, pt)}{" "}
+                {pt
+                  ? "Use + para planejar manualmente."
+                  : "Use + to plan manually."}
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={() => show(x.risk !== 0 ? "settings" : "profile")}
+            >
+              {x.risk !== 0
+                ? settingsLabel
+                : data.draft
+                  ? pt
+                    ? "Revisar e salvar rascunho"
+                    : "Review and save draft"
+                  : complete
+                    ? pt
+                      ? "Revisar perfil"
+                      : "Review profile"
+                    : pt
+                      ? "Complete o perfil para estimar a meta"
+                      : "Complete profile to estimate your target"}
+            </button>
+          </div>
+        )}
+      </div>
+      {inMacroOrder(macros.slice(1), (a, i) => (
+        <div className={"macro color" + i} key={a}>
+          <div className="spread">
+            <span>{a}</span>
+            <span>
+              <b>{round(totals[i + 1])}</b>
+              {hasTarget && " / " + round(target[i + 1])} g{" "}
+              <em>{progress(i + 1)}%</em>
+            </span>
+          </div>
+          <div
+            className="track"
+            role="img"
+            aria-label={a + " · " + progress(i + 1) + "%"}
+          >
+            <div
+              style={{
+                width: Math.min(100, progress(i + 1)) + "%",
+              }}
+            />
+          </div>
+        </div>
+      ))}
+      <div className="macro-comparison">
+        <AccordionRow
+          label={
+            !hasTarget
+              ? pt
+                ? "Entenda os macros"
+                : "Understanding macros"
+              : consumed
+                ? pt
+                  ? "Consumo em relação à meta"
+                  : "Eaten vs target"
+                : pt
+                  ? "Plano em relação à meta"
+                  : "Plan vs target"
+          }
+        >
+          {hasTarget && (
+            <div className="macro-gaps">
+              {gaps.map(({ name, gap }) => (
+                <span key={name}>
+                  <span>{name}</span>
+                  <b>
+                    {gap === 0
+                      ? pt
+                        ? "Na meta"
+                        : "On target"
+                      : Math.abs(gap) +
+                        " g " +
+                        (gap > 0
+                          ? pt
+                            ? "abaixo"
+                            : "below"
+                          : pt
+                            ? "acima"
+                            : "above")}
+                  </b>
+                </span>
+              ))}
+            </div>
+          )}
+          <div className="macro-help">
+            <p>
+              {pt
+                ? "Macros são proteínas, carboidratos e gorduras. As metas são estimativas."
+                : "Macros are protein, carbs and fat. Targets are estimates."}
+            </p>
+            <p>
+              {planHint(
+                { ...selected, target },
+                pt,
+                !!hasTarget,
+                consumed,
+                keys[d] > today,
+              )}
+            </p>
+          </div>
+        </AccordionRow>
+      </div>
+      <div className="summary-footer">
+        {" "}
+        <div className="adjustments">
+          {!blocked && (
+            <>
+              {meals.some((m) => m.id >= 0 && !m.eaten) && (
+                <>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => requestAdjustment("adjust")}
+                  >
+                    <Target size={16} aria-hidden="true" />{" "}
+                    {pt ? "Bater macros" : "Hit macros"}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => requestAdjustment("suggest")}
+                  >
+                    <ArrowRightLeft size={16} aria-hidden="true" />{" "}
+                    {pt ? "Sugerir trocas" : "Suggest swaps"}
+                  </Button>
+                </>
+              )}
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => requestAdjustment("snack")}
+              >
+                <Apple size={16} aria-hidden="true" />{" "}
+                {canSnack
+                  ? pt
+                    ? "Adicionar lanche"
+                    : "Add snack"
+                  : pt
+                    ? "Sugerir lanche"
+                    : "Suggest snack"}
+              </Button>
+            </>
+          )}{" "}
+          {meals.every((m) => m.id < 0) && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                swap(meals[0].i);
+                show("swap");
+              }}
+            >
+              <Plus size={16} aria-hidden="true" />{" "}
+              {pt ? "Escolher refeições" : "Choose meals"}
+            </Button>
+          )}
+        </div>
+        <button
+          type="button"
+          className="spread burn"
+          onClick={() => show("profile")}
+          aria-label={
+            (pt ? "Perfil nutricional" : "Nutrition profile") +
+            " · " +
+            t("Gasto estimado")
+          }
+        >
+          <span>{t("Gasto estimado")}</span>
+          <b>
+            {profile &&
+            [
+              profile.age,
+              profile.weight,
+              profile.height,
+              profile.activity,
+            ].every((v) => Number.isFinite(v) && v > 0) &&
+            [0, 1].includes(profile.sex)
+              ? round(calculate(x).tdee) + t(" kcal/dia")
+              : pt
+                ? "Completar perfil"
+                : "Complete profile"}
+          </b>
+        </button>
+        {profile && !blocked && (
+          <button
+            type="button"
+            className="summary-goal"
+            onClick={() => show("profile")}
+          >
+            <span>
+              <b>
+                {
+                  [t("Perder peso"), t("Manter peso"), t("Ganhar peso")][
+                    x.goal + 1
+                  ]
+                }
+              </b>
+              <small>
+                {meals.length +
+                  (meals.length === 1
+                    ? pt
+                      ? " refeição por dia"
+                      : " meal per day"
+                    : pt
+                      ? " refeições por dia"
+                      : " meals per day") +
+                  " · " +
+                  diets[x.diet][+pt]}
+              </small>
+            </span>
+          </button>
+        )}
+      </div>{" "}
+    </section>
+  );
   const toolbar = (
     <div className="spread toolbar">
       <div className="calnav">
@@ -921,7 +1263,20 @@ export default function Page() {
           <span className="today-short">{pt ? "Hoje" : "Today"}</span>
         </Button>
       </div>
-      <div className="modebar">{switcher}</div>
+      <div className="plan-modes">
+        <Button
+          variant="secondary"
+          className="week-summary-trigger"
+          data-week={weekly}
+          aria-label={summaryLabel}
+          aria-haspopup="dialog"
+          onClick={() => show("daily-summary")}
+        >
+          <ChartPie size={18} aria-hidden />
+          <span role="tooltip">{summaryLabel}</span>
+        </Button>
+        <div className="modebar">{switcher}</div>
+      </div>
     </div>
   );
   const clearAction = removable.length > 0 && (
@@ -1091,6 +1446,7 @@ export default function Page() {
           />
         ) : tab === 0 && weekly ? (
           <Week
+            activate={choose}
             targets={
               complete && !blocked
                 ? plans.map((p, i) =>
@@ -1139,361 +1495,7 @@ export default function Page() {
           />
         ) : tab === 0 ? (
           <div className="columns">
-            <aside>
-              <section className="summary">
-                <div className="spread">
-                  <Segmented
-                    fullWidth
-                    className="total-switch"
-                    aria-label={pt ? "Totais" : "Totals"}
-                  >
-                    <ToggleButton
-                      aria-pressed={!consumed}
-                      onClick={() => track(false)}
-                    >
-                      {pt ? "Planejado" : "Planned"}
-                    </ToggleButton>
-                    <ToggleButton
-                      aria-pressed={consumed}
-                      onClick={() => track(true)}
-                    >
-                      {pt ? "Consumido" : "Eaten"}
-                    </ToggleButton>
-                  </Segmented>
-                </div>
-                <div className="energy">
-                  <div
-                    className="ring"
-                    style={
-                      {
-                        "--progress":
-                          Math.max(0, Math.min(100, progress(0))) + "%",
-                      } as React.CSSProperties
-                    }
-                  >
-                    <div>
-                      {hasTarget && <Flame size={24} />}
-                      <span
-                        className="percentage"
-                        data-long={progress(0) >= 1000}
-                      >
-                        {progress(0)}%
-                      </span>
-                      <small>
-                        {hasTarget ? (
-                          pt ? (
-                            "da meta"
-                          ) : (
-                            "of target"
-                          )
-                        ) : pt ? (
-                          <>
-                            consumido
-                            <br />
-                            do plano
-                          </>
-                        ) : (
-                          <>
-                            of plan
-                            <br />
-                            eaten
-                          </>
-                        )}
-                      </small>
-                    </div>
-                  </div>
-                  <dl className="energy-copy">
-                    <div className="daily-target">
-                      <dt>{pt ? "Meta diária" : "Daily target"}</dt>
-                      <dd>{hasTarget ? <>{round(target[0])} kcal</> : "—"}</dd>
-                    </div>
-                    {[planned, eaten].map((values, index) => (
-                      <div key={index} data-selected={values === totals}>
-                        <dt>
-                          {index === 0
-                            ? pt
-                              ? "Planejado"
-                              : "Planned"
-                            : pt
-                              ? "Consumido"
-                              : "Eaten"}
-                        </dt>
-                        <dd
-                          className={
-                            values === totals ? "energy-number" : undefined
-                          }
-                        >
-                          <b>{round(values[0])}</b> kcal
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                </div>
-                <div className="calorie-balance" aria-live="polite">
-                  {hasTarget ? (
-                    <>
-                      <span>
-                        {consumed
-                          ? pt
-                            ? "Consumido"
-                            : "Eaten"
-                          : pt
-                            ? "Planejado"
-                            : "Planned"}
-                      </span>
-                      <strong>
-                        {delta === 0
-                          ? pt
-                            ? "Meta atingida"
-                            : "Target reached"
-                          : round(Math.abs(delta)) +
-                            " kcal " +
-                            (delta > 0
-                              ? pt
-                                ? "acima da meta"
-                                : "over target"
-                              : consumed
-                                ? pt
-                                  ? "para consumir"
-                                  : "left to eat"
-                                : pt
-                                  ? "para planejar"
-                                  : "left to plan")}
-                      </strong>
-                    </>
-                  ) : (
-                    <div
-                      className={
-                        blocked ? "target-help manual-notice" : "target-help"
-                      }
-                    >
-                      {blocked && (
-                        <p>
-                          {explainLimit(x, pt)}{" "}
-                          {pt
-                            ? "Use + para planejar manualmente."
-                            : "Use + to plan manually."}
-                        </p>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() =>
-                          show(x.risk !== 0 ? "settings" : "profile")
-                        }
-                      >
-                        {x.risk !== 0
-                          ? settingsLabel
-                          : data.draft
-                            ? pt
-                              ? "Revisar e salvar rascunho"
-                              : "Review and save draft"
-                            : complete
-                              ? pt
-                                ? "Revisar perfil"
-                                : "Review profile"
-                              : pt
-                                ? "Complete o perfil para estimar a meta"
-                                : "Complete profile to estimate your target"}
-                      </button>
-                    </div>
-                  )}
-                </div>
-                {inMacroOrder(macros.slice(1), (a, i) => (
-                  <div className={"macro color" + i} key={a}>
-                    <div className="spread">
-                      <span>{a}</span>
-                      <span>
-                        <b>{round(totals[i + 1])}</b>
-                        {hasTarget && " / " + round(target[i + 1])} g{" "}
-                        <em>{progress(i + 1)}%</em>
-                      </span>
-                    </div>
-                    <div
-                      className="track"
-                      role="img"
-                      aria-label={a + " · " + progress(i + 1) + "%"}
-                    >
-                      <div
-                        style={{
-                          width: Math.min(100, progress(i + 1)) + "%",
-                        }}
-                      />
-                    </div>
-                  </div>
-                ))}
-                <div className="macro-comparison">
-                  <AccordionRow
-                    label={
-                      !hasTarget
-                        ? pt
-                          ? "Entenda os macros"
-                          : "Understanding macros"
-                        : consumed
-                          ? pt
-                            ? "Consumo em relação à meta"
-                            : "Eaten vs target"
-                          : pt
-                            ? "Plano em relação à meta"
-                            : "Plan vs target"
-                    }
-                  >
-                    {hasTarget && (
-                      <div className="macro-gaps">
-                        {gaps.map(({ name, gap }) => (
-                          <span key={name}>
-                            <span>{name}</span>
-                            <b>
-                              {gap === 0
-                                ? pt
-                                  ? "Na meta"
-                                  : "On target"
-                                : Math.abs(gap) +
-                                  " g " +
-                                  (gap > 0
-                                    ? pt
-                                      ? "abaixo"
-                                      : "below"
-                                    : pt
-                                      ? "acima"
-                                      : "above")}
-                            </b>
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    <div className="macro-help">
-                      <p>
-                        {pt
-                          ? "Macros são proteínas, carboidratos e gorduras. As metas são estimativas."
-                          : "Macros are protein, carbs and fat. Targets are estimates."}
-                      </p>
-                      <p>
-                        {planHint(
-                          { ...selected, target },
-                          pt,
-                          !!hasTarget,
-                          consumed,
-                          keys[d] > today,
-                        )}
-                      </p>
-                    </div>
-                  </AccordionRow>
-                </div>
-                <div className="summary-footer">
-                  {" "}
-                  <div className="adjustments">
-                    {!blocked && (
-                      <>
-                        {meals.some((m) => m.id >= 0 && !m.eaten) && (
-                          <>
-                            <Button
-                              variant="secondary"
-                              size="sm"
-                              onClick={() => requestAdjustment("adjust")}
-                            >
-                              <Target size={16} aria-hidden="true" />{" "}
-                              {pt ? "Bater macros" : "Hit macros"}
-                            </Button>
-                            <Button
-                              variant="secondary"
-                              size="sm"
-                              onClick={() => requestAdjustment("suggest")}
-                            >
-                              <ArrowRightLeft size={16} aria-hidden="true" />{" "}
-                              {pt ? "Sugerir trocas" : "Suggest swaps"}
-                            </Button>
-                          </>
-                        )}
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => requestAdjustment("snack")}
-                        >
-                          <Apple size={16} aria-hidden="true" />{" "}
-                          {canSnack
-                            ? pt
-                              ? "Adicionar lanche"
-                              : "Add snack"
-                            : pt
-                              ? "Sugerir lanche"
-                              : "Suggest snack"}
-                        </Button>
-                      </>
-                    )}{" "}
-                    {meals.every((m) => m.id < 0) && (
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => {
-                          swap(meals[0].i);
-                          show("swap");
-                        }}
-                      >
-                        <Plus size={16} aria-hidden="true" />{" "}
-                        {pt ? "Escolher refeições" : "Choose meals"}
-                      </Button>
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    className="spread burn"
-                    onClick={() => show("profile")}
-                    aria-label={
-                      (pt ? "Perfil nutricional" : "Nutrition profile") +
-                      " · " +
-                      t("Gasto estimado")
-                    }
-                  >
-                    <span>{t("Gasto estimado")}</span>
-                    <b>
-                      {profile &&
-                      [
-                        profile.age,
-                        profile.weight,
-                        profile.height,
-                        profile.activity,
-                      ].every((v) => Number.isFinite(v) && v > 0) &&
-                      [0, 1].includes(profile.sex)
-                        ? round(calculate(x).tdee) + t(" kcal/dia")
-                        : pt
-                          ? "Completar perfil"
-                          : "Complete profile"}
-                    </b>
-                  </button>
-                  {profile && !blocked && (
-                    <button
-                      type="button"
-                      className="summary-goal"
-                      onClick={() => show("profile")}
-                    >
-                      <span>
-                        <b>
-                          {
-                            [
-                              t("Perder peso"),
-                              t("Manter peso"),
-                              t("Ganhar peso"),
-                            ][x.goal + 1]
-                          }
-                        </b>
-                        <small>
-                          {meals.length +
-                            (meals.length === 1
-                              ? pt
-                                ? " refeição por dia"
-                                : " meal per day"
-                              : pt
-                                ? " refeições por dia"
-                                : " meals per day") +
-                            " · " +
-                            diets[x.diet][+pt]}
-                        </small>
-                      </span>
-                    </button>
-                  )}
-                </div>{" "}
-              </section>
-            </aside>
+            <aside>{dailySummary}</aside>
             <section className="plan">
               <div className="days">
                 {dates.map((a, i) => (
@@ -1706,6 +1708,7 @@ export default function Page() {
                             </span>
                           </>
                         ),
+                        "daily-summary": summaryLabel,
                         reorder: pt ? "Reordenar refeição" : "Reorder meal",
                         fill: fillLabel,
                         clear: clearLabel,
@@ -1772,6 +1775,7 @@ export default function Page() {
                 {modal === "swap" && timing}
                 <CloseButton label={t("Fechar")} />
               </div>
+              {modal === "daily-summary" && dailySummary}
               {modal === "reorder" && meal && meal.id >= 0 && (
                 <div className="fill-choices reorder-choices">
                   <div>

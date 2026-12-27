@@ -61,24 +61,33 @@ export function SymbolMark({ kind, pt }: { kind: number; pt: boolean }) {
 type Common = { pt: boolean; x: Profile; favs: number[] };
 function DayNutrition({
   compact,
+  eaten,
   target,
   total,
   pt,
   date,
 }: {
   compact: boolean;
+  eaten: boolean;
   target?: number[];
   total: number[];
   pt: boolean;
   date: string;
 }) {
   const { energy, gradient, labels, shares } = macroLegend(total, pt);
-  const progress = compact ? progressPie(total, target) : null;
+  const progress = progressPie(total, target);
   const available = !!energy || !!progress;
   const [offset, show] = useState<number | null>(null);
   const id = useId();
   const dismissOnClick = useRef(false);
   const kcal = Math.round(energy);
+  const mode = eaten
+    ? pt
+      ? "Consumido"
+      : "Eaten"
+    : pt
+      ? "Planejado"
+      : "Planned";
   const title = date + " · " + kcal + " kcal";
   function reveal(el: HTMLButtonElement) {
     const r = el.getBoundingClientRect(),
@@ -91,12 +100,7 @@ function DayNutrition({
         type="button"
         className="week-pie"
         disabled={!available}
-        aria-label={
-          compact
-            ? title +
-              (pt ? " · Ver macros planejados" : " · View planned macros")
-            : title
-        }
+        aria-label={title + " · " + mode}
         aria-describedby={offset !== null ? id : undefined}
         onPointerDown={() => {
           dismissOnClick.current = compact && offset !== null;
@@ -132,42 +136,6 @@ function DayNutrition({
           <small> kcal</small>
         </b>
       </button>
-      {!compact &&
-        inMacroOrder(labels, (label, i) => {
-          const grams = total[i + 1],
-            goal = target?.[i + 1],
-            pct = goal && goal > 0 ? Math.round((100 * grams) / goal) : null;
-          const text =
-            label +
-            " · " +
-            Math.round(grams) +
-            " g" +
-            (pct === null
-              ? ""
-              : " / " + Math.round(goal!) + " g · " + pct + "%");
-          return (
-            <span
-              className="week-meter"
-              key={i}
-              data-nutrient={i + 1}
-              title={text}
-              aria-label={text}
-              role="img"
-            >
-              <small>{label[0]}</small>
-              {Math.round(grams)}
-              <small>g</small>
-              {pct !== null && (
-                <>
-                  <em>{pct}%</em>
-                  <i className="week-track">
-                    <i style={{ width: Math.min(100, pct) + "%" }} />
-                  </i>
-                </>
-              )}
-            </span>
-          );
-        })}
       {offset !== null && available && (
         <div
           id={id}
@@ -176,17 +144,16 @@ function DayNutrition({
           style={{ marginLeft: offset }}
         >
           <strong>{title}</strong>
-          {compact && (
-            <small>
-              {progress
-                ? pt
-                  ? "Planejado · % da meta diária"
-                  : "Planned · % of daily target"
-                : pt
-                  ? "Planejado · % das calorias"
-                  : "Planned · % of calories"}
-            </small>
-          )}
+          <small>
+            {mode} ·{" "}
+            {progress
+              ? pt
+                ? "% da meta diária"
+                : "% of daily target"
+              : pt
+                ? "% das calorias"
+                : "% of calories"}
+          </small>
           {inMacroOrder(labels, (label, i) => {
             const pct = progress?.percentages[i] ?? shares[i];
             return (
@@ -220,6 +187,7 @@ function observeDesktopWeek(change: () => void) {
   return () => media.removeEventListener("change", change);
 }
 export function Week({
+  activate,
   targets,
   today,
   showVideo,
@@ -236,6 +204,7 @@ export function Week({
   open,
   select,
 }: Common & {
+  activate: (day: number) => void;
   fillButton: ReactNode;
   actions: (m: Meal, day: number, cell?: boolean) => ReactNode;
   today: string;
@@ -264,7 +233,7 @@ export function Week({
   const visibleTags = preview === null ? highlight : [...highlight, preview];
   const [hover, inspect] = useState<[number, number] | null>(null);
   const [pin, pinMeal] = useState<[number, number] | null>(null);
-  const [col, which] = pin ??
+  const [col, which] = (pin?.[0] === d ? pin : null) ??
     hover ?? [d, plans[d].find((m) => m.id >= 0)?.i ?? rows[0]];
   const [eatenOnly, setEatenOnly] = useTabState("weekEaten", false);
   const current = plans[col].find((m) => m.i === which) ?? plans[col][0];
@@ -438,7 +407,10 @@ export function Week({
                         inspect([n, r]);
                       }}
                       aria-pressed={col === n && which === r}
-                      onClick={() => pinMeal([n, r])}
+                      onClick={() => {
+                        activate(n);
+                        pinMeal([n, r]);
+                      }}
                     >
                       <SymbolMark kind={catalog[m.id].primary} pt={pt} />
                       <span>{title}</span>
@@ -467,20 +439,13 @@ export function Week({
             <th scope="row">
               <div className="week-nutrition">
                 <b>kcal</b>
-                {inMacroOrder(
-                  macroLegend([0, 0, 0, 0], pt).labels,
-                  (label, i) => (
-                    <span key={label} data-nutrient={i + 1}>
-                      {label}
-                    </span>
-                  ),
-                )}
               </div>
             </th>
             {plans.map((list, n) => (
               <td key={n}>
                 <DayNutrition
                   compact={!inline}
+                  eaten={inline && eatenOnly}
                   target={targets?.[n]}
                   total={sum(
                     inline && eatenOnly ? list.filter((m) => m.eaten) : list,
@@ -498,8 +463,8 @@ export function Week({
           <span>
             {targets
               ? pt
-                ? "Barras · % da meta diária"
-                : "Bars · % of daily target"
+                ? "Tom claro · falta para a meta"
+                : "Lighter shade · remaining to target"
               : pt
                 ? "Totais do dia"
                 : "Daily totals"}

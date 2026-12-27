@@ -104,17 +104,17 @@ try {
           );
       const planned = await calorieBoxes();
       assert.equal(planned.length, 28);
-      if (width <= 760) {
-        assert.equal(await p.locator(".week-modes,.week-meter").count(), 0);
-        assert.ok(
-          await p
-            .locator(".week-disc")
-            .first()
-            .evaluate((el) =>
-              getComputedStyle(el).backgroundImage.includes("rgba"),
-            ),
-        );
-      } else {
+      assert.equal(await p.locator(".week-meter").count(), 0);
+      if (width <= 760) assert.equal(await p.locator(".week-modes").count(), 0);
+      assert.ok(
+        await p
+          .locator(".week-disc")
+          .first()
+          .evaluate((el) =>
+            getComputedStyle(el).backgroundImage.includes("rgba"),
+          ),
+      );
+      if (width > 760) {
         await click(".week-modes button:last-child");
         assert.deepEqual(await calorieBoxes(), planned);
         await click(".week-modes button:first-child");
@@ -132,22 +132,13 @@ try {
         }
         const box = await tip.boundingBox();
         assert.ok(box.x >= 0 && box.x + box.width <= width);
-        if (width <= 760) {
-          assert.equal(await tip.locator(".week-track").count(), 3);
-          assert.deepEqual(
-            await tip.locator("div > span").allTextContents(),
-            pt
-              ? ["Proteína", "Gordura", "Carboidratos"]
-              : ["Protein", "Fat", "Carbs"],
-          );
-        } else {
-          assert.equal(
-            (await tip.innerText())
-              .match(/\d+%/g)
-              .reduce((n, s) => n + parseInt(s), 0),
-            100,
-          );
-        }
+        assert.equal(await tip.locator(".week-track").count(), 3);
+        assert.deepEqual(
+          await tip.locator("div > span").allTextContents(),
+          pt
+            ? ["Proteína", "Gordura", "Carboidratos"]
+            : ["Protein", "Fat", "Carbs"],
+        );
         await pie.focus();
         await p.keyboard.press("Escape");
         assert.equal(await tip.count(), 0);

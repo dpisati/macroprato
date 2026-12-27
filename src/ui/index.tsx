@@ -243,3 +243,21 @@ export function RecipeSearch({
     </label>
   );
 }
+
+export function StableLabel({
+  labels,
+  value,
+}: {
+  labels: readonly string[];
+  value: string;
+}) {
+  return (
+    <span data-ui="stable-label">
+      {labels.map((label) => (
+        <span key={label} aria-hidden={label !== value}>
+          {label}
+        </span>
+      ))}
+    </span>
+  );
+}

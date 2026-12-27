@@ -58,6 +58,22 @@ try {
     }
     await click(/Scan or enter label|Ler código/);
     await check();
+    await p.evaluate(() => {
+      navigator.mediaDevices.getUserMedia = () => new Promise(() => {});
+    });
+    const rowBounds = () =>
+      modal
+        .locator(".lookup-row > *")
+        .evaluateAll((items) =>
+          items.map((el) => [el.offsetLeft, el.offsetWidth, el.offsetHeight]),
+        );
+    const initial = await rowBounds();
+    await click(pt ? "Escanear" : "Scan");
+    await check();
+    assert.deepEqual(await rowBounds(), initial);
+    await click(pt ? "Parar câmera" : "Stop camera");
+    await check();
+    assert.deepEqual(await rowBounds(), initial);
     await field(/Product and brand|Produto e marca/).fill("Alpine bar");
     await click(pt ? "Por porção" : "Per serving");
     await field(/Serving weight|Peso da porção/).fill("50");

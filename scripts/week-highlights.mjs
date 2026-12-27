@@ -36,6 +36,27 @@ try {
     const click = (s) => p.click(s);
     await click(".view-switch button:first-child");
     await p.waitForSelector(".week-pie");
+    await p.locator(".meal-cell .tile").nth(2).click();
+    const summary = p.locator(".week-summary-trigger");
+    const box = await summary.boundingBox(),
+      modes = await p.locator(".view-switch").boundingBox();
+    assert.equal(box.height, modes.height);
+    assert.equal(box.y, modes.y);
+    assert.ok(modes.x - box.x - box.width <= 10);
+    await summary.hover();
+    await summary.locator('[role="tooltip"]').waitFor();
+    await click(".week-summary-trigger");
+    await p.waitForSelector(".dialog .summary");
+    assert.match(await p.locator(".dialog h2").innerText(), /Wed|Qua/i);
+    await click(".dialog .total-switch button:last-child");
+    assert.equal(
+      await p
+        .locator(".dialog .total-switch button:last-child")
+        .getAttribute("aria-pressed"),
+      "true",
+    );
+    await p.keyboard.press("Escape");
+    await p.waitForSelector(".matrix");
     if (width <= 760) await click(".legend-trigger");
     const fruit = p.locator(".keyline button.k7");
     const count = () => p.locator(".tile[data-highlight=on]").count();

@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { ScanBarcode, LoaderCircle } from "lucide-react";
-import { Button, Input } from "./ui";
+import { Button, Input, StableLabel } from "./ui";
 import type { Product } from "./custom";
 import { validCode } from "./barcode";
 import "./product-lookup.css";
@@ -163,6 +163,10 @@ export function ProductLookup({
       document.removeEventListener("visibilitychange", hide);
     };
   }, [camera]);
+  const cameraLabels = [
+    t("Scan", "Escanear"),
+    t("Stop camera", "Parar câmera"),
+  ];
   return (
     <div className="product-lookup">
       <p>
@@ -212,7 +216,10 @@ export function ProductLookup({
           }}
         >
           <ScanBarcode size={17} />
-          {camera ? t("Stop camera", "Parar câmera") : t("Scan", "Escanear")}
+          <StableLabel
+            labels={cameraLabels}
+            value={cameraLabels[Number(camera)]}
+          />
         </Button>
       </div>
       {camera && <video ref={video} playsInline muted autoPlay />}

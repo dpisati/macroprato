@@ -203,8 +203,8 @@ export default function Page() {
         'link[rel="icon"][type="image/svg+xml"]',
       );
       const href = dark
-        ? "/mealmate-tab-dark.svg?v=10"
-        : "/mealmate-tab.svg?v=10";
+        ? "/mealmate-tab-dark.svg?v=11"
+        : "/mealmate-tab.svg?v=11";
       if (icon && icon.getAttribute("href") !== href) icon.href = href;
       document.querySelector<HTMLMetaElement>(
         'meta[name="theme-color"]',

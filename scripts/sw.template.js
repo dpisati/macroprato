@@ -9,14 +9,14 @@ self.addEventListener("install", (e) =>
       const urls = new Set([
         "__MEALS__",
         "/icon.svg?heart=2",
-        "/mealmate-tab.svg?v=10",
-        "/mealmate-tab-dark.svg?v=10",
-        "/mealmate-tab.png?v=10",
+        "/mealmate-tab.svg?v=11",
+        "/mealmate-tab-dark.svg?v=11",
+        "/mealmate-tab.png?v=11",
 
         "/logo-white.svg",
-        "/apple-touch-icon.png?v=10",
-        "/icon192.png?v=10",
-        "/icon512.png?v=10",
+        "/apple-touch-icon.png?v=11",
+        "/icon192.png?v=11",
+        "/icon512.png?v=11",
         "__INSTALL_ICONS__",
         "/manifest.webmanifest",
       ]);

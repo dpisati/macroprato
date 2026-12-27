@@ -54,10 +54,10 @@ async function build() {
         <defs>
           <clipPath id="heart"><path d="${heart}"/></clipPath>
         </defs>
-        <rect x="-100" y="-100" width="200" height="200" fill="#5ec6a3"/>
+        <rect x="-100" y="-100" width="200" height="200" fill="${green}"/>
         <g transform="scale(${maskable ? 2.7 : 3.12}) translate(-32 -31)">
-          <path d="${heart}" fill="${green}"/>
-          <path d="${utensils}" clip-path="url(#heart)" fill="white"/>
+          <path d="${heart}" fill="white"/>
+          <path d="${utensils}" clip-path="url(#heart)" fill="${green}"/>
         </g>
       </svg>`;
     await sharp(Buffer.from(launchIcon))

@@ -128,11 +128,12 @@ try {
     for (let i = 0; i < data.length; i += 4) {
       assert.equal(data[i + 3], 255);
       assert.ok(data[i + 1] > 65);
+      if(i===0)assert.equal(data.subarray(0,3).toString("hex"),"09634f");
       if (data[i] === 255 && data[i + 1] === 255 && data[i + 2] === 255)
         whites[(i / 4) % info.width < info.width / 2 ? 0 : 1]++;
     }
     assert.ok(whites.every((n) => n > info.width ** 2 * 0.01));
-    console.log(url, "opaque, white fork/spoon pixels", whites);
+    console.log(url, "opaque, white heart pixels", whites);
   }
   await p.context().setOffline(true);
   assert.deepEqual(await manifest(), first);

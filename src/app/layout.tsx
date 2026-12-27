@@ -11,9 +11,9 @@ export const metadata = {
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [
-      { url: "/mealmate-tab.png?v=10", sizes: "32x32", type: "image/png" },
+      { url: "/mealmate-tab.png?v=11", sizes: "32x32", type: "image/png" },
     ],
-    apple: "/apple-touch-icon.png?v=10",
+    apple: "/apple-touch-icon.png?v=11",
   },
 };
 export const viewport = {
@@ -37,7 +37,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               const icon = document.createElement("link");
               icon.rel = "icon";
               icon.type = "image/svg+xml";
-              icon.href = dark ? "/mealmate-tab-dark.svg?v=10" : "/mealmate-tab.svg?v=10";
+              icon.href = dark ? "/mealmate-tab-dark.svg?v=11" : "/mealmate-tab.svg?v=11";
               document.head.append(icon);
             })()`,
           }}
@@ -47,7 +47,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             key={[w, h, d].join("-")}
             rel="apple-touch-startup-image"
             media={`(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${d}) and (orientation: portrait)`}
-            href={`/launch/${w}-${h}-${d}.png?v=10`}
+            href={`/launch/${w}-${h}-${d}.png?v=11`}
           />
         ))}
       </head>

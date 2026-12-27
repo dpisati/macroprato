@@ -729,13 +729,6 @@ export function Options({
               <Segmented fullWidth aria-label={pt ? "Aparência" : "Appearance"}>
                 <ToggleButton
                   type="button"
-                  aria-pressed={dark === "system"}
-                  onClick={() => previewTheme("system")}
-                >
-                  {pt ? "Sistema" : "System"}
-                </ToggleButton>
-                <ToggleButton
-                  type="button"
                   aria-pressed={dark === false}
                   onClick={() => previewTheme(false)}
                 >
@@ -747,6 +740,13 @@ export function Options({
                   onClick={() => previewTheme(true)}
                 >
                   {pt ? "Escuro" : "Dark"}
+                </ToggleButton>
+                <ToggleButton
+                  type="button"
+                  aria-pressed={dark === "system"}
+                  onClick={() => previewTheme("system")}
+                >
+                  {pt ? "Sistema" : "System"}
                 </ToggleButton>
               </Segmented>
             </div>

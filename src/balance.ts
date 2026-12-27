@@ -95,7 +95,9 @@ export function balance(
   // Bounded coordinate descent in whole grams. Keep each dish recognizable.
   const vars = active.flatMap((m) => {
     const base = recipes[m.id].ingredients;
-    const scale = (remaining[0] * m.percent) / weight / nutrients(base)[0];
+    const scale = recipes[m.id].simple
+      ? 1
+      : (remaining[0] * m.percent) / weight / nutrients(base)[0];
     return Object.entries(base).map(([k, g]) => {
       const unit = nutrients({ [k]: 1 });
       const lo = Math.max(1, Math.ceil(g * scale * 0.55)),

@@ -131,6 +131,8 @@ export const sum = (meals: ReturnType<typeof day>) =>
 
 export function portion(id: number, aim: number[]) {
   const base = recipes[id].ingredients;
+  if (recipes[id].simple)
+    return { ingredients: { ...base }, total: nutrients(base) };
 
   let best = Infinity,
     ingredients: Record<string, number> = {},

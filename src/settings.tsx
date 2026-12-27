@@ -623,11 +623,39 @@ export function Science({ pt }: { pt: boolean }) {
       <AccordionItem value="topic-9">
         <AccordionTrigger>{t("Instalação")}</AccordionTrigger>
         <AccordionContent>
-          <p>
-            {t(
-              "Em produção, abra o menu do navegador e escolha instalar ou adicionar à tela de início. Aguarde “Disponível offline”. Links externos exigem internet. Limpar os dados deste site remove o perfil e os favoritos.",
-            )}
-          </p>
+          <div className="install-guide">
+            <h4>iPhone</h4>
+            <p>
+              <b>Safari</b> ·{" "}
+              {pt
+                ? "Menu da página → Compartilhar → Adicionar à Tela de Início. Ative Abrir como App da Web e toque em Adicionar."
+                : "Page menu → Share → Add to Home Screen. Turn on Open as Web App and tap Add."}
+            </p>
+            <p>
+              <b>Chrome / Firefox</b> ·{" "}
+              {pt
+                ? "Na barra de endereço, toque em Compartilhar → Adicionar à Tela de Início → Adicionar. Se a opção não aparecer ou o atalho abrir uma aba, use o Safari."
+                : "In the address bar, tap Share → Add to Home Screen → Add. If unavailable or the shortcut opens a tab, try Safari."}
+            </p>
+            <h4>Android</h4>
+            <p>
+              <b>Chrome</b> ·{" "}
+              {pt
+                ? "Menu ⋮ → Instalar e criar atalho ou Adicionar à tela inicial → Instalar. Criar atalho pode abrir uma aba do navegador."
+                : "Menu ⋮ → Install and create shortcut or Add to Home screen → Install. A shortcut may open a browser tab."}
+            </p>
+            <p>
+              <b>Firefox</b> ·{" "}
+              {pt
+                ? "Menu → Instalar → Adicionar automaticamente ou arraste o ícone para a tela inicial."
+                : "Menu → Install → Add automatically, or drag the icon to the home screen."}
+            </p>
+            <p>
+              {pt
+                ? "Abra pelo ícone e aguarde “Disponível offline”. Vídeos e links externos exigem internet. Limpar os dados do site apaga o perfil, o plano e os favoritos deste navegador."
+                : "Open from the icon and wait for “Available offline”. Videos and external links need internet. Clearing site data erases your profile, plan and favorites in this browser."}
+            </p>
+          </div>
         </AccordionContent>
       </AccordionItem>
     </Accordion>

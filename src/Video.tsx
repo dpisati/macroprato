@@ -32,7 +32,7 @@ export function RecipeVideo({
     };
   }, []);
   const [loaded, load] = useState<string>();
-  if (!video) return null;
+
   return (
     <section className="recipe-video">
       <p className="context-note">
@@ -40,7 +40,7 @@ export function RecipeVideo({
           ? "Confira rótulos e contato cruzado. Os filtros não verificam alergias."
           : "Check labels and cross-contact. Filters do not screen for allergies."}
       </p>
-      {offline ? (
+      {!video ? null : offline ? (
         <p role="status">
           {pt
             ? "Vídeo indisponível offline. Siga as etapas acima."
@@ -82,9 +82,11 @@ export function RecipeVideo({
             <ExternalLink size={12} />
           </a>
         )}
-        <a href={url} target="_blank" rel="noopener noreferrer">
-          YouTube <ExternalLink size={12} />
-        </a>
+        {video && (
+          <a href={url} target="_blank" rel="noopener noreferrer">
+            YouTube <ExternalLink size={12} />
+          </a>
+        )}
         <span>{pt ? "Macros estimados" : "Estimated macros"}</span>
         <InfoButton pt={pt} label={pt ? "Créditos" : "Credits"}>
           <div>

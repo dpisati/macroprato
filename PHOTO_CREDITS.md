@@ -120,3 +120,27 @@ Reference photographs, cropped and encoded in WebP. Each derivative retains the 
 - [115. File:Fish and chips with pees.jpg](https://commons.wikimedia.org/wiki/File:Fish_and_chips_with_pees.jpg) — Language081128, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0)
 - [116. File:Heaps of sausage rolls.jpg](https://commons.wikimedia.org/wiki/File:Heaps_of_sausage_rolls.jpg) — Leon Brooks, [Public domain](https://creativecommons.org/publicdomain/mark/1.0/)
 - [117. File:-2022-02-16 Cheese and onion toastie sandwich, Trimingham, Norfolk.JPG](https://commons.wikimedia.org/wiki/File:-2022-02-16_Cheese_and_onion_toastie_sandwich,_Trimingham,_Norfolk.JPG) — Kolforn, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
+
+- [118. Maçã](https://commons.wikimedia.org/wiki/File:Red_Apple.jpg) — Abhijit Tembhekar from Mumbai, India, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0)
+
+- [119. Banana](https://commons.wikimedia.org/wiki/File:Banana-Single.jpg) — Evan-Amos, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0)
+
+- [120. Amêndoas](https://commons.wikimedia.org/wiki/File:Almonds.jpg) — Koyaanis Qatsi at English Wikipedia
+
+Later versions were uploaded by Ericd at en.wikipedia., [Public domain](https://creativecommons.org/publicdomain/mark/1.0/)
+
+- [121. Barra de cereal com chocolate ao leite](https://commons.wikimedia.org/wiki/File:Granola_bar.jpg) — en:User:Cburnett, [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/)
+
+- [122. Chocolate ao leite](https://commons.wikimedia.org/wiki/File:Milk_chocolate.jpg) — Siona Watson, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0)
+
+- [123. Chocolate amargo sem leite](https://commons.wikimedia.org/wiki/File:Dark_chocolate.jpg) — jules:stonesoup on Flickr, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0)
+
+- [124. Laranja](https://commons.wikimedia.org/wiki/File:Orange-Fruit-Pieces.jpg) — Evan-Amos, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0)
+
+- [125. Uva](https://commons.wikimedia.org/wiki/File:Red_grapes.jpg) — Editor at Large, [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5)
+
+- [126. Morango](https://commons.wikimedia.org/wiki/File:Strawberries.jpg) — Brian Prechtel, [Public domain](https://creativecommons.org/publicdomain/mark/1.0/)
+
+- [127. Kiwi](https://commons.wikimedia.org/wiki/File:Kiwifruit.jpg) — Krish Dulal, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0)
+
+- [128. Amendoim torrado](https://commons.wikimedia.org/wiki/File:Peanuts.jpg) — USDA Photo by: Alice Welch, [Public domain](https://creativecommons.org/publicdomain/mark/1.0/)

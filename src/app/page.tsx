@@ -191,7 +191,7 @@ export default function Page() {
   const appearance =
     (modal === "settings"
       ? (themePreview ?? pendingSettings?.dark ?? data.dark)
-      : data.dark) ?? "system";
+      : data.dark) ?? false;
   useLayoutEffect(() => {
     if (!today) return;
     const system = matchMedia("(prefers-color-scheme: dark)");
@@ -857,16 +857,33 @@ export default function Page() {
                     }}
                   >
                     <div>
-                      <Flame size={24} />
-                      <span className="percentage">{progress(0)}%</span>
+                      {hasTarget && <Flame size={24} />}
+                      <span
+                        className="percentage"
+                        data-long={progress(0) >= 1000}
+                      >
+                        {progress(0)}%
+                      </span>
                       <small>
-                        {hasTarget
-                          ? pt
-                            ? "da meta"
-                            : "of target"
-                          : pt
-                            ? "do plano consumido"
-                            : "of plan eaten"}
+                        {hasTarget ? (
+                          pt ? (
+                            "da meta"
+                          ) : (
+                            "of target"
+                          )
+                        ) : pt ? (
+                          <>
+                            consumido
+                            <br />
+                            do plano
+                          </>
+                        ) : (
+                          <>
+                            of plan
+                            <br />
+                            eaten
+                          </>
+                        )}
                       </small>
                     </div>
                   </div>
@@ -1190,7 +1207,6 @@ export default function Page() {
                 )}
                 {extra !== undefined && (
                   <Button
-                    variant="outline"
                     className="add-extra"
                     onClick={() => {
                       swap(extra);

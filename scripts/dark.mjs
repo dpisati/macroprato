@@ -32,7 +32,7 @@ try {
       const mode = (m) => p.waitForSelector("html[data-theme=" + m + "]");
       const gear = () => click(".settings-link");
       const save = () => click(".identity-actions [type=submit]");
-      const dark = () => click(".appearance button:last-child");
+      const dark = () => click(".appearance button:nth-child(2)");
       await mode("light");
       await gear();
       await dark();

@@ -28,7 +28,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             __html: `(() => {
               let value;
               try { value = JSON.parse(localStorage.getItem("plateplan.v1"))?.dark } catch {}
-              const dark = typeof value === "boolean" ? value : matchMedia("(prefers-color-scheme: dark)").matches;
+              const dark = value === true || value === "system" && matchMedia("(prefers-color-scheme: dark)").matches;
               const mode = dark ? "dark" : "light";
               document.documentElement.dataset.theme = mode;
               for (const [name, content] of [["theme-color", dark ? "#162622" : "#ffffff"], ["color-scheme", mode]]) {

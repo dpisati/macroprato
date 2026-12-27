@@ -30,7 +30,7 @@ const kind = [
   2, 5, 2, 4, 5, 6, 4, 5, 2, 4, 0, 6, 0, 0, 5, 3, 2, 2, 4, 4, 0, 6, 4, 3, 0, 0,
   4, 6, 4, 5, 5, 5, 5, 5, 5, 0, 1, 0, 0, 5, 5, 4, 3, 5, 5, 5, 6, 5, 4, 5, 5, 3,
   2, 6, 5, 4, 4, 6, 3, 1, 2, 6, 6, 6, 0, 6, 5, 1, 5, 5, 5, 5, 5, 3, 2, 3, 4, 4,
-  4, 0, 0, 0, 1, 6, 4, 5, 4, 2, 3, 2, 3, 1,
+  4, 0, 0, 0, 1, 6, 4, 5, 4, 2, 3, 2, 3, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1,
 ];
 const mealGroups = [
   "01",
@@ -177,6 +177,8 @@ export const catalog = recipes.map(({ ingredients }, id) => {
   const contains = (...keys: string[]) =>
     keys.some((k) => Object.hasOwn(ingredients, k));
   const dairy = contains(
+    "Chocolate ao leite",
+    "Barra de cereal com chocolate ao leite",
     "Queijo cheddar",
     "Massa folhada com manteiga",
     "Manteiga",
@@ -252,7 +254,7 @@ export const catalog = recipes.map(({ ingredients }, id) => {
       "Salmão assado",
     ),
     primary,
-    groups: mealGroups[id].split("").map(Number),
+    groups: recipes[id].simple ? [1] : mealGroups[id].split("").map(Number),
     tags: flags.flatMap((v, i) => (v ? [i] : [])),
   };
 });

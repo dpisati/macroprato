@@ -13,7 +13,7 @@ try {
   });
   await p.addInitScript(
     (data) => (localStorage["plateplan.v1"] ??= JSON.stringify(data)),
-    { pt: false, profile: demo, calendar: {} },
+    { dark:"system", pt: false, profile: demo, calendar: {} },
   );
   const client = await p.context().newCDPSession(p);
   await client.send("Emulation.setSafeAreaInsetsOverride", {
@@ -76,7 +76,7 @@ try {
   const color = () =>
     p.locator("meta[name=theme-color]").getAttribute("content");
   await p.locator(".settings-link").click();
-  await p.locator(".appearance button").nth(1).click();
+  await p.locator(".appearance button").first().click();
   assert.equal(await color(), "#ffffff");
   await p.keyboard.press("Escape");
   await p.waitForFunction(
@@ -84,13 +84,13 @@ try {
   );
   assert.equal(await color(), "#162622");
   await p.locator(".settings-link").click();
-  await p.locator(".appearance button").nth(1).click();
+  await p.locator(".appearance button").first().click();
   await p.locator(".dialog button[type=submit]").click();
   await p.reload();
   await p.waitForSelector(".add");
   assert.equal(await color(), "#ffffff");
   await p.locator(".settings-link").click();
-  await p.locator(".appearance button").last().click();
+  await p.locator(".appearance button").nth(1).click();
   assert.equal(await color(), "#162622");
   await p.locator(".dialog button[type=submit]").click();
   await p.emulateMedia({ colorScheme: "light" });

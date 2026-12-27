@@ -1,4 +1,16 @@
 const english: Record<string, string> = {
+  "Lave a fruta em água corrente. Separe a porção comestível indicada.":
+    "Rinse the fruit under running water. Measure the edible portion shown.",
+  "Confira os ingredientes e os alérgenos no rótulo. Separe a porção indicada.":
+    "Check the ingredient and allergen label. Measure out the serving shown.",
+  Maçã: "Apple",
+  Amêndoas: "Almonds",
+  "Barra de cereal com chocolate ao leite": "Milk chocolate cereal bar",
+  "Chocolate ao leite": "Milk chocolate",
+  "Chocolate amargo sem leite": "Dairy-free dark chocolate",
+  Laranja: "Orange",
+  Uva: "Grapes",
+  Kiwi: "Kiwifruit",
   Manteiga: "Butter",
   "Creme de leite": "Cream",
   "Garam masala": "Garam masala",

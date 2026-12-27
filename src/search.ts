@@ -5,6 +5,17 @@ const normalize = (value: string) =>
 
 const english = translator(false);
 const aliases: Record<number, string> = {
+  "118": "snack lanche apples",
+  "119": "snack lanche bananas",
+  "120": "snack lanche nuts nut castanhas almonds",
+  "121": "snack lanche granola bars cereal bars muesli bar barrinha cereais",
+  "122": "snack lanche chocolate",
+  "123": "snack lanche chocolate",
+  "124": "snack lanche oranges",
+  "125": "snack lanche grapes",
+  "126": "snack lanche strawberries",
+  "127": "snack lanche kiwi",
+  "128": "snack lanche nuts nut castanhas peanuts",
   112: "NZ New Zealand Nova Zelândia murgh makhani curry takeaway",
   113: "NZ New Zealand Nova Zelândia pad thay shrimp noodles tailandês",
   114: "NZ New Zealand Nova Zelândia beef mince & cheese bakery empada",
@@ -20,6 +31,10 @@ const fruit = new Set([
   "Manga",
   "Limão",
   "Abacate",
+  "Maçã",
+  "Laranja",
+  "Uva",
+  "Kiwi",
 ]);
 const searchText = recipes.map((a, id) =>
   normalize(

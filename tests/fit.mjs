@@ -160,7 +160,7 @@ test("BMI 33.7, adapt existing recipes and rebalance with a new snack", () => {
 test("Each recipe has a distinct YouTube reference and a complete ingredient translation", async () => {
   const ids = JSON.parse(readFileSync("src/videos.json"));
   const { translator } = await import("../src/i18n.ts");
-  assert.equal(ids.length, recipes.length);
+  assert.equal(ids.length, recipes.filter((r) => !r.simple).length);
   assert.equal(new Set(ids).size, ids.length);
   for (const [i, id] of ids.entries()) {
     assert.match(id, /^[A-Za-z0-9_-]{11}$/);
@@ -205,5 +205,27 @@ test("NZ dishes retain translations, diet exclusions and adjusted shopping weigh
     const report = prep({ [dates[0]]: adjusted }, dates, [], true);
     assert.deepEqual(report.totals, meal.ingredients);
     for (const row of shopping(report.totals, dates)) assert.ok(row.buy > 0);
+  }
+});
+test("Ready-to-eat snacks keep their serving and match search and diet", async () => {
+  const { recipeQuery } = await import("../src/search.ts");
+  const { portion } = await import("../src/plan.ts");
+  const ids = matching(0, 1).filter((id) => recipes[id].simple);
+  assert.equal(ids.length, 11);
+  for (const q of [
+    "apples",
+    "banana",
+    "nuts",
+    "cereal bars",
+    "chocolate",
+    "maçã",
+    "castanhas",
+    "barra de cereal",
+  ])
+    assert.ok(ids.some(recipeQuery(q)), q);
+  for (const id of ids) {
+    const r = recipes[id];
+    assert.deepEqual(portion(id, [900, 40, 80, 15]).ingredients, r.ingredients);
+    if (r.title.includes("ao leite")) assert.ok(!compatible(id, 2));
   }
 });

@@ -12,6 +12,11 @@ const density: Record<string, number> = {
   Limão: 1.03,
 };
 const pieces: Record<string, number> = {
+  Maçã: 182,
+  Laranja: 130,
+  Kiwi: 75,
+  "Barra de cereal com chocolate ao leite": 25,
+  Banana: 126,
   "Ovo sem casca": 50,
   "Clara de ovo": 33,
   "Tortilha integral vegana": 50,

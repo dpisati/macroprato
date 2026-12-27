@@ -19,7 +19,7 @@ const ratios: Record<string, [number, string, string]> = {
 };
 function department(k: string) {
   if (
-    /Pepino|Repolho|Abobrinha|Berinjela|Couve-flor|Manjericão|Hortelã|Beterraba|Banana|Morango|Tomate|Abacate|Cenoura|Batata|Pimentão|Cebola|Brócolis|Espinafre|Abóbora|Limão|Aspargo|Mirtilo|Manga/.test(
+    /Maçã|Laranja|Uva|Kiwi|Pepino|Repolho|Abobrinha|Berinjela|Couve-flor|Manjericão|Hortelã|Beterraba|Banana|Morango|Tomate|Abacate|Cenoura|Batata|Pimentão|Cebola|Brócolis|Espinafre|Abóbora|Limão|Aspargo|Mirtilo|Manga/.test(
       k,
     )
   )
@@ -42,6 +42,10 @@ function department(k: string) {
 // Edible portion, not whole untrimmed produce. FDA references and
 // explicit kitchen assumptions are described alongside the list.
 const unitWeights: Record<string, number> = {
+  Maçã: 182,
+  Laranja: 130,
+  Kiwi: 75,
+  "Barra de cereal com chocolate ao leite": 25,
   Banana: 126,
   Abacate: 150,
   Morango: 147 / 8,

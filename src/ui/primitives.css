@@ -2778,7 +2778,11 @@ body .dialog .swap-controls > button {
     row-gap: 8px;
   }
 }
-.appearance [data-ui="toggle"] {
+.dialog .appearance [data-ui="segmented"][role] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  --control-height: 40px;
+}
+.dialog .appearance [data-ui="segmented"][role] button[data-ui="toggle"] {
   min-width: 0;
   padding-inline: 6px;
 }
@@ -3022,8 +3026,13 @@ body .dialog .swap-controls > button {
     sans-serif;
   color: white;
 }
+.summary .energy .ring .percentage[data-long="true"] {
+  font-size: 15px;
+}
 .summary .energy .ring small {
   display: block;
+  margin: 0;
+  white-space: nowrap;
   color: #d4eee5;
   font-size: 11px;
   text-align: center;
@@ -3096,10 +3105,21 @@ body .dialog .swap-controls > button {
 }
 @container (max-width: 260px) {
   .summary .energy .ring {
+    flex-basis: 74px;
+    width: 74px;
+    padding: 5px;
+  }
+  .summary .energy .ring svg {
     display: none;
   }
+  .summary .energy .ring small {
+    font-size: 10px;
+  }
   .summary dl.energy-copy {
-    width: 100%;
+    font-size: 11px;
+  }
+  .summary .energy-copy .daily-target dd {
+    font-size: 11px;
   }
 }
 .daily-preview {
@@ -3185,6 +3205,17 @@ body .dialog .swap-controls > button {
   width: 100%;
   margin-top: 12px;
   min-height: 42px;
-  border: 1px solid var(--primary-200);
-  color: var(--accent-text, var(--ink));
+}
+.daily-card .add-extra svg {
+  color: inherit;
+}
+.install-guide {
+  display: grid;
+  gap: 12px;
+}
+.install-guide :is(h4, p) {
+  margin: 0;
+}
+.install-guide h4:not(:first-child) {
+  margin-top: 6px;
 }

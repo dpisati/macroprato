@@ -1,5 +1,13 @@
 // Proteína, carboidratos e gordura em g por 100 g. Valores típicos arredondados.
 export const foods: Record<string, number[]> = {
+  Maçã: [0.3, 14, 0.2],
+  Amêndoas: [21, 22, 50],
+  "Barra de cereal com chocolate ao leite": [7, 68, 15],
+  "Chocolate ao leite": [7.7, 59, 30],
+  "Chocolate amargo sem leite": [7.8, 46, 43],
+  Laranja: [0.9, 12, 0.1],
+  Uva: [0.7, 18, 0.2],
+  Kiwi: [1.1, 15, 0.5],
   Manteiga: [1, 0, 81],
   "Creme de leite": [2, 3, 35],
   "Garam masala": [11, 56, 14],
@@ -86,6 +94,7 @@ export const foods: Record<string, number[]> = {
   "Leite de coco light": [0.8, 3, 6],
 };
 type Recipe = {
+  simple?: boolean;
   title: string;
   slug: string;
   min: number;
@@ -101,7 +110,7 @@ function dish(
 ): Recipe {
   return { title, slug, min, ingredients, steps };
 }
-export const recipes = [
+export const recipes: Recipe[] = [
   dish(
     "Panqueca de banana",
     "panqueca-proteica-de-banana-e-calda-de-whey",
@@ -1613,6 +1622,105 @@ export const recipes = [
     { "Pão integral": 75, "Queijo cheddar": 42, Cebola: 28, Manteiga: 5 },
     "Fatie a cebola bem fina. Distribua a cebola e o cheddar ralado entre as fatias de pão. Passe manteiga por fora. Pressione na sanduicheira quente até derreter o queijo e dourar o pão.",
   ),
+  {
+    simple: true,
+    title: "Maçã",
+    ingredients: { Maçã: 182 },
+    min: 1,
+    steps:
+      "Lave a fruta em água corrente. Separe a porção comestível indicada.",
+    slug: "https://fdc.nal.usda.gov/food-search?query=Apple",
+  },
+  {
+    simple: true,
+    title: "Banana",
+    ingredients: { Banana: 126 },
+    min: 1,
+    steps:
+      "Lave a fruta em água corrente. Separe a porção comestível indicada.",
+    slug: "https://fdc.nal.usda.gov/food-search?query=Banana",
+  },
+  {
+    simple: true,
+    title: "Amêndoas",
+    ingredients: { Amêndoas: 28 },
+    min: 1,
+    steps:
+      "Confira os ingredientes e os alérgenos no rótulo. Separe a porção indicada.",
+    slug: "https://fdc.nal.usda.gov/food-search?query=Almonds",
+  },
+  {
+    simple: true,
+    title: "Barra de cereal com chocolate ao leite",
+    ingredients: { "Barra de cereal com chocolate ao leite": 25 },
+    min: 1,
+    steps:
+      "Confira os ingredientes e os alérgenos no rótulo. Separe a porção indicada.",
+    slug: "https://fdc.nal.usda.gov/food-search?query=Milk%20chocolate%20cereal%20bar",
+  },
+  {
+    simple: true,
+    title: "Chocolate ao leite",
+    ingredients: { "Chocolate ao leite": 20 },
+    min: 1,
+    steps:
+      "Confira os ingredientes e os alérgenos no rótulo. Separe a porção indicada.",
+    slug: "https://fdc.nal.usda.gov/food-search?query=Milk%20chocolate",
+  },
+  {
+    simple: true,
+    title: "Chocolate amargo sem leite",
+    ingredients: { "Chocolate amargo sem leite": 20 },
+    min: 1,
+    steps:
+      "Confira os ingredientes e os alérgenos no rótulo. Separe a porção indicada.",
+    slug: "https://fdc.nal.usda.gov/food-search?query=Dairy-free%20dark%20chocolate",
+  },
+  {
+    simple: true,
+    title: "Laranja",
+    ingredients: { Laranja: 130 },
+    min: 1,
+    steps:
+      "Lave a fruta em água corrente. Separe a porção comestível indicada.",
+    slug: "https://fdc.nal.usda.gov/food-search?query=Orange",
+  },
+  {
+    simple: true,
+    title: "Uva",
+    ingredients: { Uva: 100 },
+    min: 1,
+    steps:
+      "Lave a fruta em água corrente. Separe a porção comestível indicada.",
+    slug: "https://fdc.nal.usda.gov/food-search?query=Grapes",
+  },
+  {
+    simple: true,
+    title: "Morango",
+    ingredients: { Morango: 147 },
+    min: 1,
+    steps:
+      "Lave a fruta em água corrente. Separe a porção comestível indicada.",
+    slug: "https://fdc.nal.usda.gov/food-search?query=Strawberries",
+  },
+  {
+    simple: true,
+    title: "Kiwi",
+    ingredients: { Kiwi: 75 },
+    min: 1,
+    steps:
+      "Lave a fruta em água corrente. Separe a porção comestível indicada.",
+    slug: "https://fdc.nal.usda.gov/food-search?query=Kiwifruit",
+  },
+  {
+    simple: true,
+    title: "Amendoim torrado",
+    ingredients: { "Amendoim torrado": 28 },
+    min: 1,
+    steps:
+      "Confira os ingredientes e os alérgenos no rótulo. Separe a porção indicada.",
+    slug: "https://fdc.nal.usda.gov/food-search?query=Roasted%20peanuts",
+  },
 ];
 export function nutrients(ingredients: Record<string, number>) {
   const [p, c, f] = [0, 1, 2].map((i) =>

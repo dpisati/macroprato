@@ -107,11 +107,8 @@ try {
         await close();
         await gear();
         await click(toggle);
-        await click(".identity-actions .cancel");
-        assert.equal((await stored()).alertsPaused, false);
-        await gear();
-        await click(toggle);
-        await save();
+        await click(".profile-dialog .ui-close");
+        assert.equal((await stored()).alertsPaused, true);
         await p.reload();
         await ready();
         await step(2);

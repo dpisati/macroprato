@@ -30,7 +30,9 @@ try {
       for (const pt of [false, true]) {
         await click(config);
         if (pt) {
-          await p.getByRole("button", {name:"Português",exact:true}).click();
+          await p
+            .getByRole("button", { name: "Português", exact: true })
+            .click();
           await click(save);
           await click(config);
         }
@@ -60,10 +62,10 @@ try {
 
         await apply();
         if (pt) await shot("food");
-        await click(".identity-actions .cancel");
+        await click(".profile-dialog .ui-close");
         await click(config);
         await click("#tab-1");
-        assert.equal(await p.inputValue(weekly), prev);
+        assert.equal(await p.inputValue(weekly), pt ? "4" : "");
         await apply();
         await click("#tab-2");
         await p.selectOption("[name=risk]", "0");

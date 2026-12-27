@@ -58,6 +58,48 @@ export function useFormViewport() {
   }, []);
   return form;
 }
+export function profileIssue(
+  x: Profile,
+  pt: boolean,
+  imperial: boolean,
+): [keyof Profile, string] | null {
+  function validation(): [keyof Profile, string] | null {
+    if (!(x.weight >= 35 && x.weight <= 200))
+      return [
+        "weight",
+        (pt ? "Peso de " : "Weight ") +
+          (imperial ? "77.162–440.924 lb" : "35–200 kg"),
+      ];
+    if (!(x.height >= 130 && x.height <= 225))
+      return [
+        "height",
+        (pt ? "Altura de " : "Height ") +
+          (imperial
+            ? pt
+              ? "51,182–88,582 pol"
+              : "51.182–88.582 in"
+            : "130–225 cm"),
+      ];
+    if (!Number.isInteger(x.age) || x.age < 20 || x.age > 64)
+      return ["age", pt ? "Idade de 20 a 64 anos" : "Age must be 20–64"];
+    return null;
+  }
+  const manualCarbs = x.pattern === 2 || x.pattern === 3;
+  return (
+    validation() ??
+    (!x.macroShares &&
+    manualCarbs &&
+    (!(x.carbGrams && x.carbGrams > 0) ||
+      4 * (x.weight * x.protein + x.carbGrams) >= calculate(x).target[0])
+      ? [
+          "carbGrams",
+          pt
+            ? "Ajuste os carboidratos para sobrar energia para gordura"
+            : "Adjust carbs to leave energy for fat",
+        ]
+      : null)
+  );
+}
 export function ProfileForm({
   skip,
   review,
@@ -65,9 +107,9 @@ export function ProfileForm({
   missing,
   pt,
   fields: x,
-  raw: drafts,
+  raw: initialRaw,
   imperial,
-  change,
+  change: persist,
   save,
   failure,
   dirty,
@@ -93,6 +135,16 @@ export function ProfileForm({
 
   const form = useFormViewport();
   const [trial, setTrial] = useState<number[] | undefined>();
+  // Keep typed decimals intact even after a valid edit clears the stored draft.
+  const [drafts, setRaw] = useState(initialRaw);
+  function change(
+    fields: Profile,
+    raw: Record<string, string>,
+    units: boolean,
+  ) {
+    setRaw(raw);
+    persist(fields, raw, units);
+  }
   const preview = trial ? { ...x, macroShares: trial } : x;
   // Drafts keep decimal separators and partially typed values. Only user edits
   // change canonical kilograms and centimeters, never a display-unit toggle.
@@ -124,41 +176,8 @@ export function ProfileForm({
     }
     change(updated, next, imperial);
   }
-  function validation(): [keyof Profile, string] | null {
-    if (!(x.weight >= 35 && x.weight <= 200))
-      return [
-        "weight",
-        (pt ? "Peso de " : "Weight ") +
-          (imperial ? "77.162–440.924 lb" : "35–200 kg"),
-      ];
-    if (!(x.height >= 130 && x.height <= 225))
-      return [
-        "height",
-        (pt ? "Altura de " : "Height ") +
-          (imperial
-            ? pt
-              ? "51,182–88,582 pol"
-              : "51.182–88.582 in"
-            : "130–225 cm"),
-      ];
-    if (!Number.isInteger(x.age) || x.age < 20 || x.age > 64)
-      return ["age", pt ? "Idade de 20 a 64 anos" : "Age must be 20–64"];
-    return null;
-  }
   const manualCarbs = x.pattern === 2 || x.pattern === 3;
-  const issue: [keyof Profile, string] | null =
-    validation() ??
-    (!x.macroShares &&
-    manualCarbs &&
-    (!(x.carbGrams && x.carbGrams > 0) ||
-      4 * (x.weight * x.protein + x.carbGrams) >= calculate(x).target[0])
-      ? [
-          "carbGrams",
-          pt
-            ? "Ajuste os carboidratos para sobrar energia para gordura"
-            : "Adjust carbs to leave energy for fat",
-        ]
-      : null);
+  const issue = profileIssue(x, pt, imperial);
   const bmi = x.weight / (x.height / 100) ** 2;
   const { reason, target, tdee, rest, proteinWarning } = calculate(preview);
   const showProteinNote = !issue && proteinWarning;
@@ -175,13 +194,7 @@ export function ProfileForm({
             "Confirm your measurements, age, activity and goal to calculate daily targets.",
             "Confirme medidas, idade, atividade e objetivo para calcular as metas diárias.",
           )
-        : tr(
-            "Targets available after saving.",
-            "Metas disponíveis após salvar.",
-          ) +
-          " " +
-          target[0] +
-          " kcal";
+        : tr("Daily target", "Meta diária") + " " + target[0] + " kcal";
   function focusIssue() {
     if (!issue) return;
     const field = form.current?.querySelector<HTMLElement>(
@@ -720,14 +733,16 @@ export function ProfileForm({
             </small>
           ) : dirty ? (
             <small>{pt ? "Rascunho salvo" : "Draft saved"}</small>
-          ) : null}
+          ) : (
+            <small>{tr("Autosave on", "Salvamento automático")}</small>
+          )}
           {issue ? (
             <button className="fix" type="button" onClick={focusIssue}>
               {issue[1]}
             </button>
           ) : null}
         </div>
-        {skip && (
+        {skip && missing && (
           <Button
             variant="secondary"
             type="button"
@@ -738,9 +753,7 @@ export function ProfileForm({
           </Button>
         )}
         <Button size="sm" type="submit" disabled={!!trial}>
-          {reason && !issue && !trial
-            ? tr("Save for manual use", "Salvar sem metas")
-            : t("Salvar perfil")}
+          {tr("Done", "Concluir")}
         </Button>
       </DialogActions>
     </form>
@@ -1167,8 +1180,8 @@ function MacroChart({
           </small>
           <small>
             {tr(
-              "Save keeps this split in your draft. Save profile applies it to your plan.",
-              "Salvar guarda a divisão no rascunho. Salvar perfil aplica ao plano.",
+              "Save applies the split automatically once your profile is complete.",
+              "Salvar aplica a divisão assim que seu perfil estiver completo.",
             )}
           </small>
           <div className="split-actions">

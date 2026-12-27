@@ -1002,6 +1002,9 @@ body .dialog [data-ui="dialog-actions"] {
   flex-wrap: wrap;
   flex-shrink: 0;
 }
+body .dialog.profile-dialog [data-ui="dialog-actions"].profile-actions {
+  column-gap: 24px;
+}
 body .dialog [data-ui="dialog-actions"] > [aria-live] {
   margin-right: auto;
   flex: 1;

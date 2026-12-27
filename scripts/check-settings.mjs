@@ -36,6 +36,13 @@ try {
           return [r.x, r.width, r.height];
         }),
       );
+    const checkFooter = async () => {
+      const [status, done] = await columns(".identity-actions > *");
+      const gap = done[0] - status[0] - status[1];
+      assert.ok(gap >= 23.9, String(gap));
+      console.log("Footer gap", gap);
+    };
+    await checkFooter();
     const actions = await columns(".transfer-buttons button");
     assert.equal(actions.length, 2);
     assert.ok(Math.abs(actions[0][1] - actions[1][1]) < 1);
@@ -85,12 +92,15 @@ try {
     for (const rect of switches) assert.deepEqual(rect, switches[0]);
     const choice = p.locator(".language button");
     await choice.nth(+!pt).press("Space");
-    await p.click(".identity-actions .cancel");
-    await p.click(".settings-link");
-    assert.equal(await choice.nth(+pt).getAttribute("aria-pressed"), "true");
-    await choice.nth(+!pt).click();
-    await p.click(".identity-actions [type=submit]");
-    await p.waitForSelector(".settings-tabs", { state: "hidden" });
+    const stored = () =>
+      p.evaluate(() => JSON.parse(localStorage.getItem("plateplan.v1")));
+    assert.equal((await stored()).pt, !pt);
+    assert.equal(await p.innerText("#tab-0"), pt ? "General" : "Geral");
+    await p.click(".appearance button:last-child");
+    await p.click(".app-options .units button:last-child");
+    assert.equal((await stored()).dark, "system");
+    assert.equal((await stored()).imperial, true);
+    await p.click(".profile-dialog > .spread .ui-close");
     await p.reload();
     await p.click(".settings-link");
     assert.equal(await choice.nth(+!pt).getAttribute("aria-pressed"), "true");
@@ -114,6 +124,39 @@ try {
     );
     await p.click(".settings-profile");
     await p.waitForSelector(".nutrition-fields");
+    await p.fill("#nutrition-age", "37");
+    assert.equal((await stored()).profile.age, 37);
+    await p.fill("#nutrition-age", "3");
+    assert.equal((await stored()).profile.age, 37);
+    assert.equal((await stored()).draft.raw.age, "3");
+    await p.fill("#nutrition-age", "38");
+    assert.equal((await stored()).draft, undefined);
+    await p.reload();
+    await p.click(".myprofile");
+    await checkFooter();
+    await p.fill('[autocomplete="given-name"]', "Demo");
+    await p.click(".portrait");
+    await p.locator(".photo-options button[aria-pressed]").nth(2).click();
+    await p.reload();
+    await p.click(".myprofile");
+    assert.equal(await p.inputValue('[autocomplete="given-name"]'), "Demo");
+    assert.equal((await stored()).person.avatar, 2);
+    assert.equal((await stored()).profile.age, 38);
+    await p.keyboard.press("Escape");
+    await p.click(".settings-link");
+    await p.click("#tab-1");
+    await p.selectOption("[name=daily]", "5");
+    await p.selectOption("[name=diet]", "2");
+    await p.selectOption("[name=pattern]", "1");
+    await p.click("#tab-2");
+    await p.selectOption("#health", "1");
+    await p.reload();
+    await p.click(".settings-link");
+    const { profile: savedProfile } = await stored();
+    assert.equal(savedProfile.diet, 2);
+    assert.equal(savedProfile.pattern, 1);
+    assert.equal(savedProfile.risk, 1);
+    assert.equal(savedProfile.weekly, 35);
     console.log(width, pt ? "PT" : "EN", "OK");
     await p.close();
   }

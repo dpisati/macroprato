@@ -26,7 +26,7 @@ import {
 } from "./ui";
 import { Science, Units, useFormViewport } from "./settings";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import type { Profile } from "./plan";
 import {
   SlidersHorizontal,
@@ -100,12 +100,12 @@ export function Avatar({
 export function Identity({
   transfer,
   pt,
-  person: initial,
+  person,
   profile,
   imperial,
 
   save,
-  cancel,
+  close,
   failure,
   nutrition,
 }: {
@@ -116,12 +116,14 @@ export function Identity({
   imperial: boolean;
 
   save: (person: Person) => void;
-  cancel: () => void;
+  close: () => void;
   failure: boolean;
   nutrition: () => void;
 }) {
   const t = translator(pt);
-  const [person, change] = useState(initial);
+  const latest = useRef({ person, save });
+  latest.current = { person, save };
+  const inputVersion = useRef(0);
   const form = useFormViewport();
   const [options, expand] = useState(false),
     [busy, loading] = useState(false),
@@ -130,6 +132,7 @@ export function Identity({
     n.toLocaleString(pt ? "pt-BR" : "en-US", { maximumFractionDigits: 1 });
   async function upload(file?: File) {
     if (!file) return;
+    const version = ++inputVersion.current;
     loading(true);
     invalidFile(false);
     try {
@@ -159,7 +162,8 @@ export function Identity({
           256,
         );
         const photo = canvas.toDataURL("image/jpeg", 0.87);
-        change((old) => ({ ...old, photo }));
+        if (form.current && inputVersion.current === version)
+          latest.current.save({ ...latest.current.person, photo });
       } finally {
         source.close();
       }
@@ -175,7 +179,7 @@ export function Identity({
       ref={form}
       onSubmit={(event) => {
         event.preventDefault();
-        save(person);
+        if (!busy) close();
       }}
     >
       <div className="identity profile-body">
@@ -253,7 +257,8 @@ export function Identity({
                   aria-pressed={!person.photo && (person.avatar ?? 0) === i}
                   onClick={() => {
                     invalidFile(false);
-                    change({ ...person, avatar: i, photo: undefined });
+                    inputVersion.current++;
+                    save({ ...person, avatar: i, photo: undefined });
                   }}
                 >
                   <Avatar index={i} />
@@ -274,7 +279,7 @@ export function Identity({
                 onClick={(e) => {
                   if (e.detail === 1) e.currentTarget.select();
                 }}
-                onChange={(e) => change({ ...person, [k]: e.target.value })}
+                onChange={(e) => save({ ...person, [k]: e.target.value })}
               />
             </label>
           ))}
@@ -293,26 +298,7 @@ export function Identity({
         </button>
         {transfer}
       </div>
-      <DialogActions className="profile-actions identity-actions">
-        {failure && (
-          <small role="alert">
-            {pt
-              ? "Sem espaço ou acesso ao armazenamento."
-              : "Storage full or unavailable."}
-          </small>
-        )}
-        <Button
-          variant="secondary"
-          type="button"
-          className="cancel"
-          onClick={cancel}
-        >
-          {pt ? "Cancelar" : "Cancel"}
-        </Button>
-        <Button disabled={busy} type="submit">
-          {pt ? "Salvar" : "Save"}
-        </Button>
-      </DialogActions>
+      <AutoSaveFooter pt={pt} failure={failure} busy={busy} />
     </form>
   );
 }
@@ -587,32 +573,22 @@ export function Library({
 
 type Preferences = { risk: number; likes: number[] };
 export type Appearance = boolean | "system";
-export type SettingsDraft = {
-  dark?: Appearance;
-  paused?: boolean;
-  prefs: Preferences;
-  language: boolean;
-  units?: boolean;
-  counts?: number[];
-};
 export function Options({
   transfer,
   pattern,
   dark,
-  previewTheme,
   alerts,
   paused,
-  initial,
   counts,
   slot,
   edit,
   editing,
   pt,
-  diet: originalDiet,
+  diet,
   preferences,
   imperial,
   save,
-  cancel,
+  close,
   failure,
   children,
 }: {
@@ -624,10 +600,8 @@ export function Options({
   slot: HTMLDivElement | null;
   alerts: Alerts;
   dark: Appearance;
-  previewTheme: (dark: Appearance) => void;
   paused: boolean;
-  initial?: SettingsDraft;
-  edit: (value: SettingsDraft) => void;
+  edit: () => void;
   editing: boolean;
   preferences: Preferences;
   imperial: boolean;
@@ -641,15 +615,38 @@ export function Options({
     diet: number,
     pattern: number,
   ) => void;
-  cancel: () => void;
+  close: () => void;
   failure: boolean;
   children: ReactNode;
 }) {
-  const [diet, setDiet] = useState(originalDiet);
-  const [patternChoice, setPattern] = useState(pattern);
-  const [prefs, update] = useState(initial?.prefs ?? preferences);
-  const [pause, setPause] = useState(initial?.paused ?? paused);
-  const [language, setLanguage] = useState(initial?.language ?? pt);
+  const prefs = preferences,
+    days = counts,
+    units = imperial;
+  const current = {
+    prefs,
+    units,
+    language: pt,
+    days,
+    paused,
+    dark,
+    diet,
+    pattern,
+  };
+  function change(patch: Partial<typeof current>) {
+    const v = { ...current, ...patch };
+    save(
+      v.prefs,
+      v.units,
+      v.language,
+      v.days,
+      v.paused,
+      v.dark,
+      v.diet,
+      v.pattern,
+    );
+  }
+  const update = (prefs: Preferences) => change({ prefs });
+  const setCount = (days: number[]) => change({ days });
   const conditions = pt
     ? "Gestação, lactação, diabetes, doença renal, transtorno alimentar ou dieta médica."
     : "Pregnancy, nursing, diabetes, kidney disease, an eating disorder or a prescribed diet.";
@@ -657,12 +654,6 @@ export function Options({
   const names = pt
     ? ["Geral", "Alimentação", "Saúde", "Sobre"]
     : ["General", "Food", "Health", "About"];
-  const [pendingUnits, choose] = useState<boolean | undefined>(initial?.units);
-  const units = pendingUnits ?? imperial;
-  const [pendingCount, setCount] = useState<number[] | undefined>(
-    initial?.counts,
-  );
-  const days = pendingCount ?? counts;
   const uniform = days.every((n) => n === days[0]);
   const numbers = [1, 2, 3, 4, 5, 6].map((n) => (
     <option key={n} value={n}>
@@ -677,7 +668,7 @@ export function Options({
       ref={form}
       onSubmit={(e) => {
         e.preventDefault();
-        save(prefs, units, language, days, pause, dark, diet, patternChoice);
+        close();
       }}
     >
       {slot &&
@@ -688,16 +679,7 @@ export function Options({
             aria-label={pt ? "Perfil nutricional" : "Nutrition profile"}
             type="button"
             className="settings-profile"
-            onClick={() =>
-              edit({
-                prefs,
-                language,
-                paused: pause,
-                dark,
-                units: pendingUnits,
-                counts: pendingCount,
-              })
-            }
+            onClick={edit}
           >
             <HeartPulse size={19} />
             <span>{pt ? "Perfil nutricional" : "Nutrition profile"}</span>
@@ -755,8 +737,8 @@ export function Options({
               </span>
               <SegmentedChoice<boolean>
                 label={pt ? "Idioma" : "Language"}
-                value={language}
-                onChange={setLanguage}
+                value={pt}
+                onChange={(language) => change({ language })}
                 options={[
                   [false, "English"],
                   [true, "Português"],
@@ -771,7 +753,7 @@ export function Options({
               <SegmentedChoice<boolean | "system">
                 label={pt ? "Aparência" : "Appearance"}
                 value={dark}
-                onChange={previewTheme}
+                onChange={(dark) => change({ dark })}
                 options={[
                   [false, pt ? "Claro" : "Light"],
                   [true, pt ? "Escuro" : "Dark"],
@@ -784,14 +766,18 @@ export function Options({
                 <Ruler size={19} />
                 {pt ? "Sistema de medidas" : "Measurement system"}
               </span>
-              <Units pt={pt} imperial={units} choose={choose} />
+              <Units
+                pt={pt}
+                imperial={units}
+                choose={(units) => change({ units })}
+              />
             </div>
           </div>
           {transfer}
           <AlertSetting
             alerts={alerts}
-            paused={pause}
-            change={setPause}
+            paused={paused}
+            change={(paused) => change({ paused })}
             pt={pt}
           />
         </div>
@@ -828,7 +814,7 @@ export function Options({
               <Select
                 name="diet"
                 value={diet}
-                onChange={(e) => setDiet(Number(e.target.value))}
+                onChange={(e) => change({ diet: Number(e.target.value) })}
               >
                 {diets.map((pair, i) => (
                   <option value={i} key={i}>
@@ -841,8 +827,8 @@ export function Options({
               {pt ? "Padrão alimentar" : "Eating pattern"}
               <Select
                 name="pattern"
-                value={patternChoice}
-                onChange={(e) => setPattern(Number(e.target.value))}
+                value={pattern}
+                onChange={(e) => change({ pattern: Number(e.target.value) })}
               >
                 {(pt
                   ? ["Padrão", "Mediterrânea", "Cetogênica", "Personalizado"]
@@ -855,20 +841,11 @@ export function Options({
               </Select>
             </label>
           </div>
-          {diet !== originalDiet && (
-            <p role="status">
-              {pt
-                ? "Ao salvar, refeições incompatíveis ainda não consumidas de hoje em diante serão removidas."
-                : "Saving removes incompatible uneaten meals from today onward."}
-            </p>
-          )}
-          {patternChoice !== pattern && (
-            <p role="status">
-              {pt
-                ? "Confira as metas no perfil nutricional após salvar. Percentuais personalizados têm prioridade."
-                : "Review targets in Nutrition profile after saving. Custom percentages take priority."}
-            </p>
-          )}
+          <small>
+            {pt
+              ? "Mudar a dieta remove refeições incompatíveis ainda não consumidas de hoje em diante."
+              : "Changing diet removes incompatible uneaten meals from today onward."}
+          </small>
           <div className="distribution">
             {days.map((n, i) => (
               <label key={i}>
@@ -977,24 +954,38 @@ export function Options({
           {children}
         </div>
       </div>{" "}
-      <DialogActions className="profile-actions identity-actions">
-        {failure && (
-          <small role="alert">
-            {pt
-              ? "Sem espaço ou acesso ao armazenamento."
-              : "Storage full or unavailable."}
-          </small>
-        )}
-        <Button
-          variant="secondary"
-          type="button"
-          className="cancel"
-          onClick={cancel}
-        >
-          {pt ? "Cancelar" : "Cancel"}
-        </Button>
-        <Button type="submit">{pt ? "Salvar" : "Save"}</Button>
-      </DialogActions>
+      <AutoSaveFooter pt={pt} failure={failure} />
     </form>
+  );
+}
+
+function AutoSaveFooter({
+  pt,
+  failure,
+  busy = false,
+}: {
+  pt: boolean;
+  failure: boolean;
+  busy?: boolean;
+}) {
+  return (
+    <DialogActions className="profile-actions identity-actions">
+      <span role={failure ? "alert" : "status"}>
+        {failure
+          ? pt
+            ? "Sem acesso ao armazenamento."
+            : "Storage unavailable."
+          : busy
+            ? pt
+              ? "Processando foto…"
+              : "Processing photo…"
+            : pt
+              ? "Salvamento automático"
+              : "Autosave on"}
+      </span>
+      <Button type="submit" disabled={busy}>
+        {pt ? "Concluir" : "Done"}
+      </Button>
+    </DialogActions>
   );
 }

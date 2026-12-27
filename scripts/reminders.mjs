@@ -103,11 +103,8 @@ try {
         await close();
         await click(".settings-link");
         await click(".units button:last-child");
-        await click(".identity-actions .cancel");
-        assert.ok(!(await stored()).imperial);
-        await click(".settings-link");
-        await click(".units button:last-child");
-        await click(".identity-actions [type=submit]");
+        await click(".profile-dialog .ui-close");
+        assert.ok((await stored()).imperial);
         await p.reload();
         await ready();
         await click(".myprofile");

@@ -117,6 +117,14 @@ export function AlertSetting({
 }) {
   const [busy, wait] = useState(false);
   const [failed, problem] = useState(false);
+  // Permissions can resolve after other settings change or this dialog closes.
+  const latestChange = useRef<typeof change | null>(change);
+  useEffect(() => {
+    latestChange.current = change;
+    return () => {
+      latestChange.current = null;
+    };
+  }, [change]);
   const on = alerts.permission === "granted" && !paused;
   const blocked = alerts.permission === "denied";
   const unsupported = alerts.permission === "unsupported";
@@ -168,7 +176,7 @@ export function AlertSetting({
           wait(true);
           try {
             if (await alerts.request()) {
-              change(false);
+              latestChange.current?.(false);
               problem(false);
             } else problem(true);
           } catch {

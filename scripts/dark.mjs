@@ -39,7 +39,7 @@ try {
       await mode("dark");
       await shot("gear");
       await p.keyboard.press("Escape");
-      await mode("light");
+      await mode("dark");
       await gear();
       await dark();
       await save();

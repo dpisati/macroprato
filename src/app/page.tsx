@@ -41,14 +41,7 @@ import { AddRecipe } from "../AddRecipe";
 import { CopyDay } from "../copy";
 import { TodayBadge } from "../ui/date";
 import { AccordionRow, Picker } from "../ui";
-import {
-  Avatar,
-  Options,
-  Identity,
-  Library,
-  type Person,
-  type SettingsDraft,
-} from "../extras";
+import { Avatar, Options, Identity, Library, type Person } from "../extras";
 import {
   dateKey,
   offsetDate,
@@ -110,7 +103,7 @@ import {
   labels,
   type Profile,
 } from "../plan";
-import { ProfileForm, switchRaw, Science } from "../settings";
+import { profileIssue, ProfileForm, switchRaw, Science } from "../settings";
 import { storageKey as key } from "../backup";
 import { Transfer } from "../Transfer";
 import { loadCustomMeals, validCustomMeals, type CustomMeal } from "../custom";
@@ -210,9 +203,7 @@ export default function Page() {
     [consumed, track] = useState(false);
   const [welcome, firstVisit] = useState(false);
   const [settingsSlot, setSettingsSlot] = useState<HTMLDivElement | null>(null);
-  const [pendingSettings, keepSettings] = useState<SettingsDraft>();
   const [returnSettings, returnToSettings] = useState(false);
-  const [themePreview, previewTheme] = useState<Appearance>();
   function openSavedDay() {
     firstVisit(false);
     returnToSettings(false);
@@ -224,7 +215,6 @@ export default function Page() {
   function dismiss() {
     if (welcome) set({ ...data, onboarding: false });
     firstVisit(false);
-    if (modal === "settings") keepSettings(undefined);
     if (returnSettings) {
       returnToSettings(false);
       show("settings");
@@ -242,10 +232,7 @@ export default function Page() {
     [modal, show] = useState(""),
     [item, select] = useState(0),
     [slot, swap] = useState(-1);
-  const appearance =
-    (modal === "settings"
-      ? (themePreview ?? pendingSettings?.dark ?? data.dark)
-      : data.dark) ?? false;
+  const appearance = data.dark ?? false;
   useLayoutEffect(() => {
     if (!today) return;
     const system = matchMedia("(prefers-color-scheme: dark)");
@@ -268,9 +255,6 @@ export default function Page() {
     system.addEventListener("change", apply);
     return () => system.removeEventListener("change", apply);
   }, [today, appearance]);
-  useEffect(() => {
-    if (modal !== "settings") previewTheme(undefined);
-  }, [modal]);
   useEffect(() => {
     const date = new Date(),
       idx = (date.getDay() + 6) % 7;
@@ -410,6 +394,27 @@ export default function Page() {
       };
   const alerts = useAlerts(key, data.calendar, data.alertsPaused);
   const calendar = data.calendar ?? {};
+  function applyProfile(profile: Profile, imperial: boolean) {
+    set({
+      ...data,
+      imperial,
+      draft: undefined,
+      onboarding: false,
+      preferences: { ...preferences, risk: profile.risk },
+      weekly: profile.weekly,
+      counts: profile.counts,
+      calendar: revise(calendar, { ...demo, ...profile }, today),
+      profile: { ...demo, ...profile, repeat: false },
+      swaps:
+        profile.count === x.count
+          ? Object.fromEntries(
+              Object.entries(data.swaps).filter(([, id]) =>
+                compatible(id, profile.diet),
+              ),
+            )
+          : {},
+    });
+  }
   const date = (n: number) => offsetDate(monday, n);
   const keys = dates.map((_, i) => dateKey(date(i)));
   useEffect(() => {
@@ -1724,8 +1729,8 @@ export default function Page() {
                   >
                     <p>
                       {pt
-                        ? "Planejamento para adultos. As metas são estimativas. O perfil é opcional e os rascunhos ficam neste navegador enquanto você digita. Veja Privacidade em Configurações → Sobre."
-                        : "For adult meal planning. Targets are estimates. Your profile is optional. Drafts save in this browser as you type. See Privacy in Settings → About."}
+                        ? "Planejamento para adultos. As metas são estimativas. O perfil é opcional. Alterações válidas são aplicadas automaticamente. Dados incompletos ficam como rascunho neste navegador. Veja Privacidade em Configurações → Sobre."
+                        : "For adult meal planning. Targets are estimates. Your profile is optional. Valid changes apply automatically. Incomplete entries stay in this browser as a draft. See Privacy in Settings → About."}
                     </p>
                   </InfoButton>
                 )}
@@ -1881,14 +1886,11 @@ export default function Page() {
                   transfer={<Transfer pt={pt} data={data} />}
                   pattern={x.pattern ?? 0}
                   dark={appearance}
-                  previewTheme={previewTheme}
                   alerts={alerts}
                   paused={!!data.alertsPaused}
-                  initial={pendingSettings}
                   slot={settingsSlot}
                   editing={returnSettings}
-                  edit={(value) => {
-                    keepSettings(value);
+                  edit={() => {
                     returnToSettings(true);
                     show("profile");
                   }}
@@ -1897,10 +1899,7 @@ export default function Page() {
                   preferences={preferences}
                   diet={x.diet}
                   imperial={!!data.imperial}
-                  cancel={() => {
-                    keepSettings(undefined);
-                    show("");
-                  }}
+                  close={dismiss}
                   failure={fail}
                   save={(
                     prefs,
@@ -1944,49 +1943,41 @@ export default function Page() {
                           fields: applyFood(data.draft.fields),
                         }
                       : undefined;
-                    if (
-                      set(
-                        {
-                          ...data,
-                          imperial,
-                          alertsPaused,
-                          dark,
-                          preferences: prefs,
-                          food: confirmed
-                            ? undefined
-                            : {
-                                diet,
-                                pattern,
-                                carbGrams: configured.carbGrams,
-                                carbChoices: configured.carbChoices,
-                              },
-                          weekly: configured.weekly,
-                          counts: configured.counts,
-                          pt: language,
+                    set({
+                      ...data,
+                      imperial,
+                      alertsPaused,
+                      dark,
+                      preferences: prefs,
+                      food: confirmed
+                        ? undefined
+                        : {
+                            diet,
+                            pattern,
+                            carbGrams: configured.carbGrams,
+                            carbChoices: configured.carbChoices,
+                          },
+                      weekly: configured.weekly,
+                      counts: configured.counts,
+                      pt: language,
 
-                          profile: confirmed,
-                          draft,
-                          calendar:
-                            resized ||
-                            changedDiet ||
-                            changedPattern ||
-                            preferences.risk !== prefs.risk
-                              ? revise(
-                                  calendar,
-                                  confirmed ?? {
-                                    ...configured,
-                                    risk: prefs.risk,
-                                  },
-                                  today,
-                                )
-                              : calendar,
-                        },
-                        true,
-                      )
-                    ) {
-                      keepSettings(undefined);
-                      show("");
-                    }
+                      profile: confirmed,
+                      draft,
+                      calendar:
+                        resized ||
+                        changedDiet ||
+                        changedPattern ||
+                        preferences.risk !== prefs.risk
+                          ? revise(
+                              calendar,
+                              confirmed ?? {
+                                ...configured,
+                                risk: prefs.risk,
+                              },
+                              today,
+                            )
+                          : calendar,
+                    });
                   }}
                 >
                   <section className="settings-page">
@@ -2174,10 +2165,8 @@ export default function Page() {
                   person={data.person ?? {}}
                   pt={pt}
                   failure={fail}
-                  cancel={() => show("")}
-                  save={(person) => {
-                    if (set({ ...data, person }, true)) openSavedDay();
-                  }}
+                  close={dismiss}
+                  save={(person) => set({ ...data, person })}
                   nutrition={() => show("profile")}
                 />
               )}
@@ -2214,52 +2203,28 @@ export default function Page() {
                   imperial={!!data.imperial}
                   failure={fail}
                   dirty={!!data.draft}
-                  change={(fields, raw, imperial) =>
-                    set({
-                      ...data,
-                      imperial,
-                      draft: {
-                        fields:
-                          !profile &&
-                          (!data.draft || data.draft.raw.starter === "yes")
-                            ? starterFields(fields, raw)
-                            : fields,
-                        raw:
-                          !profile && !data.draft
-                            ? { ...raw, starter: "yes" }
-                            : raw,
-                      },
-                    })
-                  }
-                  save={(profile) => {
-                    if (
-                      !set(
-                        {
-                          ...data,
-                          draft: undefined,
-                          onboarding: false,
-                          preferences: { ...preferences, risk: profile.risk },
-                          weekly: profile.weekly,
-                          counts: profile.counts,
-                          calendar: revise(
-                            calendar,
-                            { ...demo, ...profile },
-                            today,
-                          ),
-                          profile: { ...demo, ...profile, repeat: false },
-                          swaps:
-                            profile.count === x.count
-                              ? Object.fromEntries(
-                                  Object.entries(data.swaps).filter(([, id]) =>
-                                    compatible(id, profile.diet),
-                                  ),
-                                )
-                              : {},
+                  change={(fields, raw, imperial) => {
+                    const starter =
+                      !profile &&
+                      (!data.draft || data.draft.raw.starter === "yes");
+                    const next = starter ? starterFields(fields, raw) : fields;
+                    if (profileIssue(next, pt, imperial)) {
+                      set({
+                        ...data,
+                        imperial,
+                        draft: {
+                          fields: next,
+                          raw: starter ? { ...raw, starter: "yes" } : raw,
                         },
-                        false,
-                      )
-                    )
-                      return;
+                      });
+                    } else {
+                      applyProfile(next, imperial);
+                      if (review) show("profile");
+                    }
+                  }}
+                  save={(fields) => {
+                    if (data.draft || !profile)
+                      applyProfile(fields, !!data.imperial);
                     openSavedDay();
                   }}
                 />

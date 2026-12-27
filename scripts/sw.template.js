@@ -9,14 +9,14 @@ self.addEventListener("install", (e) =>
       const urls = new Set([
         "__MEALS__",
         "/icon.svg?heart=2",
-        "/launch.svg",
+
         "/logo-white.svg",
         "/apple-touch-icon.png?v=3",
         "/icon192.png?v=3",
         "/icon512.png?v=3",
-        "/mealmate-maskable.png",
-        "/mealmate-192.png",
-        "/mealmate-512.png",
+        "/mealmate-maskable.png?v=4",
+        "/mealmate-192.png?v=4",
+        "/mealmate-512.png?v=4",
         "/manifest.webmanifest",
       ]);
       for (const [, url] of html.matchAll(

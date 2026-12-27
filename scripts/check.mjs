@@ -44,6 +44,7 @@ try {
       await p.locator(".identity-actions button[type=submit]").click();
     };
     await p.goto(url);
+    await p.getByRole("button", { name: "Skip", exact: true }).click();
     await p.evaluate(async () => {
       await navigator.serviceWorker.ready;
     });
@@ -356,6 +357,7 @@ try {
         }),
       );
     const originalBoxes = await cells();
+    await p.locator(".legend-trigger").click();
     assert.ok(await p.locator(".reset-highlights").isHidden());
     const sweet = p.getByRole("button", { name: "Doce", exact: true });
     if (width < 600) await sweet.tap();
@@ -376,6 +378,7 @@ try {
     assert.ok(await p.locator(".reset-highlights").isHidden());
     assert.equal(await p.locator("[data-highlight]").count(), 0);
     assert.deepEqual(await cells(), originalBoxes);
+    await p.keyboard.press("Escape");
     await click("Ferramentas");
     await click("Semana inteira");
     await p.locator(".prep-grid").waitFor();

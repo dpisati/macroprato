@@ -120,7 +120,11 @@ try {
         await tap(prep);
         assert.equal(await chickenButton.getAttribute("data-done"), "true");
         await tap(".choose-prep [data-slot=accordion-trigger]");
-        const one = ".choice-list fieldset:first-child>label";
+        const one = ".prep-calendar button";
+        assert.equal(await p.locator(one).count(), 3);
+        await tap(".choice-tools button:last-child");
+        assert.ok(await p.locator(".choice-list").isVisible());
+        await tap(".choice-tools button:last-child");
         await tap(one);
         assert.equal(await chickenButton.getAttribute("data-done"), "false");
         assert.equal(await p.locator(".box").count(), 2);

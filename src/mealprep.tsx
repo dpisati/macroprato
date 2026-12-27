@@ -95,6 +95,11 @@ export function MealPrep({
   const perishable = [
     1, 3, 4, 11, 14, 15, 26, 27, 29, 35, 36, 37, 38, 39, 42, 45, 46,
   ];
+  const [byRecipe, setByRecipe] = useState(false);
+  const [detail, setDetail] = useState("");
+  const peek =
+    available?.boxes.find((b) => boxKey(b.date, b.meal) === detail) ??
+    available?.boxes[0];
   const [editDates, changeDates] = useState(false);
   const [cart, shop] = useState(false);
   const [focus, pick] = useState("");
@@ -450,47 +455,140 @@ export function MealPrep({
                     >
                       {pt ? "Nenhuma" : "Clear selection"}
                     </button>
+                    <button
+                      type="button"
+                      aria-pressed={byRecipe}
+                      onClick={() => setByRecipe(!byRecipe)}
+                    >
+                      {byRecipe
+                        ? pt
+                          ? "Semana"
+                          : "Week"
+                        : pt
+                          ? "Por receita"
+                          : "By recipe"}
+                    </button>
                   </div>
-                  <div className="choice-list">
-                    {available.batches.map(({ id, boxes }) => {
-                      const ids = boxes.map((b) => boxKey(b.date, b.meal));
-                      const n = ids.filter((k) => !excluded.includes(k)).length;
-                      return (
-                        <fieldset key={id}>
-                          <legend>
-                            <label>
-                              <Checkbox
-                                checked={n === ids.length}
-                                ref={(el) => {
-                                  if (el)
-                                    el.indeterminate = n > 0 && n < ids.length;
-                                }}
-                                onChange={(e) =>
-                                  selected(ids, e.target.checked)
-                                }
-                              />
-                              {t(recipes[id].title)} · {n}/{ids.length}
-                            </label>
-                          </legend>
-                          {boxes.map((b) => {
-                            const k = boxKey(b.date, b.meal);
+                  {!byRecipe && (
+                    <div className="prep-calendar">
+                      {list.map((key, i) => (
+                        <span key={key} data-off={!days.includes(i)}>
+                          {new Date(key + "T12:00:00")
+                            .toLocaleDateString(locale, { weekday: "short" })
+                            .replace(".", "")}{" "}
+                          <b>{Number(key.slice(-2))}</b>
+                        </span>
+                      ))}
+                      {Array.from(new Set(available.boxes.map((b) => b.meal.i)))
+                        .sort((a, b) => a - b)
+                        .flatMap((slot) =>
+                          list.map((key) => {
+                            const b = available.boxes.find(
+                              (v) => v.date === key && v.meal.i === slot,
+                            );
+                            if (!b)
+                              return (
+                                <span aria-hidden="true" key={key + slot}>
+                                  —
+                                </span>
+                              );
+                            const k = boxKey(key, b.meal),
+                              active = !excluded.includes(k);
+                            const label = [
+                              date(key),
+                              t(labels[slot]),
+                              t(recipes[b.meal.id].title),
+                              f(b.weight),
+                            ].join(" · ");
                             return (
-                              <label key={k}>
+                              <button
+                                type="button"
+                                key={k}
+                                aria-label={label}
+                                title={label}
+                                aria-pressed={active}
+                                onFocus={() => setDetail(k)}
+                                onMouseEnter={() => setDetail(k)}
+                                onClick={() => {
+                                  setDetail(k);
+                                  selected([k], !active);
+                                }}
+                              >
+                                <Plate id={b.meal.id} />
+                                <span>{t(recipes[b.meal.id].title)}</span>
+                                {active && <Check size={14} />}
+                              </button>
+                            );
+                          }),
+                        )}
+                    </div>
+                  )}
+                  {!byRecipe && peek && (
+                    <div className="peek prep-hint" role="status">
+                      <Plate id={peek.meal.id} />
+                      <div>
+                        <small>
+                          {date(peek.date)} · {t(labels[peek.meal.i])} ·{" "}
+                          {f(peek.weight)}
+                        </small>
+                        <b>{t(recipes[peek.meal.id].title)}</b>
+                        <small>
+                          {peek.meal.total.map((v, i) => (
+                            <span key={i} data-nutrient={i}>
+                              {i > 0 ? " · " : ""}
+                              {Math.round(v) +
+                                [" kcal", "g P", "g C", "g " + t("G")][i]}
+                            </span>
+                          ))}
+                        </small>
+                      </div>
+                    </div>
+                  )}
+                  {byRecipe && (
+                    <div className="choice-list">
+                      {available.batches.map(({ id, boxes }) => {
+                        const ids = boxes.map((b) => boxKey(b.date, b.meal));
+                        const n = ids.filter(
+                          (k) => !excluded.includes(k),
+                        ).length;
+                        return (
+                          <fieldset key={id}>
+                            <legend>
+                              <label>
                                 <Checkbox
-                                  checked={!excluded.includes(k)}
+                                  checked={n === ids.length}
+                                  ref={(el) => {
+                                    if (el)
+                                      el.indeterminate =
+                                        n > 0 && n < ids.length;
+                                  }}
                                   onChange={(e) =>
-                                    selected([k], e.target.checked)
+                                    selected(ids, e.target.checked)
                                   }
                                 />
-                                {date(b.date)} · {t(labels[b.meal.i])} ·{" "}
-                                {f(b.weight)}
+                                {t(recipes[id].title)} · {n}/{ids.length}
                               </label>
-                            );
-                          })}
-                        </fieldset>
-                      );
-                    })}
-                  </div>
+                            </legend>
+                            {boxes.map((b) => {
+                              const k = boxKey(b.date, b.meal);
+                              return (
+                                <label key={k}>
+                                  <Checkbox
+                                    checked={!excluded.includes(k)}
+                                    onChange={(e) =>
+                                      selected([k], e.target.checked)
+                                    }
+                                  />
+                                  {date(b.date)} · {t(labels[b.meal.i])} ·{" "}
+                                  {f(b.weight)}
+                                </label>
+                              );
+                            })}
+                          </fieldset>
+                        );
+                      })}
+                    </div>
+                  )}
                 </AccordionContent>
               </AccordionItem>
             </Accordion>

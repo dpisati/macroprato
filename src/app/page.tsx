@@ -151,9 +151,11 @@ export default function Page() {
   ];
   const [today, clock] = useState(""),
     [consumed, track] = useState(false);
+  const [welcome, firstVisit] = useState(false);
   const [pendingSettings, keepSettings] = useState<SettingsDraft>();
   const [returnSettings, returnToSettings] = useState(false);
   function openSavedDay() {
+    firstVisit(false);
     returnToSettings(false);
     show("");
     view(false);
@@ -161,6 +163,7 @@ export default function Page() {
     window.scrollTo(0, 0);
   }
   function dismiss() {
+    firstVisit(false);
     if (modal === "settings") keepSettings(undefined);
     if (returnSettings) {
       returnToSettings(false);
@@ -198,6 +201,10 @@ export default function Page() {
     } catch {}
     try {
       const raw = localStorage.getItem(key);
+      if (raw === null) {
+        firstVisit(true);
+        show("profile");
+      }
       const restored: Data = { ...empty, ...(raw ? JSON.parse(raw) : {}) };
       const actual = dateKey(new Date());
       clock(actual);
@@ -1087,6 +1094,11 @@ export default function Page() {
                   )[modal]
                 }
               </Dialog.Title>
+              {welcome && (
+                <button type="button" className="link" onClick={dismiss}>
+                  {pt ? "Pular" : "Skip"}
+                </button>
+              )}
               {modal === "swap" && timing}
               <CloseButton label={t("Fechar")} />
             </div>
@@ -1330,7 +1342,9 @@ export default function Page() {
                           ? { risk: data.draft.fields.risk }
                           : {}),
                       }
-                    : { ...x, ...preferences }
+                    : welcome
+                      ? { ...x, ...preferences, weight: 0, height: 0, age: 0 }
+                      : { ...x, ...preferences }
                 }
                 raw={data.draft?.raw ?? {}}
                 imperial={!!data.imperial}
@@ -1549,7 +1563,7 @@ export default function Page() {
                         "Pesos conforme indicado. Para frações de ovo, bata antes de pesar e cozinhe completamente. Confira os alergênicos nos rótulos.",
                       )}
                 </p>
-                <footer className="source-line">
+                <div className="source-line">
                   <a
                     target="_blank"
                     rel="noreferrer"
@@ -1589,7 +1603,7 @@ export default function Page() {
                       </a>
                     </div>
                   </InfoButton>
-                </footer>
+                </div>
               </>
             )}
           </Dialog.Content>

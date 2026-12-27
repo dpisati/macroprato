@@ -28,10 +28,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           />
         ))}
       </head>
-      <body>
-        <div id="launch" aria-hidden="true" />
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

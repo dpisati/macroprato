@@ -3,10 +3,11 @@ import { RecipeSearch } from "./ui";
 import { MatchMode } from "./MatchMode";
 import { preferredFirst, matchesTags } from "./catalog";
 import { MultiSelect } from "./ui";
-import { InfoButton, Pill, ToggleButton } from "./ui";
+import { Pill, ToggleButton } from "./ui";
 import type { Meal } from "./calendar";
 import { useState, type ReactNode } from "react";
 import {
+  SlidersHorizontal,
   Pencil,
   Apple,
   Utensils,
@@ -78,11 +79,23 @@ export function Week({
   return (
     <section className="matrix">
       <div className="spread matrix-filter">
+        <button
+          className="legend-trigger"
+          popoverTarget="week-legend"
+          aria-label={pt ? "Destaques" : "Highlights"}
+        >
+          <SlidersHorizontal size={15} />
+          <span>{pt ? "Destaques" : "Highlights"}</span>
+          {highlight.length > 0 && <b>{highlight.length}</b>}
+        </button>
         <div
+          id="week-legend"
+          popover="auto"
           className="keyline"
           aria-label={pt ? "Legenda" : "Legend"}
           role="group"
         >
+          <strong>{pt ? "Destacar pratos" : "Highlight meals"}</strong>
           {kinds.map((pair, i) => (
             <Pill
               key={i}
@@ -108,20 +121,16 @@ export function Week({
           >
             {pt ? "Limpar" : "Clear"}
           </button>
+          <p>
+            {pt
+              ? "Toque no prato para ver a receita, trocar ou favoritar."
+              : "Tap a meal to see details, swap it or save it."}
+          </p>
+          <button popoverTarget="week-legend" popoverTargetAction="hide">
+            {pt ? "Pronto" : "Done"}
+          </button>
         </div>
-        <div className="week-tools">
-          {fillButton}
-          <InfoButton
-            pt={pt}
-            label={pt ? "Como usar a semana" : "Using week view"}
-          >
-            <p>
-              {pt
-                ? "Toque no prato para ver a receita, trocar ou favoritar."
-                : "Tap a dish for details, swaps and favorites."}
-            </p>
-          </InfoButton>
-        </div>
+        <div className="week-tools">{fillButton}</div>
       </div>
       <table aria-label={pt ? "Cardápio semanal" : "Weekly menu"}>
         <thead>

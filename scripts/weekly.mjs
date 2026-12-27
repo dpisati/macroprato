@@ -11,6 +11,7 @@ try {
       });
       p.setDefaultTimeout(5500);
       await p.goto(process.env.APP_URL || "http://127.0.0.1:5184");
+      await p.getByRole("button", { name: "Skip", exact: true }).click();
       await p.evaluate(async () => {
         await navigator.serviceWorker.ready;
       });

@@ -10,9 +10,8 @@ const mark = logo.replace(
   'width="110" height="110" x="-55" y="-55" viewBox="4 4 56 56"',
 );
 const art =
-  '<g fill="none" stroke="white"><circle r="76" opacity=".18"/><circle r="86" opacity=".08"/><path d="M-76 0A76 76 0 0 1 -38 -65.82 M38 65.82A76 76 0 0 0 76 0" stroke-width="2" stroke-linecap="round" opacity=".6"/></g><circle cy="-76" r="3.5" fill="#ffb18d"/><circle cx="65.82" cy="38" r="3.5" fill="#f4dc78"/><circle cx="-65.82" cy="38" r="3.5" fill="#cdb4ff"/>' +
   mark +
-  '<text text-anchor="middle" y="145" font-family="Helvetica Neue,Arial,sans-serif" font-weight="bold" font-size="38" letter-spacing="-2" fill="white">MealMate</text>';
+  '<text text-anchor="middle" y="104" font-family="Helvetica Neue,Arial,sans-serif" font-weight="bold" font-size="38" letter-spacing="-2" fill="white">MealMate</text>';
 const svg = (w, h) =>
   '<svg xmlns="http://www.w3.org/2000/svg" width="' +
   w +
@@ -28,6 +27,8 @@ const svg = (w, h) =>
   art +
   "</g></svg>";
 async function build() {
+  fs.writeFileSync("public/mealmate-tab-dark.svg",
+    fs.readFileSync("public/mealmate-tab.svg", "utf8").replace(green, "#ffffff"));
   await sharp("public/mealmate-tab.svg")
     .resize(32)
     .png()
@@ -51,19 +52,11 @@ async function build() {
     const utensils = logo.match(/fill="black" d="([^"]+)"/)[1];
     const launchIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-100 -100 200 200">
         <defs>
-          <radialGradient id="brand"><stop stop-color="#137c60"/><stop offset="1" stop-color="${green}"/></radialGradient>
           <clipPath id="heart"><path d="${heart}"/></clipPath>
         </defs>
-        <rect x="-100" y="-100" width="200" height="200" fill="url(#brand)"/>
-        <g transform="scale(${maskable ? 0.87 : 1})">
-          <circle r="84" stroke="#a6ebd2" stroke-opacity=".34" stroke-width="2" fill="none"/>
-          <circle r="84" stroke="#dafcef" stroke-width="3" stroke-linecap="round" stroke-dasharray="101 427" transform="rotate(-163)" fill="none"/>
-          <circle cx="0" cy="-84" r="5" fill="#ffb192"/>
-          <circle cx="72.75" cy="42" r="5" fill="#f9d772"/>
-          <circle cx="-72.75" cy="42" r="5" fill="#ccb5ff"/>
-        </g>
-        <g transform="scale(${maskable ? 2.12 : 2.42}) translate(-32 -32)">
-          <path d="${heart}" fill="#075743" stroke="#c1f4df" stroke-width="1.6"/>
+        <rect x="-100" y="-100" width="200" height="200" fill="#5ec6a3"/>
+        <g transform="scale(${maskable ? 2.7 : 3.12}) translate(-32 -31)">
+          <path d="${heart}" fill="${green}"/>
           <path d="${utensils}" clip-path="url(#heart)" fill="white"/>
         </g>
       </svg>`;

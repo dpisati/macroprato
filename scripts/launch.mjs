@@ -12,7 +12,7 @@ try {
       "Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36",
   });
   await p.addInitScript(
-    (data) => (localStorage["plateplan.v1"] = JSON.stringify(data)),
+    (data) => (localStorage["plateplan.v1"] ??= JSON.stringify(data)),
     { pt: false, profile: demo, calendar: {} },
   );
   const client = await p.context().newCDPSession(p);
@@ -48,8 +48,14 @@ try {
           { name: "prefers-color-scheme", value },
         ],
       });
-      await p.evaluate(
-        (v) => (document.documentElement.dataset.theme = v),
+      const expected = value === "dark" ? "#162622" : "#ffffff";
+      await p.waitForFunction(
+        (color) =>
+          document.querySelector('meta[name="theme-color"]').content === color,
+        expected,
+      );
+      assert.equal(
+        await p.locator('meta[name="color-scheme"]').getAttribute("content"),
         value,
       );
       for (let y of [0, 2000]) {
@@ -59,21 +65,38 @@ try {
           .removeAlpha()
           .raw()
           .toBuffer({ resolveWithObject: true });
-        console.log(
-          value,
-          y,
-          info.width,
-          Math.min(...data.subarray(-info.width * 3 * 32)),
-          await p.evaluate(() => [
-            "standalone CSS simulation",
-            getComputedStyle(document.querySelector("header nav"))
-              .paddingBottom,
-          ]),
-        );
-        assert.ok(data.subarray(-info.width * 3 * 32).every((c) => c === 255));
+        const strip = data.subarray(-info.width * 3 * 32);
+        const rgb = Buffer.from(expected.slice(1), "hex");
+        console.log(value, y, info.width, strip.subarray(0, 3).toString("hex"));
+        assert.ok(strip.every((c, i) => c === rgb[i % 3]));
       }
     }
   }
+  await p.setViewportSize({ width: 390, height: 844 });
+  const color = () =>
+    p.locator("meta[name=theme-color]").getAttribute("content");
+  await p.locator(".settings-link").click();
+  await p.locator(".appearance button").nth(1).click();
+  assert.equal(await color(), "#ffffff");
+  await p.keyboard.press("Escape");
+  await p.waitForFunction(
+    () => document.documentElement.dataset.theme === "dark",
+  );
+  assert.equal(await color(), "#162622");
+  await p.locator(".settings-link").click();
+  await p.locator(".appearance button").nth(1).click();
+  await p.locator(".dialog button[type=submit]").click();
+  await p.reload();
+  await p.waitForSelector(".add");
+  assert.equal(await color(), "#ffffff");
+  await p.locator(".settings-link").click();
+  await p.locator(".appearance button").last().click();
+  assert.equal(await color(), "#162622");
+  await p.locator(".dialog button[type=submit]").click();
+  await p.emulateMedia({ colorScheme: "light" });
+  await p.reload();
+  await p.waitForSelector(".add");
+  assert.equal(await color(), "#162622");
   const manifest = () =>
     p.evaluate(async () => {
       let m = await (await fetch("/manifest.webmanifest")).json();
@@ -93,7 +116,7 @@ try {
   assert.deepEqual(first.slice(0, 2), ["#09634f", "#ffffff"]);
   assert.equal(
     await p.locator("meta[name=theme-color]").getAttribute("content"),
-    "#ffffff",
+    "#162622",
   );
   for (const [url] of first.slice(2)) {
     const res = await p.request.get(new URL(url, p.url()).href);

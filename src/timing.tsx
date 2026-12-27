@@ -281,7 +281,7 @@ export function Timing({
         {ready && (
           <>
             <button
-              className="notify"
+              className="notify" data-primary={!enabled || undefined}
               disabled={busy || paused}
               aria-pressed={enabled}
               onClick={toggle}

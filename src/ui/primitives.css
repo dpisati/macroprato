@@ -1422,10 +1422,6 @@ body
 }
 
 @media screen and (max-width: 760px) {
-  html,
-  body {
-    color-scheme: only light;
-  }
   header nav[aria-label] button {
     font-size: 12px;
     min-height: 48px;
@@ -1941,10 +1937,9 @@ body
   body > header nav[aria-label]::after {
     content: "";
     position: absolute;
-    /* The system strip stays white independently of the in-app theme. */
     inset: auto 0 -64px;
     height: calc(64px + var(--system-inset));
-    background: #fff;
+    background: var(--surface, white);
     pointer-events: none;
   }
 }
@@ -2021,13 +2016,12 @@ body
     position: fixed;
     inset: auto 0 0;
     height: env(safe-area-inset-bottom, 0px);
-    background: #fff;
+    background: var(--surface, white);
     pointer-events: none;
     z-index: 2147483647;
   }
   html,
   body {
-    color-scheme: only light;
     background: var(--surface, white);
   }
 }
@@ -2728,8 +2722,14 @@ body .dialog .swap-controls > button {
 
 .dialog .app-options .option-line.appearance {
   display: grid;
-  grid-template-columns: 1fr minmax(128px, 52%);
+  grid-template-columns: 1fr minmax(200px, 60%);
   align-items: center;
+}
+@media (max-width: 440px) {
+  .dialog .app-options .option-line.appearance {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 8px;
+  }
 }
 .appearance [data-ui="toggle"] {
   min-width: 0;
@@ -2900,5 +2900,37 @@ body .dialog .swap-controls > button {
 @media screen and (min-width: 761px) {
   body .plan .daily-card article .meal {
     column-gap: var(--tile-gap);
+  }
+}
+
+/* Filled calls to action, including custom controls with a primary state. */
+@media screen {
+  :root {
+    --cta: var(--primary-700);
+    --cta-hover: var(--primary-800);
+    --cta-active: var(--primary-900);
+    --cta-text: white;
+  }
+  html[data-theme="dark"], .summary .adjustments {
+    --cta: #87e0c0;
+    --cta-hover: #a5e6cd;
+    --cta-active: #69cfad;
+    --cta-text: #0d261f;
+  }
+  body button:is([data-slot="button"][data-variant="default"], [data-primary]) {
+    background: var(--cta) !important;
+    color: var(--cta-text) !important;
+    transition: background-color 120ms ease;
+    &:enabled:hover { background: var(--cta-hover) !important; }
+    &:enabled:active { background: var(--cta-active) !important; }
+    &:focus-visible {
+      outline: 2px solid var(--cta);
+      outline-offset: 3px;
+    }
+    &:disabled {
+      opacity: 1;
+      background: var(--primary-100) !important;
+      color: var(--control-text) !important;
+    }
   }
 }

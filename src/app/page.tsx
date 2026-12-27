@@ -44,7 +44,8 @@ import {
 import { Week, Swap, SymbolMark } from "../week";
 import { catalog, compatible, diets } from "../catalog";
 import { translator } from "../i18n";
-import { useEffect, useState } from "react";
+import type { Appearance } from "../extras";
+import { useEffect, useLayoutEffect, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   Bell,
@@ -83,7 +84,7 @@ import {
 import { ProfileForm, switchRaw, Science } from "../settings";
 const key = "plateplan.v1";
 type Data = {
-  dark?: boolean;
+  dark?: Appearance;
   alertsPaused?: boolean;
   weekly?: number;
   counts?: number[];
@@ -159,7 +160,7 @@ export default function Page() {
   const [welcome, firstVisit] = useState(false);
   const [pendingSettings, keepSettings] = useState<SettingsDraft>();
   const [returnSettings, returnToSettings] = useState(false);
-  const [themePreview, previewTheme] = useState<boolean>();
+  const [themePreview, previewTheme] = useState<Appearance>();
   function openSavedDay() {
     firstVisit(false);
     returnToSettings(false);
@@ -183,15 +184,31 @@ export default function Page() {
     [modal, show] = useState(""),
     [item, select] = useState(0),
     [slot, swap] = useState(-1);
-  useEffect(() => {
+  const appearance = (modal === "settings"
+    ? themePreview ?? pendingSettings?.dark ?? data.dark
+    : data.dark) ?? "system";
+  useLayoutEffect(() => {
     if (!today) return;
-    const dark =
-      modal === "settings"
-        ? (themePreview ?? pendingSettings?.dark ?? data.dark)
-        : data.dark;
-    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    const system = matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      const dark = appearance === "system" ? system.matches : appearance;
+      const mode = dark ? "dark" : "light";
+      document.documentElement.dataset.theme = mode;
+      const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"][type="image/svg+xml"]');
+      const href = dark ? "/mealmate-tab-dark.svg?v=10" : "/mealmate-tab.svg?v=10";
+      if (icon && icon.getAttribute("href") !== href) icon.href = href;
+      document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content =
+        dark ? "#162622" : "#ffffff";
+      document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')!.content = mode;
+    };
+    apply();
+    if (appearance !== "system") return;
+    system.addEventListener("change", apply);
+    return () => system.removeEventListener("change", apply);
+  }, [today, appearance]);
+  useEffect(() => {
     if (modal !== "settings") previewTheme(undefined);
-  }, [today, modal, themePreview, pendingSettings, data.dark]);
+  }, [modal]);
   useEffect(() => {
     const date = new Date(),
       idx = (date.getDay() + 6) % 7;
@@ -622,7 +639,7 @@ export default function Page() {
     </div>
   );
   const fillButton = (
-    <button className="fill" disabled={!hasOpen && !hasAuto} onClick={fill}>
+    <button className="fill" data-primary={hasOpen || !hasAuto || undefined} disabled={!hasOpen && !hasAuto} onClick={fill}>
       {hasOpen ? <Sparkles size={14} /> : null}
       {hasOpen
         ? pt
@@ -1181,7 +1198,7 @@ export default function Page() {
             </div>
             {(modal === "settings" || returnSettings) && (
               <Options
-                dark={themePreview ?? pendingSettings?.dark ?? !!data.dark}
+                dark={appearance}
                 previewTheme={previewTheme}
                 alerts={alerts}
                 paused={!!data.alertsPaused}

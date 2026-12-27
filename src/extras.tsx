@@ -515,8 +515,9 @@ export function Library({
 }
 
 type Preferences = { risk: number; likes: number[] };
+export type Appearance = boolean | "system";
 export type SettingsDraft = {
-  dark?: boolean;
+  dark?: Appearance;
   paused?: boolean;
   prefs: Preferences;
   language: boolean;
@@ -547,8 +548,8 @@ export function Options({
   counts: number[];
   profile: Profile | null;
   alerts: Alerts;
-  dark: boolean;
-  previewTheme: (dark: boolean) => void;
+  dark: Appearance;
+  previewTheme: (dark: Appearance) => void;
   paused: boolean;
   initial?: SettingsDraft;
   edit: (value: SettingsDraft) => void;
@@ -561,7 +562,7 @@ export function Options({
     language: boolean,
     counts: number[],
     paused: boolean,
-    dark: boolean,
+    dark: Appearance,
   ) => void;
   cancel: () => void;
   failure: boolean;
@@ -717,20 +718,27 @@ export function Options({
             </label>
             <div className="option-line appearance">
               <span>
-                {dark ? <Moon size={19} /> : <Sun size={19} />}
+                {dark === true ? <Moon size={19} /> : <Sun size={19} />}
                 {pt ? "Aparência" : "Appearance"}
               </span>
               <Segmented fullWidth aria-label={pt ? "Aparência" : "Appearance"}>
                 <ToggleButton
                   type="button"
-                  aria-pressed={!dark}
+                  aria-pressed={dark === "system"}
+                  onClick={() => previewTheme("system")}
+                >
+                  {pt ? "Sistema" : "System"}
+                </ToggleButton>
+                <ToggleButton
+                  type="button"
+                  aria-pressed={dark === false}
                   onClick={() => previewTheme(false)}
                 >
                   {pt ? "Claro" : "Light"}
                 </ToggleButton>
                 <ToggleButton
                   type="button"
-                  aria-pressed={dark}
+                  aria-pressed={dark === true}
                   onClick={() => previewTheme(true)}
                 >
                   {pt ? "Escuro" : "Dark"}

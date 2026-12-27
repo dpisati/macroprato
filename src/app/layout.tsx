@@ -11,16 +11,13 @@ export const metadata = {
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [
-      { url: "/mealmate-tab.png", sizes: "32x32", type: "image/png" },
-      { url: "/mealmate-tab.svg", sizes: "any", type: "image/svg+xml" },
+      { url: "/mealmate-tab.png?v=10", sizes: "32x32", type: "image/png" },
     ],
-    apple: "/apple-touch-icon.png?v=9",
+    apple: "/apple-touch-icon.png?v=10",
   },
 };
 export const viewport = {
-  themeColor: "#ffffff",
   viewportFit: "cover",
-  colorScheme: "light",
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -28,7 +25,21 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(JSON.parse(localStorage.getItem("plateplan.v1"))?.dark===true)document.documentElement.dataset.theme="dark"}catch{}`,
+            __html: `(() => {
+              let value;
+              try { value = JSON.parse(localStorage.getItem("plateplan.v1"))?.dark } catch {}
+              const dark = typeof value === "boolean" ? value : matchMedia("(prefers-color-scheme: dark)").matches;
+              const mode = dark ? "dark" : "light";
+              document.documentElement.dataset.theme = mode;
+              for (const [name, content] of [["theme-color", dark ? "#162622" : "#ffffff"], ["color-scheme", mode]]) {
+                document.head.append(Object.assign(document.createElement("meta"), {name, content}));
+              }
+              const icon = document.createElement("link");
+              icon.rel = "icon";
+              icon.type = "image/svg+xml";
+              icon.href = dark ? "/mealmate-tab-dark.svg?v=10" : "/mealmate-tab.svg?v=10";
+              document.head.append(icon);
+            })()`,
           }}
         />
         {screens.map(([w, h, d]) => (
@@ -36,7 +47,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             key={[w, h, d].join("-")}
             rel="apple-touch-startup-image"
             media={`(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${d}) and (orientation: portrait)`}
-            href={`/launch/${w}-${h}-${d}.png`}
+            href={`/launch/${w}-${h}-${d}.png?v=10`}
           />
         ))}
       </head>

@@ -383,6 +383,7 @@ export function MealPrep({
             <DialogActions className="cook-actions">
               <Dialog.Close>{pt ? "Voltar" : "Back"}</Dialog.Close>
               <button
+                data-primary={!complete(focus) || undefined}
                 onClick={() => {
                   const next = { ...finished };
                   if (complete(focus)) delete next[focus];

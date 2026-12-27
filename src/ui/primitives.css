@@ -3788,3 +3788,65 @@ body
     outline: none;
   }
 }
+.nutrition-inputs {
+  display: contents;
+}
+@media screen and (min-width: 900px) {
+  body .dialog.profile-dialog:has(.nutrition-fields) {
+    width: min(992px, 96vw);
+    max-width: 96vw;
+  }
+  body .dialog .nutrition-fields {
+    --field-gap: 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.23fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+    padding-block: 20px;
+  }
+  .nutrition-inputs {
+    display: grid;
+    gap: var(--field-gap);
+    min-width: 0;
+  }
+  .nutrition-fields .daily-preview {
+    padding: 20px;
+    background: var(--surface);
+    min-width: 0;
+    position: sticky;
+    top: 0;
+  }
+  .nutrition-fields .macro-chart {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .nutrition-fields .macro-pie {
+    width: clamp(144px, 21vh, 204px);
+    justify-self: center;
+  }
+  .nutrition-fields .macro-pie b {
+    font-size: 26px;
+  }
+  .nutrition-fields .macro-chart dt button {
+    min-height: 40px;
+  }
+  .nutrition-fields .split-hint {
+    margin-top: 16px;
+  }
+}
+@media screen and (min-width: 900px) and (max-height: 840px) {
+  .nutrition-fields .daily-preview {
+    position: static;
+  }
+  .nutrition-fields .macro-chart {
+    grid-template-columns: 30% 1fr;
+    gap: 4%;
+  }
+  .nutrition-fields .macro-pie {
+    width: 100%;
+  }
+  .nutrition-fields .macro-pie b {
+    font-size: 18px;
+  }
+}

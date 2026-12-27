@@ -434,134 +434,142 @@ export function ProfileForm({
       }}
     >
       <ControlGroup uiSize="sm" className="profile-body nutrition-fields">
-        <p className="context-note">
-          {pt
-            ? "Planejamento para adultos. As metas são estimativas. O perfil é opcional e os rascunhos ficam neste navegador enquanto você digita. Veja Privacidade em Configurações → Sobre."
-            : "For adult meal planning. Targets are estimates. Your profile is optional. Drafts save in this browser as you type. See Privacy in Settings → About."}
-        </p>
-        {review && (
-          <div className="target-review">
-            <strong>{tr("Nutrition profile", "Perfil nutricional")}</strong>
-            <p role="status">{note}</p>
-            {health &&
-              field(
-                "risk",
-                tr(
-                  "Pregnancy, nursing, diabetes, kidney disease, eating disorder or prescribed diet?",
-                  "Gestação, lactação, diabetes, doença renal, transtorno alimentar ou dieta médica?",
-                ),
-                [
-                  [-1, tr("Choose", "Escolha")],
-                  [0, t("Nenhuma dessas condições")],
-                  [1, t("Sim ou tenho dúvida")],
-                ],
-              )}
-          </div>
-        )}
-        <Units
-          pt={pt}
-          imperial={imperial}
-          choose={(next) => change(x, switchRaw(drafts, imperial, next), next)}
-        />{" "}
-        <div className="pair">
-          {field(
-            "weight",
-            imperial ? (pt ? "Peso (lb)" : "Weight (lb)") : t("Peso (kg)"),
-          )}
-          {field(
-            "height",
-            imperial ? (pt ? "Altura (pol)" : "Height (in)") : t("Altura (cm)"),
-          )}
-          {field("age", t("Idade (anos)"))}
-          {field("sex", t("Sexo na fórmula"), [
-            [0, t("Feminino")],
-            [1, t("Masculino")],
-          ])}
-        </div>
-        {field(
-          "diet",
-          pt ? "Alimentação" : "Diet",
-          diets.map((d, i) => [i, d[+pt]]),
-        )}
-        {field(
-          "activity",
-          t("Atividade habitual"),
-          activities.map(([factor, label]) => [factor, label]),
-        )}
-        <div className="pair">
-          {field("goal", t("Objetivo"), [
-            [-1, t("Perder peso")],
-            [0, t("Manter peso")],
-            [1, t("Ganhar peso")],
-          ])}
-          {x.goal !== 0 &&
-            field("pace", t("Ajuste no gasto"), [
-              [5, "5%"],
-              [10, "10%"],
-              [15, "15%"],
-            ])}
-          <div>
-            {field(
-              "count",
-              t("Refeições por dia"),
-              [1, 2, 3, 4, 5, 6].map((i) => [i, String(i)]),
-            )}
-            {mixed ? (
-              <small>
-                {x.weekly}
-                {pt
-                  ? " por semana · dias variáveis"
-                  : " per week · varies by day"}
-              </small>
-            ) : null}
-          </div>
-          {x.macroShares ? (
-            <div className="derived-protein">
-              {t("Proteína (g/kg/dia)")}
-              <output>
-                {x.weight && canPlot
-                  ? (target[1] / x.weight).toLocaleString(
-                      pt ? "pt-BR" : "en-US",
-                      { maximumFractionDigits: 2 },
-                    )
-                  : "—"}{" "}
-                · {tr("From chart", "Pelo gráfico")}
-              </output>
+        <div className="nutrition-inputs">
+          <p className="context-note">
+            {pt
+              ? "Planejamento para adultos. As metas são estimativas. O perfil é opcional e os rascunhos ficam neste navegador enquanto você digita. Veja Privacidade em Configurações → Sobre."
+              : "For adult meal planning. Targets are estimates. Your profile is optional. Drafts save in this browser as you type. See Privacy in Settings → About."}
+          </p>
+          {review && (
+            <div className="target-review">
+              <strong>{tr("Nutrition profile", "Perfil nutricional")}</strong>
+              <p role="status">{note}</p>
+              {health &&
+                field(
+                  "risk",
+                  tr(
+                    "Pregnancy, nursing, diabetes, kidney disease, eating disorder or prescribed diet?",
+                    "Gestação, lactação, diabetes, doença renal, transtorno alimentar ou dieta médica?",
+                  ),
+                  [
+                    [-1, tr("Choose", "Escolha")],
+                    [0, t("Nenhuma dessas condições")],
+                    [1, t("Sim ou tenho dúvida")],
+                  ],
+                )}
             </div>
-          ) : (
-            field(
-              "protein",
-              t("Proteína (g/kg/dia)"),
-              [0.8, 1, 1.2, 1.4, 1.6, 1.8, 2].map((i) => [
-                i,
-                i.toLocaleString(pt ? "pt-BR" : "en-US"),
-              ]),
-            )
           )}
-        </div>
-        <div className="pattern-fields">
-          {field("pattern", tr("Eating pattern", "Padrão alimentar"), [
-            [0, tr("Standard", "Padrão")],
-            [1, tr("Mediterranean", "Mediterrânea")],
-            [2, tr("Keto", "Cetogênica")],
-            [3, tr("Custom", "Personalizado")],
-          ])}
-          {manualCarbs &&
-            !x.macroShares &&
-            field(
-              "carbGrams",
-              tr("Total carbs (g/day)", "Carboidratos (g/dia)"),
+          <Units
+            pt={pt}
+            imperial={imperial}
+            choose={(next) =>
+              change(x, switchRaw(drafts, imperial, next), next)
+            }
+          />{" "}
+          <div className="pair">
+            {field(
+              "weight",
+              imperial ? (pt ? "Peso (lb)" : "Weight (lb)") : t("Peso (kg)"),
             )}
-          {manualCarbs && !x.macroShares && (
-            <small>
-              {x.pattern === 2
-                ? tr(
-                    "Editable example. Confirm with a dietitian.",
-                    "Exemplo editável. Confirme com um nutricionista.",
-                  )
-                : tr("Adjust your daily total.", "Ajuste seu total diário.")}
-            </small>
+            {field(
+              "height",
+              imperial
+                ? pt
+                  ? "Altura (pol)"
+                  : "Height (in)"
+                : t("Altura (cm)"),
+            )}
+            {field("age", t("Idade (anos)"))}
+            {field("sex", t("Sexo na fórmula"), [
+              [0, t("Feminino")],
+              [1, t("Masculino")],
+            ])}
+          </div>
+          {field(
+            "diet",
+            pt ? "Alimentação" : "Diet",
+            diets.map((d, i) => [i, d[+pt]]),
           )}
+          {field(
+            "activity",
+            t("Atividade habitual"),
+            activities.map(([factor, label]) => [factor, label]),
+          )}
+          <div className="pair">
+            {field("goal", t("Objetivo"), [
+              [-1, t("Perder peso")],
+              [0, t("Manter peso")],
+              [1, t("Ganhar peso")],
+            ])}
+            {x.goal !== 0 &&
+              field("pace", t("Ajuste no gasto"), [
+                [5, "5%"],
+                [10, "10%"],
+                [15, "15%"],
+              ])}
+            <div>
+              {field(
+                "count",
+                t("Refeições por dia"),
+                [1, 2, 3, 4, 5, 6].map((i) => [i, String(i)]),
+              )}
+              {mixed ? (
+                <small>
+                  {x.weekly}
+                  {pt
+                    ? " por semana · dias variáveis"
+                    : " per week · varies by day"}
+                </small>
+              ) : null}
+            </div>
+            {x.macroShares ? (
+              <div className="derived-protein">
+                {t("Proteína (g/kg/dia)")}
+                <output>
+                  {x.weight && canPlot
+                    ? (target[1] / x.weight).toLocaleString(
+                        pt ? "pt-BR" : "en-US",
+                        { maximumFractionDigits: 2 },
+                      )
+                    : "—"}{" "}
+                  · {tr("From chart", "Pelo gráfico")}
+                </output>
+              </div>
+            ) : (
+              field(
+                "protein",
+                t("Proteína (g/kg/dia)"),
+                [0.8, 1, 1.2, 1.4, 1.6, 1.8, 2].map((i) => [
+                  i,
+                  i.toLocaleString(pt ? "pt-BR" : "en-US"),
+                ]),
+              )
+            )}
+          </div>
+          <div className="pattern-fields">
+            {field("pattern", tr("Eating pattern", "Padrão alimentar"), [
+              [0, tr("Standard", "Padrão")],
+              [1, tr("Mediterranean", "Mediterrânea")],
+              [2, tr("Keto", "Cetogênica")],
+              [3, tr("Custom", "Personalizado")],
+            ])}
+            {manualCarbs &&
+              !x.macroShares &&
+              field(
+                "carbGrams",
+                tr("Total carbs (g/day)", "Carboidratos (g/dia)"),
+              )}
+            {manualCarbs && !x.macroShares && (
+              <small>
+                {x.pattern === 2
+                  ? tr(
+                      "Editable example. Confirm with a dietitian.",
+                      "Exemplo editável. Confirme com um nutricionista.",
+                    )
+                  : tr("Adjust your daily total.", "Ajuste seu total diário.")}
+              </small>
+            )}
+          </div>
         </div>
         <section className="daily-preview" aria-live="polite">
           <div className="preview-heading">

@@ -1510,9 +1510,12 @@ body
 @media (min-width: 761px) {
   .toolbar .calnav button.date-select[data-ui="date-field"] {
     width: 235px;
-    justify-content: flex-start;
-    padding-left: 16px;
+    padding-inline: 8px;
     flex: none;
+  }
+  .toolbar .calnav button.date-select .long-range {
+    font-size: 14px;
+    white-space: nowrap;
   }
 }
 @media (max-width: 760px) {

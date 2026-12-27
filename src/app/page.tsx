@@ -872,7 +872,11 @@ export default function Page() {
         >
           <CalendarDays size={18} aria-hidden />
           <b className="long-range">
-            {short(0)} – {short(6)} · {date(6).getFullYear()}
+            {date(0).getFullYear() === date(6).getFullYear()
+              ? [short(0), short(6)].join(" – ") + " · " + date(6).getFullYear()
+              : [0, 6]
+                  .map((n) => short(n) + " " + date(n).getFullYear())
+                  .join(" – ")}
           </b>
           <b className="short-range">
             {[0, 6]

@@ -975,9 +975,6 @@ body .dialog .nutrition-fields {
 .dialog .nutrition-fields .pair > div {
   min-width: 0;
 }
-.dialog .nutrition-fields .units {
-  margin: 0;
-}
 @media (max-width: 760px) {
   body [data-ui-size] input[data-ui="input"] {
     font-size: 16px;
@@ -2768,24 +2765,19 @@ body .dialog .swap-controls > button {
   align-items: center;
 }
 
-.dialog .app-options .option-line.appearance {
-  display: grid;
-  grid-template-columns: 1fr minmax(200px, 60%);
-  align-items: center;
+body [data-ui="segmented"].segmented-choice[role] {
+  width: 100%;
+  margin: 0;
+  --control-height: 34px;
+  --control-font: 14px;
 }
-@media (max-width: 440px) {
-  .dialog .app-options .option-line.appearance {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 8px;
+body .segmented-choice[data-ui="segmented"][role] button[data-ui="toggle"] {
+  padding-inline: 4px;
+}
+@media (max-width: 480px) {
+  body [data-ui="segmented"].segmented-choice[role] {
+    --control-font: 13px;
   }
-}
-.dialog .appearance [data-ui="segmented"][role] {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  --control-height: 40px;
-}
-.dialog .appearance [data-ui="segmented"][role] button[data-ui="toggle"] {
-  min-width: 0;
-  padding-inline: 6px;
 }
 @media screen {
   html[data-theme="dark"] {
@@ -3224,11 +3216,56 @@ body .dialog .swap-controls > button {
   display: grid;
   gap: 12px;
 }
-.install-guide :is(h4, p) {
+.install-guide ol {
+  list-style: none;
   margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  counter-reset: step;
 }
-.install-guide h4:not(:first-child) {
-  margin-top: 6px;
+.install-guide ol li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.4;
+  counter-increment: step;
+}
+.install-guide li:before {
+  content: counter(step);
+  border-radius: 50%;
+  background: var(--control-active);
+  color: white;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  font-weight: 700;
+  font-size: 12px;
+}
+.install-guide svg {
+  flex: none;
+  color: var(--accent-text, var(--accent));
+}
+.install-guide aside {
+  display: grid;
+  gap: 10px;
+  background: var(--primary-50);
+  padding: 12px;
+  border-radius: var(--control-radius);
+}
+.dialog .install-guide p {
+  display: flex;
+  gap: 9px;
+  margin: 0;
+  line-height: 1.45;
+  font-size: 13px;
+  color: var(--muted);
+}
+.dialog .install-guide ol + p {
+  margin-top: 10px;
 }
 .summary .macro-help {
   display: grid;
@@ -3500,4 +3537,32 @@ body
   .toolbar .calnav button.week-step[data-ui]:hover {
     background: var(--primary-100);
   }
+}
+.daily-preview .preview-only,
+.daily-preview .preview-warning,
+.daily-preview .empty-chart {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.daily-preview .preview-only {
+  font-weight: 650;
+}
+.daily-preview .preview-warning {
+  background: var(--primary-50);
+  padding: 10px 12px;
+  border-radius: var(--control-radius);
+}
+.empty-chart {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.empty-chart > span {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  border: 7px solid var(--primary-150);
+  border-radius: 50%;
 }

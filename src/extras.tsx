@@ -11,6 +11,7 @@ import {
   Select,
   Button,
   Segmented,
+  SegmentedChoice,
   ToggleButton,
   Pill,
 } from "./ui";
@@ -726,29 +727,16 @@ export function Options({
                 {dark === true ? <Moon size={19} /> : <Sun size={19} />}
                 {pt ? "Aparência" : "Appearance"}
               </span>
-              <Segmented fullWidth aria-label={pt ? "Aparência" : "Appearance"}>
-                <ToggleButton
-                  type="button"
-                  aria-pressed={dark === false}
-                  onClick={() => previewTheme(false)}
-                >
-                  {pt ? "Claro" : "Light"}
-                </ToggleButton>
-                <ToggleButton
-                  type="button"
-                  aria-pressed={dark === true}
-                  onClick={() => previewTheme(true)}
-                >
-                  {pt ? "Escuro" : "Dark"}
-                </ToggleButton>
-                <ToggleButton
-                  type="button"
-                  aria-pressed={dark === "system"}
-                  onClick={() => previewTheme("system")}
-                >
-                  {pt ? "Sistema" : "System"}
-                </ToggleButton>
-              </Segmented>
+              <SegmentedChoice<boolean | "system">
+                label={pt ? "Aparência" : "Appearance"}
+                value={dark}
+                onChange={previewTheme}
+                options={[
+                  [false, pt ? "Claro" : "Light"],
+                  [true, pt ? "Escuro" : "Dark"],
+                  ["system", pt ? "Sistema" : "System"],
+                ]}
+              />
             </div>
             <div className="option-line">
               <span>

@@ -1005,25 +1005,6 @@ h1 {
 .profile-actions button:disabled {
   opacity: 0.52;
 }
-.units {
-  display: flex;
-  border-radius: 12px;
-  padding: 3px;
-  background: var(--primary-50);
-}
-.units button {
-  flex: 1;
-  padding: 8px 2px;
-  color: var(--secondary-text, #425f56);
-  font-weight: 650;
-  font-size: 13px;
-  border-radius: 10px;
-}
-.units button[aria-pressed="true"] {
-  background: var(--surface, white);
-  color: var(--accent-text, var(--primary-900));
-  box-shadow: 0 1px 4px #24524620;
-}
 @media (max-width: 480px) {
   .profile-dialog > .spread:first-child,
   .profile-actions {
@@ -1032,7 +1013,6 @@ h1 {
   .profile-body {
     padding-inline: 14px;
   }
-  .units button,
   .profile-actions {
     font-size: 12px;
   }
@@ -1046,9 +1026,6 @@ h1 {
     padding-top: 8px;
     padding-bottom: max(8px, env(safe-area-inset-bottom));
   }
-}
-.profile-body .units {
-  margin-top: 14px;
 }
 
 .profile-body input {
@@ -1276,9 +1253,6 @@ h1 {
 .filterbox {
   padding: 5px 0 14px;
   font-size: 14px;
-}
-.filterbox .units {
-  margin: 10px 0;
 }
 .chips {
   flex-wrap: wrap;
@@ -3507,11 +3481,6 @@ button {
     min-height: 37px;
     font-size: 16px;
   }
-  .dialog .units button {
-    font-size: 12px;
-    padding: 6px 3px;
-    height: 31px;
-  }
   .dialog .pair {
     gap: 7px;
   }
@@ -4885,9 +4854,6 @@ button {
     transform: none;
   }
 }
-.options-body .units {
-  margin: 14px 0;
-}
 
 .dialog.profile-dialog:has(.settings-tabs) {
   width: min(780px, 95vw);
@@ -5051,7 +5017,6 @@ button {
   color: var(--secondary-text, #425f56);
   flex: none;
 }
-.options-body .units,
 .option-line select,
 .options-body .meal-count select {
   margin: 0;
@@ -5078,8 +5043,7 @@ button {
   align-items: center;
   gap: 12px;
 }
-.option-line select,
-.options-body .units {
+.option-line select {
   width: 100%;
   max-width: none;
   margin: 0;
@@ -5183,7 +5147,6 @@ header .wrap .logo {
 }
 nav [aria-current],
 .settings-tabs button[aria-selected="true"],
-.units button[aria-pressed="true"],
 .prep .subnav button[aria-pressed="true"] {
   color: var(--accent-text, var(--accent));
   background: var(--primary-150);
@@ -5967,23 +5930,10 @@ body label[data-ui="recipe-search"] input::placeholder {
   }
 }
 
-.dialog .settings-tabs button[aria-selected="true"],
-.dialog .options-body .units button[aria-pressed="true"] {
+.dialog .settings-tabs button[aria-selected="true"] {
   background: var(--surface, white);
   color: var(--accent-text, var(--accent));
   box-shadow: 0 1px 5px #103f3820;
-}
-.dialog .options-body .units {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
-  padding: 4px;
-}
-.dialog .options-body .units button {
-  padding: 6px 2px;
-  min-height: 34px;
-  font-size: 13px;
-  white-space: nowrap;
 }
 @media (min-width: 761px) {
   .options-body .option-line {
@@ -6000,9 +5950,6 @@ body label[data-ui="recipe-search"] input::placeholder {
   }
 }
 @media (max-width: 390px) {
-  .dialog .options-body .units button {
-    font-size: 12px;
-  }
   .options-body .meal-count select {
     width: 120px;
     font-size: 12px;

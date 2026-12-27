@@ -9,12 +9,20 @@ import {
   ControlGroup,
   Select,
   Button,
-  Segmented,
-  ToggleButton,
+  SegmentedChoice,
 } from "./ui";
+import {
+  Share,
+  EllipsisVertical,
+  SquarePlus,
+  Download,
+  WifiOff,
+  Database,
+  Check,
+} from "lucide-react";
 import { diets } from "./catalog";
 import { translator } from "./i18n";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import { calculate, changePattern, type Profile } from "./plan";
 export function useFormViewport() {
@@ -136,6 +144,11 @@ export function ProfileForm({
       : null);
   const bmi = x.weight / (x.height / 100) ** 2;
   const { reason, target, tdee } = calculate(x);
+  const previewOnly = !issue && reason === "protein";
+  const canPlot =
+    !issue &&
+    (!reason || previewOnly) &&
+    target.every((v) => Number.isFinite(v) && v > 0);
   const tr = (en: string, br: string) => (pt ? br : en);
   const note = issue
     ? issue[1]
@@ -432,11 +445,26 @@ export function ProfileForm({
           <strong>
             {tr("Estimated daily targets", "Metas diárias estimadas")}
           </strong>
-          {issue || reason ? (
-            <p>{note}</p>
-          ) : (
-            <MacroChart target={target} pt={pt} />
+          {previewOnly && canPlot && (
+            <p className="preview-only">
+              {tr(
+                "Preview only · These inputs are outside the planner’s limits. Automatic targets are off.",
+                "Simulação dos valores informados · Fora dos limites do app. Metas automáticas desativadas.",
+              )}
+            </p>
           )}
+          {canPlot ? (
+            <MacroChart target={target} pt={pt} />
+          ) : (
+            <div className="empty-chart">
+              <span aria-hidden="true" />
+              {tr(
+                "Chart unavailable for these inputs.",
+                "Gráfico indisponível para estes dados.",
+              )}
+            </div>
+          )}
+          {(issue || reason) && <p className="preview-warning">{note}</p>}
         </section>
       </ControlGroup>
       <DialogActions className="profile-actions">
@@ -657,39 +685,7 @@ export function Science({ pt }: { pt: boolean }) {
       <AccordionItem value="topic-9">
         <AccordionTrigger>{t("Instalação")}</AccordionTrigger>
         <AccordionContent>
-          <div className="install-guide">
-            <h4>iPhone</h4>
-            <p>
-              <b>Safari</b> ·{" "}
-              {pt
-                ? "Menu da página → Compartilhar → Adicionar à Tela de Início. Ative Abrir como App da Web e toque em Adicionar."
-                : "Page menu → Share → Add to Home Screen. Turn on Open as Web App and tap Add."}
-            </p>
-            <p>
-              <b>Chrome / Firefox</b> ·{" "}
-              {pt
-                ? "Na barra de endereço, toque em Compartilhar → Adicionar à Tela de Início → Adicionar. Se a opção não aparecer ou o atalho abrir uma aba, use o Safari."
-                : "In the address bar, tap Share → Add to Home Screen → Add. If unavailable or the shortcut opens a tab, try Safari."}
-            </p>
-            <h4>Android</h4>
-            <p>
-              <b>Chrome</b> ·{" "}
-              {pt
-                ? "Menu ⋮ → Instalar e criar atalho ou Adicionar à tela inicial → Instalar. Criar atalho pode abrir uma aba do navegador."
-                : "Menu ⋮ → Install and create shortcut or Add to Home screen → Install. A shortcut may open a browser tab."}
-            </p>
-            <p>
-              <b>Firefox</b> ·{" "}
-              {pt
-                ? "Menu → Instalar → Adicionar automaticamente ou arraste o ícone para a tela inicial."
-                : "Menu → Install → Add automatically, or drag the icon to the home screen."}
-            </p>
-            <p>
-              {pt
-                ? "Abra pelo ícone e aguarde “Disponível offline”. Vídeos e links externos exigem internet. Limpar os dados do site apaga o perfil, o plano e os favoritos deste navegador."
-                : "Open from the icon and wait for “Available offline”. Videos and external links need internet. Clearing site data erases your profile, plan and favorites in this browser."}
-            </p>
-          </div>
+          <InstallationGuide pt={pt} />
         </AccordionContent>
       </AccordionItem>
     </Accordion>
@@ -706,27 +702,16 @@ export function Units({
   choose: (v: boolean) => void;
 }) {
   return (
-    <Segmented
-      role="group"
+    <SegmentedChoice
       className="units"
-      aria-label={pt ? "Unidades" : "Units"}
-    >
-      {[
-        pt ? "Métrico · kg, cm" : "Metric · kg, cm",
-        pt ? "Imperial · lb, pol" : "Imperial · lb, in",
-      ].map((text, i) => (
-        <ToggleButton
-          key={i}
-          type="button"
-          aria-pressed={imperial === !!i}
-          onClick={() => {
-            if (imperial !== !!i) choose(!!i);
-          }}
-        >
-          {text}
-        </ToggleButton>
-      ))}
-    </Segmented>
+      label={pt ? "Unidades" : "Units"}
+      value={imperial}
+      onChange={choose}
+      options={[
+        [false, pt ? "Métrico · kg, cm" : "Metric · kg, cm"],
+        [true, pt ? "Imperial · lb, pol" : "Imperial · lb, in"],
+      ]}
+    />
   );
 }
 export function switchRaw(
@@ -751,11 +736,14 @@ function MacroChart({ target, pt }: { target: number[]; pt: boolean }) {
   const [energy, protein, carbs] = target;
   const first = (100 * protein * 4) / energy;
   const second = first + (100 * carbs * 4) / energy;
-  const shares = [
-    Math.round(first),
-    Math.round(second) - Math.round(first),
-    100 - Math.round(second),
-  ];
+  // Distribute rounding across the largest remainders so labels total 100%.
+  const exact = [first, second - first, 100 - second];
+  const shares = exact.map(Math.floor);
+  const remainder = 100 - shares.reduce((sum, n) => sum + n, 0);
+  const byFraction = [0, 1, 2].sort(
+    (a, b) => exact[b] - shares[b] - (exact[a] - shares[a]),
+  );
+  for (const index of byFraction.slice(0, remainder)) shares[index]++;
   const labels = pt
     ? ["Proteína", "Carboidratos", "Gordura"]
     : ["Protein", "Carbs", "Fat"];
@@ -780,11 +768,131 @@ function MacroChart({ target, pt }: { target: number[]; pt: boolean }) {
             <dd>{Math.round(target[i + 1])} g</dd>
             <dd>{shares[i]}%</dd>
             <div aria-hidden="true" className="share-track">
-              <span style={{ background: colors[i], width: shares[i] + "%" }} />
+              <span style={{ background: colors[i], width: exact[i] + "%" }} />
             </div>
           </div>
         ))}
       </dl>
+    </div>
+  );
+}
+
+function InstallationGuide({ pt }: { pt: boolean }) {
+  const t = (en: string, br: string) => (pt ? br : en);
+  const [android, setAndroid] = useState(
+    () =>
+      typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent),
+  );
+  type Browser = "Safari" | "Chrome" | "Firefox";
+  const [browser, setBrowser] = useState<Browser>(
+    android ? "Chrome" : "Safari",
+  );
+  const browsers: Browser[] = android
+    ? ["Chrome", "Firefox"]
+    : ["Safari", "Chrome", "Firefox"];
+  const safari = browser === "Safari";
+  const steps = android
+    ? ([
+        [
+          EllipsisVertical,
+          t("Open the browser menu", "Abra o menu do navegador"),
+        ],
+        [
+          Download,
+          browser === "Chrome"
+            ? t(
+                "Install and create shortcut or Add to Home screen",
+                "Instalar e criar atalho ou Adicionar à tela inicial",
+              )
+            : t("Install", "Instalar"),
+        ],
+        [
+          Check,
+          browser === "Chrome"
+            ? t("Choose Install", "Escolha Instalar")
+            : t(
+                "Add automatically or drag the icon to your home screen",
+                "Adicionar automaticamente ou arraste o ícone para a tela inicial",
+              ),
+        ],
+      ] as const)
+    : ([
+        [
+          Share,
+          safari
+            ? t("Page menu → Share", "Menu da página → Compartilhar")
+            : t("Address bar → Share", "Barra de endereço → Compartilhar"),
+        ],
+        [SquarePlus, t("Add to Home Screen", "Adicionar à Tela de Início")],
+        [
+          Check,
+          safari
+            ? t(
+                "Enable Open as Web App, then tap Add",
+                "Ative Abrir como App da Web e toque em Adicionar",
+              )
+            : t("Tap Add", "Toque em Adicionar"),
+        ],
+      ] as const);
+  return (
+    <div className="install-guide">
+      <SegmentedChoice
+        label={t("Device", "Dispositivo")}
+        value={android}
+        options={[
+          [false, "iPhone"],
+          [true, "Android"],
+        ]}
+        onChange={(next) => {
+          setAndroid(next);
+          if (next && safari) setBrowser("Chrome");
+        }}
+      />
+      <SegmentedChoice
+        label={t("Browser", "Navegador")}
+        options={browsers.map((b) => [b, b] as const)}
+        value={browser}
+        onChange={setBrowser}
+      />
+      <div aria-live="polite">
+        <ol aria-label={browser + " · " + (android ? "Android" : "iPhone")}>
+          {steps.map(([Icon, text], i) => (
+            <li key={i}>
+              <Icon size={17} aria-hidden />
+              <strong>{text}</strong>
+            </li>
+          ))}
+        </ol>
+        {!safari && (
+          <p>
+            {android
+              ? t(
+                  "A shortcut may open a browser tab. Choose Install when available.",
+                  "Um atalho pode abrir uma aba. Prefira Instalar quando disponível.",
+                )
+              : t(
+                  "Missing option or shortcut opens a tab? Try Safari.",
+                  "Opção ausente ou atalho abre uma aba? Tente pelo Safari.",
+                )}
+          </p>
+        )}
+      </div>
+      <aside>
+        <p>
+          <WifiOff size={16} aria-hidden />
+          {t(
+            "Open from the icon and wait for “Available offline”. Videos and links need internet.",
+            "Abra pelo ícone e aguarde “Disponível offline”. Vídeos e links precisam de internet.",
+          )}
+        </p>
+        <p>
+          <Database size={16} aria-hidden />
+          {t(
+            "Clearing site data deletes this browser’s profile, plan and favorites.",
+            "Limpar dados do site apaga o perfil, o plano e os favoritos deste navegador.",
+          )}
+        </p>
+      </aside>
     </div>
   );
 }

@@ -98,6 +98,20 @@ export function Checkbox(props: Omit<ComponentProps<"input">, "type">) {
   return <input type="checkbox" data-ui="checkbox" {...props} />;
 }
 
+export function HelpNote({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="help-note">
+      <strong>{title}</strong>
+      <div>{children}</div>
+    </div>
+  );
+}
 export function InfoButton({
   label,
   pt,

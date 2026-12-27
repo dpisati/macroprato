@@ -1,3 +1,4 @@
+import { HelpNote } from "./ui";
 import { Quantity } from "./Quantity";
 import { measure } from "./measure";
 import { InfoButton, Checkbox, Segmented, ToggleButton } from "./ui";
@@ -56,6 +57,23 @@ export function Cart({
                 : "≈ Estimated raw or dry weight. Other items as listed."}
             </p>
 
+            <HelpNote
+              title={pt ? "Do plano para a compra" : "From plan to basket"}
+            >
+              {pt
+                ? "Some as porções antes de arredondar. Toque no ⓘ do item para conferir quais pratos entram no total."
+                : "Add servings before rounding. Open the item’s ⓘ to see which dishes contribute."}
+              {rows
+                .filter((r) => r.factor)
+                .slice(0, 1)
+                .map((r) => (
+                  <p key={r.key}>
+                    {t(r.ingredient)} · {fmt(r.grams)} ÷{" "}
+                    {r.factor![0].toLocaleString(pt ? "pt-BR" : "en-US")} ≈{" "}
+                    {fmt(r.buy)} · {r.factor![pt ? 2 : 1]}
+                  </p>
+                ))}
+            </HelpNote>
             <p>
               {pt
                 ? "Dividimos o peso preparado pelo fator de cocção e arredondamos para cima. Usamos filés grelhados como aproximação para o frango e o peixe. Confira o rendimento real ao cozinhar."
@@ -216,6 +234,7 @@ export function Cart({
                       <Info size={17} aria-hidden />
                     </summary>
                     <div>
+                      <strong>{pt ? "Por receita" : "By recipe"}</strong>
                       {r.units && (
                         <small>
                           {fmt(r.buy)} ÷{" "}

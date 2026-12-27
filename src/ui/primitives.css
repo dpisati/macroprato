@@ -2165,9 +2165,6 @@ body
   gap: 10px;
 }
 @media (max-width: 760px) {
-  .dialog .app-options .option-line:first-child {
-    grid-template-columns: 1fr minmax(128px, 52%);
-  }
   .dialog .app-options .option-line {
     padding-block: 10px;
   }
@@ -2765,10 +2762,21 @@ body .dialog .swap-controls > button {
   align-items: center;
 }
 
+.app-options {
+  --choice-height: 40px;
+}
+body .app-options .option-line > select[data-ui] {
+  height: var(--choice-height);
+  min-height: var(--choice-height);
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  border-radius: calc(var(--control-radius) + 3px);
+}
 body [data-ui="segmented"].segmented-choice[role] {
   width: 100%;
   margin: 0;
-  --control-height: 34px;
+  --control-height: calc(var(--choice-height, 40px) - 2 * var(--control-inset));
   --control-font: 14px;
 }
 body .segmented-choice[data-ui="segmented"][role] button[data-ui="toggle"] {
@@ -3565,4 +3573,56 @@ body
   flex: none;
   border: 7px solid var(--primary-150);
   border-radius: 50%;
+}
+.help-panel:has(.activity-guide) {
+  width: min(530px, 96vw);
+  padding: 16px;
+}
+.help-panel .activity-guide {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+}
+.activity-guide :is(th, td) {
+  padding: 9px 6px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.activity-guide tr[aria-current] {
+  background: var(--primary-100);
+  color: var(--ink);
+}
+.activity-guide tr[aria-current] th::before {
+  content: "✓ ";
+}
+.activity-guide tr > :last-child {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 400px) {
+  .help-panel:has(.activity-guide) {
+    padding: 12px;
+  }
+  .activity-guide :is(th, td) {
+    padding: 7px 3px;
+  }
+  .help-panel .activity-guide {
+    font-size: 12px;
+  }
+}
+.help-panel .help-note {
+  display: grid;
+  gap: 5px;
+  margin: 12px 0;
+  padding: 12px;
+  background: var(--primary-50);
+  border-radius: var(--control-radius);
+  font-variant-numeric: tabular-nums;
+}
+.help-panel .help-note p {
+  margin: 4px 0;
 }

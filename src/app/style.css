@@ -5395,10 +5395,6 @@ a:focus-visible {
     padding: 9px 0;
     gap: 5px;
   }
-  .options-body .option-line:first-child {
-    grid-template-columns: 1fr 53%;
-    align-items: center;
-  }
   .option-line > span,
   .options-body .settings-profile {
     font-size: 13px;
@@ -5941,7 +5937,7 @@ body label[data-ui="recipe-search"] input::placeholder {
   }
 }
 @media (max-width: 760px) {
-  .options-body .option-line:not(:first-child) {
+  .options-body .option-line {
     grid-template-columns: 1fr;
     gap: 9px;
   }

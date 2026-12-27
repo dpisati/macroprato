@@ -1,3 +1,4 @@
+import { HelpNote } from "./ui";
 import { Plate } from "./Plate";
 import { labels } from "./plan";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -101,9 +102,22 @@ export function CopyDay({
       <div className="source-title">
         <strong>{pt ? "Dia de origem" : "Source day"}</strong>
         <InfoButton pt={pt} label={pt ? "Como copiar" : "Copying a day"}>
-          {pt
-            ? "Só copiamos refeições compatíveis nos mesmos horários. O histórico e as refeições consumidas são preservados."
-            : "Only compatible meals in matching slots are copied. Past days and eaten meals are protected."}
+          <p>
+            {pt
+              ? "Escolha o dia de origem, marque os destinos e confira o número de substituições antes de confirmar."
+              : "Choose a source day, select destinations and review replacements before confirming."}
+          </p>
+          <HelpNote title={pt ? "O que muda" : "What changes"}>
+            {pt
+              ? "Só copiamos refeições compatíveis nos mesmos horários. O histórico e as refeições consumidas são preservados."
+              : "Only compatible meals in matching slots are copied. Past days and eaten meals are protected."}
+            {source && (
+              <p>
+                {dateLabel(source)} · {total} {pt ? "para copiar" : "to copy"} ·{" "}
+                {replacing} {pt ? "para substituir" : "to replace"}
+              </p>
+            )}
+          </HelpNote>
         </InfoButton>
       </div>
       <div className="source-nav">

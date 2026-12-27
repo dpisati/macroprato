@@ -1,3 +1,4 @@
+import { HelpNote } from "./ui";
 import { InfoButton } from "./ui";
 import { Bell, Clock3, CalendarPlus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -330,6 +331,11 @@ export function Timing({
               pt={pt}
               label={pt ? "Como importar o alarme" : "Importing the alarm"}
             >
+              <HelpNote title={time}>
+                {pt
+                  ? "Abra o arquivo .ics no calendário, confirme data e fuso horário e salve o evento."
+                  : "Open the .ics file in your calendar, check the date and time zone, then save the event."}
+              </HelpNote>
               <p>
                 {pt
                   ? "Com o app fechado, use o calendário. Importe uma vez e confira o alarme. Edite ou exclua a cópia no próprio calendário."

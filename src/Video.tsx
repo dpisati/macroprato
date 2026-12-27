@@ -1,3 +1,4 @@
+import { HelpNote } from "./ui";
 import photos from "./photos.json";
 import { InfoButton } from "./ui";
 import { translator } from "./i18n";
@@ -89,6 +90,11 @@ export function RecipeVideo({
         )}
         <span>{pt ? "Macros estimados" : "Estimated macros"}</span>
         <InfoButton pt={pt} label={pt ? "Créditos" : "Credits"}>
+          <HelpNote title={title}>
+            {pt
+              ? "Use as quantidades da refeição no plano. O vídeo ilustra o preparo e pode usar porções diferentes."
+              : "Use the amounts in your meal plan. The video demonstrates the method and may use different portions."}
+          </HelpNote>
           <div>
             {t(
               "Versão adaptada. Tempos com ingredientes pré-cozidos quando indicado. Macros estimados.",

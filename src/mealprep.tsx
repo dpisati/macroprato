@@ -1,3 +1,4 @@
+import { HelpNote } from "./ui";
 import { Quantity, PortionList } from "./Quantity";
 import { measure } from "./measure";
 import { AccordionRow } from "./ui";
@@ -642,6 +643,32 @@ export function MealPrep({
                       ? "Pese no estado indicado, antes de montar. O peso final pode variar. Separe as porções antes de misturar."
                       : "Weigh as listed before assembly. Final weight may vary. Portion before mixing."}
                   </p>
+                  {report.batches.slice(0, 1).map((b) => (
+                    <HelpNote title={t(recipes[b.id].title)} key={b.id}>
+                      {Object.entries(b.totals)
+                        .slice(0, 2)
+                        .map(([name, g]) => (
+                          <p key={name}>
+                            {t(name)} ·{" "}
+                            {b.boxes
+                              .map((box) =>
+                                measure(
+                                  name,
+                                  box.meal.ingredients[name] ?? 0,
+                                  pt,
+                                  false,
+                                ),
+                              )
+                              .join(" + ")}
+                            {b.boxes.length > 1 &&
+                              " ≈ " + measure(name, g, pt, false)}
+                          </p>
+                        ))}
+                      {pt
+                        ? "Cada valor corresponde a uma marmita selecionada. Use as porções individuais, pois elas podem variar."
+                        : "Each amount represents one selected container. Follow individual portions as they can differ."}
+                    </HelpNote>
+                  ))}
                 </InfoButton>
               )}
             </h2>

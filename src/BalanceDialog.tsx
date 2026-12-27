@@ -1,3 +1,4 @@
+import { HelpNote } from "./ui";
 import { Quantity } from "./Quantity";
 
 import { AccordionRow } from "./ui";
@@ -193,6 +194,16 @@ export function BalanceDialog({
             label={pt ? "Por que não posso aplicar?" : "Why can’t I apply?"}
           >
             <p>{reason}</p>
+            {valid && (
+              <HelpNote title={pt ? "Atual → Meta" : "Current → Target"}>
+                {names.map((name, i) => (
+                  <div key={name}>
+                    {name} · {Math.round(before[i])} → {Math.round(target[i])}{" "}
+                    {i ? "g" : "kcal"}
+                  </div>
+                ))}
+              </HelpNote>
+            )}
             <p>
               {pt
                 ? "Ingredientes ajusta os pesos separadamente. Só porções mantém as proporções. Refeições consumidas ficam intactas."

@@ -1,3 +1,4 @@
+import { HelpNote } from "./ui";
 import {
   Accordion,
   AccordionTrigger,
@@ -143,7 +144,7 @@ export function ProfileForm({
         ]
       : null);
   const bmi = x.weight / (x.height / 100) ** 2;
-  const { reason, target, tdee } = calculate(x);
+  const { reason, target, tdee, rest } = calculate(x);
   const previewOnly = !issue && reason === "protein";
   const canPlot =
     !issue &&
@@ -206,6 +207,48 @@ export function ProfileForm({
     x.counts?.some((n) => n !== x.counts?.[0]) || !!(x.weekly && x.weekly % 7);
   const fmt = (n: number) =>
     n.toLocaleString(pt ? "pt-BR" : "en-US", { maximumFractionDigits: 2 });
+  const activities: [number, string, string][] = [
+    [
+      1.4,
+      tr("Sedentary", "Sedentária"),
+      tr(
+        "Mostly seated, little walking.",
+        "Maior parte do dia sentado, poucos deslocamentos a pé.",
+      ),
+    ],
+    [
+      1.5,
+      t("Leve · caminhadas ocasionais"),
+      tr(
+        "Desk work with walks and errands.",
+        "Trabalho sentado, com caminhadas e tarefas do dia a dia.",
+      ),
+    ],
+    [
+      1.55,
+      t("Moderada · treino regular"),
+      tr(
+        "Regular training plus everyday walking.",
+        "Treino regular e deslocamentos a pé.",
+      ),
+    ],
+    [
+      1.75,
+      t("Alta · treino intenso frequente"),
+      tr(
+        "Active work and frequent hard training.",
+        "Trabalho ativo e treino intenso frequente.",
+      ),
+    ],
+    [
+      1.9,
+      tr("Very high", "Muito alta"),
+      tr(
+        "Heavy physical work or prolonged intense training.",
+        "Trabalho físico pesado ou treinos intensos prolongados.",
+      ),
+    ],
+  ];
   const help: Partial<Record<keyof Profile, string>> = {
     activity: tr(
       "Choose a typical week, including everyday movement. The app multiplies estimated resting energy by this activity factor to estimate daily energy use.",
@@ -268,6 +311,70 @@ export function ProfileForm({
           {help[k] && (
             <InfoButton label={title} pt={pt}>
               <p>{help[k]}</p>
+              {k === "activity" && !issue && !reason && (
+                <HelpNote
+                  title={tr("Estimated daily use", "Gasto diário estimado")}
+                >
+                  {fmt(rest)} kcal × {fmt(x.activity)} ≈ {fmt(tdee)} kcal
+                </HelpNote>
+              )}
+              {k === "protein" && (
+                <HelpNote
+                  title={tr("When changing this value", "Ao mudar este valor")}
+                >
+                  {tr(
+                    "Check the preview below. With standard targets, more protein leaves less energy for carbs. The planner flags incompatible settings.",
+                    "Veja a prévia abaixo. No padrão, mais proteína deixa menos energia para carboidratos. O app sinaliza combinações incompatíveis.",
+                  )}
+                </HelpNote>
+              )}
+              {k === "carbGrams" && !issue && !reason && (
+                <HelpNote title={tr("Energy split", "Distribuição de energia")}>
+                  {fmt(target[2])} g × 4 kcal/g = {fmt(target[2] * 4)} kcal ·{" "}
+                  {Math.round((target[2] * 400) / target[0])}%
+                </HelpNote>
+              )}
+              {k === "pace" && !issue && !reason && (
+                <HelpNote title={tr("Daily difference", "Diferença diária")}>
+                  {target[0] > tdee ? "+" : ""}
+                  {fmt(target[0] - tdee)} kcal
+                </HelpNote>
+              )}
+              {k === "pattern" && (
+                <HelpNote title={tr("Choosing a pattern", "Como escolher")}>
+                  {tr(
+                    "Use Standard for automatic targets. Select Custom to enter a daily carb amount. Food exclusions still apply.",
+                    "Use Padrão para metas automáticas. Escolha Personalizado para informar os carboidratos diários. As restrições alimentares continuam valendo.",
+                  )}
+                </HelpNote>
+              )}
+              {k === "activity" && (
+                <table className="activity-guide" aria-label={title}>
+                  <thead>
+                    <tr>
+                      <th scope="col">{tr("Level", "Nível")}</th>
+                      <th scope="col">
+                        {tr("Example routine", "Exemplo de rotina")}
+                      </th>
+                      <th scope="col">{tr("Factor", "Fator")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {activities.map(([factor, label, example]) => (
+                      <tr
+                        key={factor}
+                        aria-current={
+                          x.activity === factor ? "true" : undefined
+                        }
+                      >
+                        <th scope="row">{label.split(" · ")[0]}</th>
+                        <td>{example}</td>
+                        <td>×{fmt(factor)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
             </InfoButton>
           )}
         </div>
@@ -375,13 +482,11 @@ export function ProfileForm({
           pt ? "Alimentação" : "Diet",
           diets.map((d, i) => [i, d[+pt]]),
         )}
-        {field("activity", t("Atividade habitual"), [
-          [1.4, pt ? "Sedentária" : "Sedentary"],
-          [1.5, t("Leve · caminhadas ocasionais")],
-          [1.55, t("Moderada · treino regular")],
-          [1.75, t("Alta · treino intenso frequente")],
-          [1.9, pt ? "Muito alta" : "Very high"],
-        ])}
+        {field(
+          "activity",
+          t("Atividade habitual"),
+          activities.map(([factor, label]) => [factor, label]),
+        )}
         <div className="pair">
           {field("goal", t("Objetivo"), [
             [-1, t("Perder peso")],

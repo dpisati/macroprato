@@ -109,17 +109,19 @@ export function Week({
             {pt ? "Limpar" : "Clear"}
           </button>
         </div>
-        <InfoButton
-          pt={pt}
-          label={pt ? "Como usar a semana" : "Using week view"}
-        >
-          <p>
-            {pt
-              ? "Toque no prato para ver a receita, trocar ou favoritar."
-              : "Tap a dish for details, swaps and favorites."}
-          </p>
-        </InfoButton>
-        {fillButton}
+        <div className="week-tools">
+          {fillButton}
+          <InfoButton
+            pt={pt}
+            label={pt ? "Como usar a semana" : "Using week view"}
+          >
+            <p>
+              {pt
+                ? "Toque no prato para ver a receita, trocar ou favoritar."
+                : "Tap a dish for details, swaps and favorites."}
+            </p>
+          </InfoButton>
+        </div>
       </div>
       <table aria-label={pt ? "Cardápio semanal" : "Weekly menu"}>
         <thead>

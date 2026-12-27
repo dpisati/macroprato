@@ -673,13 +673,13 @@ export default function Page() {
         ) : tab === 0 && weekly ? (
           <Week
             fillButton={
-              <div className="week-tools">
+              <>
                 <button className="copy-open" onClick={() => show("copy")}>
                   <Repeat2 size={15} />
                   {t("Repetir dia")}
                 </button>
                 {!blocked && fillButton}
-              </div>
+              </>
             }
             plans={plans.map((p) => p.meals)}
             pt={pt}

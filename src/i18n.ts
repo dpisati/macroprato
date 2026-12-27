@@ -1,4 +1,129 @@
 const english: Record<string, string> = {
+  Shoyu: "Soy sauce",
+  "Alga nori": "Nori",
+  Pepino: "Cucumber",
+  Repolho: "Cabbage",
+  "Feijão-fradinho cozido": "Cooked black-eyed peas",
+  "Queijo coalho": "Brazilian grilling cheese",
+  Cúrcuma: "Turmeric",
+  Páprica: "Paprika",
+  Canela: "Cinnamon",
+  Abobrinha: "Zucchini",
+  Berinjela: "Eggplant",
+  "Feijão branco cozido": "Cooked white beans",
+  "Queijo feta": "Feta",
+  "Edamame cozido sem casca": "Cooked shelled edamame",
+  "Couve-flor": "Cauliflower",
+  "Cacau em pó": "Unsweetened cocoa",
+  "Fermento químico": "Baking powder",
+  Manjericão: "Basil",
+  Tahine: "Tahini",
+  "Bibimbap de patinho e legumes": "Beef and vegetable bibimbap",
+  "Salteie cenoura e espinafre separadamente no azeite. Aqueça o patinho com shoyu. Cubra o arroz com os legumes e a carne. Cozinhe o ovo até firmar e coloque no centro. Misture ao servir.":
+    "Sauté carrot and spinach separately in oil. Warm beef in soy sauce. Arrange vegetables and beef over rice. Cook the egg until set and place in the center. Mix before eating.",
+  "Onigiri de atum": "Tuna rice triangles",
+  "Amasse o atum com iogurte e limão. Espalhe o arroz japonês cozido na palma úmida. Feche em torno do recheio. Modele triângulos e envolva com nori.":
+    "Mash tuna with yogurt and lime. Flatten cooked short-grain rice in a wet palm. Enclose the filling. Shape triangles and wrap with nori.",
+  "Kimbap de omelete e cenoura": "Egg and carrot kimbap",
+  "Faça uma omelete fina de ovos e claras no azeite até firmar. Corte em tiras. Refogue o espinafre. Espalhe o arroz sobre a alga. Enrole com cenoura, espinafre e omelete. Fatie.":
+    "Cook eggs and whites in oil to form a thin set omelet. Cut into strips. Wilt spinach. Spread rice on nori. Roll with carrot, spinach and omelet. Slice.",
+  "Gado-gado com molho de amendoim": "Gado-gado with peanut sauce",
+  "Sele o tofu em frigideira antiaderente. Fatie a batata e o pepino. Misture a pasta de amendoim com limão, shoyu e água morna. Regue o tofu e os legumes, incluindo a cenoura.":
+    "Sear tofu in a nonstick pan. Slice potato and cucumber. Thin peanut butter with lime, soy sauce and warm water. Drizzle over tofu and vegetables including carrot.",
+  "Nasi goreng de frango": "Chicken nasi goreng",
+  "Doure a cebola e a cenoura no azeite. Junte frango, arroz e shoyu. Salteie até aquecer por completo. Cozinhe o ovo até firmar e sirva por cima.":
+    "Brown onion and carrot in oil. Add chicken, rice and soy sauce. Stir-fry until steaming hot. Cook egg until set and serve on top.",
+  "Bánh mì de frango": "Chicken bánh mì",
+  "Marine a cenoura ralada e o pepino no limão por 10 min. Aqueça o frango com shoyu. Passe iogurte no pão aberto. Recheie com frango e os legumes escorridos.":
+    "Marinate grated carrot and cucumber in lime for 10 min. Warm chicken with soy sauce. Spread yogurt inside the bread. Fill with chicken and drained vegetables.",
+  "Okonomiyaki de repolho": "Cabbage okonomiyaki",
+  "Fatie o repolho bem fino. Bata ovos, claras e aveia moída. Incorpore o repolho. Cozinhe no azeite em fogo baixo com tampa. Vire e doure até firmar o centro. Tempere com shoyu.":
+    "Finely shred cabbage. Beat eggs, whites and ground oats. Fold in cabbage. Cook covered in oil over low heat. Flip and brown until the center sets. Season with soy sauce.",
+  "Feijoada leve com carne magra": "Light Brazilian black bean stew",
+  "Doure a cebola no azeite. Junte a carne e o feijão com um pouco de água. Amasse parte dos grãos. Cozinhe em fogo baixo por 15 min para engrossar. Sirva com arroz.":
+    "Brown onion in oil. Add beef and beans with a splash of water. Mash some beans. Simmer for 15 min to thicken. Serve with rice.",
+  "Baião de dois com queijo coalho":
+    "Brazilian rice and black-eyed peas with cheese",
+  "Doure o queijo em cubos e reserve. Refogue cebola e tomate no azeite. Acrescente feijão-fradinho e arroz. Aqueça até incorporar. Finalize com o queijo.":
+    "Brown diced cheese and set aside. Sauté onion and tomato in oil. Add black-eyed peas and rice. Heat until combined. Finish with cheese.",
+  "Paella rápida de camarão": "Quick shrimp paella",
+  "Refogue cebola e pimentão no azeite em frigideira larga. Reduza o tomate com cúrcuma. Espalhe o arroz sobre o molho. Junte o camarão cozido. Aqueça sem mexer até dourar a base.":
+    "Sauté onion and pepper in oil in a wide pan. Reduce tomato with turmeric. Spread rice over the sauce. Add cooked shrimp. Heat without stirring until the base crisps.",
+  "Ovos turcos com iogurte": "Turkish eggs with yogurt",
+  "Espalhe o iogurte no prato. Cozinhe os ovos sem casca em água quase fervente até firmarem por completo. Escorra sobre o iogurte. Aqueça o azeite com páprica e regue. Sirva com torradas.":
+    "Spread yogurt on a plate. Poach eggs in barely simmering water until fully set. Drain and place on yogurt. Drizzle with paprika warmed in oil. Serve with toast.",
+  "Huevos rancheros": "Ranch-style eggs with salsa",
+  "Apure tomate e cebola no azeite. Aqueça a tortilha. Espalhe o feijão amassado. Cozinhe os ovos no molho até firmar. Deslize sobre a tortilha.":
+    "Simmer tomato and onion in oil until thick. Warm the tortilla. Spread mashed beans on it. Cook eggs in the sauce until set. Slide onto the tortilla.",
+  "Burrito matinal de ovos e espinafre": "Spinach breakfast burrito",
+  "Murche o espinafre na frigideira. Mexa com os ovos e as claras até firmar. Aqueça a tortilha. Distribua o cottage e os ovos. Dobre as laterais e enrole.":
+    "Wilt spinach in a skillet. Scramble with eggs and whites until set. Warm tortilla. Add cottage cheese and eggs. Fold the sides in and roll.",
+  "Rabanada de frigideira com canela": "Cinnamon French toast",
+  "Bata ovo, clara, bebida de soja e canela. Umedeça o pão na mistura. Doure em frigideira antiaderente dos dois lados até o centro firmar. Sirva com iogurte.":
+    "Whisk egg, whites, soy milk and cinnamon. Soak bread in the mixture. Toast both sides in a nonstick pan until the middle sets. Serve with yogurt.",
+  "Frittata de abobrinha e cottage": "Zucchini cottage cheese frittata",
+  "Doure abobrinha e cebola no azeite. Bata ovos, claras e cottage. Cubra os legumes em uma forma pequena. Asse a 190 °C por cerca de 18 min até firmar.":
+    "Brown zucchini and onion in oil. Whisk eggs, whites and cottage cheese. Pour over vegetables in a small baking dish. Bake at 190 °C for about 18 min until fully set.",
+  "Ratatouille com feijão branco": "White bean ratatouille",
+  "Corte os legumes em pedaços de tamanho semelhante. Doure berinjela e pimentão no azeite. Junte abobrinha e tomate. Tampe e cozinhe por 20 min. Aqueça o feijão no ensopado.":
+    "Cut vegetables into similar pieces. Brown eggplant and pepper in oil. Add zucchini and tomato. Cover and simmer for 20 min. Heat the beans through in the stew.",
+  "Salada grega com feta e grão-de-bico": "Greek salad with feta and chickpeas",
+  "Pique pepino, tomate e cebola. Junte o grão-de-bico frio. Tempere com azeite e limão. Esfarele o feta por cima.":
+    "Chop cucumber, tomato and onion. Add chilled chickpeas. Dress with olive oil and lime. Crumble feta on top.",
+  "Edamame com limão": "Lime edamame",
+  "Cozinhe as vagens de edamame conforme a embalagem. Escorra. Descarte as vagens e pese apenas os grãos cozidos. Tempere com limão e páprica.":
+    "Cook edamame pods following the package directions. Drain. Discard pods and weigh only the cooked beans. Season with lime and paprika.",
+  "Guacamole com chips de tortilha": "Guacamole with tortilla chips",
+  "Corte a tortilha em triângulos. Asse a 190 °C por 7 min até ficar crocante. Amasse o feijão e o abacate com limão. Incorpore tomate e cebola. Sirva com os chips.":
+    "Cut tortilla into triangles. Bake at 190 °C for 7 min until crisp. Mash beans and avocado with lime. Fold in tomato and onion. Serve with the chips.",
+  "Gazpacho com feijão branco": "White bean gazpacho",
+  "Bata os legumes com feijão, limão, azeite e água gelada. Refrigere por 20 min. Torre o pão em cubos. Sirva a sopa fria com os croutons.":
+    "Blend vegetables with beans, lime, oil and ice water. Chill for 20 min. Toast the cubed bread. Top the cold soup with croutons.",
+  "Dal de lentilhas com arroz": "Lentil dal with rice",
+  "Refogue cebola e curry no azeite. Junte tomate e lentilhas com um pouco de água. Cozinhe por 12 min amassando parte das lentilhas. Sirva com arroz quente.":
+    "Soften onion and curry in oil. Add tomato and lentils with a splash of water. Simmer for 12 min while crushing some lentils. Serve with hot rice.",
+  "Aloo gobi com grão-de-bico": "Chickpea aloo gobi",
+  "Separe a couve-flor em floretes. Doure a cebola com curry no azeite. Junte couve-flor e um pouco de água. Tampe até amaciar. Doure com batata em cubos e grão-de-bico.":
+    "Break cauliflower into florets. Brown onion with curry in oil. Add cauliflower and a splash of water. Cover until tender. Crisp with diced potato and chickpeas.",
+  "Pimentão recheado com patinho": "Beef stuffed pepper",
+  "Retire a tampa e as sementes do pimentão. Refogue a cebola no azeite. Misture arroz e carne. Recheie o pimentão. Cubra com tomate batido e asse a 200 °C por 25 min ou até amaciar.":
+    "Remove the pepper top and seeds. Sauté onion in oil. Mix in rice and beef. Fill the pepper. Cover with blended tomato and bake at 200 °C for 25 min or until tender.",
+  "Tomates assados com atum e quinoa": "Tuna and quinoa stuffed tomatoes",
+  "Corte a tampa dos tomates. Escave e pique a polpa. Misture com cebola, atum e quinoa. Recheie as cavidades. Regue com azeite e asse a 190 °C por 18 min.":
+    "Slice off tomato tops. Scoop out and chop the flesh. Mix with onion, tuna and quinoa. Fill tomato shells. Drizzle with oil and bake at 190 °C for 18 min.",
+  "Chili de carne e feijão preto": "Black bean beef chili",
+  "Doure pimentão e cebola no azeite. Junte carne e páprica picante. Acrescente tomate e feijão. Cozinhe em fogo baixo por 15 min até encorpar.":
+    "Brown pepper and onion in oil. Stir in beef and hot paprika. Add tomato and beans. Simmer for 15 min until thick.",
+  "Frango tikka masala com pão": "Chicken tikka masala with bread",
+  "Envolva o frango em cubos com metade do iogurte e curry. Doure no azeite. Adicione cebola e tomate. Cozinhe por 12 min. Fora do fogo misture o restante do iogurte. Sirva com pão.":
+    "Coat diced chicken with half the yogurt and curry. Brown in oil. Add onion and tomato. Simmer for 12 min. Stir in remaining yogurt off the heat. Serve with bread.",
+  "Frango tandoori com pepino": "Tandoori chicken and cucumber",
+  "Misture páprica, curry, limão e iogurte. Cubra os pedaços de frango já cozido com a pasta. Asse a 220 °C por 12 min ou até dourar e aquecer por dentro. Sirva com pepino fatiado e quinoa.":
+    "Combine paprika, curry, lime and yogurt. Coat cooked chicken pieces in the paste. Roast at 220 °C for 12 min or until browned and hot throughout. Serve with sliced cucumber and quinoa.",
+  "Oyakodon de frango e ovo": "Chicken and egg oyakodon",
+  "Cozinhe cebola e frango com shoyu e um pouco de água. Despeje os ovos batidos em fio. Tampe em fogo baixo até firmarem por completo. Deslize a mistura sobre o arroz quente.":
+    "Simmer onion and chicken in soy sauce and a little water. Stream in beaten eggs. Cover over low heat until fully set. Slide the mixture over hot rice.",
+  "Brownie de feijão e cacau": "Black bean cocoa brownie",
+  "Enxágue o feijão sem tempero. Bata com banana, ovo e pasta de amendoim. Incorpore a aveia e o cacau. Asse em forma pequena a 180 °C por cerca de 22 min até o centro firmar. Espere esfriar antes de cortar.":
+    "Rinse unseasoned beans. Blend with banana, egg and peanut butter. Fold in oats and cocoa. Bake in a small tin at 180 °C for about 22 min until set. Cool before slicing.",
+  "Bolinho de banana com aveia": "Mini banana oat loaf",
+  "Amasse a banana. Bata com ovo e clara. Junte aveia moída, canela e fermento. Transfira para uma miniforma. Asse a 180 °C por 25 min ou até o palito sair limpo.":
+    "Mash banana. Beat with egg and white. Fold in ground oats, cinnamon and baking powder. Transfer to a mini loaf tin. Bake at 180 °C for 25 min or until a toothpick comes out clean.",
+  "Mousse de cacau e tofu": "Tofu chocolate mousse",
+  "Dissolva o cacau na bebida de soja morna. Bata com banana madura e tofu até ficar liso. Divida em taças. Leve à geladeira por 1 h.":
+    "Dissolve cocoa in warm soy milk. Blend with ripe banana and tofu until smooth. Spoon into cups. Chill for 1 h.",
+  "Bruschetta de tomate e cottage": "Tomato cottage cheese bruschetta",
+  "Pique o tomate e o manjericão. Tempere com azeite. Torre o pão. Espalhe o cottage e cubra com tomate. Sirva imediatamente.":
+    "Chop tomato and basil. Dress with oil. Toast the bread. Spread cottage cheese and top with tomatoes. Serve immediately.",
+  "Batata rösti com ovos": "Potato rösti with eggs",
+  "Rale a batata firme já cozida e fria. Pressione em frigideira com azeite. Doure os dois lados em fogo médio. Cozinhe os ovos e as claras até firmarem. Disponha sobre a batata.":
+    "Grate cold firm cooked potato. Press into an oiled skillet. Brown both sides over medium heat. Cook eggs and whites until fully set. Serve over the potato cake.",
+  "Espetinhos satay de frango": "Chicken satay skewers",
+  "Misture pasta de amendoim, shoyu, limão e água quente. Separe metade do molho para servir. Monte espetinhos com o frango pronto. Pincele com o restante e grelhe até aquecer. Sirva com arroz, pepino e molho reservado.":
+    "Mix peanut butter, soy sauce, lime and hot water. Reserve half for serving. Thread cooked chicken onto skewers. Brush with remaining sauce and grill until hot. Serve with rice, cucumber and reserved sauce.",
+  "Babaganuche com tofu e pão": "Smoky eggplant and tofu dip",
+  "Corte a berinjela ao meio. Asse a 220 °C por cerca de 35 min até amaciar. Retire a polpa. Amasse com tahine, tofu e limão. Sirva com pão.":
+    "Halve the eggplant. Roast at 220 °C for about 35 min until tender. Scoop out the flesh. Mash with tahini, tofu and lime. Serve with bread.",
   "Clara de ovo": "Egg white",
   Hortelã: "Mint",
   "Beterraba cozida": "Cooked beet",

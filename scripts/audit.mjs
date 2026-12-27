@@ -129,7 +129,7 @@ try {
         );
         return new Set(imgs.map((i) => i.src)).size;
       });
-      assert.equal(photos, 77);
+      assert.equal(photos, 112);
       await click(".library article button");
       await click(".source-line .info-trigger");
       await p.locator(".help-panel a").first().waitFor();

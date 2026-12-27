@@ -144,6 +144,7 @@ try {
           "09:02",
         );
         await click(".tile");
+        await click(".peek-open");
         await click(".timing summary");
         await p.fill("input[type=time]", "09:03");
         await click(".quick-actions .swap-link");
@@ -163,6 +164,7 @@ try {
         assert.equal(alert[0], "MealMate");
         assert.match(alert[1], /09:03/);
         await click(".tile");
+        await click(".peek-open");
         await click(".timing summary");
         await p.fill("input[type=time]", "09:04");
         await click(".meal-actions button");

@@ -14,6 +14,7 @@ import {
 
 import { SnackDialog } from "../SnackDialog";
 import { BalanceDialog } from "../BalanceDialog";
+import { RecipeVideo, Version } from "../Video";
 import { Directions } from "../Directions";
 import { Timing, useAlerts } from "../timing";
 import * as Menu from "@radix-ui/react-dropdown-menu";
@@ -336,17 +337,22 @@ export default function Page() {
       clock(dateKey(now));
     }
   };
-  function update(plan: Schedule) {
-    set({ ...data, calendar: { ...calendar, [keys[d]]: plan } });
+  function update(plan: Schedule, day = d) {
+    set({ ...data, calendar: { ...calendar, [keys[day]]: plan } });
   }
-  function eat(i: number) {
-    update({
-      ...selected,
-      meals: meals.map((m) => (m.i === i ? { ...m, eaten: !m.eaten } : m)),
-    });
+  function eat(i: number, day = d) {
+    update(
+      {
+        ...plans[day],
+        meals: plans[day].meals.map((m) =>
+          m.i === i ? { ...m, eaten: !m.eaten } : m,
+        ),
+      },
+      day,
+    );
   }
-  function remove(i: number) {
-    update(editMeal(selected, i, -1));
+  function remove(i: number, day = d) {
+    update(editMeal(plans[day], i, -1), day);
     show("");
   }
   const scope = weekly
@@ -425,7 +431,7 @@ export default function Page() {
     update(editMeal(selected, slot, id, !!blocked));
     show("");
   }
-  function mealActions(m: (typeof meals)[number]) {
+  function mealActions(m: (typeof meals)[number], day = d) {
     const favorite = favs.includes(m.id);
     const actions = [
       {
@@ -438,9 +444,9 @@ export default function Page() {
             ? "Marcar consumido"
             : "Mark eaten",
         icon: <Check size={17} />,
-        disabled: keys[d] > today,
+        disabled: keys[day] > today,
         pressed: !!m.eaten,
-        run: () => eat(m.i),
+        run: () => eat(m.i, day),
       },
       {
         key: "fav-action",
@@ -461,6 +467,7 @@ export default function Page() {
         icon: <ArrowRightLeft size={17} />,
         disabled: !!m.eaten,
         run: () => {
+          choose(day);
           swap(m.i);
           show("swap");
         },
@@ -470,7 +477,7 @@ export default function Page() {
         label: pt ? "Remover" : "Remove",
         icon: <Trash2 size={17} />,
         disabled: !!m.eaten,
-        run: () => remove(m.i),
+        run: () => remove(m.i, day),
       },
     ];
     return (
@@ -565,7 +572,7 @@ export default function Page() {
                   month: "2-digit",
                 }),
               )
-              .join("–")}
+              .join(" – ")}
           </b>
         </DateButton>
         <button
@@ -677,6 +684,8 @@ export default function Page() {
           />
         ) : tab === 0 && weekly ? (
           <Week
+            key={keys[0]}
+            actions={mealActions}
             fillButton={
               <>
                 <button className="copy-open" onClick={() => show("copy")}>
@@ -1187,6 +1196,7 @@ export default function Page() {
                       : t("Dados neste navegador")}
                     {t(" · Sem login")}
                   </div>
+                  <Version pt={pt} />
                   <div className="sources">
                     <h2>{t("Como calculamos · Fontes científicas")}</h2>
                     <Science pt={pt} />
@@ -1563,6 +1573,7 @@ export default function Page() {
                         "Pesos conforme indicado. Para frações de ovo, bata antes de pesar e cozinhe completamente. Confira os alergênicos nos rótulos.",
                       )}
                 </p>
+                <RecipeVideo key={item} id={item} pt={pt} title={t(r.title)} />
                 <div className="source-line">
                   <a
                     target="_blank"

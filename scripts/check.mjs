@@ -63,7 +63,7 @@ try {
     await p.getByRole("spinbutton").fill("99");
     await p.getByText(/No recipes found/).waitFor();
     await click("Clear filters");
-    assert.equal(await p.locator(".library article").count(), 77);
+    assert.equal(await p.locator(".library article").count(), 112);
     await p.locator(".library article button").first().click();
     await p.getByText("Directions", { exact: true }).waitFor();
     const row = p.locator(".ingredient-table tbody tr").first();
@@ -451,6 +451,8 @@ try {
     assert.ok(await p.locator(".peek").isVisible());
     if (width < 600) await first.tap();
     else await first.click();
+    assert.equal(await p.locator(".dialog").count(), 0);
+    await p.locator(".peek-open").click();
     await p.locator(".intro .icon").click();
     await p.locator(".swap-link").first().click();
 

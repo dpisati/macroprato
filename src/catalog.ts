@@ -28,7 +28,9 @@ export const diets = [
 const kind = [
   0, 0, 1, 0, 4, 4, 4, 2, 4, 4, 3, 4, 0, 5, 0, 5, 5, 5, 5, 5, 6, 0, 5, 5, 5, 4,
   2, 5, 2, 4, 5, 6, 4, 5, 2, 4, 0, 6, 0, 0, 5, 3, 2, 2, 4, 4, 0, 6, 4, 3, 0, 0,
-  4, 6, 4, 5, 5, 5, 5, 5, 5, 0, 1, 0, 0, 5, 5, 4, 3, 5, 5, 5, 6, 5, 4, 5, 5,
+  4, 6, 4, 5, 5, 5, 5, 5, 5, 0, 1, 0, 0, 5, 5, 4, 3, 5, 5, 5, 6, 5, 4, 5, 5, 3,
+  2, 6, 5, 4, 4, 6, 3, 1, 2, 6, 6, 6, 0, 6, 5, 1, 5, 5, 5, 5, 5, 3, 2, 3, 4, 4,
+  4, 0, 0, 0, 1, 6, 4, 5,
 ];
 const mealGroups = [
   "01",
@@ -108,6 +110,41 @@ const mealGroups = [
   "23",
   "23",
   "23",
+  "23",
+  "12",
+  "123",
+  "23",
+  "23",
+  "12",
+  "023",
+  "23",
+  "23",
+  "23",
+  "01",
+  "02",
+  "01",
+  "01",
+  "013",
+  "23",
+  "23",
+  "1",
+  "1",
+  "13",
+  "23",
+  "23",
+  "23",
+  "23",
+  "23",
+  "23",
+  "23",
+  "23",
+  "1",
+  "01",
+  "1",
+  "01",
+  "02",
+  "23",
+  "1",
 ];
 export const tags = [
   ...kinds,
@@ -133,7 +170,13 @@ export const tags = [
 export const catalog = recipes.map(({ ingredients }, id) => {
   const contains = (...keys: string[]) =>
     keys.some((k) => Object.hasOwn(ingredients, k));
-  const dairy = contains("Cottage", "Whey", "Iogurte grego natural zero");
+  const dairy = contains(
+    "Queijo feta",
+    "Queijo coalho",
+    "Cottage",
+    "Whey",
+    "Iogurte grego natural zero",
+  );
   const egg = contains("Ovo sem casca", "Clara de ovo");
   const level = contains(
     "Frango cozido",
@@ -151,7 +194,7 @@ export const catalog = recipes.map(({ ingredients }, id) => {
   const flags = [
     primary === 0,
     primary !== 0,
-    primary === 2 && id !== 34,
+    primary === 2 && !contains("Camarão cozido"),
     primary === 3,
     primary === 4,
     level === 2,
@@ -166,19 +209,25 @@ export const catalog = recipes.map(({ ingredients }, id) => {
     contains(
       "Soja texturizada hidratada",
       "Tofu firme",
+      "Shoyu",
+      "Edamame cozido sem casca",
       "Bebida de soja",
       "Proteína isolada de soja",
     ),
-    [4, 19, 26, 52, 58].includes(id),
+    [4, 19, 26, 52, 58, 82].includes(id),
     contains("Batata cozida", "Batata-doce cozida"),
     contains("Morango"),
     contains("Penne cozido"),
     dairy,
     [3, 14, 39, 51, 64].includes(id),
     contains("Camarão cozido"),
-    contains("Feijão preto cozido"),
-    [10, 23, 24, 32, 33, 44, 59, 69, 75].includes(id),
-    [25, 35, 42, 49, 65].includes(id),
+    contains(
+      "Feijão preto cozido",
+      "Feijão-fradinho cozido",
+      "Feijão branco cozido",
+    ),
+    [10, 23, 24, 32, 33, 44, 59, 69, 75, 96].includes(id),
+    [25, 35, 42, 49, 65, 89].includes(id),
   ];
   return {
     id,

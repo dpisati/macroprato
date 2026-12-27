@@ -3,7 +3,13 @@ import { balance } from "./balance";
 import { sum, type Profile, labels } from "./plan";
 import { recipes } from "./food";
 import { translator } from "./i18n";
-import { Segmented, ToggleButton, Button, DialogActions } from "./ui";
+import {
+  InfoButton,
+  Segmented,
+  ToggleButton,
+  Button,
+  DialogActions,
+} from "./ui";
 import type { Schedule } from "./calendar";
 export function BalanceDialog({
   pt,
@@ -39,6 +45,31 @@ export function BalanceDialog({
   const before = sum(plan.meals),
     after = sum(next.meals);
   const names = ["kcal", t("Proteínas"), t("Carboidratos"), t("Gorduras")];
+  const reason = past
+    ? pt
+      ? "Data passada. Escolha hoje ou uma data futura no calendário."
+      : "Past date. Choose today or a future date in the calendar."
+    : !valid
+      ? pt
+        ? "Complete o perfil nutricional para calcular as metas."
+        : "Complete your nutrition profile to calculate targets."
+      : next !== plan
+        ? ""
+        : plan.meals.every((m) => m.id < 0 || m.eaten)
+          ? pt
+            ? "Adicione uma refeição ainda não consumida."
+            : "Add a meal you haven’t eaten yet."
+          : before.every((n, i) => Math.round(n) === Math.round(target[i]))
+            ? pt
+              ? "As metas já foram atingidas."
+              : "Your targets are already met."
+            : proportional
+              ? pt
+                ? "As porções atuais já são a melhor opção. Tente Ingredientes."
+                : "Portions can’t improve this plan. Try Ingredients."
+              : pt
+                ? "Não há ajuste melhor. Tente trocar um prato."
+                : "No closer match. Try swapping a meal.";
   return (
     <div className="balance">
       {!swap && (
@@ -149,19 +180,32 @@ export function BalanceDialog({
           )}
         </>
       )}
-      {past && (
-        <p>
-          {pt
-            ? "Prévia para consulta. O histórico está preservado."
-            : "Preview only. Past meals are preserved."}
-        </p>
+      {reason && (
+        <div className="balance-help" title={reason}>
+          <InfoButton
+            pt={pt}
+            label={pt ? "Por que não posso aplicar?" : "Why can’t I apply?"}
+          >
+            <p>{reason}</p>
+            <p>
+              {pt
+                ? "Ingredientes ajusta os pesos separadamente. Só porções mantém as proporções. Refeições consumidas ficam intactas."
+                : "Ingredients adjusts each weight independently. Portions only keeps the same ratios. Eaten meals stay unchanged."}
+            </p>
+          </InfoButton>
+          <span role="status" id="balance-help">
+            {reason}
+          </span>
+        </div>
       )}
       <DialogActions>
         <button className="cancel" onClick={close}>
           {pt ? "Cancelar" : "Cancel"}
         </button>
         <Button
-          disabled={past || !valid || next === plan}
+          disabled={!!reason}
+          aria-describedby={reason ? "balance-help" : undefined}
+          title={reason || undefined}
           onClick={() => save(next)}
         >
           {swap

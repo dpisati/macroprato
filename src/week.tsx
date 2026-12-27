@@ -17,7 +17,6 @@ import {
   Leaf,
   Egg,
   Heart,
-  ArrowRightLeft,
 } from "lucide-react";
 import {
   catalog,
@@ -43,6 +42,7 @@ export function SymbolMark({ kind, pt }: { kind: number; pt: boolean }) {
 }
 type Common = { pt: boolean; x: Profile; favs: number[] };
 export function Week({
+  actions,
   fillButton,
   plans,
   pt,
@@ -56,6 +56,7 @@ export function Week({
   select,
 }: Common & {
   fillButton: ReactNode;
+  actions: (m: Meal, day: number) => ReactNode;
   plans: Meal[][];
 
   d: number;
@@ -71,7 +72,9 @@ export function Week({
   );
   const [highlight, accent] = useState<number[]>([]);
   const [hover, inspect] = useState<[number, number] | null>(null);
-  const [col, which] = hover ?? [d, rows[0]];
+  const [pin, pinMeal] = useState<[number, number] | null>(null);
+  const [col, which] = pin ??
+    hover ?? [d, plans[d].find((m) => m.id >= 0)?.i ?? rows[0]];
   const current = plans[col].find((m) => m.i === which) ?? plans[col][0];
   const active = recipes[current.id];
   const amount = (n: number) =>
@@ -163,7 +166,10 @@ export function Week({
                           m.time ?? "",
                           pt ? "Adicionar" : "Add",
                         ].join(" ")}
-                        onFocus={() => inspect([n, r])}
+                        onFocus={() => {
+                          pinMeal(null);
+                          inspect([n, r]);
+                        }}
                         onMouseEnter={() => inspect([n, r])}
                         onClick={() => open(n, r, -1)}
                       >
@@ -198,8 +204,12 @@ export function Week({
                         m.eaten ? (pt ? "Consumido" : "Eaten") : "",
                       ].join(" ")}
                       onMouseEnter={() => inspect([n, r])}
-                      onFocus={() => inspect([n, r])}
-                      onClick={() => open(n, m.i, m.id)}
+                      onFocus={() => {
+                        pinMeal(null);
+                        inspect([n, r]);
+                      }}
+                      aria-pressed={col === n && which === r}
+                      onClick={() => pinMeal([n, r])}
                     >
                       <SymbolMark kind={catalog[m.id].primary} pt={pt} />
                       <span>{title}</span>
@@ -232,37 +242,55 @@ export function Week({
         </tfoot>
       </table>
       <div className="peek" aria-live="polite">
-        {active ? (
-          <>
-            <Plate id={current.id} />
-            <div>
-              <small>
-                {dates[col]} · {t(labels[current.i])} · {active.min} min
-              </small>
-              <b>{t(active.title)}</b>
-              <small>
-                {current.total.map((v, i) => (
-                  <span key={i} data-nutrient={i}>
-                    {i > 0 ? " · " : ""}
-                    {amount(v) + [" kcal", "g P", "g C", "g " + t("G")][i]}
-                  </span>
-                ))}{" "}
-              </small>
-            </div>
-          </>
-        ) : (
-          <b>
-            {dates[col]} · {t(labels[current.i])} · {pt ? "Adicionar" : "Add"}
-          </b>
-        )}
         <button
-          className="icon"
-          aria-label={pt ? "Abrir prato" : "Open dish"}
+          className="peek-open"
           onClick={() => open(col, current.i, current.id)}
         >
-          <ArrowRightLeft size={17} />
+          {active ? (
+            <>
+              <Plate id={current.id} />
+              <span>
+                <small>
+                  {dates[col]} · {t(labels[current.i])} · {active.min} min
+                </small>
+                <b>{t(active.title)}</b>
+                <small>
+                  {current.total.map((v, i) => (
+                    <span key={i} data-nutrient={i}>
+                      {i > 0 ? " · " : ""}
+                      {amount(v) + [" kcal", "g P", "g C", "g " + t("G")][i]}
+                    </span>
+                  ))}{" "}
+                </small>
+              </span>
+            </>
+          ) : (
+            <b>
+              {dates[col]} · {t(labels[current.i])} · {pt ? "Adicionar" : "Add"}
+            </b>
+          )}
         </button>
+        {active && actions(current, col)}
       </div>
+      {active && (
+        <details
+          key={col + "-" + current.i + "-" + current.id}
+          className="week-detail"
+        >
+          <summary>
+            {pt ? "Detalhes da refeição" : "Meal details"}{" "}
+            <span>
+              {Object.values(current.ingredients).reduce((n, g) => n + g, 0)} g
+            </span>
+          </summary>
+          {Object.entries(current.ingredients).map(([name, g]) => (
+            <div key={name}>
+              {t(name)}
+              <strong>{g} g</strong>
+            </div>
+          ))}
+        </details>
+      )}
     </section>
   );
 }

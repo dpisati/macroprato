@@ -1596,3 +1596,237 @@ body
 .dialog div.source-line a {
   font-size: inherit;
 }
+
+.recipe-video {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.recipe-video > div,
+.version-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.recipe-video button,
+.recipe-video a,
+.version-check button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-weight: 650;
+  font-size: 13px;
+}
+.recipe-video button,
+.version-check button {
+  background: var(--primary-100);
+  border-radius: 9px;
+  padding: 9px 12px;
+}
+.recipe-video iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  min-height: 200px;
+  border: 0;
+  border-radius: 12px;
+  margin: 10px 0;
+  background: #111;
+}
+@media (max-width: 760px) {
+  body > header nav[aria-label] button[aria-current="page"] .nav-symbol {
+    background: #09634f;
+    color: white;
+  }
+  body > header nav[aria-label] button[aria-current="page"] svg {
+    color: white;
+    stroke: currentColor;
+  }
+  .toolbar .calnav button.date-select[data-ui="date-field"] b.short-range {
+    font-size: clamp(12px, 3.8vw, 15px);
+    letter-spacing: 0;
+    width: 6.55em;
+  }
+}
+@media (max-width: 355px) {
+  .toolbar .calnav button.date-select[data-ui="date-field"] b.short-range {
+    font-size: 12px;
+    width: 6.25em;
+  }
+}
+
+.balance-help {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.35;
+  padding: 5px 0;
+  background: white;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+}
+.balance-help button.info-trigger svg {
+  opacity: 1;
+  color: var(--accent);
+}
+
+.matrix .peek .row-actions {
+  display: none;
+}
+.matrix .peek .more-meal {
+  display: inline-flex;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--primary-50);
+}
+.matrix .peek button.peek-open {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  gap: 10px;
+  margin: 0;
+  padding: 4px;
+  border-radius: 10px;
+}
+.matrix .peek button.peek-open:hover {
+  background: var(--primary-50);
+}
+.peek-open .plate-photo {
+  width: clamp(42px, 13vw, 56px);
+  height: clamp(42px, 13vw, 56px);
+  border-radius: 10px;
+  object-fit: cover;
+}
+.matrix button.tile[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.matrix .peek {
+  gap: 5px;
+}
+
+@media (max-width: 760px) {
+  body > header .wrap {
+    height: 58px;
+  }
+  body > header .wrap .logo {
+    font-size: 22px;
+    gap: 8px;
+  }
+  body > header .wrap .logo img {
+    width: 33px;
+    height: 33px;
+  }
+  body > header .tools .myprofile .avatar {
+    width: 34px;
+    height: 34px;
+  }
+  body > header .tools .settings-link svg {
+    width: 23px;
+    height: 23px;
+  }
+  body > header nav[aria-label] button {
+    font-size: 12px;
+  }
+  body > header nav[aria-label] .nav-symbol {
+    height: 28px;
+    width: 52px;
+  }
+  body > header nav[aria-label] button svg {
+    width: 21px;
+    height: 21px;
+  }
+  .matrix .peek b {
+    font-size: 15px;
+  }
+  .matrix .peek small {
+    font-size: 12px;
+  }
+}
+
+.week-detail {
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+  font-size: 13px;
+}
+.week-detail summary,
+.week-detail div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 4px;
+}
+.week-detail summary {
+  color: var(--accent);
+  font-weight: 650;
+  cursor: pointer;
+  min-height: 36px;
+}
+.week-detail summary:after {
+  content: "＋";
+}
+.week-detail[open] summary:after {
+  content: "−";
+}
+.week-detail summary span {
+  margin-left: auto;
+}
+.week-detail div strong {
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+    background: #fff;
+  }
+  body main.wrap,
+  body .matrix,
+  .matrix .peek,
+  .matrix .peek-open > span,
+  .matrix .matrix-filter,
+  .dialog .library article,
+  .prep-calendar,
+  .toolbar .calnav {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .matrix .peek-open > span {
+    overflow-wrap: anywhere;
+  }
+  body .dialog {
+    max-width: calc(100vw - 12px);
+  }
+  .matrix .matrix-filter .week-tools {
+    min-width: 0;
+  }
+  .matrix .matrix-filter .week-tools button {
+    min-width: 0;
+  }
+  body > header nav[aria-label] button[aria-current="page"] {
+    border-radius: 12px;
+    color: #075a47;
+    background: #def1eb;
+  }
+  body > header nav[aria-label] {
+    gap: 3px;
+  }
+}
+@media (max-width: 360px) {
+  .matrix .matrix-filter .week-tools button {
+    font-size: 11px;
+    padding-inline: 4px;
+  }
+}

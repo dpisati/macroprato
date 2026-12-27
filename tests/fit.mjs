@@ -156,3 +156,17 @@ test("BMI 33.7, adapt existing recipes and rebalance with a new snack", () => {
     assert.ok(distance(s.after, target) < distance(sum(full.meals), target));
   }
 });
+
+test("Each recipe has a distinct YouTube reference and a complete ingredient translation", async () => {
+  const ids = JSON.parse(readFileSync("src/videos.json"));
+  const { translator } = await import("../src/i18n.ts");
+  assert.equal(ids.length, recipes.length);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const [i, id] of ids.entries()) {
+    assert.match(id, /^[A-Za-z0-9_-]{11}$/);
+    if (i >= 77)
+      assert.equal(recipes[i].slug, "https://www.youtube.com/watch?v=" + id);
+    for (const food of Object.keys(recipes[i].ingredients))
+      assert.ok(translator(false)(food));
+  }
+});

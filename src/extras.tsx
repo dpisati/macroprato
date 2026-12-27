@@ -24,7 +24,7 @@ import {
   AccordionContent,
   AccordionItem,
 } from "./ui";
-import { Units, useFormViewport } from "./settings";
+import { Science, Units, useFormViewport } from "./settings";
 
 import { useState, type ReactNode } from "react";
 import type { Profile } from "./plan";
@@ -956,6 +956,14 @@ export function Options({
             <option value={0}>{t("Nenhuma dessas condições")}</option>
             <option value={1}>{t("Sim ou tenho dúvida")}</option>
           </Select>
+          <section className="settings-page">
+            <div className="sources">
+              <h2>
+                {pt ? "Como calculamos suas metas" : "How your targets work"}
+              </h2>
+              <Science pt={pt} healthOnly />
+            </div>
+          </section>
         </div>
         <div
           role="tabpanel"

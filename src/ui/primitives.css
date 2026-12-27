@@ -1683,8 +1683,7 @@ body .dialog .options-body #health-conditions {
 }
 @media (max-width: 760px) {
   .dialog .screening label,
-  .dialog .screening [data-slot="accordion-trigger"],
-  .dialog .options-body select#health {
+  .dialog .screening [data-slot="accordion-trigger"] {
     font-size: 13px;
     line-height: 1.45;
   }
@@ -2825,14 +2824,6 @@ body .dialog .swap-controls > button {
 
 .app-options {
   --choice-height: 40px;
-}
-body .app-options .option-line > select[data-ui] {
-  height: var(--choice-height);
-  min-height: var(--choice-height);
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  border-radius: calc(var(--control-radius) + 3px);
 }
 body [data-ui="segmented"].segmented-choice[role] {
   width: 100%;
@@ -4968,7 +4959,7 @@ body .dialog .options-body .food-settings label {
   min-width: 0;
   align-content: end;
 }
-body .dialog .options-body .food-settings select[data-ui="select"] {
+body .dialog .options-body select[data-ui="select"][data-compact="false"] {
   height: 40px;
   min-height: 40px;
   padding-inline: 12px 36px;
@@ -5017,9 +5008,6 @@ body select[data-ui="select"][data-compact="false"] {
   line-height: normal;
   min-width: 0;
   text-overflow: ellipsis;
-}
-body .app-options .option-line > select[data-ui="select"] {
-  padding-inline: 12px 36px;
 }
 body .prep .cart {
   padding-top: 4px;

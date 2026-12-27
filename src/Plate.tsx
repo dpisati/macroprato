@@ -13,6 +13,7 @@ const colors = [
   "#d3e8bc",
 ];
 export function Plate({ id }: { id: number }) {
+  if (id >= 12) id = [0, 5, 3, 11, 11, 10, 11, 4, 5, 1, 11, 10][id - 12];
   const stack = id === 0 || id === 2 || id === 4 || id === 5 || id === 9;
   const fruit = [0, 1, 3].includes(id);
   return (

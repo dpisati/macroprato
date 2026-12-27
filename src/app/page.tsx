@@ -1,16 +1,15 @@
 "use client";
+import { Week, Swap, SymbolMark } from "../week";
+import { catalog, compatible, diets } from "../catalog";
 import { translator } from "../i18n";
 import { useEffect, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   ArrowRightLeft,
   CalendarDays,
-  ChevronRight,
   Heart,
   Flame,
-  SlidersHorizontal,
   BookOpen,
-  UserRound,
   X,
   Repeat2,
   Info,
@@ -63,6 +62,7 @@ export default function Page() {
     t("Sáb"),
     t("Dom"),
   ];
+  const [weekly, view] = useState(false);
   const [tab, go] = useState(0),
     [d, choose] = useState(0),
     [monday, start] = useState(new Date(2026, 0, 5)),
@@ -102,9 +102,11 @@ export default function Page() {
     return true;
   }
   const { profile, favs, swaps } = data,
-    x = profile ?? { ...demo, repeat: data.sampleRepeat ?? false };
-  const { target, tdee } = calculate(x);
-  const meals = day(x, d, swaps),
+    x = profile
+      ? { ...demo, ...profile }
+      : { ...demo, repeat: data.sampleRepeat ?? false };
+  const { target, tdee, error: blocked } = calculate(x);
+  const meals = blocked ? [] : day(x, d, swaps),
     totals = sum(meals);
   const date = (offset: number) =>
     new Date(
@@ -142,19 +144,12 @@ export default function Page() {
     select(id);
     show("recipe");
   };
-  const library = (changing = false) => (
+  const library = () => (
     <div className="library">
       {recipes.map((a, id) =>
-        !changing && tab === 2 && !favs.includes(id) ? null : (
+        !compatible(id, x.diet) || (tab === 2 && !favs.includes(id)) ? null : (
           <article key={id}>
-            <button
-              onClick={() => {
-                if (changing && meal) {
-                  set({ ...data, swaps: { ...swaps, [meal.key]: id } });
-                  show("");
-                } else detail(id);
-              }}
-            >
+            <button onClick={() => detail(id)}>
               <Plate id={id} />
               <span>
                 <b>{t(a.title)}</b>
@@ -170,6 +165,23 @@ export default function Page() {
       )}
     </div>
   );
+  function apply(id: number, all: boolean) {
+    if (!meal || !compatible(id, x.diet)) return;
+    if (x.repeat && !all) {
+      // Expand the repeated menu before changing one cell. Other days keep their portions.
+      const expanded: Record<string, number> = {};
+      for (let n = 0; n < 7; n++)
+        for (const m of meals) expanded[n + "-" + m.i] = m.id;
+      expanded[d + "-" + meal.i] = id;
+      set({
+        ...data,
+        swaps: expanded,
+        profile: profile ? { ...x, repeat: false } : null,
+        sampleRepeat: false,
+      });
+    } else set({ ...data, swaps: { ...swaps, [meal.key]: id } });
+    show("");
+  }
   const repeat = () =>
     set({
       ...data,
@@ -179,6 +191,20 @@ export default function Page() {
         ? {}
         : Object.fromEntries(meals.map((m) => ["0-" + m.i, m.id])),
     });
+  const switcher = (
+    <div
+      className="view-switch"
+      role="group"
+      aria-label={pt ? "Visualização" : "View"}
+    >
+      <button aria-pressed={!weekly} onClick={() => view(false)}>
+        {pt ? "Dia" : "Day"}
+      </button>
+      <button aria-pressed={weekly} onClick={() => view(true)}>
+        {pt ? "Semana" : "Week"}
+      </button>
+    </div>
+  );
   return (
     <>
       <header>
@@ -216,14 +242,15 @@ export default function Page() {
                 </button>
               ))}
             </div>
-            <button
-              className="account"
-              aria-label={pt ? "Meu perfil" : "My profile"}
-              onClick={() => show("profile")}
-            >
-              <UserRound size={17} />
-              <span>{t(" Meu perfil")}</span>
-            </button>
+            <Button onClick={() => show("profile")}>
+              {profile
+                ? pt
+                  ? "Editar perfil"
+                  : "Edit profile"
+                : pt
+                  ? "Criar meu perfil"
+                  : "Set up my profile"}
+            </Button>
           </div>
         </div>
       </header>
@@ -233,19 +260,45 @@ export default function Page() {
             {t("Armazenamento indisponível. As alterações podem ser perdidas.")}
           </p>
         )}
-        <section className="heading">
-          <div>
-            <span className="eyebrow">
-              {tab === 0 ? t("PLANEJAMENTO SEMANAL") : t("COZINHA")}
-            </span>
-            <h1>{[t("Meu cardápio"), t("Receitas"), t("Favoritos")][tab]}</h1>
-          </div>
-          <Button onClick={() => show("profile")}>
-            <SlidersHorizontal />
-            {profile ? t("Ajustar metas") : t("Criar meu perfil")}
-          </Button>
-        </section>
-        {tab === 0 ? (
+        {tab === 0 && blocked ? (
+          <section className="empty limited">
+            <h2>
+              {t("IMC")}{" "}
+              {(x.weight / (x.height / 100) ** 2).toLocaleString(locale, {
+                minimumFractionDigits: 1,
+                maximumFractionDigits: 1,
+              })}
+            </h2>
+            <p>
+              {blocked.startsWith("Revise") || blocked.startsWith("Meta")
+                ? t(blocked)
+                : pt
+                  ? "Perfil salvo. Metas automáticas indisponíveis para este perfil."
+                  : "Profile saved. Automatic targets are unavailable for this profile."}
+            </p>
+            <Button onClick={() => go(1)}>{t("Explorar receitas")}</Button>
+          </section>
+        ) : tab === 0 && weekly ? (
+          <Week
+            switcher={switcher}
+            pt={pt}
+            x={x}
+            d={d}
+            swaps={swaps}
+            favs={favs}
+            dates={dates}
+            date={date}
+            repeat={repeat}
+            select={(n) => {
+              choose(n);
+              view(false);
+            }}
+            open={(n, i, id) => {
+              choose(n);
+              detail(id, i);
+            }}
+          />
+        ) : tab === 0 ? (
           <div className="columns">
             <aside>
               <section className="summary">
@@ -309,7 +362,7 @@ export default function Page() {
                   </b>
                 </div>
               </section>
-              <button className="notice" onClick={() => show("profile")}>
+              <div className="notice">
                 <span>
                   <b>
                     {profile
@@ -320,15 +373,18 @@ export default function Page() {
                   </b>
                   <small>
                     {profile
-                      ? x.count + t(" refeições por dia · Editar perfil")
+                      ? x.count +
+                        (pt ? " refeições por dia" : " meals per day") +
+                        " · " +
+                        diets[x.diet][+pt]
                       : t("Personalize suas metas para começar.")}
                   </small>
                 </span>
-                <ChevronRight />
-              </button>
+              </div>
             </aside>
             <section className="plan">
-              <div className="spread">
+              <div className="spread toolbar">
+                {switcher}
                 <h2>
                   <CalendarDays size={21} />
                   {short(0)}
@@ -359,10 +415,6 @@ export default function Page() {
               </div>
               <div className="spread">
                 <h2>{t("Refeições do dia")}</h2>
-                <button className="link" onClick={() => show("week")}>
-                  {t("Ver semana ")}
-                  <ChevronRight size={15} />
-                </button>
               </div>
               {meals.map((m) => (
                 <article key={m.i}>
@@ -372,7 +424,10 @@ export default function Page() {
                       <small>
                         {t(labels[m.i])} · {m.percent}%
                       </small>
-                      <b>{t(recipes[m.id].title)}</b>
+                      <b className="dish-title">
+                        <SymbolMark pt={pt} kind={catalog[m.id].primary} />
+                        {t(recipes[m.id].title)}
+                      </b>
                       <small className="mini">
                         {["P", "C", t("G")].map((a, i) => (
                           <span key={a} className={"color" + i}>
@@ -402,7 +457,14 @@ export default function Page() {
           </div>
         ) : (
           <>
-            {tab === 2 && !favs.length ? (
+            {tab === 2 && favs.some((id) => !compatible(id, x.diet)) && (
+              <p className="hidden-note">
+                {pt
+                  ? "Favoritos fora da sua alimentação estão ocultos."
+                  : "Favorites outside your diet are hidden."}
+              </p>
+            )}
+            {tab === 2 && !favs.some((id) => compatible(id, x.diet)) ? (
               <section className="empty">
                 <Heart />
                 <h2>{t("Salve seus pratos preferidos")}</h2>
@@ -454,7 +516,7 @@ export default function Page() {
             {modal === "profile" && (
               <ProfileForm
                 pt={pt}
-                fields={data.draft?.fields ?? { ...x, risk: profile ? 0 : -1 }}
+                fields={data.draft?.fields ?? { ...x, risk: profile ? x.risk : -1 }}
                 raw={data.draft?.raw ?? {}}
                 imperial={!!data.imperial}
                 failure={fail}
@@ -468,8 +530,15 @@ export default function Page() {
                       {
                         ...data,
                         draft: undefined,
-                        profile: { ...profile, repeat: x.repeat },
-                        swaps: profile.count === x.count ? swaps : {},
+                        profile: { ...demo, ...profile, repeat: x.repeat },
+                        swaps:
+                          profile.count === x.count
+                            ? Object.fromEntries(
+                                Object.entries(swaps).filter(([, id]) =>
+                                  compatible(id, profile.diet),
+                                ),
+                              )
+                            : {},
                       },
                       true,
                     )
@@ -481,56 +550,16 @@ export default function Page() {
               />
             )}
             {modal === "info" && <Science pt={pt} />}
-            {modal === "week" && (
-              <>
-                <p>
-                  {t("Plano de segunda a domingo. ")}
-                  {x.repeat
-                    ? t("As trocas valem para todos os dias.")
-                    : t("Toque em um dia para fazer trocas.")}
-                </p>
-                {dates.map((a, i) => {
-                  const list = day(x, i, swaps);
-                  return (
-                    <button
-                      className="week"
-                      key={a}
-                      onClick={() => {
-                        choose(i);
-                        show("");
-                      }}
-                    >
-                      <b>
-                        {a}, {short(i)} · {round(sum(list)[0])} kcal
-                      </b>
-                      <small>
-                        {list.map((m) => t(recipes[m.id].title)).join(" · ")}
-                      </small>
-                    </button>
-                  );
-                })}
-                <Button onClick={repeat}>
-                  {x.repeat
-                    ? t("Voltar a variar")
-                    : t("Repetir o dia selecionado nos 7 dias")}
-                </Button>
-                <p>
-                  {t(
-                    "Voltar a variar reinicia as trocas. Para cozinhar no domingo, congele as porções dos dias seguintes e monte frutas e lanches frescos na hora. Veja as orientações nas fontes.",
-                  )}
-                </p>
-              </>
-            )}
             {modal === "swap" && (
-              <>
-                <p>
-                  {t("Escolha um prato para ")}
-                  {t(labels[slot]).toLowerCase()}.{" "}
-                  {x.repeat ? t("A troca vale para os sete dias.") : ""}
-                  {t(" As porções serão recalculadas.")}
-                </p>
-                {library(true)}
-              </>
+              <Swap
+                x={x}
+                pt={pt}
+                favs={favs}
+                slot={slot}
+                favorite={favorite}
+                apply={apply}
+                weekday={dates[d]}
+              />
             )}
             {modal === "recipe" && (
               <>
@@ -545,6 +574,12 @@ export default function Page() {
                   </span>
                   {favorite(item)}
                 </div>
+                {meal && (
+                  <button className="swap-link" onClick={() => show("swap")}>
+                    <ArrowRightLeft size={16} />
+                    {t("Trocar refeição")} · {dates[d]} {date(d).getDate()}
+                  </button>
+                )}
                 <div className="facts">
                   {nutrients(ingredients).map((v, k) => (
                     <span key={k}>
@@ -576,9 +611,13 @@ export default function Page() {
                 <h3>{t("Preparo")}</h3>
                 <p>{t(r.steps)}</p>
                 <p>
-                  {t(
-                    "Pesos conforme indicado. Para frações de ovo, bata antes de pesar e cozinhe completamente. Confira os alergênicos nos rótulos.",
-                  )}
+                  {catalog[item].level === 2
+                    ? pt
+                      ? "Use ingredientes veganos e confira os rótulos."
+                      : "Use vegan ingredients and check labels."
+                    : t(
+                        "Pesos conforme indicado. Para frações de ovo, bata antes de pesar e cozinhe completamente. Confira os alergênicos nos rótulos.",
+                      )}
                 </p>
                 <a
                   target="_blank"

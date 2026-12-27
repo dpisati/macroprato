@@ -1,4 +1,47 @@
 const english: Record<string, string> = {
+  "Proteína isolada de soja": "Soy protein isolate",
+  "Bebida de soja": "Unsweetened soy milk",
+  "Tofu firme": "Firm tofu",
+  "Pão integral vegano": "Vegan whole wheat bread",
+  "Lentilha cozida": "Cooked lentils",
+  "Soja texturizada hidratada": "Rehydrated textured soy protein",
+  "Ervilha seca cozida": "Cooked split peas",
+  "Panqueca de aveia e soja": "Oat and soy pancakes",
+  "Amasse a banana e misture com aveia, proteína e bebida de soja. Doure pequenas porções dos dois lados em frigideira antiaderente. Cubra com a pasta.":
+    "Mash the banana and mix with oats, soy protein and soy milk. Cook small pancakes on both sides in a nonstick pan. Top with peanut butter.",
+  "Tofu mexido na torrada": "Scrambled tofu toast",
+  "Esmigalhe o tofu e refogue com tomate e espinafre em uma frigideira antiaderente. Tempere e distribua nas torradas.":
+    "Crumble tofu into a nonstick pan with tomato and spinach. Sauté, season and spoon onto toast.",
+  "Vitamina de banana e soja": "Banana soy shake",
+  "Bata a banana gelada com bebida de soja, proteína e aveia. Adicione a pasta e bata novamente.":
+    "Blend chilled banana with soy milk, protein and oats. Add peanut butter and blend again.",
+  "Homus com tofu e cenoura": "Tofu hummus and carrots",
+  "Bata grão-de-bico, tofu, limão e um pouco de água até obter uma pasta lisa. Sirva com palitos de cenoura.":
+    "Blend chickpeas, tofu, lime juice and a splash of water until smooth. Serve with carrot sticks.",
+  "Arroz com lentilha e soja": "Lentil and soy rice",
+  "Doure a cebola em azeite. Junte a soja escorrida e refogue. Misture a lentilha e o arroz e aqueça por inteiro.":
+    "Brown the onion in oil. Add drained soy crumbles and sauté. Fold in lentils and rice and heat through.",
+  "Estrogonofe de soja": "Soy stroganoff",
+  "Refogue a soja no azeite com tomate picado. Bata o tofu com água até formar um creme, incorpore e aqueça. Sirva com arroz.":
+    "Sauté soy crumbles with tomatoes in oil. Blend tofu with water until creamy, stir into the sauce and heat through. Serve with rice.",
+  "Soja com batata e pimentão": "Soy and pepper skillet",
+  "Refogue cebola e pimentão em tiras no azeite. Acrescente a soja e as batatas em cubos e doure mexendo.":
+    "Sauté sliced onion and pepper in oil. Add soy crumbles and diced potatoes. Stir until golden.",
+  "Hambúrguer de lentilha": "Lentil burger",
+  "Amasse a lentilha e misture com aveia e soja bem espremida. Modele discos, doure no azeite dos dois lados e sirva no pão com tomate.":
+    "Mash lentils and mix with oats and squeezed soy crumbles. Shape into patties, brown both sides in oil and serve on bread with tomato.",
+  "Omelete de espinafre": "Spinach omelet",
+  "Murche o espinafre, adicione os ovos batidos e cozinhe até firmar. Recheie com cottage e acompanhe com batata.":
+    "Wilt spinach, pour in beaten eggs and cook until fully set. Fill with cottage cheese and serve with potatoes.",
+  "Mingau de morango": "Strawberry porridge",
+  "Cozinhe aveia e bebida de soja até engrossar. Retire do fogo, misture a proteína dissolvida em água e finalize com morango e chia.":
+    "Simmer oats in soy milk until thick. Off the heat, stir in soy protein dissolved in water and top with strawberries and chia.",
+  "Tofu grelhado com brócolis": "Grilled tofu and broccoli",
+  "Seque o tofu, corte em fatias e grelhe em frigideira antiaderente. Sirva com brócolis e arroz aquecidos e tempere com limão.":
+    "Pat tofu dry, slice and grill in a nonstick pan. Serve with warm broccoli and rice and a squeeze of lime.",
+  "Creme de ervilha e tofu": "Pea and tofu soup",
+  "Doure a cebola no azeite. Adicione ervilha e água quente, bata até ficar cremoso e aqueça com cubos de tofu.":
+    "Brown onion in oil. Add split peas and hot water, blend until creamy and heat with diced tofu.",
   Energia: "Energy",
   Proteínas: "Protein",
   Carboidratos: "Carbs",

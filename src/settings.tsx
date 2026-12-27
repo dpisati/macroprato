@@ -1,7 +1,8 @@
+import { diets } from "./catalog";
 import { translator } from "./i18n";
 import { useLayoutEffect, useRef } from "react";
 import { Button } from "./button";
-import { calculate, type Profile } from "./plan";
+import { type Profile } from "./plan";
 export function ProfileForm({
   pt,
   fields: x,
@@ -26,7 +27,7 @@ export function ProfileForm({
   save: (x: Profile) => void;
 }) {
   const t = translator(pt);
-  const { error, target } = calculate(x);
+
   const form = useRef<HTMLFormElement>(null);
   // A mobile keyboard may resize only the visual viewport, leaving dvh unchanged.
   useLayoutEffect(() => {
@@ -72,7 +73,6 @@ export function ProfileForm({
     );
   }
   function validation(): [keyof Profile, string] | null {
-    const bmi = x.weight / (x.height / 100) ** 2;
     if (!(x.weight >= 35 && x.weight <= 200))
       return [
         "weight",
@@ -91,62 +91,15 @@ export function ProfileForm({
       ];
     if (!Number.isInteger(x.age) || x.age < 20 || x.age > 64)
       return ["age", pt ? "Idade de 20 a 64 anos" : "Age must be 20–64"];
-    if (bmi < 18.5 || bmi >= 30)
-      return [
-        "weight",
-        pt
-          ? "IMC fora de 18,5 a <30. Consulte nutricionista."
-          : "BMI outside 18.5 to <30. Consult a dietitian.",
-      ];
-    if ((x.goal < 0 && bmi < 20) || (x.goal > 0 && bmi >= 25))
-      return [
-        "goal",
-        pt
-          ? "Para este IMC, escolha manter."
-          : "Choose maintenance for this BMI.",
-      ];
-    if (x.risk !== 0)
+    if (x.risk !== 0 && x.risk !== 1)
       return [
         "risk",
-        x.risk === -1
-          ? pt
-            ? "Responda à triagem de saúde."
-            : "Answer the health question."
-          : pt
-            ? "Procure orientação individual."
-            : "Seek individual guidance.",
+        pt ? "Responda à triagem de saúde." : "Answer the health question.",
       ];
-    if (error) {
-      if (error.startsWith("Revise")) {
-        if (x.activity < 1.55 && x.protein > 1.2)
-          return [
-            "protein",
-            pt
-              ? "Use até 1,2 g/kg nesta atividade."
-              : "Use up to 1.2 g/kg at this activity level.",
-          ];
-        const low = x.weight * x.protein * 4 < target[0] * 0.1;
-        return [
-          "protein",
-          low
-            ? pt
-              ? "Aumente a proteína."
-              : "Increase protein."
-            : pt
-              ? "Reduza a proteína."
-              : "Reduce protein.",
-        ];
-      }
-      return [
-        x.goal ? "pace" : "activity",
-        pt
-          ? "Meta fora do limite. Revise o ritmo ou a atividade."
-          : "Target out of range. Review pace or activity.",
-      ];
-    }
     return null;
   }
   const issue = validation();
+  const bmi = x.weight / (x.height / 100) ** 2;
   function focusIssue() {
     if (!issue) return;
     const field = form.current?.querySelector<HTMLElement>(
@@ -208,7 +161,7 @@ export function ProfileForm({
       onSubmit={(e) => {
         e.preventDefault();
         if (issue) focusIssue();
-        else if (!error) save(x);
+        else save(x);
       }}
     >
       <div className="profile-body">
@@ -258,6 +211,11 @@ export function ProfileForm({
             [1, t("Masculino")],
           ])}
         </div>
+        {field(
+          "diet",
+          pt ? "Alimentação" : "Diet",
+          diets.map((d, i) => [i, d[+pt]]),
+        )}
         {field("activity", t("Atividade habitual"), [
           [1.4, pt ? "Sedentária" : "Sedentary"],
           [1.5, t("Leve · caminhadas ocasionais")],
@@ -318,8 +276,11 @@ export function ProfileForm({
             </button>
           ) : (
             <span className="preview">
-              {pt ? "Meta " : "Target "}
-              {target[0]} kcal
+              {t("IMC")}{" "}
+              {bmi.toLocaleString(pt ? "pt-BR" : "en-US", {
+                minimumFractionDigits: 1,
+                maximumFractionDigits: 1,
+              })}
             </span>
           )}
         </div>

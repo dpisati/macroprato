@@ -1,5 +1,7 @@
+import { matching, groupFor, compatible } from "./catalog.ts";
 import { recipes, nutrients, foods } from "./food.ts";
 export const demo = {
+  diet: 0,
   weight: 75,
   height: 175,
   age: 30,
@@ -77,16 +79,12 @@ export function day(x: Profile, d: number, swaps: Record<string, number> = {}) {
   const n = x.repeat ? 0 : d;
   return splits[x.count].flatMap((percent, i) => {
     if (!percent) return [];
-    const ids =
-      i === 0
-        ? [0, 1, 2]
-        : i === 2 || i === 4
-          ? [6, 7, 8, 9, 10, 11]
-          : [3, 4, 5, 1, 0];
+    const ids = matching(x.diet, groupFor(i));
     const key = n + "-" + i;
-    const id =
-      swaps[key] ??
-      ids[(n + (i === 4 ? 3 : i === 1 ? 1 : i === 5 ? 2 : 0)) % ids.length];
+    const offset = [0, 1, 0, 3, Math.ceil(ids.length / 2), 4][i];
+    const id = compatible(swaps[key], x.diet)
+      ? swaps[key]
+      : ids[(n + offset) % ids.length];
     const base = recipes[id].ingredients;
     const aim = target.map((v) => (v * percent) / 100);
     let best = Infinity,

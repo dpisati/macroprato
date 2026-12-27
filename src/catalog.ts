@@ -1,0 +1,134 @@
+import { recipes } from "./food.ts";
+// Classes are ordered from least to most restrictive. Existing ids stay stable.
+export const kinds = [
+  ["Sweet", "Doce"],
+  ["Savory", "Salgado"],
+  ["Fish", "Peixe"],
+  ["Beef", "Carne bovina"],
+  ["Chicken", "Frango"],
+  ["Plant-based", "Vegetal"],
+  ["Eggs", "Ovos"],
+];
+export const groups = [
+  ["Breakfast", "Café da manhã"],
+  ["Snacks", "Lanches"],
+  ["Lunch", "Almoço"],
+  ["Dinner", "Jantar"],
+];
+export const groupFor = (slot: number) =>
+  slot === 0 ? 0 : slot === 2 ? 2 : slot === 4 ? 3 : 1;
+export const diets = [
+  ["Omnivore", "Onívora"],
+  ["Vegetarian", "Vegetariana"],
+  ["Vegan", "Vegana"],
+];
+const kind = [
+  0, 0, 1, 0, 4, 4, 4, 2, 4, 4, 3, 4, 0, 5, 0, 5, 5, 5, 5, 5, 6, 0, 5, 5,
+];
+const mealGroups = [
+  "01",
+  "01",
+  "01",
+  "01",
+  "01",
+  "013",
+  "23",
+  "23",
+  "23",
+  "23",
+  "23",
+  "23",
+  "01",
+  "01",
+  "01",
+  "01",
+  "23",
+  "23",
+  "23",
+  "123",
+  "0123",
+  "01",
+  "23",
+  "23",
+];
+export const tags = [
+  ...kinds,
+  ["Pancakes", "Panquecas"],
+  ["Oats", "Aveia"],
+  ["Banana", "Banana"],
+  ["Tofu", "Tofu"],
+  ["Rice", "Arroz"],
+  ["Lentils", "Lentilha"],
+  ["Chickpeas", "Grão-de-bico"],
+  ["Soy", "Soja"],
+  ["Sandwiches", "Sanduíches"],
+  ["Potatoes", "Batata"],
+  ["Strawberries", "Morango"],
+  ["Pasta", "Massas"],
+  ["Dairy", "Laticínios"],
+  ["Smoothies", "Vitaminas"],
+];
+export const catalog = recipes.map(({ ingredients }, id) => {
+  const contains = (...keys: string[]) =>
+    keys.some((k) => Object.hasOwn(ingredients, k));
+  const dairy = contains("Cottage", "Whey", "Iogurte grego natural zero");
+  const egg = contains("Ovo sem casca");
+  const level = contains(
+    "Frango cozido",
+    "Tilápia assada",
+    "Patinho magro cozido",
+  )
+    ? 0
+    : dairy || egg
+      ? 1
+      : 2;
+  const primary = kind[id];
+  const flags = [
+    primary === 0,
+    primary !== 0,
+    primary === 2,
+    primary === 3,
+    primary === 4,
+    level === 2,
+    egg,
+    [0, 12].includes(id),
+    contains("Aveia"),
+    contains("Banana"),
+    contains("Tofu firme"),
+    contains("Arroz cozido"),
+    contains("Lentilha cozida"),
+    contains("Grão-de-bico cozido"),
+    contains(
+      "Soja texturizada hidratada",
+      "Tofu firme",
+      "Bebida de soja",
+      "Proteína isolada de soja",
+    ),
+    [4, 19].includes(id),
+    contains("Batata cozida", "Batata-doce cozida"),
+    contains("Morango"),
+    contains("Penne cozido"),
+    dairy,
+    [3, 14].includes(id),
+  ];
+  return {
+    id,
+    level,
+    primary,
+    groups: mealGroups[id].split("").map(Number),
+    tags: flags.flatMap((v, i) => (v ? [i] : [])),
+  };
+});
+export function compatible(id: number, diet = 0) {
+  return !!catalog[id] && catalog[id].level >= diet;
+}
+export function matching(diet: number, group: number, filters: number[] = []) {
+  return catalog
+    .filter(
+      (c) =>
+        compatible(c.id, diet) &&
+        (group < 0 || c.groups.includes(group)) &&
+        filters.every((f) => c.tags.includes(f)),
+    )
+    .map((c) => c.id);
+}

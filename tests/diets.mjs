@@ -1,0 +1,35 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { matching, groupFor, compatible, catalog } from "../src/catalog.ts";
+import { recipes } from "../src/food.ts";
+import { day, demo, calculate, sum } from "../src/plan.ts";
+test("Every slot has several compatible meals in all diets", () => {
+  for (const diet of [0, 1, 2])
+    for (const count of [3, 4, 5, 6]) {
+      const profile = { ...demo, diet, count };
+      const week = Array.from({ length: 7 }, (_, i) => day(profile, i));
+      for (const list of week) {
+        assert.equal(list.length, count);
+        assert.ok(Math.abs(sum(list)[0] - calculate(profile).target[0]) < 45);
+        for (const m of list) {
+          assert.ok(catalog[m.id].groups.includes(groupFor(m.i)));
+          assert.ok(compatible(m.id, diet));
+          const names = Object.keys(recipes[m.id].ingredients).join(" ");
+          if (diet > 0) assert.doesNotMatch(names, /Frango|Tilápia|Patinho/i);
+          if (diet === 2)
+            assert.doesNotMatch(names, /Ovo|Cottage|Iogurte|Whey/i);
+        }
+      }
+      for (let i = 0; i < count; i++)
+        assert.ok(new Set(week.map((list) => list[i].id)).size >= 4);
+    }
+});
+test("Vegan plans ignore incompatible saved choices, including in repeat mode", () => {
+  const x = { ...demo, diet: 2, repeat: true };
+  for (let i = 0; i < 7; i++)
+    for (const item of day(x, i, { "0-0": 0, "0-2": 7, "0-4": 10 }))
+      assert.ok(compatible(item.id, 2));
+  assert.deepEqual(matching(2, 0, [7, 9]), [12]);
+  assert.deepEqual(matching(1, 0, [6, 7]), [0]);
+  assert.deepEqual(matching(2, -1, [6]), []);
+});

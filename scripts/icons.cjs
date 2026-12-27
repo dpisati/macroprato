@@ -53,7 +53,7 @@ async function build() {
           <clipPath id="heart"><path d="${heart}"/></clipPath>
         </defs>
         <rect x="-100" y="-100" width="200" height="200" fill="${green}"/>
-        <g transform="scale(${maskable ? 2.7 : 3.12}) translate(-32 -31)">
+        <g transform="translate(0 ${name === "apple-touch-icon" ? 0 : 6.25}) scale(${maskable ? 2.7 : 3.12}) translate(-32 -31)">
           <path d="${heart}" fill="white"/>
           <path d="${utensils}" clip-path="url(#heart)" fill="${green}"/>
         </g>

@@ -1,9 +1,11 @@
 import { dateKey } from "./calendar";
 import { useRef, useState } from "react";
 import { Button } from "./ui";
-import { ArrowRightLeft, Download, Upload } from "lucide-react";
+import * as Menu from "@radix-ui/react-dropdown-menu";
+import { ArrowRightLeft, Download, Upload, Ellipsis } from "lucide-react";
 import { storageKey, encodeBackup, readBackup } from "./backup";
 export function Transfer({ pt, data }: { pt: boolean; data: object }) {
+  const [menuOpen, setMenuOpen] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const [preview, review] = useState<ReturnType<typeof readBackup>>();
   const [error, report] = useState("");
@@ -74,6 +76,22 @@ export function Transfer({ pt, data }: { pt: boolean; data: object }) {
     } catch {}
     location.reload();
   }
+  const actions = [
+    {
+      id: "download-data",
+      label: tr("Export", "Exportar"),
+      icon: Download,
+      run: download,
+      disabled: false,
+    },
+    {
+      id: "import-data",
+      label: busy ? tr("Reading…", "Lendo…") : tr("Import", "Importar"),
+      icon: Upload,
+      run: () => input.current?.click(),
+      disabled: busy,
+    },
+  ];
   return (
     <div className="transfer">
       <div className="option-line transfer-row">
@@ -82,27 +100,48 @@ export function Transfer({ pt, data }: { pt: boolean; data: object }) {
           {tr("Share local data", "Transferir dados")}
         </h3>
         <div className="transfer-buttons">
-          <Button
-            type="button"
-            variant="secondary"
-            className="download-data"
-            onClick={download}
-          >
-            <Download size={16} aria-hidden />
-            {tr("Export", "Exportar")}
-          </Button>
-          <Button
-            variant="secondary"
-            type="button"
-            className="import-data"
-            aria-busy={busy}
-            disabled={busy}
-            onClick={() => input.current?.click()}
-          >
-            <Upload size={16} aria-hidden />
-            {busy ? tr("Reading…", "Lendo…") : tr("Import", "Importar")}
-          </Button>
+          {actions.map(({ id, label, icon: Icon, run, disabled }) => (
+            <Button
+              key={id}
+              type="button"
+              variant="secondary"
+              className={id}
+              disabled={disabled}
+              aria-busy={disabled}
+              onClick={run}
+            >
+              <Icon size={16} aria-hidden />
+              {label}
+            </Button>
+          ))}
         </div>
+        <Menu.Root open={menuOpen} onOpenChange={setMenuOpen}>
+          <Menu.Trigger asChild>
+            <Button
+              type="button"
+              className="transfer-more"
+              size="icon"
+              variant="secondary"
+              aria-label={tr("Transfer options", "Opções de transferência")}
+            >
+              <Ellipsis aria-hidden />
+            </Button>
+          </Menu.Trigger>
+          <Menu.Content
+            onEscapeKeyDown={() => setMenuOpen(false)}
+            className="meal-menu transfer-menu"
+            align="end"
+            sideOffset={6}
+            collisionPadding={12}
+          >
+            {actions.map(({ id, label, icon: Icon, run, disabled }) => (
+              <Menu.Item key={id} disabled={disabled} onSelect={run}>
+                <Icon size={16} aria-hidden />
+                {label}
+              </Menu.Item>
+            ))}
+          </Menu.Content>
+        </Menu.Root>
       </div>
       <input
         hidden

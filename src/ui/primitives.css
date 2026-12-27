@@ -5089,6 +5089,7 @@ body .prep .cart .cart-grid {
   }
 }
 body .dialog .transfer {
+  container: transfer / inline-size;
   background: var(--primary-50);
   box-shadow: inset 0 0 0 1px var(--line);
   border-radius: 14px;
@@ -5215,6 +5216,9 @@ body .dialog.profile-dialog .options-body {
   }
 }
 body .dialog .transfer .transfer-row {
+  display: grid;
+  row-gap: 14px;
+  align-items: center;
   padding: 0;
   border: none;
 }
@@ -5224,7 +5228,7 @@ body .dialog .transfer .transfer-row h3 {
 body .dialog .transfer .transfer-buttons {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
   width: 100%;
 }
 body .dialog .transfer .transfer-buttons button[data-slot="button"] {
@@ -5236,17 +5240,12 @@ body .dialog .transfer .transfer-buttons button[data-slot="button"] {
 .transfer-guide h4 {
   font-size: 14px;
   font-weight: 650;
-  margin: 12px 0 6px;
+  margin: 14px 0 6px;
 }
 .transfer-guide small {
   margin-top: 8px;
 }
 @media (max-width: 760px) {
-  body .dialog .transfer .transfer-row {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 9px;
-  }
   body .dialog .settings-slot .settings-profile span {
     display: none;
   }
@@ -5326,5 +5325,27 @@ body .dialog .transfer .transfer-buttons button[data-slot="button"] {
 @media (prefers-reduced-motion: no-preference) {
   .cell-actions {
     transition: opacity 120ms ease;
+  }
+}
+
+body .dialog .transfer button.transfer-more {
+  display: none;
+}
+body .transfer-menu {
+  z-index: 1100;
+}
+@container transfer (max-width: 250px) {
+  body .dialog .transfer .transfer-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+  body .dialog .transfer .transfer-buttons {
+    display: none;
+  }
+  body .dialog .transfer button.transfer-more {
+    display: inline-flex;
+    width: 40px;
+    height: 40px;
+    padding: 0;
   }
 }

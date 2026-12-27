@@ -41,6 +41,21 @@ try {
     assert.ok(Math.abs(actions[0][1] - actions[1][1]) < 1);
     assert.equal(await p.locator(".transfer-buttons button svg").count(), 2);
     assert.ok(await p.locator(".transfer-guide").isVisible());
+    const more = p.locator(".transfer-more");
+    if (await more.isVisible()) {
+      assert.equal(await p.locator(".transfer-buttons").isVisible(), false);
+      await more.click();
+      await p.waitForSelector(".transfer-menu");
+      assert.equal(
+        await p.locator(".transfer-menu [role=menuitem]").count(),
+        2,
+      );
+      await p.keyboard.press("Escape");
+    } else if (width <= 760) {
+      const label = await p.locator(".transfer-row h3").boundingBox();
+      const row = await p.locator(".transfer-buttons").boundingBox();
+      assert.ok(row.y - label.y - label.height >= 14);
+    }
     const [profile] = await columns(".settings-profile");
     const [close] = await columns(".profile-dialog > .spread .ui-close");
     const gap = close[0] - profile[0] - profile[1];

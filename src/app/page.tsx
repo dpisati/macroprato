@@ -1639,6 +1639,11 @@ export default function Page() {
         <Dialog.Portal>
           <Dialog.Overlay className="overlay" />
           <Dialog.Content
+            onEscapeKeyDown={(event) => {
+              // Nested dropdowns and dialogs use separate Radix dismissable layers.
+              if (document.querySelector('.transfer-menu[data-state="open"]'))
+                event.preventDefault();
+            }}
             className={
               (modal ? profileLayout || review : lastLayout.current)
                 ? "dialog profile-dialog"

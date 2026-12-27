@@ -186,12 +186,18 @@ export function Transfer({ pt, data }: { pt: boolean; data: object }) {
       )}
       {error && <p role="alert">{error}</p>}
       <section className="transfer-guide">
+        <p>
+          {tr(
+            "Your profile, meal plans, recipes, favorites and shopping lists are saved in this browser on this device. MealMate doesn’t collect these records or sync them between devices. Clearing site data deletes your local copy.",
+            "Seu perfil, planos, receitas, favoritos e listas de compras ficam salvos no navegador deste aparelho. O MealMate não coleta esses dados nem os sincroniza entre aparelhos. Limpar os dados do site apaga a cópia local.",
+          )}
+        </p>
         <h4>{tr("How to transfer safely", "Como transferir com segurança")}</h4>
         <ol>
           <li>
             {tr(
-              "Save your changes, then export the file. It may contain health data and a photo. Send it privately to your other device.",
-              "Salve as alterações e exporte o arquivo. Ele pode conter dados de saúde e foto. Envie em particular ao outro aparelho.",
+              "Save your changes, then export the file. The unencrypted file may contain health data and a photo. Send it privately to your other device.",
+              "Salve as alterações e exporte o arquivo. O arquivo não é criptografado e pode conter dados de saúde e foto. Envie em particular ao outro aparelho.",
             )}
           </li>
           <li>
@@ -203,8 +209,8 @@ export function Transfer({ pt, data }: { pt: boolean; data: object }) {
         </ol>
         <small>
           {tr(
-            "Your plan stays in this browser. No account or automatic sync. The file is unencrypted.",
-            "Seu plano fica neste navegador. Sem conta ou sincronização automática. O arquivo não é criptografado.",
+            "For details about hosting, YouTube videos and barcode lookups, see Settings → About → Privacy and data.",
+            "Para saber mais sobre hospedagem, vídeos do YouTube e consultas de códigos de barras, veja Configurações → Sobre → Privacidade e dados.",
           )}
         </small>
       </section>

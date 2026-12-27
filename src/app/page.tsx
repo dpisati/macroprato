@@ -67,7 +67,7 @@ import {
 } from "lucide-react";
 
 import { recipes, nutrients } from "../food";
-import photos from "../photos.json";
+
 import { Plate } from "../Plate";
 import {
   dayCount,
@@ -684,6 +684,7 @@ export default function Page() {
           />
         ) : tab === 0 && weekly ? (
           <Week
+            showVideo={modal !== "recipe"}
             key={keys[0]}
             actions={mealActions}
             fillButton={
@@ -1574,47 +1575,6 @@ export default function Page() {
                       )}
                 </p>
                 <RecipeVideo key={item} id={item} pt={pt} title={t(r.title)} />
-                <div className="source-line">
-                  <a
-                    target="_blank"
-                    rel="noreferrer"
-                    href={
-                      r.slug.startsWith("https:")
-                        ? r.slug
-                        : "https://www.receiteria.com.br/receita/" +
-                          r.slug +
-                          "/"
-                    }
-                  >
-                    {pt ? "Fonte ↗" : "Source ↗"}
-                  </a>
-                  <span>{pt ? "Macros estimados" : "Estimated macros"}</span>
-                  <InfoButton pt={pt} label={pt ? "Créditos" : "Credits"}>
-                    <div>
-                      {t(
-                        "Versão adaptada. Tempos com ingredientes pré-cozidos quando indicado. Macros estimados.",
-                      )}{" "}
-                      {pt
-                        ? "Foto ilustrativa recortada em WebP por MealMate. Ingredientes e apresentação podem variar. "
-                        : "Reference photo cropped to WebP by MealMate. Ingredients and presentation may vary. "}
-                      <a
-                        href={photos[item].source}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {photos[item].credit}
-                      </a>{" "}
-                      ·{" "}
-                      <a
-                        href={photos[item].link}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {photos[item].license}
-                      </a>
-                    </div>
-                  </InfoButton>
-                </div>
               </>
             )}
           </Dialog.Content>

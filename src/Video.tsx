@@ -1,5 +1,9 @@
-import { useState } from "react";
-import { Play, ExternalLink } from "lucide-react";
+import photos from "./photos.json";
+import { InfoButton } from "./ui";
+import { translator } from "./i18n";
+import { recipes } from "./food";
+import { useState, useEffect } from "react";
+import { ExternalLink } from "lucide-react";
 import videos from "./videos.json";
 
 export function RecipeVideo({
@@ -11,62 +15,78 @@ export function RecipeVideo({
   pt: boolean;
   title: string;
 }) {
-  const [open, show] = useState(false);
-  const video = videos[id];
-  const [offline, setOffline] = useState(false);
+  const video = videos[id],
+    r = recipes[id],
+    t = translator(pt),
+    url = "https://www.youtube.com/watch?v=" + video;
+  const [offline, setOffline] = useState(
+    () => typeof navigator !== "undefined" && !navigator.onLine,
+  );
+  useEffect(() => {
+    const update = () => setOffline(!navigator.onLine);
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
   if (!video) return null;
   return (
     <section className="recipe-video">
-      <div>
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => {
-            setOffline(!navigator.onLine);
-            show(!open);
-          }}
-        >
-          <Play size={15} />
-          {open
-            ? pt
-              ? "Fechar vídeo"
-              : "Close video"
-            : pt
-              ? "Ver preparo"
-              : "Watch method"}
-        </button>
-        <a
-          href={"https://www.youtube.com/watch?v=" + video}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          YouTube <ExternalLink size={14} />
-        </a>
-      </div>
-      {open && (
-        <>
-          {offline ? (
-            <p role="status">
-              {pt
-                ? "Vídeo indisponível offline. Siga as etapas acima."
-                : "Video needs a connection. Follow the written steps above."}
-            </p>
-          ) : (
-            <iframe
-              title={title + " · YouTube"}
-              src={"https://www.youtube-nocookie.com/embed/" + video}
-              referrerPolicy="strict-origin-when-cross-origin"
-              allow="encrypted-media; picture-in-picture; fullscreen"
-              allowFullScreen
-            />
-          )}
-          <small>
-            {pt
-              ? "Versão de referência. Ingredientes e porções podem variar."
-              : "Reference version. Ingredients and portions may differ."}
-          </small>
-        </>
+      {offline ? (
+        <p role="status">
+          {pt
+            ? "Vídeo indisponível offline. Siga as etapas acima."
+            : "Video needs a connection. Follow the written steps above."}
+        </p>
+      ) : (
+        <iframe
+          loading="lazy"
+          title={title + " · YouTube"}
+          src={"https://www.youtube-nocookie.com/embed/" + video}
+          referrerPolicy="strict-origin-when-cross-origin"
+          allow="encrypted-media; picture-in-picture; fullscreen"
+          allowFullScreen
+        />
       )}
+      <div className="source-line">
+        {r.slug !== url && (
+          <a
+            target="_blank"
+            rel="noreferrer"
+            href={
+              r.slug.startsWith("https:")
+                ? r.slug
+                : "https://www.receiteria.com.br/receita/" + r.slug + "/"
+            }
+          >
+            {pt ? "Fonte" : "Source"}
+            <ExternalLink size={12} />
+          </a>
+        )}
+        <a href={url} target="_blank" rel="noopener noreferrer">
+          YouTube <ExternalLink size={12} />
+        </a>
+        <span>{pt ? "Macros estimados" : "Estimated macros"}</span>
+        <InfoButton pt={pt} label={pt ? "Créditos" : "Credits"}>
+          <div>
+            {t(
+              "Versão adaptada. Tempos com ingredientes pré-cozidos quando indicado. Macros estimados.",
+            )}{" "}
+            {pt
+              ? "Foto ilustrativa recortada em WebP por MealMate. Ingredientes e apresentação podem variar. "
+              : "Reference photo cropped to WebP by MealMate. Ingredients and presentation may vary. "}
+            <a href={photos[id].source} target="_blank" rel="noreferrer">
+              {photos[id].credit}
+            </a>{" "}
+            ·{" "}
+            <a href={photos[id].link} target="_blank" rel="noreferrer">
+              {photos[id].license}
+            </a>
+          </div>
+        </InfoButton>
+      </div>
     </section>
   );
 }
@@ -74,7 +94,7 @@ export function Version({ pt }: { pt: boolean }) {
   const [status, set] = useState("");
   return (
     <div className="version-check">
-      <small>MealMate · 1.1.0</small>
+      <small>MealMate · 1.2.0</small>
       <button
         type="button"
         onClick={async () => {

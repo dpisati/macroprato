@@ -1,3 +1,4 @@
+import { RecipeVideo } from "./Video";
 import { recipeQuery } from "./search";
 import { RecipeSearch } from "./ui";
 import { MatchMode } from "./MatchMode";
@@ -42,6 +43,7 @@ export function SymbolMark({ kind, pt }: { kind: number; pt: boolean }) {
 }
 type Common = { pt: boolean; x: Profile; favs: number[] };
 export function Week({
+  showVideo,
   actions,
   fillButton,
   plans,
@@ -57,6 +59,7 @@ export function Week({
 }: Common & {
   fillButton: ReactNode;
   actions: (m: Meal, day: number) => ReactNode;
+  showVideo: boolean;
   plans: Meal[][];
 
   d: number;
@@ -284,12 +287,19 @@ export function Week({
               {Object.values(current.ingredients).reduce((n, g) => n + g, 0)} g
             </span>
           </summary>
-          {Object.entries(current.ingredients).map(([name, g]) => (
-            <div key={name}>
-              {t(name)}
-              <strong>{g} g</strong>
+          <div className="details-layout">
+            <div className="week-ingredients">
+              {Object.entries(current.ingredients).map(([name, g]) => (
+                <div key={name}>
+                  {t(name)}
+                  <strong>{g} g</strong>
+                </div>
+              ))}
             </div>
-          ))}
+            {showVideo && (
+              <RecipeVideo id={current.id} pt={pt} title={t(active.title)} />
+            )}
+          </div>
         </details>
       )}
     </section>

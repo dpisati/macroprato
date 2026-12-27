@@ -1576,7 +1576,7 @@ body
   }
 }
 
-.dialog div.source-line {
+.recipe-video div.source-line {
   display: flex;
   flex-flow: row nowrap;
   align-items: center;
@@ -1590,10 +1590,10 @@ body
   font-size: 11px;
   white-space: nowrap;
 }
-.dialog div.source-line .info-trigger {
+.recipe-video div.source-line .info-trigger {
   margin-left: -6px;
 }
-.dialog div.source-line a {
+.recipe-video div.source-line a {
   font-size: inherit;
 }
 
@@ -1601,7 +1601,7 @@ body
   border-top: 1px solid var(--line);
   padding: 10px 0;
 }
-.recipe-video > div,
+
 .version-check {
   display: flex;
   align-items: center;
@@ -1609,8 +1609,7 @@ body
   justify-content: space-between;
   flex-wrap: wrap;
 }
-.recipe-video button,
-.recipe-video a,
+
 .version-check button {
   display: inline-flex;
   align-items: center;
@@ -1619,11 +1618,43 @@ body
   font-weight: 650;
   font-size: 13px;
 }
-.recipe-video button,
 .version-check button {
   background: var(--primary-100);
   border-radius: 9px;
   padding: 9px 12px;
+}
+.recipe-video .source-line > :is(a, span, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  height: 32px;
+  line-height: 1.2;
+}
+.recipe-video .source-line > a {
+  font-size: inherit;
+  font-weight: 650;
+  color: var(--accent);
+  background: transparent;
+  text-decoration: none;
+}
+.recipe-video div.source-line {
+  gap: clamp(5px, 1.7vw, 12px);
+  padding: 3px 0;
+  margin: 6px 0 0;
+}
+.recipe-video div.source-line button.info-trigger {
+  width: 26px;
+  min-width: 26px;
+  margin: 0;
+}
+@media (max-width: 360px) {
+  .recipe-video div.source-line {
+    font-size: 10.5px;
+    gap: 5px;
+  }
 }
 .recipe-video iframe {
   display: block;
@@ -1760,7 +1791,7 @@ body
   font-size: 13px;
 }
 .week-detail summary,
-.week-detail div {
+.week-ingredients > div {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1828,5 +1859,47 @@ body
   .matrix .matrix-filter .week-tools button {
     font-size: 11px;
     padding-inline: 4px;
+  }
+}
+
+.details-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+}
+.week-detail .recipe-video {
+  margin: 0;
+  padding: 0;
+}
+@media (min-width: 761px) {
+  .details-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, min(38%, 356px));
+    gap: 24px;
+  }
+  .week-detail .recipe-video {
+    border: 0;
+  }
+  .week-detail .recipe-video iframe {
+    margin: 0;
+  }
+  .week-ingredients {
+    max-height: 238px;
+    overflow: auto;
+  }
+}
+@media screen and (max-width: 760px) {
+  body > header nav[aria-label] {
+    background: #fff;
+    isolation: isolate;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+  body > header nav[aria-label]::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: max(64px, env(safe-area-inset-bottom, 0px));
+    background: white;
+    pointer-events: none;
   }
 }

@@ -6646,23 +6646,6 @@ button.bmi-link:hover {
 .cart .cart-grid input[type="checkbox"] {
   margin: 0;
 }
-.summary .manual-summary {
-  display: grid;
-  gap: 14px;
-  font-size: 14px;
-  margin: 22px 0 16px;
-}
-.manual-summary strong {
-  color: white;
-  font-size: 28px;
-  font-variant-numeric: tabular-nums;
-}
-.summary:has(.manual-summary) {
-  min-height: 0;
-  height: auto;
-  flex: none;
-}
-
 .summary button.spread.burn {
   width: 100%;
   gap: 12px;
@@ -6720,4 +6703,275 @@ button.bmi-link:hover {
 }
 .batch-part span:last-child {
   white-space: nowrap;
+}
+
+.summary .adjustments {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.summary .adjustments button {
+  background: var(--primary-50);
+  color: var(--primary-800);
+  flex: 1;
+  min-height: 36px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 650;
+  padding-inline: 6px;
+}
+.balance table {
+  margin: 16px 0;
+  width: 100%;
+  text-align: right;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.balance tr > * {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.balance tr th:first-child {
+  text-align: left;
+}
+.balance .macro-inputs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.balance details {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.balance summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.balance details .spread {
+  padding: 4px 0;
+}
+.balance [data-ui="dialog-actions"] {
+  margin-top: 14px;
+}
+@media screen and (max-width: 599px) {
+  body .prep .cart {
+    padding-inline: 0;
+    border: 0;
+    background: transparent;
+  }
+  body .cart .cart-grid :is(legend, .buy-row) label {
+    padding-inline-start: 8px;
+    gap: 7px;
+  }
+  body .cart .cart-grid legend label {
+    padding-right: 8px;
+  }
+  body .cart .cart-grid .buy-row {
+    background: white;
+  }
+  body .prep .cart .cart-grid {
+    padding: 0;
+    margin-inline: 0;
+  }
+}
+
+.paper {
+  display: none;
+}
+@page {
+  margin: 14mm 13mm 16mm;
+  @bottom-right {
+    content: "MealMate     " counter(page) " / " counter(pages);
+    font: 9pt sans-serif;
+    color: #526962;
+  }
+}
+@media print {
+  html,
+  body,
+  body:has(.paper) main,
+  body:has(.paper) main.wrap,
+  body .prep {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    display: block;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+  body .prep > :not(.paper),
+  body:has(.paper) header {
+    display: none !important;
+  }
+  .prep .paper {
+    display: block;
+    color: #162f29;
+    font:
+      10pt/1.4 "DM Sans Variable",
+      sans-serif;
+    font-variant-numeric: tabular-nums;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .paper .paper-brand {
+    display: flex;
+    align-items: center;
+    gap: 7pt;
+    color: #09634f;
+    font-size: 19pt;
+    font-weight: 800;
+    letter-spacing: -0.8pt;
+    border-bottom: 1pt solid #c9e2da;
+    padding-bottom: 9pt;
+  }
+  .paper-brand small {
+    margin-left: auto;
+    letter-spacing: 1pt;
+  }
+  .paper h1 {
+    font-size: 23pt;
+    margin: 13pt 0 4pt;
+    letter-spacing: -0.7pt;
+  }
+  .paper .paper-summary {
+    color: #435f58;
+    font-size: 9pt;
+    white-space: pre-wrap;
+    margin-bottom: 12pt;
+  }
+  .paper-summary div {
+    margin-top: 4pt;
+    color: #09634f;
+    font-weight: 650;
+  }
+  .paper h2 {
+    margin: 15pt 0 6pt;
+    font-size: 15pt;
+    break-after: avoid;
+  }
+  .paper .paper-list {
+    columns: 2;
+    column-gap: 17pt;
+  }
+  .paper section {
+    break-inside: avoid;
+    margin: 0 0 12pt;
+  }
+  .paper h3 {
+    display: flex;
+    justify-content: space-between;
+    color: #075343;
+    background: #e1f1eb;
+    padding: 5pt 7pt;
+    font-size: 11pt;
+    margin: 0 0 3pt;
+    border-radius: 5pt;
+    break-after: avoid;
+  }
+  .paper p,
+  .paper small {
+    color: #506760;
+    font-size: 9pt;
+  }
+  .paper strong {
+    display: block;
+    margin: 4pt 0 1pt;
+    font-size: 9.5pt;
+  }
+  .paper-line {
+    display: flex;
+    gap: 6pt;
+    align-items: baseline;
+    padding: 4pt 2pt;
+    border-bottom: 0.5pt solid #dce7e3;
+    break-inside: avoid;
+    font-size: 9pt;
+  }
+  .paper-line i {
+    box-sizing: border-box;
+    flex: none;
+    width: 10pt;
+    height: 10pt;
+    line-height: 9pt;
+    border: 0.9pt solid #69857e;
+    border-radius: 2pt;
+    color: #09634f;
+    font-style: normal;
+    text-align: center;
+  }
+  .paper-line b {
+    margin-left: auto;
+    white-space: nowrap;
+  }
+  .paper .paper-dish {
+    margin-top: 12pt;
+  }
+  .paper .paper-dish .directions {
+    font-size: 10pt;
+    line-height: 1.4;
+    margin: 6pt 0;
+    padding-left: 14pt;
+  }
+  .paper .paper-dish li {
+    margin: 2pt 0;
+    font-size: 9.5pt;
+  }
+}
+
+@media print {
+  html:has(.paper),
+  body:has(.paper),
+  body:has(.paper) main,
+  .prep:has(.paper) {
+    background: white;
+  }
+  .paper .paper-list section {
+    margin-bottom: 8pt;
+  }
+  .paper .paper-list h3 {
+    padding-block: 4pt;
+    gap: 5pt;
+  }
+  .paper h3 b {
+    white-space: nowrap;
+  }
+  .paper .paper-list strong {
+    margin: 1pt 0;
+    color: #425e56;
+    font-weight: 550;
+  }
+  .paper .paper-line {
+    padding-block: 3pt;
+  }
+  .paper [data-dept="1"] h3 {
+    background: #fbe5df;
+    color: #883522;
+  }
+  .paper [data-dept="2"] h3 {
+    background: #e1f0fc;
+    color: #254d77;
+  }
+  .paper [data-dept="3"] h3 {
+    background: #fcf0cb;
+    color: #795115;
+  }
+  .paper [data-dept="4"] h3 {
+    background: #eee8fc;
+    color: #544483;
+  }
+}
+.toolbar .calnav button.date-select {
+  justify-content: flex-start;
+  padding-inline: 5px;
+}
+@media print {
+  .paper h2 + p {
+    break-after: avoid;
+  }
+  .paper > :is(h1, h2) {
+    break-after: avoid;
+  }
 }

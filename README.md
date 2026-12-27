@@ -43,7 +43,7 @@ Run `node scripts/reminders.mjs` for isolated Chrome tests with simulated permis
 
 ## Week structure
 
-Settings → Food sets 3–6 meals for all days or each weekday individually. Repeat day opens a weekly photo picker. In day view the selected date is the destination. In week view choose one or more destination dates. Changing the daily count in the nutrition profile returns to uniform days. Past records stay fixed. Existing timed, manual or eaten meals take priority if reducing the number of slots. A day with more protected meals than requested retains those meals. Run `node scripts/weekly.mjs` and `node scripts/table.mjs` to check weekly settings and the shared nutrition columns.
+Settings → Food sets 1–6 meals for all days or each weekday individually. Repeat day opens a weekly photo picker. In day view the selected date is the destination. In week view choose one or more destination dates. Changing the daily count in the nutrition profile returns to uniform days. Past records stay fixed. Existing timed, manual or eaten meals take priority if reducing the number of slots. A day with more protected meals than requested retains those meals. Run `node scripts/weekly.mjs` and `node scripts/table.mjs` to check weekly settings and the shared nutrition columns.
 
 ## Recipe library and components
 
@@ -52,3 +52,11 @@ The 77 recipes are adaptations. See the source and credits in each recipe and [p
 Use the exports in src/ui for shared controls. Segmented groups use ToggleButton with aria-pressed, or role=tab with aria-selected and keyboard navigation for tab panels. Use Pill for multiselect filters, Badge for static macro values, Select for native choices, Checkbox for checklist states, and Button for actions. Edit shared colors and sizing in src/ui/primitives.css.
 
 Run `node scripts/audit.mjs` to verify BMI navigation, Tuesday to Friday copying, calendar contrast, full-width controls and all 77 offline photographs.
+
+## Manual planning and daily adjustments
+
+A new calendar starts empty. Use + in Recipes to select a date and one or more meals. When automatic targets are unavailable, Recipes opens first and My plan uses standard servings. Planned and Eaten show nutritional estimates. Estimated burn opens the nutrition profile.
+
+Hit macros adjusts ingredient weights in whole grams for a filled day. Suggest swaps considers alternatives for that meal type and diet. Both show a preview and keep eaten meals fixed. The bounded search can miss an exact match. Manually entered targets are for comparison and are not recommendations.
+
+Print from Tools to save a branded PDF for the selected dates and meals. The shopping report includes checked items. Run node scripts/hit.mjs and node scripts/manual.mjs for browser tests.

@@ -178,7 +178,7 @@ try {
             ),
           );
         assert.ok(
-          insets.every((x) => Math.abs(x - 12) < 1),
+          insets.every((x) => Math.abs(x - (width < 600 ? 8 : 12)) < 1),
           JSON.stringify(insets),
         );
         assert.ok(

@@ -53,6 +53,10 @@ try {
         await tap(".identity-actions [type=submit]");
       }
       await tap("nav button");
+      if (lang === "en") {
+        assert.equal(await p.locator(".meal").count(), 0);
+        await tap(".fill");
+      }
       await check("overview");
       assert.equal(await p.locator(".notice").count(), 0);
       assert.ok(await p.locator(".myprofile").isVisible());

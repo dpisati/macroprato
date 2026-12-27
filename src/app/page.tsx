@@ -11,6 +11,7 @@ import {
   Badge,
 } from "../ui";
 
+import { BalanceDialog } from "../BalanceDialog";
 import { Directions } from "../Directions";
 import { Timing, useAlerts } from "../timing";
 import * as Menu from "@radix-ui/react-dropdown-menu";
@@ -659,6 +660,42 @@ export default function Page() {
                     </div>
                   </div>
                 ))}
+                {!consumed && (
+                  <div className="adjustments">
+                    {!profile ? (
+                      <button onClick={() => show("profile")}>
+                        {pt ? "Completar perfil" : "Complete profile"}
+                      </button>
+                    ) : x.risk !== 0 || x.age < 20 || x.age > 64 ? (
+                      <button onClick={() => show("settings")}>
+                        {settingsLabel}
+                      </button>
+                    ) : meals.some((m) => m.id < 0) ? (
+                      <button
+                        onClick={() => {
+                          const open = meals.find((m) => m.id < 0);
+                          if (open) {
+                            swap(open.i);
+                            show("swap");
+                          }
+                        }}
+                      >
+                        {pt ? "Escolher refeições" : "Choose meals"}
+                      </button>
+                    ) : (
+                      meals.some((m) => !m.eaten) && (
+                        <>
+                          <Button size="sm" onClick={() => show("adjust")}>
+                            {pt ? "Bater macros" : "Hit macros"}
+                          </Button>
+                          <Button size="sm" onClick={() => show("suggest")}>
+                            {pt ? "Sugerir trocas" : "Suggest swaps"}
+                          </Button>
+                        </>
+                      )
+                    )}
+                  </div>
+                )}
                 <button
                   type="button"
                   className="spread burn"
@@ -950,6 +987,8 @@ export default function Page() {
                         : pt
                           ? "Escolher dia"
                           : "Choose day",
+                      adjust: pt ? "Bater macros" : "Hit macros",
+                      suggest: pt ? "Sugerir trocas" : "Suggest swaps",
                       schedule: pt ? "Adicionar ao plano" : "Add to plan",
                       copy: t("Repetir dia"),
                       identity: pt ? "Meu perfil" : "My Profile",
@@ -1046,6 +1085,28 @@ export default function Page() {
                   </div>
                 </section>
               </Options>
+            )}
+            {(modal === "adjust" || modal === "suggest") && (
+              <BalanceDialog
+                pt={pt}
+                x={x}
+                plan={selected}
+                manual={!!blocked}
+                past={keys[d] < today}
+                swap={modal === "suggest"}
+                favs={favs}
+                close={() => show("")}
+                save={(plan) => {
+                  if (
+                    keys[d] >= today &&
+                    set(
+                      { ...data, calendar: { ...calendar, [keys[d]]: plan } },
+                      true,
+                    )
+                  )
+                    show("");
+                }}
+              />
             )}
             {modal === "schedule" && (
               <AddRecipe

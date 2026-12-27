@@ -86,11 +86,22 @@ try {
           return result.totals;
         };
         const before = await read();
+        const previous = await p
+          .locator(".meal img")
+          .first()
+          .getAttribute("src");
         await click(".more-meal");
         await click(".switch-meal");
         await p
           .locator(".dialog .library article button:first-child")
-          .nth(lang === "pt" ? 3 : 0)
+          .nth(
+            (await p
+              .locator(".dialog .library article img")
+              .first()
+              .getAttribute("src")) === previous
+              ? 1
+              : 0,
+          )
           .click();
         const after = await read();
         assert.notDeepEqual(before, after);

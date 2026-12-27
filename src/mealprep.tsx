@@ -1,3 +1,4 @@
+import { PrintReport } from "./PrintReport";
 import { DateField } from "./ui";
 import {
   DialogActions,
@@ -145,6 +146,17 @@ export function MealPrep({
   const [all, expand] = useState(false);
   return (
     <section className="prep">
+      {report && (
+        <PrintReport
+          pt={pt}
+          report={report}
+          cart={cart}
+          dates={days.map((i) => list[i]).sort()}
+          checks={checks}
+          first={first}
+          freeze={selection.freeze}
+        />
+      )}
       <div className="prep-heading">
         <h1>{pt ? "Ferramentas" : "Tools"}</h1>
         <Segmented

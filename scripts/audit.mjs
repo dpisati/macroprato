@@ -39,7 +39,8 @@ try {
       await p.locator("[name=weight]").waitFor();
       await p.keyboard.press("Escape");
 
-      await click(".calnav>button:nth-child(3)");
+      await click(".date-select");
+      await click(".next-week");
       await click(".days button:nth-child(2)");
       await photo("empty");
       await click(".fill");

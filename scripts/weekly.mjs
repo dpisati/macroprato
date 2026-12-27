@@ -37,7 +37,12 @@ try {
         const initial = await bar();
         if (pt) await shot("general");
         await click("#tab-2");
-        assert.deepEqual(initial, await bar());
+        assert.equal(initial.width, (await bar()).width);
+        const box = await p.locator(".profile-dialog").boundingBox();
+        assert.ok(
+          Math.abs(box.y + box.height / 2 - 384) < 1,
+          JSON.stringify(box),
+        );
         await p.selectOption("[name=risk]", "0");
         if (pt) await shot("health");
         await click("#tab-1");
@@ -66,6 +71,8 @@ try {
         assert.equal(await p.locator("[role=dialog]").count(), 1);
         await p.fill("input[name=weight]", "75");
         await click(".profile-actions [type=submit]");
+        await p.locator(".daily-card").waitFor();
+        await click(config);
         await p.locator(".settings-tabs").waitFor();
         await click("#tab-1");
         assert.equal(await p.inputValue(weekly), pt ? "4" : "");
@@ -89,7 +96,8 @@ try {
         await p.reload();
         await p.locator(".plan").waitFor();
         assert.equal((await store()).profile.weekly, n);
-        await click(".calnav>button:nth-child(3)");
+        await click(".date-select");
+        await click(".next-week");
         await click(".view-switch button:last-child");
         assert.equal(await p.locator(".tile").count(), n);
         await click(".fill");

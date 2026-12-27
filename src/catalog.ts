@@ -222,3 +222,12 @@ export function matchesTags(id: number, selected: number[], any: boolean) {
   const has = (tag: number) => catalog[id].tags.includes(tag);
   return !selected.length || (any ? selected.some(has) : selected.every(has));
 }
+
+/** Stable sorting preserves catalog order for equal scores. */
+export function preferredFirst(ids: number[], likes: number[] = []) {
+  if (!likes.length) return ids;
+  const preferred = new Set(likes);
+  const score = (id: number) =>
+    catalog[id].tags.filter((tag) => preferred.has(tag)).length;
+  return [...ids].sort((a, b) => score(b) - score(a));
+}

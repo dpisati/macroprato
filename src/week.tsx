@@ -1,7 +1,7 @@
 import { recipeQuery } from "./search";
 import { RecipeSearch } from "./ui";
 import { MatchMode } from "./MatchMode";
-import { matchesTags } from "./catalog";
+import { preferredFirst, matchesTags } from "./catalog";
 import { MultiSelect } from "./ui";
 import { InfoButton, Pill, ToggleButton } from "./ui";
 import type { Meal } from "./calendar";
@@ -289,8 +289,9 @@ export function Swap({
     matching(x.diet, -1, [i]).length ? [i] : [],
   );
   const applied = selected.length === available.length ? [] : selected;
-  const results = pool.filter(
-    (id) => matches(id) && matchesTags(id, applied, any),
+  const results = preferredFirst(
+    pool.filter((id) => matches(id) && matchesTags(id, applied, any)),
+    x.likes,
   );
   return (
     <>

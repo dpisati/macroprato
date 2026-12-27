@@ -103,6 +103,17 @@ export function Picker({
 
 import * as Dialog from "@radix-ui/react-dialog";
 import { CalendarDays, X } from "lucide-react";
+import type { ComponentProps } from "react";
+export function DateButton(props: ComponentProps<"button">) {
+  return (
+    <button
+      type="button"
+      data-ui="date-field"
+      aria-haspopup="dialog"
+      {...props}
+    />
+  );
+}
 export function DateField({
   pt,
   value,
@@ -125,13 +136,11 @@ export function DateField({
   });
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger
-        type="button"
-        data-ui="date-field"
-        aria-label={label + " · " + formatted}
-      >
-        <CalendarDays size={16} />
-        {formatted}
+      <Dialog.Trigger asChild>
+        <DateButton aria-label={label + " · " + formatted}>
+          <CalendarDays size={16} />
+          {formatted}
+        </DateButton>
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="overlay date-overlay" />

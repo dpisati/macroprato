@@ -49,7 +49,8 @@ try {
       }
       await p.keyboard.press("Escape");
 
-      await click(".calnav>button:nth-child(3)");
+      await click(".date-select");
+      await click(".next-week");
       await click("nav button:nth-child(2)");
       assert.ok(
         (await p.locator(".finder-row label").boundingBox()).width <= 480,

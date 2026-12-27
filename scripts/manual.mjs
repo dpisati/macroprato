@@ -35,7 +35,7 @@ try {
       );
       await p.reload();
       await click(".schedule-add");
-      await click('[data-ui="date-field"]');
+      await click('.add-recipe [data-ui="date-field"]');
       const option = p
         .locator(".date-dialog [data-date]:not([disabled])")
         .nth(1);

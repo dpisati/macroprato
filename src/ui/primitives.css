@@ -1509,3 +1509,69 @@ body
     font-size: 13px;
   }
 }
+
+.toolbar .calnav {
+  gap: 6px;
+}
+.toolbar .calnav button.date-select[data-ui="date-field"] {
+  background: white;
+  color: var(--primary-900);
+  justify-content: center;
+  height: 38px;
+  padding: 0 12px;
+  gap: 8px;
+  width: auto;
+}
+.toolbar .calnav button.date-select[data-ui="date-field"]:hover {
+  border-color: var(--primary-500);
+  background: var(--primary-50);
+}
+.toolbar .calnav button.today {
+  height: 38px;
+}
+.picker-shortcuts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+.picker-shortcuts button {
+  min-width: 0;
+  padding-inline: 4px;
+  font-size: 12px;
+}
+@media (max-width: 760px) {
+  .toolbar .calnav button.date-select[data-ui="date-field"] {
+    font-size: 13px;
+    gap: 6px;
+    padding-inline: 6px;
+    flex: 1;
+  }
+  .toolbar .calnav button.today {
+    width: 36px;
+  }
+}
+@media (max-width: 355px) {
+  .toolbar .calnav button.date-select[data-ui="date-field"] {
+    font-size: 12px;
+    gap: 4px;
+    padding-inline: 3px;
+  }
+}
+
+@media (min-width: 761px) {
+  .toolbar .calnav button.date-select[data-ui="date-field"] {
+    width: 235px;
+    justify-content: flex-start;
+    padding-left: 16px;
+    flex: none;
+  }
+}
+@media (max-width: 760px) {
+  .toolbar .calnav button.date-select[data-ui="date-field"] b {
+    width: 6em;
+    text-align: center;
+    flex-shrink: 1;
+    white-space: nowrap;
+  }
+}

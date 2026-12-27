@@ -47,3 +47,23 @@ test("Everything, no beef and no seafood use the correct ingredient exclusions",
       );
   }
 });
+
+import { preferredFirst } from "../src/catalog.ts";
+test("Food preferences rank matching recipes without dropping allowed alternatives", () => {
+  const ids = matching(4, -1);
+  assert.deepEqual(preferredFirst(ids, []), ids);
+  const sorted = preferredFirst(ids, [4, 16]);
+  assert.equal(sorted.length, ids.length);
+  assert.ok(sorted.includes(48) && !sorted.includes(49));
+  assert.ok(
+    catalog[sorted[0]].tags.includes(4) && catalog[sorted[0]].tags.includes(16),
+  );
+  assert.deepEqual(
+    sorted.filter(
+      (i) => catalog[i].tags.includes(4) && catalog[i].tags.includes(16),
+    ),
+    ids.filter(
+      (i) => catalog[i].tags.includes(4) && catalog[i].tags.includes(16),
+    ),
+  );
+});

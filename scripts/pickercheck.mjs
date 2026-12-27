@@ -26,9 +26,12 @@ try {
           assert.equal(await p.locator(".date-select svg").count(), 1);
           const date = p.locator(".date-select");
           const before = await date.getAttribute("aria-label");
-          await p.locator(".calnav>button").first().click();
+          assert.equal(await p.locator(".calnav>button").count(), 2);
+          await date.click();
+          await p.locator(".prev-week").click();
           assert.notEqual(await date.getAttribute("aria-label"), before);
-          await p.locator(".calnav>button").nth(2).click();
+          await date.click();
+          await p.locator(".next-week").click();
           assert.equal(await date.getAttribute("aria-label"), before);
           await date.click();
           await p

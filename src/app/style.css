@@ -5043,11 +5043,6 @@ button {
   }
 }
 
-.dialog.profile-dialog:has(.settings-tabs) {
-  top: clamp(8px, 14dvh, 145px) !important;
-  transform: translateX(-50%);
-  max-height: calc(100dvh - clamp(8px, 14dvh, 145px) - 10px) !important;
-}
 .dialog.profile-dialog .options-body {
   height: auto;
   max-height: min(58dvh, 520px);
@@ -5151,10 +5146,6 @@ button {
   margin: 6px 0 12px;
 }
 @media (max-width: 640px) {
-  .dialog.profile-dialog:has(.settings-tabs) {
-    top: 7dvh !important;
-    max-height: 90dvh !important;
-  }
   .options-body .option-line {
     grid-template-columns: 1fr;
     gap: 8px;
@@ -5171,12 +5162,6 @@ button {
   .options-body .settings-profile {
     padding: 12px 10px;
     gap: 8px;
-  }
-}
-@media (max-height: 520px) {
-  .dialog.profile-dialog:has(.settings-tabs) {
-    top: 6px !important;
-    max-height: calc(100dvh - 12px) !important;
   }
 }
 
@@ -5443,8 +5428,6 @@ a:focus-visible {
     margin-right: -5px;
   }
   .dialog.profile-dialog:has(.settings-tabs) {
-    top: 10dvh !important;
-    max-height: 85dvh !important;
     border-radius: 16px;
     width: min(92%, 470px);
   }

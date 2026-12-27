@@ -301,6 +301,7 @@ try {
     ).split(" · ")[1];
     const original = (await stored()).calendar[todayKey].meals[0];
     assert.ok(original.eaten && original.manual);
+    await p.locator(".date-select").click();
     await click("Próxima semana");
     await p.locator(".add").first().click();
     await chooseFilters("Panquecas", "Ovos");
@@ -403,6 +404,7 @@ try {
     await setLang("PT");
     await click("Meu plano");
     await click("Dia");
+    await p.locator(".date-select").click();
     await click("Semana anterior");
     assert.deepEqual((await stored()).calendar[todayKey].meals[0], original);
     await click("Favoritos");
@@ -437,6 +439,7 @@ try {
     await click("Favoritos");
     assert.equal(await p.locator(".library article").count(), 0);
     await click("Meu plano");
+    await p.locator(".date-select").click();
     await click("Próxima semana");
     await click("Semana");
     if (await p.locator(".vacant").count()) await click("Preencher para mim");

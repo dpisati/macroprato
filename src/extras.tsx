@@ -31,7 +31,7 @@ import {
 } from "lucide-react";
 import { translator } from "./i18n";
 import { recipes, nutrients } from "./food";
-import { matching, catalog, tags, groups } from "./catalog";
+import { preferredFirst, matching, catalog, tags, groups } from "./catalog";
 import { Plate } from "./Plate";
 export function BmiLink({
   profile,
@@ -297,6 +297,7 @@ export function Identity({
   );
 }
 export function Library({
+  likes,
   pt,
   diet,
   favorite,
@@ -305,6 +306,7 @@ export function Library({
   favs,
 }: {
   pt: boolean;
+  likes: number[];
   diet: number;
   favorite: (id: number) => ReactNode;
   open: (id: number) => void;
@@ -334,14 +336,17 @@ export function Library({
     )
     .filter((id) => !favs || favs.includes(id));
   const matches = recipeQuery(q);
-  const results = pool.filter((id) => {
-    const a = recipes[id];
-    return (
-      matches(id) &&
-      nutrients(a.ingredients)[1] >= Number(min) &&
-      matchesTags(id, chosen, any)
-    );
-  });
+  const results = preferredFirst(
+    pool.filter((id) => {
+      const a = recipes[id];
+      return (
+        matches(id) &&
+        nutrients(a.ingredients)[1] >= Number(min) &&
+        matchesTags(id, chosen, any)
+      );
+    }),
+    likes,
+  );
   return (
     <>
       <section className="search-panel finder">
@@ -478,7 +483,14 @@ export function Library({
 }
 
 type Preferences = { risk: number; likes: number[] };
+export type SettingsDraft = {
+  prefs: Preferences;
+  language: boolean;
+  units?: boolean;
+  counts?: number[];
+};
 export function Options({
+  initial,
   counts,
   profile,
   edit,
@@ -496,7 +508,8 @@ export function Options({
   diet: number;
   counts: number[];
   profile: Profile | null;
-  edit: () => void;
+  initial?: SettingsDraft;
+  edit: (value: SettingsDraft) => void;
   editing: boolean;
   preferences: Preferences;
   imperial: boolean;
@@ -510,18 +523,22 @@ export function Options({
   failure: boolean;
   children: ReactNode;
 }) {
-  const [prefs, update] = useState({
-    ...preferences,
-    risk: preferences.risk === -1 ? 0 : preferences.risk,
-  });
-  const [language, setLanguage] = useState(pt);
+  const [prefs, update] = useState(
+    initial?.prefs ?? {
+      ...preferences,
+      risk: preferences.risk === -1 ? 0 : preferences.risk,
+    },
+  );
+  const [language, setLanguage] = useState(initial?.language ?? pt);
   const [section, openSection] = useState(0);
   const names = pt
     ? ["Geral", "Alimentação", "Saúde", "Sobre"]
     : ["General", "Food", "Health", "About"];
-  const [pendingUnits, choose] = useState<boolean>();
+  const [pendingUnits, choose] = useState<boolean | undefined>(initial?.units);
   const units = pendingUnits ?? imperial;
-  const [pendingCount, setCount] = useState<number[]>();
+  const [pendingCount, setCount] = useState<number[] | undefined>(
+    initial?.counts,
+  );
   const days = pendingCount ?? counts;
   const uniform = days.every((n) => n === days[0]);
   const numbers = [1, 2, 3, 4, 5, 6].map((n) => (
@@ -611,7 +628,14 @@ export function Options({
           <button
             type="button"
             className="nutrition-link settings-profile"
-            onClick={edit}
+            onClick={() =>
+              edit({
+                prefs,
+                language,
+                units: pendingUnits,
+                counts: pendingCount,
+              })
+            }
           >
             <HeartPulse size={19} />
             <span>

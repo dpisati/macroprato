@@ -1,5 +1,6 @@
 "use client";
 import {
+  DateButton,
   EmptyState,
   ActionButton,
   CloseButton,
@@ -20,7 +21,14 @@ import { MealPrep, type Selection } from "../mealprep";
 import { AddRecipe } from "../AddRecipe";
 import { CopyDay } from "../copy";
 import { Picker } from "../ui";
-import { Avatar, Options, Identity, Library, type Person } from "../extras";
+import {
+  Avatar,
+  Options,
+  Identity,
+  Library,
+  type Person,
+  type SettingsDraft,
+} from "../extras";
 import {
   dateKey,
   offsetDate,
@@ -42,8 +50,6 @@ import {
   ArrowRightLeft,
   CalendarDays,
   CalendarCheck,
-  ChevronLeft,
-  ChevronRight,
   Plus,
   Check,
   Trash2,
@@ -145,6 +151,7 @@ export default function Page() {
   ];
   const [today, clock] = useState(""),
     [consumed, track] = useState(false);
+  const [pendingSettings, keepSettings] = useState<SettingsDraft>();
   const [returnSettings, returnToSettings] = useState(false);
   function openSavedDay() {
     returnToSettings(false);
@@ -154,6 +161,7 @@ export default function Page() {
     window.scrollTo(0, 0);
   }
   function dismiss() {
+    if (modal === "settings") keepSettings(undefined);
     if (returnSettings) {
       returnToSettings(false);
       show("settings");
@@ -523,13 +531,7 @@ export default function Page() {
   const toolbar = (
     <div className="spread toolbar">
       <div className="calnav">
-        <button
-          aria-label={pt ? "Semana anterior" : "Previous week"}
-          onClick={() => jump(-1)}
-        >
-          <ChevronLeft size={16} />
-        </button>
-        <button
+        <DateButton
           className="date-select"
           aria-label={
             (weekly
@@ -558,13 +560,7 @@ export default function Page() {
               )
               .join("–")}
           </b>
-        </button>
-        <button
-          aria-label={pt ? "Próxima semana" : "Next week"}
-          onClick={() => jump(1)}
-        >
-          <ChevronRight size={16} />
-        </button>
+        </DateButton>
         <button
           className="today"
           aria-label={pt ? "Hoje" : "Today"}
@@ -1015,6 +1011,7 @@ export default function Page() {
               </EmptyState>
             ) : (
               <Library
+                likes={x.likes}
                 add={(id) => {
                   select(id);
                   swap(-1);
@@ -1095,9 +1092,11 @@ export default function Page() {
             </div>
             {(modal === "settings" || returnSettings) && (
               <Options
+                initial={pendingSettings}
                 profile={profile}
                 editing={returnSettings}
-                edit={() => {
+                edit={(value) => {
+                  keepSettings(value);
                   returnToSettings(true);
                   show("profile");
                 }}
@@ -1106,7 +1105,10 @@ export default function Page() {
                 preferences={preferences}
                 diet={x.diet}
                 imperial={!!data.imperial}
-                cancel={() => show("")}
+                cancel={() => {
+                  keepSettings(undefined);
+                  show("");
+                }}
                 failure={fail}
                 save={(prefs, imperial, language, counts) => {
                   const weekly = counts.reduce((a, b) => a + b, 0);
@@ -1158,8 +1160,10 @@ export default function Page() {
                       },
                       true,
                     )
-                  )
+                  ) {
+                    keepSettings(undefined);
                     show("");
+                  }
                 }}
               >
                 <section className="settings-page">
@@ -1256,18 +1260,45 @@ export default function Page() {
               />
             )}
             {modal === "picker" && (
-              <Picker
-                pt={pt}
-                weekly={weekly}
-                selected={date(d)}
-                today={today}
-                pick={(value) => {
-                  const i = (value.getDay() + 6) % 7;
-                  start(offsetDate(value, -i));
-                  choose(i);
-                  show("");
-                }}
-              />
+              <>
+                {" "}
+                <Picker
+                  pt={pt}
+                  weekly={weekly}
+                  selected={date(d)}
+                  today={today}
+                  pick={(value) => {
+                    const i = (value.getDay() + 6) % 7;
+                    start(offsetDate(value, -i));
+                    choose(i);
+                    show("");
+                  }}
+                />
+                <div className="picker-shortcuts">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    className="prev-week"
+                    onClick={() => {
+                      jump(-1);
+                      show("");
+                    }}
+                  >
+                    {pt ? "Semana anterior" : "Previous week"}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    className="next-week"
+                    onClick={() => {
+                      jump(1);
+                      show("");
+                    }}
+                  >
+                    {pt ? "Próxima semana" : "Next week"}
+                  </Button>
+                </div>
+              </>
             )}
             {modal === "identity" && (
               <Identity

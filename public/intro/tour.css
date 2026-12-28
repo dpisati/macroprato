@@ -594,7 +594,7 @@ dialog:has(.phone) {
 .footrow .brand { margin-right: auto; }
 
 .meal footer a { color: #a9f9db; }
-.meal footer a:hover { color: white; }
+.meal footer a:not(.cta):hover { color: white; }
 .meal footer a:focus-visible { outline-color: white; }
 .meal footer .cta { background: #e4faf1; color: #074b3d; }
 .meal footer .cta:hover { background: white; }

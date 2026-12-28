@@ -95,8 +95,7 @@ button:focus-visible {
   background: none;
   border: 0;
 }
-.stage img,
-.phone img {
+.stage .desktop img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -136,15 +135,19 @@ button:focus-visible {
   background: #0c1526;
 }
 .phone img {
-  margin: 14% 0 12%;
+  /* The 390 × 760 app viewport sits between 48 and 36 px of safe area. */
+  display: block;
+  width: 100%;
+  aspect-ratio: auto 390 / 760;
+  margin: calc(100% * 48 / 390) 0 calc(100% * 36 / 390);
   height: auto;
   object-fit: contain;
   box-shadow: none;
   border-radius: 0;
 }
 .stage .mobile > svg {
-  right: -8px;
-  bottom: -8px;
+  right: -12px;
+  bottom: -14px;
 }
 .stage button > svg {
   position: absolute;
@@ -207,7 +210,7 @@ dialog img {
   height: auto;
 }
 dialog .phone {
-  width: min(380px, 80vw);
+  width: min(380px, 80vw, calc((94dvh - 104px) * 390 / 844));
   margin: 16px auto;
 }
 dialog header {

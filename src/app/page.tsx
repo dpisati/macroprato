@@ -1338,7 +1338,7 @@ export default function Page() {
         </DateButton>
         {weekStep(1)}
         <Button
-          variant="secondary"
+          variant={keys[d] === today ? "secondary" : "ghost"}
           className="today"
           aria-label={todayText}
           title={todayText}
@@ -1351,7 +1351,7 @@ export default function Page() {
       </div>
       <div className="plan-modes">
         <Button
-          variant="secondary"
+          variant="ghost"
           className="week-summary-trigger"
           data-week={weekly}
           aria-label={summaryLabel}

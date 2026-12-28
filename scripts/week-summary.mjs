@@ -72,6 +72,38 @@ try {
       await p.waitForSelector(".dialog", { state: "hidden" });
     };
     const click = async (s) => p.locator(s).first().click();
+    const checkDate = async (current) => {
+      await p.mouse.move(0, 0);
+      await p.evaluate(() =>
+        Promise.all(
+          document
+            .getAnimations()
+            .filter((a) => a instanceof CSSTransition)
+            .map((a) => a.finished.catch(() => {})),
+        ),
+      );
+      const fill = (selector) =>
+        p
+          .locator(selector)
+          .evaluate((el) => getComputedStyle(el).backgroundColor);
+      assert.equal(await fill(".week-summary-trigger"), "rgba(0, 0, 0, 0)");
+      assert.equal(
+        (await fill(".toolbar .today")) !== "rgba(0, 0, 0, 0)",
+        current,
+      );
+    };
+    await click(".toolbar .today");
+    await checkDate(true);
+    if (compact) {
+      await click(".view-switch button:last-child");
+      await click(".plan .days button:not([aria-current])");
+      await click(".view-switch button:first-child");
+    } else {
+      await p.locator(".toolbar .week-step").last().click();
+    }
+    await checkDate(false);
+    await click(".toolbar .today");
+    await checkDate(true);
     await click(".week-summary-trigger");
     const size = await circle();
     await esc();
@@ -110,9 +142,6 @@ try {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
-    await p
-      .locator(".week-toolbar-bottom")
-      .screenshot({ path: "/tmp/actions" + width + ".png" });
     await click(".view-switch button:last-child");
     await p.waitForSelector(".summary .ring");
     const day = await circle();

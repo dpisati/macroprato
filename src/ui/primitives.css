@@ -6186,3 +6186,11 @@ body .dialog .identity .nutrition-link {
     font-size: 16px;
   }
 }
+
+.toolbar.spread button[data-slot="button"][data-variant="ghost"]:is(.today, .week-summary-trigger) {
+  background: transparent;
+  color: inherit;
+}
+.toolbar.spread button[data-slot="button"][data-variant="ghost"]:is(.today, .week-summary-trigger):hover {
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}

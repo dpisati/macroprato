@@ -59,6 +59,8 @@ html[data-theme="dark"] {
   .meal .creator .links a, .meal .creator .links a:not(.cta) { padding-inline: 4px; }
 }
 
+body > nav .language, nav .theme-toggle { border-radius: 13px; }
+body > nav .language a { border-radius: 9px; }
 nav .theme-toggle {
   display: grid;
   place-items: center;
@@ -66,7 +68,6 @@ nav .theme-toggle {
   width: 38px;
   height: 38px;
   border: 1px solid var(--line);
-  border-radius: 50%;
   color: var(--accent);
   background: var(--panel);
   cursor: pointer;

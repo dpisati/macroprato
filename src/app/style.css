@@ -1781,8 +1781,7 @@ header .tools button[data-slot="button"] {
   justify-content: center;
   border-radius: 8px;
 }
-.calnav button:hover,
-.today {
+.calnav button:hover {
   background: var(--primary-100);
 }
 .today {

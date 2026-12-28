@@ -3989,6 +3989,8 @@ body .dialog .nutrition-fields .split-editor > label {
     min-width: 0;
   }
   .nutrition-inputs {
+    align-self: stretch;
+    align-content: space-between;
     --field-gap: 22px;
   }
   .nutrition-fields .daily-preview {
@@ -5901,4 +5903,52 @@ body main.wrap > .toolbar.spread :is(.today, .week-summary-trigger) svg {
   body main.wrap > .columns {
     --day-top: 20px;
   }
+}
+
+@media screen and (min-width: 900px) {
+  .nutrition-fields .nutrition-targets {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+  .nutrition-fields .daily-preview {
+    flex: 1;
+  }
+}
+.dialog .daily-preview .bmi-context {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.dialog .daily-preview .bmi-context p {
+  margin: 3px 0 0;
+  font-size: inherit;
+}
+.dialog .profile-actions [aria-live] > small,
+.dialog .identity-actions > [role="status"] {
+  font-size: 14px;
+  line-height: 1.4;
+}
+.help-panel:has(.nutrition-guide) {
+  width: min(580px, 94vw);
+  padding-top: 0;
+  overscroll-behavior: contain;
+}
+.help-panel:has(.nutrition-guide) > div:first-child {
+  position: sticky;
+  top: 0;
+  background: var(--surface, white);
+  padding-block: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.help-panel .nutrition-guide p {
+  font-size: 15px;
+  line-height: 1.55;
+  margin-block: 12px;
+}
+.help-panel .nutrition-guide h3 {
+  font-size: 16px;
+  margin-top: 18px;
 }

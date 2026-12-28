@@ -678,6 +678,15 @@ export function ProfileForm({
                 )}
               </button>
             )}
+            <div className="bmi-context">
+              <strong>{tr("BMI is only one indicator", "O IMC é apenas um indicador")}</strong>
+              <p>
+                {tr(
+                  "BMI compares weight and height. It can’t tell muscle from fat. Two people with the same BMI can have very different health needs.",
+                  "O IMC relaciona peso e altura, sem distinguir músculo de gordura. Duas pessoas com o mesmo IMC podem ter condições de saúde bem diferentes.",
+                )}
+              </p>
+            </div>
           </section>
         </div>
         {canPlot && <PatternNotes target={target} pt={pt} profile={preview} />}

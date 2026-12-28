@@ -1806,13 +1806,43 @@ export default function Page() {
                 {modal === "profile" && (
                   <InfoButton
                     pt={pt}
-                    label={pt ? "Perfil e privacidade" : "Profile and privacy"}
+                    label={pt ? "Como calculamos suas metas" : "How your targets work"}
                   >
-                    <p>
-                      {pt
-                        ? "Planejamento para adultos. As metas são estimativas. O perfil é opcional. Alterações válidas são aplicadas automaticamente. Dados incompletos ficam como rascunho neste navegador. Veja Privacidade em Configurações → Sobre."
-                        : "For adult meal planning. Targets are estimates. Your profile is optional. Valid changes apply automatically. Incomplete entries stay in this browser as a draft. See Privacy in Settings → About."}
-                    </p>
+                    <div className="nutrition-guide">
+                      <p>
+                        {pt
+                          ? "O perfil nutricional é opcional. Ele ajuda a planejar porções para o seu dia. As metas são estimativas para adultos de 20 a 64 anos."
+                          : "Your optional nutrition profile helps you plan portions for the day. Targets are estimates for adults aged 20 to 64."}
+                      </p>
+                      <h3>{pt ? "De onde vêm as calorias?" : "Where do the calories come from?"}</h3>
+                      <p>
+                        {pt
+                          ? "A fórmula de Mifflin–St Jeor usa peso, altura, idade e sexo para estimar a energia que seu corpo gasta em repouso. Multiplicamos pelo fator de atividade e aplicamos o ajuste do seu objetivo. Se o gasto for de 2.000 kcal e você escolher reduzir 10%, a meta será de 1.800 kcal."
+                          : "The Mifflin–St Jeor equation uses weight, height, age and sex to estimate energy used at rest. We multiply by your activity factor and adjust for your goal. For example, a 10% reduction from 2,000 kcal gives a target of 1,800 kcal."}
+                      </p>
+                      <h3>{pt ? "Por que esses três macros?" : "Why these three macros?"}</h3>
+                      <p>
+                        {pt
+                          ? "São os principais nutrientes que fornecem energia. A proteína ajuda a reparar tecidos, a gordura auxilia na absorção de vitaminas e os carboidratos fornecem energia para o dia a dia. As metas ajudam a equilibrar as porções. Você não precisa acertar cada grama, e a variedade dos alimentos também importa."
+                          : "They are the main nutrients that provide energy. Protein helps repair tissue, fat helps absorb vitamins and carbs fuel everyday activities. Targets help balance portions. You don’t need to hit every gram, and food variety matters too."}
+                      </p>
+                      <p>
+                        {pt
+                          ? "Por padrão, multiplicamos seu peso pela proteína escolhida em gramas por quilo. Reservamos 25% das calorias para gordura e o restante para carboidratos. Se você definir os carboidratos ou editar o gráfico, recalculamos a divisão."
+                          : "By default, we multiply your weight in kilograms by your chosen protein grams per kilogram. We allocate 25% of calories to fat and the rest to carbs. Setting a carb target or editing the chart changes this split."}
+                      </p>
+                      <h3>{pt ? "O que o IMC não mostra?" : "What does BMI miss?"}</h3>
+                      <p>
+                        {pt
+                          ? "O IMC é o peso em quilos dividido pela altura em metros ao quadrado. Ele ajuda a verificar se as estimativas se aplicam ao seu perfil. Pessoas com o mesmo IMC podem ter proporções diferentes de músculo e gordura e condições de saúde distintas. Para avaliar sua saúde, procure um profissional."
+                          : "BMI is weight in kilograms divided by height in metres squared. It helps check whether these estimates apply to you. People with the same BMI can have different amounts of muscle and fat and very different health needs. A health professional can assess the broader picture."}
+                      </p>
+                      <p>
+                        {pt
+                          ? "Alterações válidas são salvas automaticamente. Dados incompletos ficam como rascunho neste navegador. Veja Configurações → Sobre para saber mais."
+                          : "Valid changes save automatically. Incomplete entries stay in this browser as a draft. See Settings → About for more details."}
+                      </p>
+                    </div>
                   </InfoButton>
                 )}
                 {modal === "settings" && (

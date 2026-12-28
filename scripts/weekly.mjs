@@ -67,7 +67,10 @@ try {
         await click(".profile-dialog .ui-close");
         await click(config);
         await click("#tab-1");
-        assert.equal(await p.locator(weekly).getAttribute("value"), pt ? "4" : "");
+        assert.equal(
+          await p.locator(weekly).getAttribute("value"),
+          pt ? "4" : "",
+        );
         await apply();
         await click("#tab-2");
         await chooseOption(p.locator("[name=risk]"), "0");
@@ -75,10 +78,17 @@ try {
         await click(".settings-profile");
         assert.equal(await p.locator("[role=dialog]").count(), 1);
         await p.fill("input[name=weight]", "75");
+        await p.fill("input[name=height]", "175");
+        await p.fill("input[name=age]", "30");
         await click(".profile-actions [type=submit]");
+        await p.locator(".profile-dialog").waitFor({ state: "hidden" });
+        await click(config);
         await p.locator(".settings-tabs").waitFor();
         await click("#tab-1");
-        assert.equal(await p.locator(weekly).getAttribute("value"), pt ? "4" : "");
+        assert.equal(
+          await p.locator(weekly).getAttribute("value"),
+          pt ? "4" : "",
+        );
         const dist = await p
           .locator(".distribution [data-ui=select]")
           .evaluateAll((a) => a.map((s) => s.value));
@@ -94,7 +104,10 @@ try {
         await click(".settings-profile");
         await p.keyboard.press("Escape");
         await click("#tab-1");
-        assert.equal(await p.locator(weekly).getAttribute("value"), pt ? "4" : "");
+        assert.equal(
+          await p.locator(weekly).getAttribute("value"),
+          pt ? "4" : "",
+        );
         await click(save);
         await p.reload();
         await p.locator(".plan").waitFor();

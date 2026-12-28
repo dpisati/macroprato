@@ -50,6 +50,7 @@ function LabelEditor({
   add: (p: Product) => void;
   close: () => void;
 }) {
+  const [camera, openCamera] = useState(!initial);
   const [source, setSource] = useState<Partial<Product>>(initial ?? {});
   const [name, setName] = useState(initial?.name ?? "");
   const [serving, setServing] = useState(text(initial?.serving));
@@ -88,9 +89,15 @@ function LabelEditor({
     : ["Energy", "Protein", "Fat", "Carbs"];
   return (
     <>
-      <ControlGroup className="composer">
+      <ControlGroup className="composer" onChange={() => openCamera(false)}>
         {!initial && (
-          <ProductLookup pt={pt} onProduct={receive} saved={saved} />
+          <ProductLookup
+            camera={camera}
+            open={openCamera}
+            pt={pt}
+            onProduct={receive}
+            saved={saved}
+          />
         )}
         <label>
           {pt ? "Produto e marca" : "Product and brand"}

@@ -39,7 +39,7 @@ try {
       await modal
         .getByRole("button", { name: /Scan or enter|Ler código/ })
         .click();
-      await modal.locator(".lookup-row button[aria-pressed]").click();
+
       await modal.locator(".label-comparison").waitFor();
       assert.equal(await modal.locator(".lookup-row input").inputValue(), code);
       await modal.locator("[data-ui=dialog-actions] button").last().click();

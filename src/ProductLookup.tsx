@@ -6,17 +6,21 @@ import { catalogProduct } from "./productCatalog";
 import { validCode } from "./barcode";
 import "./product-lookup.css";
 export function ProductLookup({
+  camera,
+  open,
   pt,
   saved,
   onProduct,
 }: {
+  camera: boolean;
+  open: (active: boolean) => void;
   pt: boolean;
   saved: Map<string, Product>;
   onProduct: (p: Partial<Product>) => void;
 }) {
   const [code, write] = useState("");
   const [message, notify] = useState("");
-  const [camera, open] = useState(false);
+  const [ready, setReady] = useState(false);
   const [busy, wait] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const pending = useRef<AbortController | null>(null);
@@ -102,7 +106,10 @@ export function ProductLookup({
     }
   }
   useEffect(() => {
-    if (!camera) return;
+    if (!camera) {
+      setReady(false);
+      return;
+    }
     let active = true,
       stream: MediaStream | undefined,
       interval: number | undefined;
@@ -139,12 +146,7 @@ export function ProductLookup({
           await import("@zxing/browser");
         if (!active) return;
         const reader = new BrowserMultiFormatOneDReader();
-        notify(
-          t(
-            "Center the barcode in the frame.",
-            "Centralize o código de barras na imagem.",
-          ),
-        );
+        setReady(true);
         interval = window.setInterval(() => {
           if (!active || player.readyState < 2) return;
           try {
@@ -191,6 +193,38 @@ export function ProductLookup({
   ];
   return (
     <div className="product-lookup">
+      {camera && (
+        <div className="barcode-preview">
+          <video ref={video} playsInline muted autoPlay />
+          <div role="status">
+            {ready
+              ? t(
+                  "Align the barcode inside the frame",
+                  "Enquadre o código de barras",
+                )
+              : t("Opening camera…", "Abrindo câmera…")}
+          </div>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 300 104"
+            preserveAspectRatio="none"
+            fill="none"
+            strokeLinecap="round"
+          >
+            <path
+              stroke="white"
+              strokeWidth="4"
+              d="M4 28V4H30 M270 4H296V28 M296 76V100H270 M30 100H4V76"
+            />
+            <path
+              className="barcode-line"
+              stroke="#73ffcf"
+              strokeWidth="3"
+              d="M12 52H288"
+            />
+          </svg>
+        </div>
+      )}
       <p>
         {t(
           "Scan or type the barcode. Only unknown codes go to Open Food Facts via MealMate. Images stay on your device.",
@@ -202,7 +236,7 @@ export function ProductLookup({
           inputMode="numeric"
           autoComplete="off"
           maxLength={20}
-          disabled={busy || camera}
+          disabled={busy}
           value={code}
           onChange={(e) => {
             if (message) onProduct({});
@@ -234,7 +268,7 @@ export function ProductLookup({
           aria-pressed={camera}
           disabled={busy}
           onClick={() => {
-            notify(camera ? "" : t("Opening camera…", "Abrindo câmera…"));
+            notify("");
             open(!camera);
           }}
         >
@@ -245,7 +279,7 @@ export function ProductLookup({
           />
         </Button>
       </div>
-      {camera && <video ref={video} playsInline muted autoPlay />}
+
       <small role="status">
         {busy ? t("Looking up product…", "Buscando produto…") : message}
       </small>

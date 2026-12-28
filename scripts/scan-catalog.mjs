@@ -78,7 +78,7 @@ try {
       await modal.locator(".lookup-row input").fill(code);
       await click(pt ? "Buscar" : "Look up");
     };
-    await click(pt ? "Escanear" : "Scan");
+
     const table = modal.locator(".label-comparison");
     try {
       await table.waitFor();

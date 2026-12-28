@@ -87,11 +87,17 @@ try {
       await modal.locator('[type="search"]').fill(query);
       await modal.locator(".food-results button").first().click();
     }
-    await click(/Scan or enter label|Ler código/);
-    await check();
+
     await p.evaluate(() => {
       navigator.mediaDevices.getUserMedia = () => new Promise(() => {});
     });
+    await click(/Scan or enter label|Ler código/);
+    await modal.locator(".barcode-preview svg").waitFor();
+    await check();
+    await p.setViewportSize({ width, height: 390 });
+    await check();
+    await p.setViewportSize({ width, height: 800 });
+    await click(pt ? "Parar câmera" : "Stop camera");
     const rowBounds = () =>
       modal
         .locator(".lookup-row > *")

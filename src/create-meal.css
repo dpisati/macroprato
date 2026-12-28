@@ -135,9 +135,7 @@
   .create-tools {
     gap: 6px;
   }
-  .create-tools button[data-slot="button"] {
-    padding-inline: 10px;
-  }
+
   .composer .food-results {
     max-height: 108px;
   }
@@ -152,7 +150,6 @@ body .finder-row .create-tools button[data-slot="button"] {
   min-height: var(--field-height);
   width: auto;
   border-radius: var(--control-radius);
-  padding-inline: 10px;
   gap: 6px;
 }
 @media (min-width: 761px) and (max-width: 960px) {
@@ -192,9 +189,6 @@ body .finder-row .create-tools button[data-slot="button"] {
   .finder-row .create-trigger .create-suffix,
   .finder-row .create-trigger [data-ui="badge"] {
     display: none;
-  }
-  body .finder-row .create-tools button[data-slot="button"] {
-    padding-inline: 7px;
   }
 }
 .manual-entry {
@@ -252,4 +246,8 @@ body .dialog.create-dialog {
   .composer-bottom > strong {
     font-size: 12px;
   }
+}
+
+body .finder-row :is(.create-tools .create-trigger, button[aria-expanded]) {
+  padding-inline: 14px;
 }

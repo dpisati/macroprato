@@ -3775,11 +3775,6 @@ body
   min-height: 36px;
   border: none;
 }
-.macro-chart dt > button[aria-expanded="true"] {
-  font-weight: 800;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
 .macro-chart dt button span {
   width: 10px;
   height: 10px;
@@ -3799,9 +3794,53 @@ body
   gap: 4px;
 }
 .macro-pie {
-  cursor: pointer;
+  position:relative;
+  cursor:pointer;
 }
-body .dialog .nutrition-fields .split-editor > label {
+.macro-pie svg {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  overflow:visible;
+  transform:rotate(-90deg);
+  pointer-events:none;
+}
+.macro-pie circle {stroke-width:12}
+.macro-pie circle[data-highlight=true] { stroke-width:16; filter:saturate(1.25) }
+.macro-pie > div {cursor:default}
+.macro-chart dl > div {
+  border-radius:10px;
+  padding-inline:6px;
+  margin-inline:-6px;
+}
+.macro-chart dl > div[data-highlight=true],.macro-chart dl > div:has(:focus-visible) {
+  background:color-mix(in srgb,var(--macro) 15%,transparent);
+}
+.macro-chart dt button {font-weight:600;cursor:pointer}
+.macro-chart [data-highlight=true] dt button span {transform:scale(1.25)}
+@media (min-width:900px) {
+ .nutrition-fields .daily-preview .macro-chart dl {font-size:16px}
+}
+@media (prefers-reduced-motion:no-preference) {
+ .macro-pie circle {transition:stroke-width .18s ease,filter .18s ease}
+ .macro-chart dl > div {transition:background-color .16s ease}
+ .macro-chart dt button span {transition:transform .16s ease}
+}
+[data-ui="popover"] {
+  z-index:2010;
+  background:var(--surface,white);
+  color:var(--ink);
+  max-height:var(--radix-popover-content-available-height);
+  overflow:auto;
+  overscroll-behavior:contain;
+  box-shadow:0 12px 44px #092b232e;
+}
+.split-editor > button:hover:not(:disabled),.split-reset:hover {
+  background:var(--primary-200);
+}
+
+body .split-editor > label {
   font-size: 16px;
   font-weight: 700;
   line-height: 1.3;
@@ -3811,10 +3850,11 @@ body .dialog .nutrition-fields .split-editor > label {
   padding: 12px;
   border-radius: 14px;
   display: grid;
-  grid-template-columns: 1fr 40px 86px 40px;
+  width:min(320px,calc(100vw - 24px));
+  grid-template-columns:44px 1fr 44px;
   align-items: center;
-  gap: 10px 6px;
-  margin-top: 12px;
+  gap: 10px 8px;
+  margin:0;
 }
 .split-editor > button,
 .split-reset {
@@ -3853,15 +3893,8 @@ body .dialog .nutrition-fields .split-editor > label {
 .derived-protein output {
   font-weight: 500;
 }
-@container (max-width:310px) {
-  .split-editor {
-    grid-template-columns: 44px 1fr 44px;
-  }
-  .split-editor label {
-    grid-column: 1/-1;
-  }
-}
-
+.split-editor label {grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;}
+.split-editor label span {color:var(--muted);font-variant-numeric:tabular-nums;}
 .preview-heading {
   display: flex;
   gap: 6px 12px;
@@ -3997,9 +4030,7 @@ body .dialog .nutrition-fields .split-editor > label {
     grid-column: 2;
     align-self: center;
   }
-  .nutrition-fields .daily-preview:has(.split-editor) {
-    padding-block: 14px;
-  }
+
 }
 
 .dialog.profile-dialog:has(.nutrition-fields) > .spread:first-child {
@@ -4017,10 +4048,7 @@ body .dialog .nutrition-fields .split-editor > label {
   display: block;
   min-width: 0;
 }
-body
-  .dialog
-  .nutrition-fields
-  .split-editor
+body .split-editor
   :is(button, input[data-ui], .percent-field) {
   box-sizing: border-box;
   height: 40px;
@@ -4030,7 +4058,7 @@ body
   border-radius: 10px;
   align-self: center;
 }
-body .dialog .nutrition-fields .split-editor input[data-ui] {
+body .split-editor input[data-ui] {
   appearance: textfield;
   width: 100%;
   text-align: center;
@@ -4063,7 +4091,7 @@ body .dialog .nutrition-fields .split-editor input[data-ui] {
   gap: 10px;
   margin-top: 2px;
 }
-body .dialog .nutrition-fields .split-actions button {
+body .split-actions button {
   width: auto;
   min-width: 0;
   padding-inline: 16px;
@@ -4168,13 +4196,13 @@ body > header .wrap .logo > span {
     grid-template-columns: 1fr 1fr;
   }
   .nutrition-fields
-    .daily-preview:not(:has(.split-editor, .preview-warning))
+    .daily-preview:not(:has(.preview-warning))
     .macro-chart {
     grid-template-columns: 1fr;
     gap: 8px;
   }
   .nutrition-fields
-    .daily-preview:not(:has(.split-editor, .preview-warning))
+    .daily-preview:not(:has(.preview-warning))
     .macro-pie {
     width: 136px;
     justify-self: center;

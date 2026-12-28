@@ -177,3 +177,4 @@ export function StableLabel({
     </span>
   );
 }
+export { Popover, PopoverAnchor, PopoverPanel } from "./popover";

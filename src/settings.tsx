@@ -7,6 +7,9 @@ import {
 } from "./onboarding";
 import { HelpNote } from "./ui";
 import {
+  Popover,
+  PopoverAnchor,
+  PopoverPanel,
   Accordion,
   AccordionTrigger,
   AccordionContent,
@@ -134,7 +137,6 @@ export function ProfileForm({
   const t = translator(pt);
 
   const form = useFormViewport();
-  const [trial, setTrial] = useState<number[] | undefined>();
   // Keep typed decimals intact even after a valid edit clears the stored draft.
   const [drafts, setRaw] = useState(initialRaw);
   function change(
@@ -145,7 +147,7 @@ export function ProfileForm({
     setRaw(raw);
     persist(fields, raw, units);
   }
-  const preview = trial ? { ...x, macroShares: trial } : x;
+  const preview = x;
   // Drafts keep decimal separators and partially typed values. Only user edits
   // change canonical kilograms and centimeters, never a display-unit toggle.
 
@@ -444,19 +446,8 @@ export function ProfileForm({
       ref={form}
       onSubmit={(e) => {
         e.preventDefault();
-        if (trial) {
-          form.current
-            ?.querySelector<HTMLButtonElement>(".split-actions button")
-            ?.focus();
-          return;
-        }
         if (issue) focusIssue();
-        else if (
-          e.currentTarget
-            .querySelector<HTMLInputElement>("#split-percent")
-            ?.reportValidity() !== false
-        )
-          save(x);
+        else save(x);
       }}
     >
       <ControlGroup uiSize="sm" className="profile-body nutrition-fields">
@@ -635,15 +626,9 @@ export function ProfileForm({
                 target={target}
                 pt={pt}
                 profile={preview}
-                edit={setTrial}
-                unsaved={!!trial}
-                allowSave={!reason && !issue}
-                cancel={() => setTrial(undefined)}
-                confirm={() => {
-                  if (trial)
-                    change({ ...x, macroShares: trial }, drafts, imperial);
-                  setTrial(undefined);
-                }}
+                confirm={(macroShares) =>
+                  change({ ...x, macroShares }, drafts, imperial)
+                }
               />
             ) : (
               <div className="empty-chart">
@@ -655,16 +640,7 @@ export function ProfileForm({
               </div>
             )}
             {(issue || reason) && <p className="preview-warning">{note}</p>}
-            {trial && !canPlot && (
-              <button
-                type="button"
-                className="split-reset"
-                onClick={() => setTrial(undefined)}
-              >
-                {tr("Cancel macro changes", "Cancelar ajustes dos macros")}
-              </button>
-            )}
-            {!trial && x.macroShares && (
+            {x.macroShares && (
               <button
                 className="split-reset"
                 type="button"
@@ -679,7 +655,9 @@ export function ProfileForm({
               </button>
             )}
             <div className="bmi-context">
-              <strong>{tr("BMI is only one indicator", "O IMC é apenas um indicador")}</strong>
+              <strong>
+                {tr("BMI is only one indicator", "O IMC é apenas um indicador")}
+              </strong>
               <p>
                 {tr(
                   "BMI compares weight and height. It can’t tell muscle from fat. Two people with the same BMI can have very different health needs.",
@@ -697,13 +675,6 @@ export function ProfileForm({
             <strong role="alert">
               {pt ? "Sem acesso ao armazenamento." : "Storage unavailable."}
             </strong>
-          ) : trial ? (
-            <small>
-              {tr(
-                "Save or cancel the macro edit first.",
-                "Salve ou cancele o ajuste dos macros.",
-              )}
-            </small>
           ) : reason && !issue ? (
             <small>
               {tr("Manual planning only", "Somente planejamento manual")}
@@ -729,7 +700,7 @@ export function ProfileForm({
             {pt ? "Pular" : "Skip"}
           </Button>
         )}
-        <Button size="sm" type="submit" disabled={!!trial}>
+        <Button size="sm" type="submit">
           {tr("Done", "Concluir")}
         </Button>
       </DialogActions>
@@ -1000,33 +971,48 @@ export function switchRaw(
 }
 
 function MacroChart({
-  target,
+  target: original,
   pt,
   profile,
-  edit,
-  unsaved,
-  allowSave,
-  cancel,
   confirm,
 }: {
-  unsaved: boolean;
-  allowSave: boolean;
-  cancel: () => void;
-  confirm: () => void;
   target: number[];
   pt: boolean;
   profile: Profile;
-  edit: (values: number[]) => void;
+  confirm: (shares: number[]) => void;
 }) {
   const [active, selectMacro] = useState<number | null>(null);
+  const [hovered, hover] = useState<number | null>(null);
   const [pending, setPending] = useState<string | null>(null);
-  function setActive(index: number | null) {
-    setPending(null);
+  const [draft, edit] = useState<number[]>();
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const anchor = useRef<HTMLElement | null>(null);
+  const returnFocus = useRef<HTMLButtonElement | null>(null);
+  function openMacro(index: number | null) {
+    if (index === null) return;
+    const button = buttons.current[index];
+    if (!button) return;
+    returnFocus.current = button;
+    anchor.current =
+      button.closest(window.innerWidth >= 900 ? ".macro-chart" : "dl > div") ??
+      button;
     selectMacro(index);
   }
+  const target = draft
+    ? calculate({ ...profile, macroShares: draft }).target
+    : original;
+  const highlighted = active ?? hovered;
+  const close = () => {
+    edit(undefined);
+    setPending(null);
+    selectMacro(null);
+    hover(null);
+  };
   const tr = (en: string, br: string) => (pt ? br : en);
-  const { energy, first, second, labels, shares, colors, gradient } =
-    macroLegend(target, pt);
+  const { energy, first, second, labels, shares, colors, exact } = macroLegend(
+    target,
+    pt,
+  );
   // A tiny positive target may round to zero. Keep it editable without
   // changing the underlying gram target until the user makes an edit.
   const selected = active ?? 0;
@@ -1036,24 +1022,52 @@ function MacroChart({
     setPending(null);
     edit(rebalance(shares, selected, value));
   };
+  function slice(e: React.MouseEvent<HTMLDivElement>) {
+    const r = e.currentTarget.getBoundingClientRect();
+    const dx = e.clientX - r.left - r.width / 2,
+      dy = e.clientY - r.top - r.height / 2;
+    const d = Math.hypot(dx, dy) / r.width;
+    if (d < 0.38 || d > 0.5) return null;
+    const pct = ((Math.atan2(dx, -dy) * 50) / Math.PI + 100) % 100;
+    return pct < first ? 0 : pct < second ? 1 : 2;
+  }
+  const commit = () => {
+    if (draft) confirm(draft);
+    close();
+  };
   return (
-    <>
+    <Popover
+      modal
+      open={active !== null}
+      onOpenChange={(open) => {
+        if (!open) close();
+      }}
+    >
+      {active !== null && <PopoverAnchor virtualRef={anchor} />}
       <div className="macro-chart">
         <div
           className="macro-pie"
           aria-hidden="true"
-          onClick={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            const dx = e.clientX - r.left - r.width / 2,
-              dy = e.clientY - r.top - r.height / 2;
-            if (Math.hypot(dx, dy) < r.width * 0.38) return;
-            const pct = ((Math.atan2(dx, -dy) * 50) / Math.PI + 100) % 100;
-            setActive(pct < first ? 0 : pct < second ? 1 : 2);
-          }}
-          style={{
-            background: gradient,
-          }}
+          onMouseMove={(e) => hover(slice(e))}
+          onMouseLeave={() => hover(null)}
+          onClick={(e) => openMacro(slice(e))}
         >
+          <svg viewBox="0 0 100 100">
+            {macroOrder.map((i) => (
+              <circle
+                key={i}
+                cx="50"
+                cy="50"
+                r="44"
+                pathLength="100"
+                stroke={colors[i]}
+                fill="none"
+                strokeDasharray={`${exact[i]} ${100 - exact[i]}`}
+                strokeDashoffset={-[0, first, second][i]}
+                data-highlight={highlighted === i}
+              />
+            ))}
+          </svg>
           <div>
             <b>{energy.toLocaleString(pt ? "pt-BR" : "en-US")}</b>
             <span>{pt ? "kcal/dia" : "kcal/day"}</span>
@@ -1061,12 +1075,24 @@ function MacroChart({
         </div>
         <dl aria-label={pt ? "Distribuição das calorias" : "Share of calories"}>
           {macroOrder.map((i) => (
-            <div key={i}>
+            <div
+              key={i}
+              data-highlight={highlighted === i}
+              style={{ "--macro": colors[i] } as React.CSSProperties}
+              onMouseEnter={() => hover(i)}
+              onMouseLeave={() => hover(null)}
+            >
               <dt>
                 <button
                   type="button"
                   aria-expanded={active === i}
-                  onClick={() => setActive(active === i && !unsaved ? null : i)}
+                  ref={(el) => {
+                    buttons.current[i] = el;
+                  }}
+                  aria-haspopup="dialog"
+                  onFocus={() => hover(i)}
+                  onBlur={() => hover(null)}
+                  onClick={() => openMacro(i)}
                   aria-label={
                     tr("Adjust ", "Ajustar ") +
                     labels[i] +
@@ -1085,108 +1111,115 @@ function MacroChart({
           ))}
         </dl>
       </div>
-      {active === null ? (
-        <small className="split-hint">
-          {tr(
-            "Select a slice or nutrient to edit percentages.",
-            "Toque na fatia ou no nutriente para editar os percentuais.",
-          )}
-        </small>
-      ) : (
-        <div className="split-editor">
-          <label htmlFor="split-percent">{labels[selected]}</label>
-          <button
-            type="button"
-            aria-label={tr("Decrease", "Diminuir")}
-            disabled={shares[selected] <= 1}
-            onClick={() => adjust(shares[selected] - 1)}
-          >
-            −
-          </button>
-          <span className="percent-field">
-            <Input
-              id="split-percent"
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={maximum}
-              step={1}
-              required
-              aria-label={labels[selected] + " (%)"}
-              aria-invalid={pending !== null}
-              aria-describedby={pending !== null ? "split-error" : undefined}
-              value={pending ?? shares[selected]}
-              onFocus={(e) => e.currentTarget.select()}
-              onChange={(e) => {
-                const input = e.currentTarget;
-                if (!input.validity.valid) setPending(input.value);
-                else adjust(input.valueAsNumber);
-              }}
-            />
-            <span aria-hidden="true">%</span>
-          </span>
-          <button
-            type="button"
-            aria-label={tr("Increase", "Aumentar")}
-            disabled={shares[selected] >= maximum}
-            onClick={() => adjust(shares[selected] + 1)}
-          >
-            +
-          </button>
-          {pending !== null && (
-            <small role="alert" id="split-error">
-              {tr(
-                "Enter a whole percentage from 1 to ",
-                "Informe um percentual inteiro de 1 a ",
-              )}
-              {maximum}%.
-            </small>
-          )}
-          <small>
-            {labels[other]}{" "}
+
+      <small className="split-hint">
+        {tr(
+          "Select a slice or nutrient to edit percentages.",
+          "Toque na fatia ou no nutriente para editar os percentuais.",
+        )}
+      </small>
+      <PopoverPanel
+        className="split-editor"
+        aria-label={labels[selected]}
+        side={
+          typeof window !== "undefined" && window.innerWidth >= 900
+            ? "left"
+            : "bottom"
+        }
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          document
+            .getElementById("split-percent")
+            ?.focus({ preventScroll: true });
+        }}
+        onCloseAutoFocus={(e) => {
+          e.preventDefault();
+          returnFocus.current?.focus({ preventScroll: true });
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && e.target instanceof HTMLInputElement) {
+            e.preventDefault();
+            if (pending === null) commit();
+          }
+        }}
+      >
+        <label htmlFor="split-percent">
+          {labels[selected]}
+          <span>{Math.round(target[selected + 1])} g</span>
+        </label>
+        <button
+          type="button"
+          aria-label={tr("Decrease", "Diminuir")}
+          disabled={shares[selected] <= 1}
+          onClick={() => adjust(shares[selected] - 1)}
+        >
+          −
+        </button>
+        <span className="percent-field">
+          <Input
+            id="split-percent"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={maximum}
+            step={1}
+            required
+            aria-label={labels[selected] + " (%)"}
+            aria-invalid={pending !== null}
+            aria-describedby={pending !== null ? "split-error" : undefined}
+            value={pending ?? shares[selected]}
+            onFocus={(e) => e.currentTarget.select()}
+            onChange={(e) => {
+              const input = e.currentTarget;
+              if (!input.validity.valid) setPending(input.value);
+              else adjust(input.valueAsNumber);
+            }}
+          />
+          <span aria-hidden="true">%</span>
+        </span>
+        <button
+          type="button"
+          aria-label={tr("Increase", "Aumentar")}
+          disabled={shares[selected] >= maximum}
+          onClick={() => adjust(shares[selected] + 1)}
+        >
+          +
+        </button>
+        {pending !== null && (
+          <small role="alert" id="split-error">
             {tr(
-              "adjusts to keep the total at 100%.",
-              "se ajusta para manter o total em 100%.",
-            )}{" "}
-            {profile.goal === 0
-              ? tr("Maintenance", "Manutenção")
-              : profile.goal < 0
-                ? tr("Weight loss", "Perda de peso")
-                : tr("Weight gain", "Ganho de peso")}{" "}
-            · {energy} kcal.
-          </small>
-          <small>
-            {tr(
-              "Save applies the split automatically once your profile is complete.",
-              "Salvar aplica a divisão assim que seu perfil estiver completo.",
+              "Enter a whole percentage from 1 to ",
+              "Informe um percentual inteiro de 1 a ",
             )}
+            {maximum}%.
           </small>
-          <div className="split-actions">
-            <Button
-              variant="secondary"
-              type="button"
-              className="cancel"
-              onClick={() => {
-                cancel();
-                setActive(null);
-              }}
-            >
-              {tr("Cancel", "Cancelar")}
-            </Button>
-            <Button
-              size="sm"
-              type="button"
-              disabled={!allowSave || pending !== null}
-              onClick={() => {
-                confirm();
-                setActive(null);
-              }}
-            >
-              {tr("Save", "Salvar")}
-            </Button>
-          </div>
+        )}
+        <small>
+          {tr(
+            "To keep the total at 100%, we also adjust",
+            "Para manter o total em 100%, ajustamos também",
+          )}{" "}
+          {labels[other].toLowerCase()} ({shares[other]}%).
+        </small>
+        <div className="split-actions">
+          <Button
+            variant="secondary"
+            type="button"
+            className="cancel"
+            onClick={close}
+          >
+            {tr("Cancel", "Cancelar")}
+          </Button>
+          <Button
+            size="sm"
+            type="button"
+            disabled={pending !== null}
+            onClick={commit}
+          >
+            {tr("Save", "Salvar")}
+          </Button>
         </div>
-      )}
+      </PopoverPanel>
       {profile.macroShares && (
         <small className="split-hint">
           {tr(
@@ -1195,7 +1228,7 @@ function MacroChart({
           )}
         </small>
       )}
-    </>
+    </Popover>
   );
 }
 

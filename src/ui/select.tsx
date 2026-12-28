@@ -138,39 +138,42 @@ export function Select(props: Single | Multiple) {
         <span>{text}</span>
         {!single?.compact && <ChevronDown aria-hidden size={16} />}
       </Menu.Trigger>
-      <Menu.Content
-        className="multi-options"
-        onEscapeKeyDown={() => setOpen(false)}
-        align="start"
-        sideOffset={5}
-        collisionPadding={9}
-        loop
-      >
-        {props.multiple ? (
-          <MultipleItems {...props} />
-        ) : (
-          <Menu.RadioGroup
-            value={String(props.value)}
-            onValueChange={props.onValueChange}
-          >
-            {options.map(({ props: option }) => (
-              <Menu.RadioItem
-                key={String(option.value)}
-                value={String(option.value)}
-                data-value={option.value}
-                disabled={option.disabled}
-              >
-                <span className="select-indicator">
-                  <Menu.ItemIndicator>
-                    <Check size={16} />
-                  </Menu.ItemIndicator>
-                </span>
-                {option.children}
-              </Menu.RadioItem>
-            ))}
-          </Menu.RadioGroup>
-        )}
-      </Menu.Content>
+      <Menu.Portal>
+        <Menu.Content
+          data-multiple={props.multiple || undefined}
+          className="multi-options"
+          onEscapeKeyDown={() => setOpen(false)}
+          align="start"
+          sideOffset={5}
+          collisionPadding={9}
+          loop
+        >
+          {props.multiple ? (
+            <MultipleItems {...props} />
+          ) : (
+            <Menu.RadioGroup
+              value={String(props.value)}
+              onValueChange={props.onValueChange}
+            >
+              {options.map(({ props: option }) => (
+                <Menu.RadioItem
+                  key={String(option.value)}
+                  value={String(option.value)}
+                  data-value={option.value}
+                  disabled={option.disabled}
+                >
+                  <span className="select-indicator">
+                    <Menu.ItemIndicator>
+                      <Check size={16} />
+                    </Menu.ItemIndicator>
+                  </span>
+                  {option.children}
+                </Menu.RadioItem>
+              ))}
+            </Menu.RadioGroup>
+          )}
+        </Menu.Content>
+      </Menu.Portal>
     </Menu.Root>
   );
 }

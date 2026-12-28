@@ -171,12 +171,12 @@ try {
       await p.keyboard.press("Escape");
       await p.waitForSelector(".multi-options", { state: "hidden" });
       await section.locator(".multi-select").click();
-      const items = section.getByRole("menuitemcheckbox");
+      const items = p.getByRole("menuitemcheckbox");
       for (const n of [0, 1]) {
         await items.nth(n).click();
         assert.equal(await items.nth(n).getAttribute("aria-checked"), "true");
       }
-      await section
+      await p
         .getByRole("menuitem", { exact: true, name: pt ? "Concluir" : "Done" })
         .click();
     }
@@ -186,6 +186,30 @@ try {
     );
     assert.equal(prefs.preferredFoods.length, 2);
     assert.equal(prefs.avoid.length, 2);
+    await p.click(".myprofile");
+    await p.click(".nutrition-link");
+    const protein = p.locator("#nutrition-protein");
+    await protein.focus();
+    await p.waitForTimeout(250);
+    const profileBounds = () =>
+      protein.evaluate((el) => {
+        const modal = el.closest('[role="dialog"]');
+        const body = el.closest(".nutrition-fields");
+        return [
+          modal.offsetHeight,
+          modal.getBoundingClientRect().top,
+          body.scrollHeight,
+          body.scrollTop,
+        ];
+      });
+    const initial = await profileBounds();
+    await protein.press("Enter");
+    await p.waitForSelector(".multi-options [role=menuitemradio]:focus");
+    await p.keyboard.press("ArrowDown");
+    assert.deepEqual(await profileBounds(), initial);
+    await p.keyboard.press("Escape");
+    await p.waitForSelector(".multi-options", { state: "hidden" });
+    await p.waitForSelector("#nutrition-protein:focus");
     console.log(width, pt ? "PT" : "EN", "ok");
     await p.close();
   }

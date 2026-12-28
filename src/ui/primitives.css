@@ -5527,3 +5527,24 @@ body
   color: var(--accent-text, var(--accent));
   text-underline-offset: 3px;
 }
+
+/* Separate the blur layer so fixed mobile navigation stays viewport-relative. */
+@media screen {
+  @supports (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    body > header {
+      background: transparent;
+    }
+    body > header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: color-mix(in srgb, var(--surface, white) 84%, transparent);
+      -webkit-backdrop-filter: blur(18px) saturate(145%);
+      backdrop-filter: blur(18px) saturate(145%);
+    }
+  }
+}

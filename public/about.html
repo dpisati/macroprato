@@ -47,7 +47,7 @@
       }
       a {
         color: var(--accent);
-        text-underline-offset: 4px;
+        text-decoration: none;
         font-weight: 650;
       }
       a:focus-visible {
@@ -418,7 +418,7 @@
         justify-content: center;
       }
     </style>
-    <link rel="stylesheet" href="/intro/tour.css" />
+    <link rel="stylesheet" href="/intro/tour.css?v=glass" />
     <script>
       const lang =
         new URLSearchParams(location.search).get("lang") || navigator.language;
@@ -1468,6 +1468,8 @@
           </div>
         </div>
       </section>
+    </main>
+    <footer>
       <section class="notes">
         <h3>
           <span class="pair"
@@ -1503,9 +1505,8 @@
           >
         </p>
       </section>
-    </main>
-    <footer>
-      <strong>MealMate</strong
+      <div class="footrow">
+      <strong class="brand"><img src="/icon.svg?heart=2" alt="">MealMate</strong
       ><a href="/" class="cta"
         ><span class="pair"
           ><span lang="en">Open MealMate</span
@@ -1514,6 +1515,7 @@
         ↗</a
       >
       <a href="/intro/lucide-license.txt">Lucide</a>
+      </div>
     </footer>
     <script src="/intro/tour.js"></script>
   </body>

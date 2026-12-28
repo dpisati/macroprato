@@ -437,7 +437,7 @@ export function MealPrep({
                     </div>
                   ))}
                 </div>
-                <Directions id={dish.id} pt={pt} />
+                <Directions id={dish.id} pt={pt} amounts={dish.totals} />
                 {dish.boxes.map(({ date: k, meal, weight }) => (
                   <section key={k + meal.i}>
                     <b>
@@ -875,7 +875,7 @@ export function MealPrep({
                           <b>{f(grams(totals))}</b>
                         </summary>
                         <div className="batch-body">
-                          <Directions id={id} pt={pt} />
+                          <Directions id={id} pt={pt} amounts={totals} />
                           {freeze && !cart && (
                             <p className="ice">
                               {perishable.includes(id)

@@ -1,3 +1,4 @@
+import { measuredSteps } from "./measuredSteps";
 import { allRecipes as recipes } from "./food";
 import { translator } from "./i18n";
 
@@ -82,7 +83,15 @@ function technique(id: number, pt: boolean) {
     );
 }
 
-export function Directions({ id, pt }: { id: number; pt: boolean }) {
+export function Directions({
+  id,
+  pt,
+  amounts,
+}: {
+  id: number;
+  pt: boolean;
+  amounts: Record<string, number>;
+}) {
   if (recipes[id].personal)
     return (
       <p>
@@ -92,7 +101,12 @@ export function Directions({ id, pt }: { id: number; pt: boolean }) {
       </p>
     );
   const hint = technique(id, pt),
-    steps = translator(pt)(recipes[id].steps);
+    steps = measuredSteps(
+      recipes[id].title,
+      translator(pt)(recipes[id].steps),
+      amounts,
+      pt,
+    );
   return (
     <>
       <ol className="directions">
@@ -117,7 +131,7 @@ export function Directions({ id, pt }: { id: number; pt: boolean }) {
               : "If starting with raw beef, heat a pan over medium-high heat. Spread the mince out and break it up as it cooks, about 6–8 minutes, until it reaches 71 °C. Weigh after cooking."}
           </li>
         )}
-        {steps.split(/(?<=\.)\s+/).map((step, i) => (
+        {steps.map((step, i) => (
           <li key={i}>{step}</li>
         ))}
       </ol>

@@ -2622,7 +2622,7 @@ export default function Page() {
                       </tbody>
                     </table>
                     <h3>{t("Preparo")}</h3>
-                    <Directions id={item} pt={pt} />
+                    <Directions id={item} pt={pt} amounts={ingredients} />
                     <p>
                       {!r.personal && catalog[item].level === 2
                         ? pt

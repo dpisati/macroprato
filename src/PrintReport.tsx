@@ -171,7 +171,7 @@ export function PrintReport({
                 {t(recipes[batch.id].title)}
                 <b>× {batch.boxes.length}</b>
               </h3>
-              <Directions id={batch.id} pt={pt} />
+              <Directions id={batch.id} pt={pt} amounts={batch.totals} />
               {batch.boxes.map(({ date: key, meal, weight }) => (
                 <div className="paper-line" key={key + meal.i}>
                   <span>

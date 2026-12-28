@@ -555,7 +555,7 @@ export function Week({
                 </div>
                 <div className="week-steps">
                   <h3>{t("Preparo")}</h3>
-                  <Directions id={current.id} pt={pt} />
+                  <Directions id={current.id} pt={pt} amounts={current.ingredients} />
                 </div>
                 {!beside && media}
               </div>

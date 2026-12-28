@@ -1,4 +1,4 @@
-@media (prefers-color-scheme: dark) {
+html[data-theme="dark"] {
   body.meal {
     --bg: #10241f;
     --ink: #f0faf5;
@@ -20,4 +20,79 @@
   .meal .platforms li svg,
   .meal .links a:not(.cta, .language a):hover { background: var(--glow); }
   .meal footer { background: #082e26; }
+}
+
+@media (min-width: 651px) and (max-width: 1050px) {
+  .meal .deck { flex-wrap: nowrap; gap: clamp(5px, 1vw, 10px); }
+  .meal .deck button {
+    flex: 1 0 auto;
+    gap: 5px;
+    font-size: clamp(13px, 1.7vw, 15px);
+    padding-inline: 5px;
+    white-space: nowrap;
+  }
+}
+@media (min-width: 651px) and (max-width: 739px) {
+  .meal .deck button svg { display: none; }
+}
+@media (max-width: 850px) {
+  .meal .creator > div { min-width: 0; }
+  .meal .creator p + p { margin-top: 8px; }
+  .meal .creator p .pair { align-items: start; }
+  .meal .creator p:first-of-type .pair { align-items: end; }
+  .meal .creator .links {
+    display: grid;
+    grid-template-columns: auto auto auto;
+    gap: clamp(5px, 1.6vw, 10px);
+    font-size: clamp(12px, 3.35vw, 15px);
+  }
+  .meal .creator .links a, .meal .creator .links a:not(.cta) {
+    padding: 0 clamp(6px, 2vw, 14px);
+    min-height: 42px;
+    gap: 3px;
+    white-space: nowrap;
+    justify-content: center;
+  }
+}
+@media (max-width: 380px) {
+  .meal .creator { padding-inline: 2%; }
+  .meal .creator .links a, .meal .creator .links a:not(.cta) { padding-inline: 4px; }
+}
+
+nav .theme-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--accent);
+  background: var(--panel);
+  cursor: pointer;
+  padding: 0;
+}
+nav .theme-toggle:hover { border-color: currentColor; }
+nav .theme-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+html[data-theme="dark"] .moon, html:not([data-theme="dark"]) .sun { display: none; }
+body > nav .links { gap: 10px; flex-wrap: nowrap; }
+@media (max-width: 670px) {
+  body > nav { gap: 6px; flex-wrap: nowrap; }
+  body > nav .links { gap: 6px; }
+  body > nav .links .cta { display: none; }
+}
+@media (max-width: 380px) {
+  body > nav .brand { font-size: 17px; gap: 4px; }
+  body > nav .brand img { width: 28px; }
+  body > nav .language a { padding-inline: 4px; gap: 3px; }
+  body > nav .language svg { width: 15px; height: 15px; }
+}
+
+@media (min-width: 851px) {
+  .meal .creator .links { flex-wrap: nowrap; align-items: stretch; }
+  .meal .creator .links a { white-space: nowrap; }
+}
+@media (min-width: 851px) and (max-width: 1070px) {
+  .meal .creator .links { gap: 10px; font-size: 14px; }
+  .meal .creator .links a, .meal .creator .links a:not(.cta) { padding-inline: 10px; }
 }

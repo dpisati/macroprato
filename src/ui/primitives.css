@@ -5192,8 +5192,25 @@ body .dialog .settings-slot .settings-profile {
   font-size: 14px;
   min-height: 34px;
 }
+@media (min-width: 761px) {
+  body .dialog.profile-dialog:has(.settings-tabs) {
+    width: min(860px, 95vw);
+  }
+  body .dialog.profile-dialog .options-body {
+    --settings-content-height: 880px;
+  }
+  .dialog .options-body .settings-page {
+    max-width: none;
+  }
+  .dialog #panel-3 .sources h2 {
+    margin-block: 14px 7px;
+  }
+  .dialog #panel-3 .intro-action {
+    margin-block: 12px;
+  }
+}
 body .dialog.profile-dialog .options-body {
-  height: min(480px, calc(100dvh - 226px));
+  height: min(var(--settings-content-height, 480px), calc(100dvh - 226px));
   min-height: min(320px, max(0px, calc(100dvh - 226px)));
   max-height: none;
   scrollbar-gutter: stable;
@@ -5476,7 +5493,9 @@ body
 /* Keep the calendar and daily summary on a common desktop grid in both modes. */
 @media (min-width: 1025px) {
   main.wrap {
-    --plan-summary-width: max(350px, 30%);
+    --plan-summary-width: calc(
+      2 * var(--quick-width) + 2 * var(--plan-height) + 3 * var(--plan-gap)
+    );
   }
   main.wrap > .columns {
     grid-template-columns: var(--plan-summary-width) minmax(0, 1fr);
@@ -5500,7 +5519,7 @@ body
     font-size: 13px;
   }
 }
-@media (min-width: 1025px) and (max-width: 1450px) {
+@media (min-width: 761px) and (max-width: 1799px) {
   main.wrap > .toolbar .calnav button.date-select .long-range {
     display: none;
   }
@@ -5566,14 +5585,77 @@ body
 .food-heading h3 {
   flex: 1;
 }
+.food-sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  --inset: clamp(10px, 2vw, 16px);
+}
+.food-sections .likes {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--primary-50);
+}
+.food-sections .food-heading {
+  padding-inline: var(--inset) 8px;
+  border-radius: 13px;
+  background: var(--primary-100);
+  transition: background-color 0.15s ease;
+}
+.food-sections .likes[data-state="open"] .food-heading {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.food-sections .multi-select {
+  width: 100%;
+}
+.food-sections .multi-options {
+  width: var(--radix-dropdown-menu-trigger-width);
+  max-height: min(340px, var(--radix-dropdown-menu-content-available-height));
+  scroll-padding-bottom: 46px;
+}
+.food-sections .multi-options [role="menuitem"] {
+  position: sticky;
+  bottom: -5px;
+  background: var(--surface, white);
+  z-index: 1;
+}
+.food-sections .multi-options [role="menuitem"][data-highlighted] {
+  background: var(--button-secondary);
+}
+.food-sections .food-heading:is(:hover, :focus-within) {
+  background: var(--button-secondary);
+}
+.food-sections .food-heading h3 {
+  min-width: 0;
+}
+.food-sections [data-slot="accordion-trigger"] {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  text-align: left;
+  text-decoration: none;
+  color: var(--button-secondary-text);
+}
+.food-sections [data-slot="accordion-content"] > div {
+  padding: 14px var(--inset);
+  border-top: 1px solid var(--line);
+}
+.food-sections .avoid-fields {
+  gap: 12px;
+}
+.food-sections .chips.elements {
+  margin: 0;
+}
 .food-field {
   display: grid;
   gap: 4px;
   min-width: 0;
   align-content: end;
 }
-.food-field select,
-.likes select {
+.food-field select {
   width: 100%;
   min-width: 0;
 }
@@ -5617,8 +5699,9 @@ body
     align-self: start;
   }
 }
-body main.wrap > .toolbar.spread {
-  --quick-width: 144px;
+body main.wrap {
+  --quick-width: clamp(144px, 14vw - 49px, 228px);
+  --plan-gap: 6px;
   --plan-height: 40px;
 }
 body
@@ -5674,19 +5757,37 @@ body main.wrap > .toolbar.spread :is(.today, .week-summary-trigger) svg {
     font-weight: 700;
   }
 }
-@media (min-width: 761px) and (max-width: 840px) {
+@media (min-width: 761px) {
+  html:has(main.wrap > .toolbar.spread) {
+    scrollbar-gutter: stable;
+  }
+  body main.wrap > .toolbar.spread .calnav {
+    gap: var(--plan-gap);
+  }
+  body main.wrap > .toolbar.spread .calnav button.week-step[data-ui] {
+    width: var(--plan-height);
+  }
   body
     main.wrap
     > .toolbar.spread
-    .calnav
-    button.date-select[data-ui="date-field"] {
-    width: 180px;
+    :is(
+      .calnav button.date-select[data-ui="date-field"],
+      .modebar .view-switch[data-ui="segmented"]
+    ) {
+    width: var(--quick-width);
     min-width: 0;
+    max-width: none;
+    padding: 0;
+    flex: none;
   }
-  body main.wrap > .toolbar.spread .date-select .long-range {
-    display: none;
-  }
-  body main.wrap > .toolbar.spread .date-select b.short-range {
-    display: inline;
+  body
+    main.wrap
+    > .toolbar.spread
+    .modebar
+    .view-switch
+    button[data-ui="toggle"] {
+    height: 100%;
+    flex: 1 1 0;
+    padding-inline: 4px;
   }
 }

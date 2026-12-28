@@ -2165,9 +2165,10 @@ button.pickrow[aria-pressed="true"] {
     margin-top: 12px;
     padding-top: 12px;
   }
+  /* Recipe previews vary in height. Never redistribute their space across meal rows. */
   .matrix table {
-    flex: 1;
-    height: 100%;
+    flex: none;
+    height: auto;
     border-spacing: 4px;
   }
   .matrix {

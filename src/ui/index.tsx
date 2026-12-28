@@ -5,7 +5,7 @@ export { Checkbox };
 import { ChevronDown } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Info, X, Search } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { ComponentProps } from "react";
 export { Button } from "./button";
 
@@ -152,6 +152,7 @@ export function MultiSelect({
   label,
   all,
   compact = false,
+  selectAll = true,
   options,
   value,
   onChange,
@@ -160,14 +161,16 @@ export function MultiSelect({
   label: string;
   all: string;
   compact?: boolean;
+  selectAll?: boolean;
   options: string[];
   value: number[];
   onChange: (value: number[]) => void;
   pt: boolean;
 }) {
+  const [open, setOpen] = useState(false);
   const every = options.length > 0 && value.length === options.length;
   const text =
-    compact && value.length && !every
+    compact && value.length && (!every || !selectAll)
       ? all + " · " + value.length
       : value.length === 0 || every
         ? all
@@ -175,20 +178,24 @@ export function MultiSelect({
           ? options[value[0]]
           : value.length + (pt ? " tipos" : " types");
   return (
-    <Menu.Root modal={false}>
-      <Menu.Trigger className="multi-select" aria-label={label + " · " + text}>
+    <Menu.Root modal={false} open={open} onOpenChange={setOpen}>
+      <Menu.Trigger
+        className="multi-select"
+        aria-label={label === all ? text : label + " · " + text}
+      >
         <span>{text}</span>
         <ChevronDown size={15} />
       </Menu.Trigger>
 
       <Menu.Content
         className="multi-options"
+        onEscapeKeyDown={() => setOpen(false)}
         align="start"
         sideOffset={5}
         collisionPadding={9}
       >
-        {[all, ...options].map((title, n) => {
-          const i = n - 1,
+        {(selectAll ? [all, ...options] : options).map((title, n) => {
+          const i = selectAll ? n - 1 : n,
             active = i === -1 ? every : value.includes(i);
           return (
             <Menu.CheckboxItem

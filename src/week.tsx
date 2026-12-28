@@ -61,6 +61,7 @@ export function SymbolMark({ kind, pt }: { kind: number; pt: boolean }) {
 }
 type Common = { pt: boolean; x: Profile; favs: number[] };
 function DayNutrition({
+  openDay,
   compact,
   eaten,
   target,
@@ -68,6 +69,7 @@ function DayNutrition({
   pt,
   date,
 }: {
+  openDay: () => void;
   compact: boolean;
   eaten: boolean;
   target?: number[];
@@ -80,7 +82,7 @@ function DayNutrition({
   const available = !!energy || !!progress;
   const [offset, show] = useState<number | null>(null);
   const id = useId();
-  const dismissOnClick = useRef(false);
+  const openOnClick = useRef(false);
   const kcal = Math.round(energy);
   const mode = eaten
     ? pt
@@ -100,11 +102,12 @@ function DayNutrition({
       <button
         type="button"
         className="week-pie"
-        disabled={!available}
-        aria-label={title + " · " + mode}
+        aria-label={
+          title + " · " + mode + " · " + (pt ? "Abrir dia" : "Open day")
+        }
         aria-describedby={offset !== null ? id : undefined}
         onPointerDown={() => {
-          dismissOnClick.current = compact && offset !== null;
+          openOnClick.current = offset !== null;
         }}
         onMouseEnter={(e) => {
           if (!compact) reveal(e.currentTarget);
@@ -114,9 +117,15 @@ function DayNutrition({
         }}
         onFocus={(e) => reveal(e.currentTarget)}
         onClick={(e) => {
-          if (e.detail && dismissOnClick.current) {
-            dismissOnClick.current = false;
-            show(null);
+          // A first touch on the chart reveals its breakdown. The number always opens the day.
+          if (
+            !compact ||
+            !available ||
+            !e.detail ||
+            openOnClick.current ||
+            (e.target instanceof Element && e.target.closest(".week-calories"))
+          ) {
+            openDay();
             return;
           }
           e.currentTarget.focus({ preventScroll: true });
@@ -445,6 +454,7 @@ export function Week({
             {plans.map((list, n) => (
               <td key={n}>
                 <DayNutrition
+                  openDay={() => select(n)}
                   compact={!inline}
                   eaten={inline && eatenOnly}
                   target={targets?.[n]}

@@ -1557,6 +1557,7 @@ export default function Page() {
             select={(n) => {
               choose(n);
               view(false);
+              window.scrollTo(0, 0);
             }}
             open={(n, i, id) => {
               choose(n);
@@ -1730,7 +1731,11 @@ export default function Page() {
           <Dialog.Content
             onEscapeKeyDown={(event) => {
               // Nested dropdowns and dialogs use separate Radix dismissable layers.
-              if (document.querySelector('.transfer-menu[data-state="open"]'))
+              if (
+                document.querySelector(
+                  '.transfer-menu[data-state="open"], .food-sections .multi-options[data-state="open"]',
+                )
+              )
                 event.preventDefault();
             }}
             className={

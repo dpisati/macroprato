@@ -696,6 +696,51 @@ export function Options({
   ));
   const form = useFormViewport();
   const t = translator(pt);
+  function ingredientPicker(exclude: boolean) {
+    const ingredients = [...builtInFoods]
+      .filter(
+        (k) =>
+          exclude || preferredFoods.includes(k) || !avoid.includes("food:" + k),
+      )
+      .sort((a, b) => t(a).localeCompare(t(b), pt ? "pt" : "en"));
+    const selected = new Set(
+      exclude
+        ? avoid.filter((k) => k.startsWith("food:")).map((k) => k.slice(5))
+        : preferredFoods,
+    );
+    return (
+      <MultiSelect
+        label={
+          exclude
+            ? pt
+              ? "Ingredientes a evitar"
+              : "Ingredients to avoid"
+            : pt
+              ? "Ingredientes preferidos"
+              : "Preferred ingredients"
+        }
+        all={pt ? "Adicionar outro ingrediente" : "Add another ingredient"}
+        compact
+        selectAll={false}
+        pt={pt}
+        options={ingredients.map(t)}
+        value={ingredients.flatMap((k, i) => (selected.has(k) ? [i] : []))}
+        onChange={(indices) => {
+          const foods = indices.map((i) => ingredients[i]);
+          if (exclude)
+            update({
+              ...prefs,
+              avoid: [
+                ...avoid.filter((k) => !k.startsWith("food:")),
+                ...foods.map((k) => "food:" + k),
+              ],
+            });
+          else update({ ...prefs, preferredFoods: foods });
+        }}
+      />
+    );
+  }
+
   if (editing) return null;
   return (
     <form
@@ -971,12 +1016,11 @@ export function Options({
             ))}
           </div>
           <Accordion
-            className="likes"
-            type="single"
-            collapsible
-            defaultValue="preferences"
+            className="food-sections"
+            type="multiple"
+            defaultValue={["preferences", "avoid"]}
           >
-            <AccordionItem value="preferences">
+            <AccordionItem className="likes" value="preferences">
               <div className="food-heading">
                 <AccordionTrigger>
                   {pt ? "Preferências alimentares" : "Food preferences"} ·{" "}
@@ -995,6 +1039,7 @@ export function Options({
               </div>
               <AccordionContent>
                 <div className="avoid-fields">
+                  {ingredientPicker(false)}
                   <div className="chips elements">
                     {tags.map((tag, i) => {
                       if (!matching(diet, -1, [i]).length) return null;
@@ -1026,45 +1071,11 @@ export function Options({
                         {t(k)} ×
                       </Pill>
                     ))}
-                  </div>{" "}
-                  <Select
-                    aria-label={
-                      pt ? "Ingrediente preferido" : "Preferred ingredient"
-                    }
-                    value=""
-                    onChange={(e) => togglePreferred(e.target.value)}
-                  >
-                    <option value="">
-                      {pt
-                        ? "Adicionar outro ingrediente"
-                        : "Add another ingredient"}
-                    </option>
-                    {[...builtInFoods]
-                      .filter(
-                        (k) =>
-                          !preferredFoods.includes(k) &&
-                          !avoid.includes("food:" + k),
-                      )
-                      .sort((a, b) =>
-                        t(a).localeCompare(t(b), pt ? "pt" : "en"),
-                      )
-                      .map((k) => (
-                        <option key={k} value={k}>
-                          {t(k)}
-                        </option>
-                      ))}
-                  </Select>
+                  </div>
                 </div>
               </AccordionContent>
             </AccordionItem>
-          </Accordion>
-          <Accordion
-            className="likes avoid-food"
-            type="single"
-            collapsible
-            defaultValue="avoid"
-          >
-            <AccordionItem value="avoid">
+            <AccordionItem className="likes avoid-food" value="avoid">
               <div className="food-heading">
                 <AccordionTrigger>
                   {pt ? "Alimentos a evitar" : "Foods to avoid"} ·{" "}
@@ -1089,6 +1100,7 @@ export function Options({
               </div>
               <AccordionContent>
                 <div className="avoid-fields">
+                  {ingredientPicker(true)}
                   <div className="chips elements">
                     {avoidOptions.map(([key, en, br]) => (
                       <Pill
@@ -1111,27 +1123,6 @@ export function Options({
                         </Pill>
                       ))}
                   </div>
-                  <Select
-                    aria-label={pt ? "Outro ingrediente" : "Another ingredient"}
-                    value=""
-                    onChange={(e) => toggleAvoid(e.target.value)}
-                  >
-                    <option value="">
-                      {pt
-                        ? "Adicionar outro ingrediente"
-                        : "Add another ingredient"}
-                    </option>
-                    {[...builtInFoods]
-                      .filter((k) => !avoid.includes("food:" + k))
-                      .sort((a, b) =>
-                        t(a).localeCompare(t(b), pt ? "pt" : "en"),
-                      )
-                      .map((k) => (
-                        <option key={k} value={"food:" + k}>
-                          {t(k)}
-                        </option>
-                      ))}
-                  </Select>
                 </div>
               </AccordionContent>
             </AccordionItem>

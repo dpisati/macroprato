@@ -5972,3 +5972,33 @@ body
     gap: 8px;
   }
 }
+
+@media screen and (min-width: 761px) {
+  .week-detail {
+    font-size: clamp(15px, 1.1vw, 16px);
+    line-height: 1.5;
+  }
+  .week-detail summary,
+  .week-detail .week-steps h3 {
+    font-size: clamp(17px, 1.25vw, 19px);
+    line-height: 1.35;
+    font-weight: 700;
+  }
+  .week-detail summary,
+  .week-ingredients > div {
+    padding-block: 9px;
+  }
+  .week-detail .week-steps,
+  .week-detail .directions,
+  .week-detail .technique,
+  .week-detail .quantity-pair {
+    font-size: inherit;
+    line-height: 1.55;
+  }
+  .week-detail .directions {
+    padding-inline-start: 1.55em;
+  }
+  .week-detail .directions li + li {
+    margin-top: 6px;
+  }
+}

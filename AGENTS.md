@@ -18,6 +18,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## MealMate UI guidance
 
+- **Always use UI primitives. Alignment is key.** For quantity, unit and action rows use ControlRow with Input, Select and ActionButton from src/ui. Use the same shared height, radius, vertical centering and gap for every control, including disabled or single-option selects. Reserve consistent columns when only some rows have an edit action. Verify actual top and bottom coordinates, column edges and remove-button position across mixed ingredient rows at mobile and desktop widths. Fix inconsistencies in the primitive rather than compensating with per-field margins.
 - **Alignment is a release criterion.** Verify shared left and right edges, column boundaries, text baselines, optical icon centers, control heights and consistent gaps at each breakpoint. Compare actual rendered positions across states and locales. Fix misalignment in the shared layout before handing off.
 
 - Always leave a visible gap between adjacent controls, icons, labels and sections. Use consistent spacing tokens. Allow at least 12px between header actions and the close button, including on mobile. Check both hit areas and visual edges.

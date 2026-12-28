@@ -85,6 +85,33 @@ try {
       pt ? "0,5" : "0.5",
     );
     await check();
+    const bounds = await modal
+      .locator(".component-controls")
+      .evaluateAll((rows) =>
+        rows.map((row) =>
+          Array.from(row.children, (el) => {
+            const r = el.getBoundingClientRect();
+            return [
+              r.x,
+              r.width,
+              r.top,
+              r.bottom,
+              getComputedStyle(el).borderRadius,
+            ];
+          }),
+        ),
+      );
+    for (const row of bounds) {
+      for (const item of row) assert.deepEqual(item.slice(2), row[0].slice(2));
+      for (const index of [0, 1, -1])
+        assert.deepEqual(
+          row.at(index).slice(0, 2),
+          bounds[0].at(index).slice(0, 2),
+        );
+    }
+    console.log(width, "height", bounds[0][0][3] - bounds[0][0][2]);
+    if (process.env.CAPTURE)
+      await p.screenshot({ path: "/tmp/rows" + width + ".png" });
     const totals = await modal.locator("output").innerText();
     await modal.locator("[data-ui=dialog-actions] button").last().click();
     await modal.waitFor({ state: "hidden" });

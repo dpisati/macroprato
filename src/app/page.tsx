@@ -109,7 +109,13 @@ import {
 import { profileIssue, ProfileForm, switchRaw, Science } from "../settings";
 import { storageKey as key } from "../backup";
 import { Transfer } from "../Transfer";
-import { loadCustomMeals, validCustomMeals, type CustomMeal } from "../custom";
+import { CreateMeal } from "../CreateMeal";
+import {
+  firstCustomId,
+  loadCustomMeals,
+  validCustomMeals,
+  type CustomMeal,
+} from "../custom";
 type Data = {
   custom?: CustomMeal[];
   onboarding?: boolean;
@@ -351,7 +357,20 @@ export default function Page() {
       navigator.serviceWorker
         .register("/sw.js", { updateViaCache: "none" })
         .then(() => navigator.serviceWorker.ready)
-        .then(() => cache(true))
+        .then(() => {
+          cache(true);
+          // Warm the lazy reader through the controlling worker so it can be used offline.
+          const warmScanner = () => {
+            void import("@zxing/browser").catch(() => {});
+          };
+          if (navigator.serviceWorker.controller) warmScanner();
+          else
+            navigator.serviceWorker.addEventListener(
+              "controllerchange",
+              warmScanner,
+              { once: true },
+            );
+        })
         .catch(() => cache(false));
     return () => clearInterval(timer);
   }, []);
@@ -680,6 +699,7 @@ export default function Page() {
       }
     />
   );
+  const yieldCount = data.custom?.[item - firstCustomId]?.servings ?? 1;
   const r = recipes[item],
     ingredients = meal?.ingredients ?? r.ingredients;
   const detail = (id: number, i = -1) => {
@@ -687,6 +707,32 @@ export default function Page() {
     select(id);
     show("recipe");
   };
+  function saveRecipe(recipe: CustomMeal, addToDay = false) {
+    const previous = data.custom ?? [];
+    const custom = [...previous, recipe];
+    if (protectedStorage.current || !validCustomMeals(custom)) return false;
+    if (!addToDay) {
+      if (!set({ ...data, custom }, true)) return false;
+      loadCustomMeals(custom);
+      return true;
+    }
+    if (extra === undefined || slot !== extra || meal) return false;
+    // Register the new ID for portion calculation, then persist the plan and recipe together.
+    loadCustomMeals(custom);
+    const next = withRecipe(firstCustomId + previous.length);
+    if (
+      next === selected ||
+      !set(
+        { ...data, custom, calendar: { ...calendar, [keys[d]]: next } },
+        true,
+      )
+    ) {
+      loadCustomMeals(previous);
+      return false;
+    }
+    show("");
+    return true;
+  }
   function withRecipe(id: number) {
     return slot === extra && !meal
       ? addExtra(selected, id, x, !!hasTarget)
@@ -1630,17 +1676,7 @@ export default function Page() {
             ) : (
               <Library
                 custom={data.custom ?? []}
-                create={(meal) => {
-                  const custom = [...(data.custom ?? []), meal];
-                  if (
-                    protectedStorage.current ||
-                    !validCustomMeals(custom) ||
-                    !set({ ...data, custom }, true)
-                  )
-                    return false;
-                  loadCustomMeals(custom);
-                  return true;
-                }}
+                create={(meal) => saveRecipe(meal)}
                 likes={x.likes}
                 add={(id) => {
                   select(id);
@@ -2309,6 +2345,18 @@ export default function Page() {
 
               {modal === "swap" && (
                 <Swap
+                  manual={
+                    !meal &&
+                    slot === extra && (
+                      <CreateMeal
+                        addToDay
+                        pt={pt}
+                        diet={x.diet}
+                        meals={data.custom ?? []}
+                        save={(recipe) => saveRecipe(recipe, true)}
+                      />
+                    )
+                  }
                   preview={(id) =>
                     withRecipe(id).meals.find((m) => m.i === slot)?.total
                   }
@@ -2336,9 +2384,13 @@ export default function Page() {
                     <div className="intro">
                       <span>
                         <b>
-                          {meal && !blocked && !r.personal
-                            ? t("1 porção ajustada")
-                            : t("1 porção base")}
+                          {r.personal && yieldCount > 1
+                            ? pt
+                              ? "1 de " + yieldCount + " porções"
+                              : "1 of " + yieldCount + " servings"
+                            : meal && !blocked && !r.personal
+                              ? t("1 porção ajustada")
+                              : t("1 porção base")}
                         </b>
                         <small>
                           {r.personal

@@ -25,11 +25,9 @@ self.addEventListener("install", (e) =>
         urls.add(url.replaceAll("&amp;", "&"));
       await cache.addAll([...urls]);
       // A missing optional starter catalog must not prevent offline planning.
-      await Promise.allSettled(
-        ["/products.json", "__SCANNER__"]
-          .filter((url) => !urls.has(url))
-          .map((url) => cache.add(new Request(url, { cache: "reload" }))),
-      );
+      await cache
+        .add(new Request("/products.json", { cache: "reload" }))
+        .catch(() => {});
       await cache.put("/", page);
       await self.skipWaiting();
     })(),

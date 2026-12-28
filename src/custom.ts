@@ -25,7 +25,13 @@ export type Product = {
   serving?: number;
 };
 export type Component = { food: string | Product; grams: number };
-export type CustomMeal = { title: string; items: Component[]; diet: number };
+// Items describe the whole batch. Plans always use a single serving.
+export type CustomMeal = {
+  servings?: number;
+  title: string;
+  items: Component[];
+  diet: number;
+};
 export const firstCustomId = 10000;
 const named = (s: unknown): s is string =>
   typeof s === "string" &&
@@ -58,6 +64,8 @@ export function validCustomMeals(value: unknown): value is CustomMeal[] {
       (meal: CustomMeal) =>
         meal &&
         named(meal.title) &&
+        (meal.servings === undefined ||
+          (Number.isSafeInteger(meal.servings) && meal.servings > 0)) &&
         Number.isInteger(meal.diet) &&
         !!diets[meal.diet] &&
         Array.isArray(meal.items) &&
@@ -127,7 +135,7 @@ export function personalRecipe(
   const sources = new Set<string>();
   meal.items.forEach(({ food, grams }, j) => {
     const key = keys[j];
-    ingredients[key] = (ingredients[key] ?? 0) + grams;
+    ingredients[key] = (ingredients[key] ?? 0) + grams / (meal.servings ?? 1);
     if (typeof food !== "string" && food.off && food.code)
       sources.add(food.code);
   });

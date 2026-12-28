@@ -143,3 +143,31 @@ test("Repeat products aggregate in shopping, corrections do not mutate historica
   assert.equal(translator(false)(key), name);
   assert.throws(() => readBackup(encodeBackup({ ...restored, custom: [] })));
 });
+test("A batch retains all ingredients and plans one serving across exports", () => {
+  const custom = [{ ...bowl, servings: 4 }, bar];
+  for (const servings of [0, -1, 1.5, null, "2", Infinity])
+    assert.equal(validCustomMeals([{ ...bowl, servings }]), false);
+  loadCustomMeals(custom);
+  const plan = editMeal(emptyDay(demo), 0, id);
+  const expected = customTotals(items).map((n) => n / 4);
+  plan.meals[0].total.forEach((n, i) =>
+    assert.ok(Math.abs(n - expected[i]) < 1e-8),
+  );
+  assert.equal(plan.meals[0].ingredients["Maçã"], 45.5);
+  const backup = encodeBackup({
+    calendar: { "2030-01-01": plan },
+    profile: null,
+    favs: [id],
+    swaps: {},
+    custom,
+  });
+  const restored = JSON.parse(readBackup(backup).raw);
+  assert.equal(restored.custom[0].items[1].grams, 182);
+  loadCustomMeals(restored.custom);
+  assert.equal(allRecipes[id].ingredients["Maçã"], 45.5);
+  assert.deepEqual(
+    nutrients(allRecipes[id + 1].ingredients),
+    customTotals(bar.items),
+  );
+  loadCustomMeals([]);
+});

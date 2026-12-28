@@ -1,3 +1,4 @@
+import { cameraFixture } from "./barcode-video.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const b = await chromium.launch({ channel: "chrome" });
@@ -22,31 +23,8 @@ try {
             dark: !pt,
           }),
         );
-      // A real EAN-13 waveform for 9400547001811, supplied to the camera decoder as video.
-      navigator.mediaDevices.getUserMedia = async () => {
-        const canvas = document.createElement("canvas");
-        canvas.width = 640;
-        canvas.height = 320;
-        const ctx = canvas.getContext("2d");
-        const bars =
-          "10101000110100111010011101100010011101011101101010111001011100101100110100100011001101100110101";
-        const draw = () => {
-          ctx.fillStyle = "white";
-          ctx.fillRect(0, 0, 640, 320);
-          ctx.fillStyle = "black";
-          [...bars].forEach((v, i) => {
-            if (v === "1") ctx.fillRect(82 + i * 5, 42, 5, 230);
-          });
-        };
-        draw();
-        const stream = canvas.captureStream(10);
-        const timer = setInterval(
-          () => (stream.active ? draw() : clearInterval(timer)),
-          80,
-        );
-        return stream;
-      };
     }, pt);
+    await p.addInitScript(cameraFixture);
     const lookups = [];
     p.on("request", (r) => {
       if (r.url().endsWith("/api/product")) lookups.push(r.url());
@@ -67,6 +45,25 @@ try {
       await p.evaluate(async () => {
         await navigator.serviceWorker.ready;
       });
+      await p.waitForFunction(
+        async () => {
+          for (const key of await caches.keys()) {
+            const cache = await caches.open(key);
+            for (const req of await cache.keys()) {
+              if (!req.url.endsWith(".js")) continue;
+              const js = await (await cache.match(req)).text();
+              if (
+                js.includes("BrowserMultiFormatOneDReader") &&
+                js.includes("decodeFromCanvas")
+              )
+                return true;
+            }
+          }
+          return false;
+        },
+        undefined,
+        { timeout: 18000 },
+      );
       await p.reload();
       await p.context().setOffline(true);
     }

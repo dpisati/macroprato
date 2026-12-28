@@ -561,6 +561,7 @@ export function Week({
   );
 }
 export function Swap({
+  manual,
   preview,
   editDiet,
   pt,
@@ -571,6 +572,7 @@ export function Swap({
   favorite,
   apply,
 }: Common & {
+  manual: ReactNode;
   preview: (id: number) => number[] | undefined;
   editDiet: () => void;
   slot: number;
@@ -666,6 +668,7 @@ export function Swap({
           </ToggleButton>
         </div>
       </div>
+      {manual && <div className="manual-entry">{manual}</div>}
       {applied.length > 1 && <MatchMode pt={pt} any={any} change={setAny} />}
       {!!applied.length && (
         <div className="chips applied">

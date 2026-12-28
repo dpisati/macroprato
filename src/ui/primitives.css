@@ -5429,3 +5429,45 @@ body .dialog .library article .meal-option .mini {
     font-size: 11px;
   }
 }
+
+[data-ui="control-row"] {
+  display: grid;
+  align-items: center;
+  gap: clamp(8px, 2vw, 12px);
+}
+body
+  [data-ui="control-row"][data-ui-size]
+  > :is(input[data-ui], select[data-ui], button[data-ui="action"]) {
+  box-sizing: border-box;
+  margin: 0;
+  min-width: 0;
+  width: 100%;
+  height: var(--field-height);
+  min-height: var(--field-height);
+  border-radius: var(--control-radius);
+  font-size: calc(var(--control-font) + 2px);
+  line-height: normal;
+}
+body [data-ui="control-row"] > button[data-ui="action"] {
+  display: grid;
+  place-items: center;
+  background: var(--primary-100);
+  color: var(--accent-text, var(--accent));
+  padding: 0;
+}
+body [data-ui="control-row"] > button[data-tone="danger"] {
+  color: var(--destructive, #b72a41);
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+body
+  [data-ui="control-row"]
+  > button[data-ui="action"]:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, currentColor 17%, transparent);
+}
+@media (max-width: 760px) {
+  [data-ui="control-row"][data-ui-size] {
+    --field-height: 42px;
+    --field-pad: 8px;
+    --control-font: 14px;
+  }
+}

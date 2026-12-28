@@ -7,6 +7,8 @@ import {
   Button,
   Checkbox,
   CloseButton,
+  ControlRow,
+  ControlGroup,
   DialogActions,
   Input,
   SegmentedChoice,
@@ -259,29 +261,45 @@ const normalizeFood = (s: string) =>
   normalize(s).replaceAll("yoghurt", "yogurt");
 
 export function CreateMeal({
+  addToDay = false,
   pt,
   meals,
   diet,
   save,
 }: {
   pt: boolean;
+  addToDay?: boolean;
   meals: CustomMeal[];
   diet: number;
   save: (meal: CustomMeal) => boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const label = addToDay
+    ? pt
+      ? "Adicionar manualmente"
+      : "Add manually"
+    : pt
+      ? "Criar refeição"
+      : "Create meal";
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>
         <Button
           className="create-trigger"
-          aria-label={pt ? "Criar refeição · Beta" : "Create meal · Beta"}
+          aria-label={label + " · Beta"}
+          variant={addToDay ? "secondary" : "default"}
         >
           <Plus aria-hidden />
-          <span>
-            {pt ? "Criar" : "Create"}
-            <span className="create-suffix">{pt ? " refeição" : " meal"}</span>
-          </span>
+          {addToDay ? (
+            label
+          ) : (
+            <span>
+              {pt ? "Criar" : "Create"}
+              <span className="create-suffix">
+                {pt ? " refeição" : " meal"}
+              </span>
+            </span>
+          )}
           <Badge>Beta</Badge>
         </Button>
       </Dialog.Trigger>
@@ -292,6 +310,7 @@ export function CreateMeal({
           aria-describedby={undefined}
         >
           <MealEditor
+            addToDay={addToDay}
             pt={pt}
             meals={meals}
             diet={diet}
@@ -308,17 +327,22 @@ export function CreateMeal({
 }
 
 function MealEditor({
+  addToDay,
   pt,
   meals,
   diet,
   save,
 }: {
   pt: boolean;
+  addToDay?: boolean;
   meals: CustomMeal[];
   diet: number;
   save: (meal: CustomMeal) => boolean;
 }) {
   const [title, setTitle] = useState("");
+  const [yieldText, setYieldText] = useState("1");
+  const servings = read(yieldText);
+  const validYield = Number.isSafeInteger(servings) && servings > 0;
   const [rows, setRows] = useState<Row[]>([]);
   const [q, setQuery] = useState("");
   const [editing, setEditing] = useState<number | null>(null);
@@ -348,14 +372,16 @@ function MealEditor({
   const meal = {
     title: title.trim() || (rows.length === 1 ? nameOf(rows[0].food, pt) : ""),
     items,
+    servings,
     diet,
   };
-  const totals = customTotals(items);
+  const batch = customTotals(items);
+  const totals = batch.map((n) => (validYield ? n / servings : NaN));
   const needsApproval =
     !!diet && rows.some((row) => typeof row.food !== "string");
   const recipe = personalRecipe(
     -1,
-    meal,
+    { ...meal, servings: validYield ? servings : 1 },
     items.map(({ food }, i) => (typeof food === "string" ? food : "@" + i)),
   );
   const meta = classify(recipe, -1);
@@ -402,7 +428,7 @@ function MealEditor({
         </Dialog.Title>
         <CloseButton label={pt ? "Fechar" : "Close"} />
       </div>
-      <div className="composer" key={editing ?? "meal"}>
+      <ControlGroup className="composer" key={editing ?? "meal"}>
         {editing !== null ? (
           <LabelEditor
             saved={
@@ -439,24 +465,47 @@ function MealEditor({
           />
         ) : (
           <>
-            <label>
-              {pt ? "Nome da refeição" : "Meal name"}
-              {rows.length > 1 &&
-                !title.trim() &&
-                (pt ? " · obrigatório" : " · required")}
-              <Input
-                maxLength={100}
-                placeholder={
-                  rows.length === 1
-                    ? nameOf(rows[0].food, pt)
-                    : pt
-                      ? "Ex. Iogurte com frutas"
-                      : "e.g. Fruit and yogurt"
-                }
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-              />
-            </label>
+            <div className="batch-fields">
+              <label>
+                {pt ? "Nome da refeição" : "Meal name"}
+                {rows.length > 1 &&
+                  !title.trim() &&
+                  (pt ? " · obrigatório" : " · required")}
+                <Input
+                  maxLength={100}
+                  placeholder={
+                    rows.length === 1
+                      ? nameOf(rows[0].food, pt)
+                      : pt
+                        ? "Ex. Iogurte com frutas"
+                        : "e.g. Fruit and yogurt"
+                  }
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                />
+              </label>
+              <label>
+                {pt ? "Porções" : "Servings"}
+                <Input
+                  inputMode="numeric"
+                  value={yieldText}
+                  aria-invalid={!validYield}
+                  onChange={(e) => setYieldText(e.target.value)}
+                />
+              </label>
+            </div>
+            {!validYield && (
+              <small role="alert">
+                {pt
+                  ? "Informe um número inteiro de porções a partir de 1."
+                  : "Enter a whole number of servings, at least 1."}
+              </small>
+            )}
+            <small>
+              {pt
+                ? "Adicione as quantidades da receita inteira. Escaneie um produto por vez ou busque os ingredientes."
+                : "Enter amounts for the whole recipe. Scan one product at a time or search for ingredients."}
+            </small>
             <label>
               {pt
                 ? "Buscar ingrediente ou produto salvo"
@@ -514,7 +563,7 @@ function MealEditor({
               return (
                 <div key={row.key} className="meal-component">
                   <strong>{name}</strong>
-                  <div className="component-controls">
+                  <ControlRow className="component-controls">
                     <Input
                       aria-label={(pt ? "Quantidade de " : "Amount of ") + name}
                       inputMode="decimal"
@@ -565,7 +614,7 @@ function MealEditor({
                     >
                       <Trash2 size={16} />
                     </ActionButton>
-                  </div>
+                  </ControlRow>
                   {!(grams(row) >= 0.1 && grams(row) <= 10000) ? (
                     <small role="alert">
                       {pt ? "Use de 0,1 a 10.000 g" : "Use 0.1 to 10,000 g"}
@@ -598,11 +647,37 @@ function MealEditor({
               )
             )}
             <small>
-              {pt
-                ? "Uma porção. Os produtos ficam salvos neste navegador com a refeição. Adicione ao plano manualmente."
-                : "One serving. Products are saved in this browser with the meal. Add it to your plan manually."}
+              {addToDay
+                ? pt
+                  ? "Salva em Receitas e adiciona uma porção ao dia selecionado."
+                  : "Saves to Recipes and adds one serving to the selected day."
+                : pt
+                  ? "Os produtos ficam salvos com a receita neste navegador. Cada inclusão no plano usa uma porção."
+                  : "Products are saved with the recipe in this browser. Each addition to your plan uses one serving."}
             </small>
+            {validYield && servings > 1 && (
+              <div className="batch-total">
+                <strong>
+                  {pt ? "Receita inteira" : "Whole recipe"} · {yieldText}{" "}
+                  {pt ? "porções" : "servings"}
+                </strong>
+                <span>
+                  {[0, 1, 3, 2]
+                    .map(
+                      (i) =>
+                        (Number.isFinite(batch[i])
+                          ? batch[i].toLocaleString(pt ? "pt-BR" : "en-US", {
+                              maximumFractionDigits: i ? 1 : 0,
+                            })
+                          : "–") +
+                        [" kcal", " g P", " g C", pt ? " g G" : " g F"][i],
+                    )
+                    .join(" · ")}
+                </span>
+              </div>
+            )}
             <div className="composer-bottom">
+              <strong>{pt ? "Por porção" : "Per serving"}</strong>
               <output aria-live="polite">
                 {[0, 1, 3, 2].map((i) => (
                   <span key={i} data-nutrient={i}>
@@ -641,13 +716,19 @@ function MealEditor({
                   onClick={() => setFailed(!save(meal))}
                 >
                   <Check />
-                  {pt ? "Salvar" : "Save meal"}
+                  {addToDay
+                    ? pt
+                      ? "Salvar e adicionar"
+                      : "Save and add"
+                    : pt
+                      ? "Salvar"
+                      : "Save meal"}
                 </Button>
               </DialogActions>
             </div>
           </>
         )}
-      </div>
+      </ControlGroup>
     </>
   );
 }

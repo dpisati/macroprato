@@ -17,6 +17,9 @@ export function ControlGroup({
 }: ComponentProps<"div"> & Sizing) {
   return <div data-ui-size={uiSize} {...props} />;
 }
+export function ControlRow(props: ComponentProps<"div"> & Sizing) {
+  return <ControlGroup data-ui="control-row" {...props} />;
+}
 export function Input({ uiSize, ...props }: ComponentProps<"input"> & Sizing) {
   return <input data-ui="input" data-ui-size={uiSize} {...props} />;
 }

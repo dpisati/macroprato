@@ -95,9 +95,16 @@
   padding-top: 10px;
 }
 .component-controls {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) auto auto;
-  align-items: center;
-  gap: 4px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--field-height);
+}
+.composer:has(.component-controls > [data-tone="neutral"]) .component-controls {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) repeat(
+      2,
+      var(--field-height)
+    );
+}
+.component-controls > [data-tone="danger"] {
+  grid-column: -2;
 }
 .composer .verify-diet {
   display: flex;
@@ -201,4 +208,42 @@ body .finder-row .create-tools button[data-slot="button"] {
   body .finder-row .create-tools button[data-slot="button"] {
     padding-inline: 7px;
   }
+}
+.manual-entry {
+  margin-bottom: 12px;
+}
+body .dialog .manual-entry .create-trigger[data-slot="button"] {
+  min-height: 40px;
+  width: 100%;
+}
+.manual-entry [data-ui="badge"] {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.batch-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 85px;
+  align-items: end;
+  gap: 12px;
+}
+.batch-total {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.composer-bottom > strong {
+  font-size: 13px;
+}
+/* Both dialogs use a body portal. Only the active editor should be visible. */
+body:has(.create-dialog[data-state="open"]) .dialog:has(.manual-entry) {
+  visibility: hidden;
+}
+.composer:has(.composer-bottom) {
+  scroll-padding-bottom: 144px;
 }

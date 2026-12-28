@@ -103,6 +103,9 @@
         transform: translateY(-2px);
       }
       nav .cta {
+        width: 11.6em;
+        justify-content: center;
+        white-space: nowrap;
         padding: 10px 16px;
       }
       .hero,
@@ -324,6 +327,57 @@
       html[lang="pt-BR"] span[lang="en"] {
         display: none;
       }
+
+      .language {
+        display: inline-grid;
+        grid-template-columns: repeat(2, 1fr);
+        padding: 3px;
+        gap: 3px;
+        background: var(--panel);
+        border-radius: 13px;
+      }
+      .language a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 38px;
+        padding-inline: 10px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 750;
+      }
+      .language svg {
+        width: 21px;
+        border-radius: 3px;
+        box-shadow: 0 0 0 1px #0001;
+      }
+      .language a:hover {
+        background: var(--glow);
+      }
+      .language a[aria-current] {
+        background: var(--accent);
+        color: var(--button);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .language a {
+          transition:
+            background-color 0.16s,
+            color 0.16s;
+        }
+      }
+      @media (max-width: 560px) {
+        nav .cta {
+          display: none;
+        }
+      }
+      @media (max-width: 370px) {
+        .language a {
+          padding-inline: 7px;
+          gap: 4px;
+        }
+      }
     </style>
     <script>
       const lang =
@@ -335,9 +389,80 @@
     <nav>
       <div class="brand"><img src="/intro/logo.png" alt="" />MealMate</div>
       <div class="links">
-        <span lang="en"><a href="?lang=pt">Português</a></span
-        ><span lang="pt-BR"><a href="?lang=en">English</a></span
-        ><a href="/" class="cta"
+        <div class="language" role="group" aria-label="Idioma / Language">
+          <a
+            href="?lang=pt"
+            lang="pt-BR"
+            hreflang="pt-BR"
+            aria-label="Português do Brasil"
+            ><svg viewBox="0 0 28 20" aria-hidden="true">
+              <rect width="28" height="20" fill="#009739" />
+              <path d="M2 10 14 2 26 10 14 18Z" fill="#ffdf00" />
+              <circle cx="14" cy="10" r="5" fill="#002776" />
+              <path
+                d="M9.3 8.5Q15 8.2 18.5 12"
+                stroke="white"
+                fill="none"
+              /></svg
+            >PT</a
+          >
+          <a
+            href="?lang=en"
+            lang="en-US"
+            hreflang="en"
+            aria-label="English (US)"
+            ><svg viewBox="0 0 28 20" aria-hidden="true">
+              <rect width="28" height="20" fill="white" />
+              <path
+                d="M0 0.77H28M0 3.85H28M0 6.92H28M0 10H28M0 13.08H28M0 16.15H28M0 19.23H28"
+                stroke="#b22234"
+                stroke-width="1.54"
+              />
+              <rect width="12" height="10.77" fill="#3c3b6e" />
+              <path
+                d="M1 2H11M1 5H11M1 8H11"
+                stroke="white"
+                stroke-dasharray="1 2"
+              /></svg
+            >EN</a
+          >
+        </div>
+        <script>
+          const languages = document.querySelectorAll(".language a");
+          function selectLanguage() {
+            const code =
+              new URLSearchParams(location.search).get("lang") ||
+              navigator.language;
+            document.documentElement.lang = code.startsWith("pt")
+              ? "pt-BR"
+              : "en";
+            languages.forEach((link) => {
+              if (link.hreflang === document.documentElement.lang)
+                link.setAttribute("aria-current", "true");
+              else link.removeAttribute("aria-current");
+            });
+          }
+          selectLanguage();
+          languages.forEach((link) =>
+            link.addEventListener("click", (event) => {
+              if (
+                event.metaKey ||
+                event.ctrlKey ||
+                event.altKey ||
+                event.shiftKey
+              )
+                return;
+              event.preventDefault();
+              if (link.hasAttribute("aria-current")) return;
+              const url = new URL(location.href);
+              url.searchParams.set("lang", link.hreflang.slice(0, 2));
+              history.pushState(null, "", url);
+              selectLanguage();
+            }),
+          );
+          window.addEventListener("popstate", selectLanguage);
+        </script>
+        <a href="/" class="cta"
           ><span lang="en">Open MealMate</span
           ><span lang="pt-BR">Abrir MealMate</span> ↗</a
         >

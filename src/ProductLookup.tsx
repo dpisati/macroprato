@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { ScanBarcode, LoaderCircle } from "lucide-react";
-import { Button, Input, StableLabel } from "./ui";
+import { Button, InfoButton, Input, StableLabel } from "./ui";
 import type { Product } from "./custom";
 import { catalogProduct } from "./productCatalog";
 import { validCode } from "./barcode";
@@ -225,12 +225,22 @@ export function ProductLookup({
           </svg>
         </div>
       )}
-      <p>
-        {t(
-          "Scan or type the barcode. Only unknown codes go to Open Food Facts via MealMate. Images stay on your device.",
-          "Escaneie ou digite o código. Só códigos desconhecidos seguem para o Open Food Facts pelo MealMate. As imagens ficam no aparelho.",
-        )}
-      </p>
+      <div className="barcode-hint">
+        <span>
+          {t("Scan or type the barcode.", "Escaneie ou digite o código.")}
+        </span>
+        <InfoButton
+          pt={pt}
+          label={t("Barcode privacy", "Privacidade da leitura")}
+        >
+          <p>
+            {t(
+              "Only unknown codes go to Open Food Facts via MealMate. Images stay on your device.",
+              "Só códigos desconhecidos seguem para o Open Food Facts pelo MealMate. As imagens ficam no aparelho.",
+            )}
+          </p>
+        </InfoButton>
+      </div>
       <div className="lookup-row">
         <Input
           inputMode="numeric"

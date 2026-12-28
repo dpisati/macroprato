@@ -130,3 +130,8 @@ body .product-lookup .lookup-row input[data-ui] {
     font-size: 12px;
   }
 }
+.product-lookup .barcode-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

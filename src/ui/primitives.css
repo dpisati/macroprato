@@ -3099,7 +3099,12 @@ body .segmented-choice[data-ui="segmented"][role] button[data-ui="toggle"] {
   font-variant-numeric: tabular-nums;
 }
 .summary .energy .ring {
-  flex: 0 0 clamp(84px, 30%, 125px);
+  flex: none;
+  aspect-ratio: 1;
+  height: auto;
+  min-height: 0;
+  box-sizing: border-box;
+  contain: size;
   display: block;
   width: clamp(84px, 30%, 125px);
   margin: 0;
@@ -3191,7 +3196,6 @@ body .segmented-choice[data-ui="segmented"][role] button[data-ui="toggle"] {
 }
 @container (max-width: 260px) {
   .summary .energy .ring {
-    flex-basis: 74px;
     width: 74px;
     padding: 5px;
   }
@@ -6118,5 +6122,67 @@ body
   .week-detail .ingredient-portion {
     grid-template-columns: minmax(0, 1fr) auto 3.6em;
     column-gap: 5px;
+  }
+}
+
+.week-toolbar-bottom,
+.week-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.week-toolbar-bottom:not(:empty) {
+  margin: 14px 0;
+}
+.week-toolbar-bottom .week-modes {
+  margin: 0 0 0 auto;
+}
+.week-action-days > button:not([data-ui="choice"]) {
+  width: 100%;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 760px) {
+  .week-actions {
+    width: 100%;
+    gap: 8px;
+  }
+  .week-actions button {
+    flex: 1 0 auto;
+  }
+}
+body .dialog .identity .nutrition-link {
+  display: grid;
+  grid-template-columns: 19px minmax(0, 1fr) 19px;
+  gap: 10px;
+  padding-inline: 12px;
+  font-size: 15px;
+  align-items: center;
+}
+.identity .nutrition-link svg:first-child {
+  align-self: start;
+  color: var(--accent-text);
+}
+.dialog .identity-actions > [role="status"] {
+  color: var(--muted);
+  font-weight: 500;
+}
+@media (min-width: 761px) {
+  .identity .bio > div {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 14px;
+  }
+  .identity .bio small {
+    font-size: 16px;
+  }
+  .identity .bio .bmi-link {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    font-size: 16px;
   }
 }

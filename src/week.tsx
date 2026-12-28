@@ -203,6 +203,7 @@ export function Week({
   showVideo,
   actions,
   fillButton,
+  macroActions,
   plans,
   pt,
   x,
@@ -216,6 +217,7 @@ export function Week({
 }: Common & {
   activate: (day: number) => void;
   fillButton: ReactNode;
+  macroActions: ReactNode;
   actions: (m: Meal, day: number, cell?: boolean) => ReactNode;
   today: string;
   showVideo: boolean;
@@ -469,28 +471,31 @@ export function Week({
           </tr>
         </tfoot>
       </table>
-      {inline && (
-        <div className="week-modes">
-          <span>
-            {targets
-              ? pt
-                ? "Tom claro · falta para a meta"
-                : "Lighter shade · remaining to target"
-              : pt
-                ? "Totais do dia"
-                : "Daily totals"}
-          </span>
-          <SegmentedChoice<boolean>
-            label={pt ? "Totais da semana" : "Weekly totals"}
-            value={eatenOnly}
-            onChange={setEatenOnly}
-            options={[
-              [false, pt ? "Planejado" : "Planned"],
-              [true, pt ? "Consumido" : "Eaten"],
-            ]}
-          />
-        </div>
-      )}
+      <div className="week-toolbar-bottom">
+        {macroActions && <div className="week-actions">{macroActions}</div>}
+        {inline && (
+          <div className="week-modes">
+            <span>
+              {targets
+                ? pt
+                  ? "Tom claro · falta para a meta"
+                  : "Lighter shade · remaining to target"
+                : pt
+                  ? "Totais do dia"
+                  : "Daily totals"}
+            </span>
+            <SegmentedChoice<boolean>
+              label={pt ? "Totais da semana" : "Weekly totals"}
+              value={eatenOnly}
+              onChange={setEatenOnly}
+              options={[
+                [false, pt ? "Planejado" : "Planned"],
+                [true, pt ? "Consumido" : "Eaten"],
+              ]}
+            />
+          </div>
+        )}
+      </div>
       <div className="week-preview" data-columns={beside ? 2 : 1}>
         <div className="week-copy">
           <div className="peek" aria-live="polite">
@@ -546,7 +551,12 @@ export function Week({
                 <div className="week-ingredients">
                   {Object.entries(current.ingredients).map(([name, g]) => (
                     <div key={name}>
-                      <IngredientPortion label={t(name)} food={name} grams={g} pt={pt} />
+                      <IngredientPortion
+                        label={t(name)}
+                        food={name}
+                        grams={g}
+                        pt={pt}
+                      />
                       <span className="ingredient-kcal" data-nutrient="0">
                         {amount(nutrients({ [name]: g })[0])} kcal
                       </span>
@@ -555,7 +565,11 @@ export function Week({
                 </div>
                 <div className="week-steps">
                   <h3>{t("Preparo")}</h3>
-                  <Directions id={current.id} pt={pt} amounts={current.ingredients} />
+                  <Directions
+                    id={current.id}
+                    pt={pt}
+                    amounts={current.ingredients}
+                  />
                 </div>
                 {!beside && media}
               </div>

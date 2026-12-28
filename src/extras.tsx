@@ -289,6 +289,7 @@ export function Identity({
         </div>
 
         <button type="button" className="nutrition-link" onClick={nutrition}>
+          <HeartPulse size={19} aria-hidden />
           <span>
             {pt ? "Perfil nutricional" : "Nutrition profile"}
             <small>

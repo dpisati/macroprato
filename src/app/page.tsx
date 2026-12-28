@@ -949,6 +949,57 @@ export default function Page() {
     dates[d] +
     " " +
     short(d);
+  const [weekAction, setWeekAction] = useState("adjust");
+  function macroActions(weekBar: boolean) {
+    function openAction(action: string) {
+      if (!weekBar) return requestAdjustment(action);
+      setWeekAction(action);
+      show("week-action");
+    }
+    return (
+      <>
+        {" "}
+        {!blocked && (
+          <>
+            {(weekBar || meals.some((m) => m.id >= 0 && !m.eaten)) && (
+              <>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => openAction("adjust")}
+                >
+                  <Target size={16} aria-hidden="true" />{" "}
+                  {pt ? "Bater macros" : "Hit macros"}
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => openAction("suggest")}
+                >
+                  <ArrowRightLeft size={16} aria-hidden="true" />{" "}
+                  {pt ? "Sugerir trocas" : "Suggest swaps"}
+                </Button>
+              </>
+            )}
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => openAction("snack")}
+            >
+              <Apple size={16} aria-hidden="true" />{" "}
+              {weekBar || canSnack
+                ? pt
+                  ? "Adicionar lanche"
+                  : "Add snack"
+                : pt
+                  ? "Sugerir lanche"
+                  : "Suggest snack"}
+            </Button>
+          </>
+        )}
+      </>
+    );
+  }
   const dailySummary = tab === 0 && (!weekly || modal === "daily-summary") && (
     <section className="summary">
       <div className="spread">
@@ -1174,44 +1225,7 @@ export default function Page() {
       <div className="summary-footer">
         {" "}
         <div className="adjustments">
-          {!blocked && (
-            <>
-              {meals.some((m) => m.id >= 0 && !m.eaten) && (
-                <>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => requestAdjustment("adjust")}
-                  >
-                    <Target size={16} aria-hidden="true" />{" "}
-                    {pt ? "Bater macros" : "Hit macros"}
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => requestAdjustment("suggest")}
-                  >
-                    <ArrowRightLeft size={16} aria-hidden="true" />{" "}
-                    {pt ? "Sugerir trocas" : "Suggest swaps"}
-                  </Button>
-                </>
-              )}
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => requestAdjustment("snack")}
-              >
-                <Apple size={16} aria-hidden="true" />{" "}
-                {canSnack
-                  ? pt
-                    ? "Adicionar lanche"
-                    : "Add snack"
-                  : pt
-                    ? "Sugerir lanche"
-                    : "Suggest snack"}
-              </Button>
-            </>
-          )}{" "}
+          {macroActions(false)}
           {meals.every((m) => m.id < 0) && (
             <Button
               variant="secondary"
@@ -1521,6 +1535,7 @@ export default function Page() {
           />
         ) : tab === 0 && weekly ? (
           <Week
+            macroActions={blocked ? null : macroActions(true)}
             activate={choose}
             targets={
               complete && !blocked
@@ -1755,6 +1770,18 @@ export default function Page() {
                           </>
                         ),
                         "daily-summary": summaryLabel,
+                        "week-action":
+                          weekAction === "snack"
+                            ? pt
+                              ? "Adicionar lanche"
+                              : "Add snack"
+                            : weekAction === "suggest"
+                              ? pt
+                                ? "Sugerir trocas"
+                                : "Suggest swaps"
+                              : pt
+                                ? "Bater macros"
+                                : "Hit macros",
                         reorder: pt ? "Reordenar refeição" : "Reorder meal",
                         fill: fillLabel,
                         clear: clearLabel,
@@ -1906,6 +1933,59 @@ export default function Page() {
                   <Button variant="secondary" type="button" onClick={dismiss}>
                     {pt ? "Cancelar" : "Cancel"}
                   </Button>
+                </div>
+              )}
+              {modal === "week-action" && (
+                <div className="fill-choices week-action-days">
+                  {weekAction === "adjust" && hasOpen && (
+                    <ChoiceButton
+                      label={pt ? "Completar semana" : "Complete week"}
+                      icon={<Sparkles size={20} aria-hidden />}
+                      onClick={() => show("fill")}
+                    >
+                      {pt
+                        ? "Sugira as refeições que faltam a partir de hoje, mantendo suas escolhas."
+                        : "Fill gaps from today onward and keep the meals you chose."}
+                    </ChoiceButton>
+                  )}
+                  <p>
+                    {weekAction === "snack"
+                      ? pt
+                        ? "Em qual dia você quer adicionar o lanche?"
+                        : "Which day would you like to add a snack to?"
+                      : pt
+                        ? "Escolha um dia para ajustar as refeições planejadas."
+                        : "Choose a day to adjust planned meals."}
+                  </p>
+                  {plans.map((plan, n) => {
+                    const available =
+                      weekAction === "snack" ||
+                      plan.meals.some((m) => m.id >= 0 && !m.eaten);
+                    return (
+                      <Button
+                        key={keys[n]}
+                        variant="secondary"
+                        disabled={!available}
+                        onClick={() => {
+                          choose(n);
+                          requestAdjustment(weekAction);
+                        }}
+                      >
+                        {date(n).toLocaleDateString(locale, {
+                          weekday: "long",
+                          day: "numeric",
+                          month: "short",
+                        })}
+                        <span>
+                          {available
+                            ? round(sum(plan.meals)[0]) + " kcal"
+                            : pt
+                              ? "Sem ajustes"
+                              : "No changes"}
+                        </span>
+                      </Button>
+                    );
+                  })}
                 </div>
               )}
               {modal === "fill" && (

@@ -2,6 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#10241f" />
+    <style>
+      html { color-scheme: light dark; background: #ffffff; }
+      @media (prefers-color-scheme: dark) { html { background: #10241f; } }
+    </style>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>MealMate · Daniel Pisati</title>
     <meta
@@ -424,6 +431,7 @@
         new URLSearchParams(location.search).get("lang") || navigator.language;
       if (lang.startsWith("pt")) document.documentElement.lang = "pt-BR";
     </script>
+    <link rel="stylesheet" href="/intro/theme.css" />
   </head>
   <body class="meal">
     <nav>
@@ -1416,40 +1424,19 @@
       <section class="creator">
         <img loading="lazy" src="/intro/daniel-meal.webp" alt="Daniel Pisati" />
         <div>
-          <small
-            ><span class="pair"
-              ><span lang="en">Design & development</span
-              ><span lang="pt-BR">Design e desenvolvimento</span></span
-            ></small
-          >
+          <small><span class="pair"><span lang="en">Why I built MealMate</span><span lang="pt-BR">Por que criei o MealMate</span></span></small>
           <h2>Daniel Pisati</h2>
           <p>
-            <span class="pair"
-              ><span lang="en"
-                >I spent years designing furniture before I started writing
-                code. My first script saved the factory team from typing the
-                same order twice.</span
-              ><span lang="pt-BR"
-                >Passei anos projetando móveis antes de começar a programar. Meu
-                primeiro programa poupou a equipe da fábrica de digitar o mesmo
-                pedido duas vezes.</span
-              ></span
-            >
+            <span class="pair">
+              <span lang="en">I like to plan my meals before the week starts. I’d pick a dish I was craving, then spend ages swapping ingredients and adjusting portions to hit my macros.</span>
+              <span lang="pt-BR">Gosto de planejar o que vou comer antes de a semana começar. Eu escolhia um prato que estava com vontade de comer e passava um tempão trocando ingredientes e ajustando porções para bater meus macros.</span>
+            </span>
           </p>
           <p>
-            <span class="pair"
-              ><span lang="en"
-                >With over 10 years in design and 5 in programming, I still look
-                for those repeated steps. I built MealMate so that choosing
-                dinner also takes care of the shopping list and the prep
-                plan.</span
-              ><span lang="pt-BR"
-                >Com mais de 10 anos em design e 5 de programação, ainda procuro
-                tarefas que se repetem. Criei o MealMate para que, ao escolher o
-                jantar, você já tenha a lista de compras e o preparo
-                organizados.</span
-              ></span
-            >
+            <span class="pair">
+              <span lang="en">I built MealMate to make that part quicker. I choose my diet, tell it which foods I like and get meal ideas that fit my daily targets. Then I can put together a week I’m actually looking forward to.</span>
+              <span lang="pt-BR">Criei o MealMate para facilitar essa parte. Escolho meu tipo de dieta, marco os alimentos de que gosto e recebo ideias de refeições que combinam com minhas metas diárias. Assim, monto o cardápio da semana com pratos que tenho vontade de comer.</span>
+            </span>
           </p>
           <div class="links">
             <a href="https://www.pisati.dev/" class="cta"

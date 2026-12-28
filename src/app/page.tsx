@@ -251,7 +251,7 @@ export default function Page() {
     [modal, show] = useState(""),
     [item, select] = useState(0),
     [slot, swap] = useState(-1);
-  const appearance = data.dark ?? false;
+  const appearance = data.dark ?? "system";
   useLayoutEffect(() => {
     if (!today) return;
     const system = matchMedia("(prefers-color-scheme: dark)");

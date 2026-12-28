@@ -25,12 +25,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-US" suppressHydrationWarning>
       <head>
+        <style>{`html{color-scheme:light dark} @media(prefers-color-scheme:dark){html:not([data-theme]){background:#162622}}`}</style>
         <script
           dangerouslySetInnerHTML={{
             __html: `(() => {
               let value;
               try { value = JSON.parse(localStorage.getItem("plateplan.v1"))?.dark } catch {}
-              const dark = value === true || value === "system" && matchMedia("(prefers-color-scheme: dark)").matches;
+              const dark = value === true || value !== false && matchMedia("(prefers-color-scheme: dark)").matches;
               const mode = dark ? "dark" : "light";
               document.documentElement.dataset.theme = mode;
               for (const [name, content] of [["theme-color", dark ? "#162622" : "#ffffff"], ["color-scheme", mode]]) {

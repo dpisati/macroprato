@@ -4540,23 +4540,37 @@ button {
   line-height: 1.15;
 }
 @media (min-width: 761px) {
-  .matrix .tile:has(time) .mark {
+  .matrix table tbody .meal-cell button.tile {
+    padding-block: 33px;
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+    text-wrap: balance;
+  }
+  .matrix .meal-cell .tile .mark {
     position: absolute;
-    top: 4px;
-    left: 5px;
-    height: 15px;
-    width: 15px;
+    top: 8px;
+    left: 8px;
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
   }
-  .matrix .tile:has(time) .mark svg {
-    width: 13px;
-    height: 13px;
+  .matrix .meal-cell .tile .mark svg {
+    width: 17px;
+    height: 17px;
   }
-  .matrix .tile:has(time) time {
-    order: -1;
-    padding: 2px 0 3px;
+  .matrix .meal-cell .tile time {
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    transform: translateX(-50%);
   }
-  .matrix .tile:has(time) span:not(.mark) {
-    font-size: 12px;
+  .matrix .meal-cell .tile .tick {
+    top: auto;
+    left: auto;
+    bottom: 6px;
+    right: 8px;
   }
 }
 @media (max-width: 760px) {

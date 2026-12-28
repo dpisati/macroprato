@@ -72,6 +72,26 @@ try {
             ]),
           );
       const before = await rows();
+      const tiles = await p.locator(".meal-cell .tile").evaluateAll((nodes) =>
+        nodes.map((tile) => {
+          const cell = tile.getBoundingClientRect();
+          const icon = tile.querySelector(".mark").getBoundingClientRect();
+          const title = tile
+            .querySelector("span:not(.mark)")
+            .getBoundingClientRect();
+          return [
+            icon.x - cell.x,
+            icon.y - cell.y,
+            Math.abs(title.x + title.width / 2 - cell.x - cell.width / 2),
+            Math.abs(title.y + title.height / 2 - cell.y - cell.height / 2),
+          ];
+        }),
+      );
+      for (const [left, top, dx, dy] of tiles) {
+        assert.equal(left, tiles[0][0]);
+        assert.equal(top, tiles[0][1]);
+        assert.ok(dx < 1 && dy < 1);
+      }
       for (const n of [2, 1, 3, 9, 8, 15]) {
         await p.locator(".matrix tbody .tile").nth(n).hover();
         assert.deepEqual(await rows(), before);

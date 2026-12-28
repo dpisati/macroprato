@@ -59,3 +59,19 @@ test("Keep distinct ingredient states and incompatible carrot cuts separate", ()
     ["grate", "sticks"],
   );
 });
+
+test("Ingredient columns keep mass independent of household estimates", async () => {
+  const { ingredientMeasures } = await import("../src/measure.ts");
+  assert.deepEqual(ingredientMeasures("Ovo sem casca", 100, true), {
+    mass: "100 g",
+    household: "≈ 2 un.",
+  });
+  assert.deepEqual(ingredientMeasures("Leite integral", 103, false), {
+    mass: "103 g",
+    household: "≈ 100 mL",
+  });
+  assert.deepEqual(ingredientMeasures("Aveia", 45, false), {
+    mass: "45 g",
+    household: "",
+  });
+});

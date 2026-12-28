@@ -13,7 +13,7 @@ import {
   explainLimit,
 } from "../onboarding";
 import { planHint } from "../planHint";
-import { Quantity } from "../Quantity";
+import { IngredientPortion } from "../Quantity";
 
 import {
   Checkbox,
@@ -2581,7 +2581,13 @@ export default function Page() {
                           </tr>
                         ))}
                         <tr>
-                          <th scope="col">{t("Ingredientes")}</th>
+                          <th scope="col">
+                            <span className="ingredient-portion ingredient-headings">
+                              <span>{t("Ingredientes")}</span>
+                              <span>{pt ? "Medida" : "Measure"}</span>
+                              <span>{pt ? "Peso" : "Weight"}</span>
+                            </span>
+                          </th>
                           <th scope="col" data-nutrient="0">
                             kcal
                           </th>
@@ -2602,8 +2608,7 @@ export default function Page() {
                         {Object.entries(ingredients).map(([a, g]) => (
                           <tr key={a}>
                             <td>
-                              {t(a)}
-                              <Quantity food={a} grams={g} pt={pt} />
+                              <IngredientPortion label={t(a)} food={a} grams={g} pt={pt} />
                             </td>
                             {inMacroOrder(nutrients({ [a]: g }), (v, i) => (
                               <td key={i} data-nutrient={i}>

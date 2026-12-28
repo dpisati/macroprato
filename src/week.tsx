@@ -4,7 +4,7 @@ import { SegmentedChoice } from "./ui";
 import { macroLegend, inMacroOrder, progressPie } from "./macroLegend";
 import { Directions } from "./Directions";
 import { useId, useRef, useSyncExternalStore } from "react";
-import { Quantity } from "./Quantity";
+import { IngredientPortion } from "./Quantity";
 
 import videos from "./videos.json";
 import { RecipeVideo } from "./Video";
@@ -546,10 +546,7 @@ export function Week({
                 <div className="week-ingredients">
                   {Object.entries(current.ingredients).map(([name, g]) => (
                     <div key={name}>
-                      <span>{t(name)}</span>
-                      <strong>
-                        <Quantity food={name} grams={g} pt={pt} />
-                      </strong>
+                      <IngredientPortion label={t(name)} food={name} grams={g} pt={pt} />
                       <span className="ingredient-kcal" data-nutrient="0">
                         {amount(nutrients({ [name]: g })[0])} kcal
                       </span>

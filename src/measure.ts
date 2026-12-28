@@ -13,6 +13,17 @@ const density: Record<string, number> = {
   Limão: 1.03,
 };
 import { unitWeights } from "./shopping.ts";
+export function ingredientMeasures(food: string, grams: number, pt: boolean) {
+  const mass =
+    grams.toLocaleString(pt ? "pt-BR" : "en-US", {
+      maximumFractionDigits: 1,
+    }) + " g";
+  const household = density[food]
+    ? "≈ " + measure(food, grams, pt, false)
+    : pieceCount(food, grams, pt);
+  return { mass, household };
+}
+
 export function measure(
   name: string,
   grams: number,

@@ -1,5 +1,26 @@
-import { measure, pieceCount } from "./measure";
+import { measure, pieceCount, ingredientMeasures } from "./measure";
 import { translator } from "./i18n";
+
+export function IngredientPortion({
+  food,
+  grams,
+  pt,
+  label,
+}: {
+  food: string;
+  grams: number;
+  pt: boolean;
+  label: string;
+}) {
+  const { mass, household } = ingredientMeasures(food, grams, pt);
+  return (
+    <span className="ingredient-portion">
+      <span className="ingredient-name">{label}</span>
+      <span className="unit-estimate">{household}</span>
+      <span className="metric-amount">{mass}</span>
+    </span>
+  );
+}
 
 export function Quantity({
   food,

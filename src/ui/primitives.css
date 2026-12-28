@@ -5507,3 +5507,12 @@ body
     display: inline;
   }
 }
+
+.version-card .intro-link {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-text, var(--accent));
+  text-underline-offset: 3px;
+}

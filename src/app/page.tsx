@@ -2097,6 +2097,14 @@ export default function Page() {
                     <div className="version-card">
                       <div>
                         <h2 className="about-version">MealMate · 1.2.1</h2>
+                        <a
+                          className="intro-link"
+                          href={pt ? "/about?lang=pt" : "/about?lang=en"}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {pt ? "Conheça o MealMate" : "Explore MealMate"} ↗
+                        </a>
                         <div className="device-status">
                           <Check size={18} />
                           {offline
@@ -2138,9 +2146,6 @@ export default function Page() {
                           ? "Métodos e referências"
                           : "Methods and references"}
                       </h2>
-                      <a href={pt ? "/about?lang=pt" : "/about"}>
-                        {pt ? "Conheça o MealMate" : "About MealMate"} ↗
-                      </a>
                       <Science pt={pt} />
                     </div>
                   </section>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="2 2 60 60" role="img" aria-label="MealMate">
+  <defs><clipPath id="heart"><path d="M32 54C24 49 6 35 6 22A14 14 0 0 1 32 15A14 14 0 0 1 58 22C58 35 40 49 32 54Z"/></clipPath></defs>
+  <path d="M32 54C24 49 6 35 6 22A14 14 0 0 1 32 15A14 14 0 0 1 58 22C58 35 40 49 32 54Z" fill="#09634f" stroke="white" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"/>
+  <path d="M15 17Q16 15 17 17L20.4 28Q21.6 30 22.1 27L20.2 16Q21 14 22.1 16L25 27Q26.3 29 26.8 26L25.3 15Q26.2 13 27.3 15L30 27Q31.3 33 26.8 35L32 56H26L22 36Q17.5 35 17 30Z M36 28C36.4 21 42 13 46 15C51 17 50 33 42 35L38 54L32.5 56L38.4 34Q35.5 32 36 28Z" clip-path="url(#heart)" fill="white"/>
+</svg>

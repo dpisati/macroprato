@@ -2900,7 +2900,7 @@ body .segmented-choice[data-ui="segmented"][role] button[data-ui="toggle"] {
     background-color: var(--surface, white);
   }
   html[data-theme="dark"] .logo img {
-    filter: brightness(0) invert(1);
+    content: url("/logo-outlined.svg");
   }
   html[data-theme="dark"]
     :is(

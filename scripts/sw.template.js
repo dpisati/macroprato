@@ -12,10 +12,10 @@ self.addEventListener("install", (e) =>
         "/mealmate-tab.svg?v=12",
         "/mealmate-tab.png?v=12",
 
-        "/logo-white.svg",
-        "/apple-touch-icon.png?v=11",
-        "/icon192.png?v=14",
-        "/icon512.png?v=14",
+        "/logo-outlined.svg",
+        "/apple-touch-icon.png?v=15",
+        "/icon192.png?v=15",
+        "/icon512.png?v=15",
         "__INSTALL_ICONS__",
         "/manifest.webmanifest",
       ]);

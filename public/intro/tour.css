@@ -592,7 +592,7 @@ dialog:has(.phone) {
   padding-block: 28px;
 }
 .footrow .brand { margin-right: auto; }
-.footrow img { filter: brightness(0) invert(1); }
+
 .meal footer a { color: #a9f9db; }
 .meal footer a:hover { color: white; }
 .meal footer a:focus-visible { outline-color: white; }

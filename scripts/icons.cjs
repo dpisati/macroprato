@@ -1,13 +1,20 @@
 const sharp = require("sharp"),
   fs = require("node:fs");
 const green = "#09634f";
-const logo = fs
-  .readFileSync("public/icon.svg", "utf8")
-  .replace('fill="#09634f"', 'fill="#ffffff"');
-fs.writeFileSync("public/logo-white.svg", logo);
+const source = fs.readFileSync("public/icon.svg", "utf8");
+const heart = source.match(/mask="url\(#cut\)" d="([^"]+)"/)[1];
+const utensils = source.match(/fill="black" d="([^"]+)"/)[1];
+// The white keyline follows the outside only. Keep the cutlery white on green.
+const outlined = `<defs><clipPath id="heart"><path d="${heart}"/></clipPath></defs>
+  <path d="${heart}" fill="${green}" stroke="white" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill"/>
+  <path d="${utensils}" clip-path="url(#heart)" fill="white"/>`;
+const logo = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="2 2 60 60" role="img" aria-label="MealMate">
+  ${outlined}
+</svg>`;
+fs.writeFileSync("public/logo-outlined.svg", logo);
 const mark = logo.replace(
-  'width="512" height="512" viewBox="4 4 56 56"',
-  'width="110" height="110" x="-55" y="-55" viewBox="4 4 56 56"',
+  'width="512" height="512" viewBox="2 2 60 60"',
+  'width="110" height="110" x="-55" y="-55" viewBox="2 2 60 60"',
 );
 const art =
   mark +
@@ -46,36 +53,18 @@ async function build() {
   ]) {
     const maskable = name.endsWith("maskable") || name === "apple-touch-icon";
     // Opaque artwork: never rely on the launcher to composite the utensil mask.
-    const heart = logo.match(/mask="url\(#cut\)" d="([^"]+)"/)[1];
-    const utensils = logo.match(/fill="black" d="([^"]+)"/)[1];
     const launchIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-100 -100 200 200">
-        <defs>
-          <clipPath id="heart"><path d="${heart}"/></clipPath>
-        </defs>
         <rect x="-100" y="-100" width="200" height="200" fill="${green}"/>
-        <g transform="translate(0 ${name === "apple-touch-icon" ? 0 : 6.25}) scale(${maskable ? 2.7 : 3.12}) translate(-32 -31)">
-          <path d="${heart}" fill="white"/>
-          <path d="${utensils}" clip-path="url(#heart)" fill="${green}"/>
+        <g transform="translate(0 ${name === "apple-touch-icon" ? 0 : 6.25}) scale(${maskable ? 2.55 : 2.95}) translate(-32 -31)">
+          ${outlined}
         </g>
       </svg>`;
     const raster = sharp(Buffer.from(launchIcon))
       .resize(size)
       .flatten({ background: green });
     const output = "public/" + name + ".png";
-    if (name === "apple-touch-icon") {
-      await raster.png().toFile(output);
-      continue;
-    }
-    // Keep launcher, WebAPK splash and legacy fallbacks opaque and two-tone.
-    const pixels = await raster.removeAlpha().raw().toBuffer();
-    const ink = Buffer.from(green.slice(1), "hex");
-    for (let i = 0; i < pixels.length; i += 3) {
-      if (pixels[i] > 132) pixels.fill(255, i, i + 3);
-      else ink.copy(pixels, i);
-    }
-    await sharp(pixels, { raw: { width: size, height: size, channels: 3 } })
-      .png()
-      .toFile(output);
+    // Preserve antialiased edges while keeping the launcher opaque.
+    await raster.removeAlpha().png().toFile(output);
   }
   if (process.argv.includes("--webapk")) return;
   fs.writeFileSync("public/launch.svg", svg(320, 340));

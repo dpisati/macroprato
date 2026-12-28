@@ -1043,6 +1043,12 @@ function MacroChart({
         if (!open) close();
       }}
     >
+      <small className="split-hint">
+        {tr(
+          "Select a slice or nutrient to edit percentages.",
+          "Toque na fatia ou no nutriente para editar os percentuais.",
+        )}
+      </small>
       {active !== null && <PopoverAnchor virtualRef={anchor} />}
       <div className="macro-chart">
         <div
@@ -1112,12 +1118,6 @@ function MacroChart({
         </dl>
       </div>
 
-      <small className="split-hint">
-        {tr(
-          "Select a slice or nutrient to edit percentages.",
-          "Toque na fatia ou no nutriente para editar os percentuais.",
-        )}
-      </small>
       <PopoverPanel
         className="split-editor"
         aria-label={labels[selected]}

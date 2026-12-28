@@ -15,7 +15,7 @@ export const metadata = {
       { url: "/mealmate-tab.png?v=12", sizes: "32x32", type: "image/png" },
       { url: "/mealmate-tab.svg?v=12", sizes: "any", type: "image/svg+xml" },
     ],
-    apple: "/apple-touch-icon.png?v=11",
+    apple: "/apple-touch-icon.png?v=15",
   },
 };
 export const viewport = {
@@ -44,7 +44,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             key={[w, h, d].join("-")}
             rel="apple-touch-startup-image"
             media={`(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${d}) and (orientation: portrait)`}
-            href={`/launch/${w}-${h}-${d}.png?v=11`}
+            href={`/launch/${w}-${h}-${d}.png?v=15`}
           />
         ))}
       </head>

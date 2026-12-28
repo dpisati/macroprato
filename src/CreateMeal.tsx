@@ -88,147 +88,155 @@ function LabelEditor({
     : ["Energy", "Protein", "Fat", "Carbs"];
   return (
     <>
-      {!initial && <ProductLookup pt={pt} onProduct={receive} saved={saved} />}
-      <label>
-        {pt ? "Produto e marca" : "Product and brand"}
-        <Input
-          maxLength={100}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-      </label>
-      {product && (
-        <div className="label-comparison">
-          <table>
-            <caption>{pt ? "Valores nutricionais" : "Nutrition facts"}</caption>
-            <thead>
-              <tr>
-                <th scope="col">{pt ? "Nutriente" : "Nutrient"}</th>
-                <th scope="col">100 g</th>
-                <th scope="col">
-                  {pt ? "Porção" : "Serving"}
-                  {product.serving
-                    ? " · " + format.format(product.serving) + " g"
-                    : ""}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {fields.map((k, i) => {
-                const value =
-                  product[k] ??
-                  4 * (product.protein + product.carbs) + 9 * product.fat;
-                const display = (n: number) =>
-                  (k === "kcal" && product.kcal === undefined ? "≈ " : "") +
-                  format.format(n) +
-                  (i ? " g" : " kcal");
-                return (
-                  <tr key={k} data-nutrient={[0, 1, 3, 2][i]}>
-                    <th scope="row">{labels[i]}</th>
-                    <td>{display(value)}</td>
-                    <td>
-                      {product.serving
-                        ? display((value * product.serving) / 100)
-                        : "—"}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-          {!product.serving && (
-            <small>
-              {pt
-                ? "Informe o peso da porção em gramas para comparar."
-                : "Enter the serving weight in grams to compare."}
-            </small>
-          )}
-        </div>
-      )}
-      <SegmentedChoice
-        label={pt ? "Valores do rótulo" : "Label values"}
-        options={[
-          [false, pt ? "Por 100 g" : "Per 100 g"],
-          [true, pt ? "Por porção" : "Per serving"],
-        ]}
-        value={basis}
-        onChange={(next) => {
-          const weight = read(serving);
-          if (weight > 0)
-            setValues(
-              values.map((v) =>
-                Number.isFinite(read(v))
-                  ? text(read(v) * (next ? weight / 100 : 100 / weight))
-                  : v,
-              ),
-            );
-          else if (values.some(Boolean)) {
-            promptWeight(true);
-            return;
-          }
-          promptWeight(false);
-          setBasis(next);
-        }}
-      />
-      <label>
-        {pt ? "Peso da porção (g)" : "Serving weight (g)"}
-        {!basis && (pt ? " · opcional" : " · optional")}
-        <Input
-          inputMode="decimal"
-          value={serving}
-          onChange={(e) => {
-            setServing(e.target.value);
+      <ControlGroup className="composer">
+        {!initial && (
+          <ProductLookup pt={pt} onProduct={receive} saved={saved} />
+        )}
+        <label>
+          {pt ? "Produto e marca" : "Product and brand"}
+          <Input
+            maxLength={100}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </label>
+        {product && (
+          <div className="label-comparison">
+            <table>
+              <caption>
+                {pt ? "Valores nutricionais" : "Nutrition facts"}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">{pt ? "Nutriente" : "Nutrient"}</th>
+                  <th scope="col">100 g</th>
+                  <th scope="col">
+                    {pt ? "Porção" : "Serving"}
+                    {product.serving
+                      ? " · " + format.format(product.serving) + " g"
+                      : ""}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {fields.map((k, i) => {
+                  const value =
+                    product[k] ??
+                    4 * (product.protein + product.carbs) + 9 * product.fat;
+                  const display = (n: number) =>
+                    (k === "kcal" && product.kcal === undefined ? "≈ " : "") +
+                    format.format(n) +
+                    (i ? " g" : " kcal");
+                  return (
+                    <tr key={k} data-nutrient={[0, 1, 3, 2][i]}>
+                      <th scope="row">{labels[i]}</th>
+                      <td>{display(value)}</td>
+                      <td>
+                        {product.serving
+                          ? display((value * product.serving) / 100)
+                          : "—"}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            {!product.serving && (
+              <small>
+                {pt
+                  ? "Informe o peso da porção em gramas para comparar."
+                  : "Enter the serving weight in grams to compare."}
+              </small>
+            )}
+          </div>
+        )}
+        <SegmentedChoice
+          label={pt ? "Valores do rótulo" : "Label values"}
+          options={[
+            [false, pt ? "Por 100 g" : "Per 100 g"],
+            [true, pt ? "Por porção" : "Per serving"],
+          ]}
+          value={basis}
+          onChange={(next) => {
+            const weight = read(serving);
+            if (weight > 0)
+              setValues(
+                values.map((v) =>
+                  Number.isFinite(read(v))
+                    ? text(read(v) * (next ? weight / 100 : 100 / weight))
+                    : v,
+                ),
+              );
+            else if (values.some(Boolean)) {
+              promptWeight(true);
+              return;
+            }
             promptWeight(false);
+            setBasis(next);
           }}
         />
-      </label>
-      {needsWeight && (
-        <small role="alert">
-          {pt
-            ? "Informe o peso da porção para converter os valores."
-            : "Enter a serving weight to convert the values."}
-        </small>
-      )}
-      <div className="product-numbers">
-        {fields.map((k, i) => (
-          <label key={k}>
-            {labels[i]} ({i ? "g" : "kcal"})
-            <Input
-              inputMode="decimal"
-              value={values[i]}
-              onChange={(e) =>
-                setValues(values.map((v, j) => (j === i ? e.target.value : v)))
-              }
-            />
-          </label>
-        ))}
-      </div>
-      <small>
-        {pt
-          ? "Confira o rótulo e os alergênicos. Use 0 quando indicado. Sem kcal, estimamos pela proteína, gordura e carboidratos."
-          : "Check the label and allergens. Enter zero when shown. Leave kcal blank to estimate from protein, fat and carbs."}
-      </small>
-      {source.off && (
+        <label>
+          {pt ? "Peso da porção (g)" : "Serving weight (g)"}
+          {!basis && (pt ? " · opcional" : " · optional")}
+          <Input
+            inputMode="decimal"
+            value={serving}
+            onChange={(e) => {
+              setServing(e.target.value);
+              promptWeight(false);
+            }}
+          />
+        </label>
+        {needsWeight && (
+          <small role="alert">
+            {pt
+              ? "Informe o peso da porção para converter os valores."
+              : "Enter a serving weight to convert the values."}
+          </small>
+        )}
+        <div className="product-numbers">
+          {fields.map((k, i) => (
+            <label key={k}>
+              {labels[i]} ({i ? "g" : "kcal"})
+              <Input
+                inputMode="decimal"
+                value={values[i]}
+                onChange={(e) =>
+                  setValues(
+                    values.map((v, j) => (j === i ? e.target.value : v)),
+                  )
+                }
+              />
+            </label>
+          ))}
+        </div>
         <small>
-          {pt ? "Dados de" : "Data from"}{" "}
-          <a
-            target="_blank"
-            rel="noreferrer"
-            href={"https://world.openfoodfacts.org/product/" + source.code}
-          >
-            Open Food Facts
-          </a>{" "}
-          · ODbL
-        </small>
-      )}
-      {!product && values.slice(1).every(Boolean) && (
-        <small role="alert">
           {pt
-            ? "Confira nome, peso e valores por porção ou 100 g."
-            : "Check the name, weight and values per serving or 100 g."}
+            ? "Confira o rótulo e os alergênicos. Use 0 quando indicado. Sem kcal, estimamos pela proteína, gordura e carboidratos."
+            : "Check the label and allergens. Enter zero when shown. Leave kcal blank to estimate from protein, fat and carbs."}
         </small>
-      )}
-      <DialogActions>
+        {source.off && (
+          <small>
+            {pt ? "Dados de" : "Data from"}{" "}
+            <a
+              target="_blank"
+              rel="noreferrer"
+              href={"https://world.openfoodfacts.org/product/" + source.code}
+            >
+              Open Food Facts
+            </a>{" "}
+            · ODbL
+          </small>
+        )}
+        {!product && values.slice(1).every(Boolean) && (
+          <small role="alert">
+            {pt
+              ? "Confira nome, peso e valores por porção ou 100 g."
+              : "Check the name, weight and values per serving or 100 g."}
+          </small>
+        )}
+      </ControlGroup>
+      <DialogActions className="product-actions">
         <Button variant="secondary" onClick={close}>
           {pt ? "Voltar" : "Back"}
         </Button>
@@ -428,43 +436,43 @@ function MealEditor({
         </Dialog.Title>
         <CloseButton label={pt ? "Fechar" : "Close"} />
       </div>
-      <ControlGroup className="composer" key={editing ?? "meal"}>
-        {editing !== null ? (
-          <LabelEditor
-            saved={
-              new Map([
-                ...products,
-                ...rows.flatMap(({ food }) =>
-                  typeof food !== "string" && food.code
-                    ? [[food.code.padStart(14, "0"), food] as const]
-                    : [],
-                ),
-              ])
-            }
-            pt={pt}
-            initial={
-              current && typeof current.food !== "string"
-                ? current.food
-                : undefined
-            }
-            close={() => setEditing(null)}
-            add={(food) => {
-              if (current) {
-                change(current, {
-                  food,
-                  piece: current.piece && !!food.serving,
-                  quantity:
-                    current.piece && !food.serving
-                      ? text(grams(current))
-                      : current.quantity,
-                });
-                approve(false);
-              } else add(food);
-              setEditing(null);
-            }}
-          />
-        ) : (
-          <>
+      {editing !== null ? (
+        <LabelEditor
+          saved={
+            new Map([
+              ...products,
+              ...rows.flatMap(({ food }) =>
+                typeof food !== "string" && food.code
+                  ? [[food.code.padStart(14, "0"), food] as const]
+                  : [],
+              ),
+            ])
+          }
+          pt={pt}
+          initial={
+            current && typeof current.food !== "string"
+              ? current.food
+              : undefined
+          }
+          close={() => setEditing(null)}
+          add={(food) => {
+            if (current) {
+              change(current, {
+                food,
+                piece: current.piece && !!food.serving,
+                quantity:
+                  current.piece && !food.serving
+                    ? text(grams(current))
+                    : current.quantity,
+              });
+              approve(false);
+            } else add(food);
+            setEditing(null);
+          }}
+        />
+      ) : (
+        <>
+          <ControlGroup className="composer">
             <div className="batch-fields">
               <label>
                 {pt ? "Nome da refeição" : "Meal name"}
@@ -676,59 +684,59 @@ function MealEditor({
                 </span>
               </div>
             )}
-            <div className="composer-bottom">
-              <strong>{pt ? "Por porção" : "Per serving"}</strong>
-              <output aria-live="polite">
-                {[0, 1, 3, 2].map((i) => (
-                  <span key={i} data-nutrient={i}>
-                    <b>
-                      {Number.isFinite(totals[i])
-                        ? totals[i].toLocaleString(pt ? "pt-BR" : "en-US", {
-                            maximumFractionDigits: i ? 1 : 0,
-                          })
-                        : "–"}
-                      {i ? " g" : ""}
-                    </b>
-                    {
-                      (pt
-                        ? ["kcal", "Proteína", "Carbos", "Gordura"]
-                        : ["kcal", "Protein", "Carbs", "Fat"])[i]
-                    }
-                  </span>
-                ))}
-              </output>
-              {failed && (
-                <small role="alert">
-                  {pt
-                    ? "Não foi possível salvar. Confira o armazenamento do navegador."
-                    : "Could not save. Check your browser storage."}
-                </small>
-              )}
-              <DialogActions>
-                <Dialog.Close asChild>
-                  <Button variant="secondary">
-                    {pt ? "Cancelar" : "Cancel"}
-                  </Button>
-                </Dialog.Close>
-                <Button
-                  variant="default"
-                  disabled={!valid}
-                  onClick={() => setFailed(!save(meal))}
-                >
-                  <Check />
-                  {addToDay
-                    ? pt
-                      ? "Salvar e adicionar"
-                      : "Save and add"
-                    : pt
-                      ? "Salvar"
-                      : "Save meal"}
+          </ControlGroup>
+          <div className="composer-bottom">
+            <strong>{pt ? "Por porção" : "Per serving"}</strong>
+            <output aria-live="polite">
+              {[0, 1, 3, 2].map((i) => (
+                <span key={i} data-nutrient={i}>
+                  <b>
+                    {Number.isFinite(totals[i])
+                      ? totals[i].toLocaleString(pt ? "pt-BR" : "en-US", {
+                          maximumFractionDigits: i ? 1 : 0,
+                        })
+                      : "–"}
+                    {i ? " g" : ""}
+                  </b>
+                  {
+                    (pt
+                      ? ["kcal", "Proteína", "Carbos", "Gordura"]
+                      : ["kcal", "Protein", "Carbs", "Fat"])[i]
+                  }
+                </span>
+              ))}
+            </output>
+            {failed && (
+              <small role="alert">
+                {pt
+                  ? "Não foi possível salvar. Confira o armazenamento do navegador."
+                  : "Could not save. Check your browser storage."}
+              </small>
+            )}
+            <DialogActions>
+              <Dialog.Close asChild>
+                <Button variant="secondary">
+                  {pt ? "Cancelar" : "Cancel"}
                 </Button>
-              </DialogActions>
-            </div>
-          </>
-        )}
-      </ControlGroup>
+              </Dialog.Close>
+              <Button
+                variant="default"
+                disabled={!valid}
+                onClick={() => setFailed(!save(meal))}
+              >
+                <Check />
+                {addToDay
+                  ? pt
+                    ? "Salvar e adicionar"
+                    : "Save and add"
+                  : pt
+                    ? "Salvar"
+                    : "Save meal"}
+              </Button>
+            </DialogActions>
+          </div>
+        </>
+      )}
     </>
   );
 }

@@ -41,6 +41,11 @@ try {
       await click(/Create meal|Criar refeição/);
       await click(/Scan or enter label|Ler código/);
     };
+    await p.waitForFunction(
+      () => !!navigator.serviceWorker.controller,
+      undefined,
+      { timeout: 60000 },
+    );
     if (width === 390) {
       await p.evaluate(async () => {
         await navigator.serviceWorker.ready;

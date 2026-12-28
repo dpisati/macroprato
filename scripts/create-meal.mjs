@@ -37,7 +37,38 @@ try {
         .click();
     const modal = p.locator(".create-dialog");
     const field = (name) => modal.getByLabel(name).first();
+    const checkFooter = async () => {
+      const positions = await modal.evaluate((el) => {
+        const region = el.querySelector(".composer"),
+          footer = el.querySelector("[data-ui=dialog-actions]");
+        const read = () => {
+          const rect = footer.lastElementChild.getBoundingClientRect();
+          const box = el.getBoundingClientRect();
+          return [
+            rect.y,
+            rect.bottom,
+            box.bottom,
+            region.getBoundingClientRect().bottom,
+            innerHeight,
+          ];
+        };
+        const saved = region.scrollTop;
+        region.scrollTop = 0;
+        const top = read();
+        region.scrollTop = region.scrollHeight;
+        const bottom = read();
+        region.scrollTop = saved;
+        return [top, bottom];
+      });
+      assert.deepEqual(positions[0], positions[1]);
+      const [y, bottom, limit, content, viewport] = positions[0];
+      assert.ok(
+        y >= content - 1 && bottom <= limit - 6 && limit <= viewport + 1,
+        JSON.stringify(positions),
+      );
+    };
     const check = async () => {
+      await checkFooter();
       await p.waitForTimeout(230);
       assert.equal(
         await modal
@@ -74,6 +105,11 @@ try {
     await click(pt ? "Parar câmera" : "Stop camera");
     await check();
     assert.deepEqual(await rowBounds(), initial);
+    await p.setViewportSize({ width, height: 390 });
+    await check();
+    if (process.env.CAPTURE)
+      await p.screenshot({ path: "/tmp/footer" + width + ".png" });
+    await p.setViewportSize({ width, height: 800 });
     await field(/Product and brand|Produto e marca/).fill("Alpine bar");
     await click(pt ? "Por porção" : "Per serving");
     await field(/Serving weight|Peso da porção/).fill("50");

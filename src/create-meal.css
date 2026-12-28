@@ -110,29 +110,22 @@
   display: flex;
   align-items: center;
 }
-.composer-bottom {
-  position: sticky;
-  bottom: -16px;
+.dialog.create-dialog > :is(.composer-bottom, .product-actions) {
+  flex: none;
   background: var(--surface, white);
-  padding: 10px 0 14px;
-  margin-bottom: -16px;
+  padding: 12px 0 max(14px, env(safe-area-inset-bottom));
   border-top: 1px solid var(--line);
 }
-.composer output {
+.composer-bottom output {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   font-size: 12px;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
-.composer output b {
+.composer-bottom output b {
   display: block;
   font-size: 14px;
-}
-.composer [data-ui="dialog-actions"] {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
 }
 .composer small {
   font-size: 13px;
@@ -147,11 +140,6 @@
   }
   .composer .food-results {
     max-height: 108px;
-  }
-}
-@media (max-height: 530px) {
-  .composer-bottom {
-    position: static;
   }
 }
 main.wrap .finder-row:has(.create-tools) {
@@ -244,6 +232,24 @@ body .dialog .manual-entry .create-trigger[data-slot="button"] {
 body:has(.create-dialog[data-state="open"]) .dialog:has(.manual-entry) {
   visibility: hidden;
 }
-.composer:has(.composer-bottom) {
-  scroll-padding-bottom: 144px;
+body .dialog.create-dialog {
+  padding-bottom: 0;
+  overflow: hidden;
+  gap: 0;
+}
+.dialog.create-dialog > .spread:first-child {
+  flex: none;
+}
+.dialog.create-dialog > .composer {
+  min-height: 0;
+  overflow-y: auto;
+}
+@media (max-height: 480px) {
+  .dialog.create-dialog > .composer-bottom {
+    padding-block: 8px;
+    gap: 6px;
+  }
+  .composer-bottom > strong {
+    font-size: 12px;
+  }
 }

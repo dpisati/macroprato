@@ -2097,14 +2097,6 @@ export default function Page() {
                     <div className="version-card">
                       <div>
                         <h2 className="about-version">MealMate · 1.2.1</h2>
-                        <a
-                          className="intro-link"
-                          href={pt ? "/about?lang=pt" : "/about?lang=en"}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {pt ? "Conheça o MealMate" : "Explore MealMate"} ↗
-                        </a>
                         <div className="device-status">
                           <Check size={18} />
                           {offline
@@ -2113,7 +2105,17 @@ export default function Page() {
                           {t(" · Sem login")}
                         </div>
                       </div>
-                      <Version pt={pt} />
+                      <div className="version-actions">
+                        <Version pt={pt} />{" "}
+                        <a
+                          className="intro-link"
+                          href={pt ? "/about?lang=pt" : "/about?lang=en"}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {pt ? "Conheça o MealMate" : "Explore MealMate"} ↗
+                        </a>
+                      </div>
                     </div>
                     <div className="sources">
                       <h2>{pt ? "Antes de planejar" : "Before you plan"}</h2>

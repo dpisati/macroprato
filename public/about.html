@@ -388,6 +388,35 @@
           gap: 4px;
         }
       }
+      .pair {
+        display: inline-grid;
+        min-width: 0;
+        vertical-align: middle;
+        align-items: center;
+      }
+      .pair > span {
+        grid-area: 1/1;
+        min-width: 0;
+      }
+      html[lang="en"] .pair > span[lang="pt-BR"],
+      html[lang="pt-BR"] .pair > span[lang="en"] {
+        display: block;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .hero > div:first-child {
+        container-type: inline-size;
+      }
+      .hero h1 {
+        font-size: min(10cqi, 68px);
+        line-height: 1.1;
+      }
+      .hero h1 .pair {
+        width: 100%;
+      }
+      .hero .links a {
+        justify-content: center;
+      }
     </style>
     <link rel="stylesheet" href="/intro/tour.css" />
     <script>
@@ -482,8 +511,11 @@
           window.addEventListener("popstate", selectLanguage);
         </script>
         <a href="/" class="cta"
-          ><span lang="en">Open MealMate</span
-          ><span lang="pt-BR">Abrir MealMate</span> ↗</a
+          ><span class="pair"
+            ><span lang="en">Open MealMate</span
+            ><span lang="pt-BR">Abrir MealMate</span></span
+          >
+          ↗</a
         >
       </div>
     </nav>
@@ -491,28 +523,39 @@
       <header class="hero">
         <div>
           <small
-            ><span lang="en">Free · No sign-up</span
-            ><span lang="pt-BR">Grátis · Sem cadastro</span></small
+            ><span class="pair"
+              ><span lang="en">Free · No sign-up</span
+              ><span lang="pt-BR">Grátis · Sem cadastro</span></span
+            ></small
           >
           <h1>
-            <span lang="en">Plan once. Eat well all week.</span
-            ><span lang="pt-BR">Uma semana de refeições em um só plano.</span>
+            <span class="pair"
+              ><span lang="en">Plan once.<br />Eat well all week.</span
+              ><span lang="pt-BR"
+                >Planeje a semana.<br />Coma bem todo dia.</span
+              ></span
+            >
           </h1>
           <p>
-            <span lang="en"
-              >Set your preferences, build a menu around your macro targets and
-              take one shopping list to the store. Your prep plan is ready when
-              you get home.</span
-            ><span lang="pt-BR"
-              >Escolha sua dieta, monte o cardápio com suas metas de macros e
-              leve uma lista só ao mercado. Quando voltar, o roteiro de preparo
-              já estará pronto.</span
+            <span class="pair"
+              ><span lang="en"
+                >Set your preferences, build a menu around your macro targets
+                and take one shopping list to the store. Your prep plan is ready
+                when you get home.</span
+              ><span lang="pt-BR"
+                >Escolha sua dieta, monte o cardápio com suas metas de macros e
+                leve uma lista só ao mercado. Quando voltar, o roteiro de
+                preparo já estará pronto.</span
+              ></span
             >
           </p>
           <div class="links">
             <a href="/" class="cta"
-              ><span lang="en">Open MealMate</span
-              ><span lang="pt-BR">Abrir MealMate</span> ↗</a
+              ><span class="pair"
+                ><span lang="en">Open MealMate</span
+                ><span lang="pt-BR">Abrir MealMate</span></span
+              >
+              ↗</a
             ><a href="#transfer"
               ><svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -531,8 +574,10 @@
                 <path d="M4 7h16"></path>
                 <path d="m16 21 4-4-4-4"></path>
                 <path d="M20 17H4"></path></svg
-              ><span lang="en">Transfer data</span
-              ><span lang="pt-BR">Transferir dados</span></a
+              ><span class="pair"
+                ><span lang="en">Transfer data</span
+                ><span lang="pt-BR">Transferir dados</span></span
+              ></a
             >
           </div>
         </div>
@@ -545,18 +590,22 @@
       </header>
       <section>
         <h2>
-          <span lang="en">From a recipe to a whole week</span
-          ><span lang="pt-BR">Da receita à semana inteira</span>
+          <span class="pair"
+            ><span lang="en">From a recipe to a whole week</span
+            ><span lang="pt-BR">Da receita à semana inteira</span></span
+          >
         </h2>
         <p style="max-width: 68ch">
-          <span lang="en"
-            >I built MealMate because changing one lunch meant recalculating
-            portions and rewriting my shopping list. Now the same plan drives
-            both.</span
-          ><span lang="pt-BR"
-            >Criei o MealMate porque trocar um almoço significava recalcular
-            porções e refazer a lista de compras. Agora o mesmo plano atualiza
-            os dois.</span
+          <span class="pair"
+            ><span lang="en"
+              >I built MealMate because changing one lunch meant recalculating
+              portions and rewriting my shopping list. Now the same plan drives
+              both.</span
+            ><span lang="pt-BR"
+              >Criei o MealMate porque trocar um almoço significava recalcular
+              porções e refazer a lista de compras. Agora o mesmo plano atualiza
+              os dois.</span
+            ></span
           >
         </p>
         <div class="cards">
@@ -588,17 +637,21 @@
               >01</small
             >
             <h3>
-              <span lang="en">Start with your routine</span
-              ><span lang="pt-BR">Comece pela rotina</span>
+              <span class="pair"
+                ><span lang="en">Start with your routine</span
+                ><span lang="pt-BR">Comece pela rotina</span></span
+              >
             </h3>
             <p>
-              <span lang="en"
-                >Choose your diet and meals per day. Fill empty slots with
-                varied recipes or start with your favourites.</span
-              ><span lang="pt-BR"
-                >Escolha a dieta e quantas vezes quer comer por dia. Preencha os
-                horários livres com receitas variadas ou priorize seus
-                favoritos.</span
+              <span class="pair"
+                ><span lang="en"
+                  >Choose your diet and meals per day. Fill empty slots with
+                  varied recipes or start with your favourites.</span
+                ><span lang="pt-BR"
+                  >Escolha a dieta e quantas vezes quer comer por dia. Preencha
+                  os horários livres com receitas variadas ou priorize seus
+                  favoritos.</span
+                ></span
               >
             </p>
           </article>
@@ -627,17 +680,21 @@
               >02</small
             >
             <h3>
-              <span lang="en">Make it yours</span
-              ><span lang="pt-BR">Crie sua refeição</span>
+              <span class="pair"
+                ><span lang="en">Make it yours</span
+                ><span lang="pt-BR">Crie sua refeição</span></span
+              >
             </h3>
             <p>
-              <span lang="en"
-                >Scan barcodes or type in labels. Combine ingredients and set
-                the yield to see calories and macros per serving.</span
-              ><span lang="pt-BR"
-                >Leia códigos de barras ou digite os rótulos. Combine
-                ingredientes e defina o rendimento para ver calorias e macros
-                por porção.</span
+              <span class="pair"
+                ><span lang="en"
+                  >Scan barcodes or type in labels. Combine ingredients and set
+                  the yield to see calories and macros per serving.</span
+                ><span lang="pt-BR"
+                  >Leia códigos de barras ou digite os rótulos. Combine
+                  ingredientes e defina o rendimento para ver calorias e macros
+                  por porção.</span
+                ></span
               >
             </p>
           </article>
@@ -668,16 +725,20 @@
               >03</small
             >
             <h3>
-              <span lang="en">Shop and prep</span
-              ><span lang="pt-BR">Compre e prepare</span>
+              <span class="pair"
+                ><span lang="en">Shop and prep</span
+                ><span lang="pt-BR">Compre e prepare</span></span
+              >
             </h3>
             <p>
-              <span lang="en"
-                >Compare planned and eaten meals. Pick the days you need and get
-                grouped groceries and a prep guide.</span
-              ><span lang="pt-BR"
-                >Compare o planejado e o consumido. Selecione os dias para gerar
-                a lista por categoria e as etapas de preparo.</span
+              <span class="pair"
+                ><span lang="en"
+                  >Compare planned and eaten meals. Pick the days you need and
+                  get grouped groceries and a prep guide.</span
+                ><span lang="pt-BR"
+                  >Compare o planejado e o consumido. Selecione os dias para
+                  gerar a lista por categoria e as etapas de preparo.</span
+                ></span
               >
             </p>
           </article>
@@ -685,13 +746,17 @@
       </section>
       <section class="tour">
         <h2>
-          <span lang="en">Your menu, on any screen</span
-          ><span lang="pt-BR">Seu cardápio em qualquer tela</span>
+          <span class="pair"
+            ><span lang="en">Your menu, on any screen</span
+            ><span lang="pt-BR">Seu cardápio em qualquer tela</span></span
+          >
         </h2>
         <p>
-          <span lang="en">Choose a view and tap a screen to enlarge it.</span
-          ><span lang="pt-BR"
-            >Escolha uma vista e toque na tela para ampliar.</span
+          <span class="pair"
+            ><span lang="en">Choose a view and tap a screen to enlarge it.</span
+            ><span lang="pt-BR"
+              >Escolha uma vista e toque na tela para ampliar.</span
+            ></span
           >
         </p>
         <div class="deck">
@@ -724,7 +789,9 @@
               <path d="M8 18h.01"></path>
               <path d="M12 18h.01"></path>
               <path d="M16 18h.01"></path></svg
-            ><span lang="en">Day</span><span lang="pt-BR">Dia</span></button
+            ><span class="pair"
+              ><span lang="en">Day</span><span lang="pt-BR">Dia</span></span
+            ></button
           ><button
             type="button"
             aria-pressed="false"
@@ -748,7 +815,9 @@
               <path
                 d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"
               ></path></svg
-            ><span lang="en">Week</span><span lang="pt-BR">Semana</span></button
+            ><span class="pair"
+              ><span lang="en">Week</span><span lang="pt-BR">Semana</span></span
+            ></button
           ><button
             type="button"
             aria-pressed="false"
@@ -773,8 +842,10 @@
               <path
                 d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"
               ></path></svg
-            ><span lang="en">Recipes</span
-            ><span lang="pt-BR">Receitas</span></button
+            ><span class="pair"
+              ><span lang="en">Recipes</span
+              ><span lang="pt-BR">Receitas</span></span
+            ></button
           ><button
             type="button"
             aria-pressed="false"
@@ -803,8 +874,10 @@
               <path d="M21 5h-7"></path>
               <path d="M8 10v4"></path>
               <path d="M8 12H3"></path></svg
-            ><span lang="en">Nutrition</span
-            ><span lang="pt-BR">Nutrição</span></button
+            ><span class="pair"
+              ><span lang="en">Nutrition</span
+              ><span lang="pt-BR">Nutrição</span></span
+            ></button
           ><button
             type="button"
             aria-pressed="false"
@@ -833,8 +906,10 @@
               <path d="M4.5 15.5h15"></path>
               <path d="m5 11 4-7"></path>
               <path d="m9 11 1 9"></path></svg
-            ><span lang="en">Shopping</span
-            ><span lang="pt-BR">Compras</span></button
+            ><span class="pair"
+              ><span lang="en">Shopping</span
+              ><span lang="pt-BR">Compras</span></span
+            ></button
           ><button
             type="button"
             aria-pressed="false"
@@ -858,7 +933,10 @@
                 d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"
               ></path>
               <path d="M6 17h12"></path></svg
-            ><span lang="en">Meal prep</span><span lang="pt-BR">Preparo</span>
+            ><span class="pair"
+              ><span lang="en">Meal prep</span
+              ><span lang="pt-BR">Preparo</span></span
+            >
           </button>
         </div>
         <div class="stage">
@@ -909,8 +987,12 @@
           </button>
         </div>
         <p class="tour-error" role="alert" hidden>
-          <span lang="en">Could not load this view. Please try again.</span
-          ><span lang="pt-BR">Não foi possível carregar. Tente novamente.</span>
+          <span class="pair"
+            ><span lang="en">Could not load this view. Please try again.</span
+            ><span lang="pt-BR"
+              >Não foi possível carregar. Tente novamente.</span
+            ></span
+          >
         </p>
         <dialog aria-label="Preview">
           <header>
@@ -939,27 +1021,35 @@
       <section id="guide" class="split">
         <div>
           <h2>
-            <span lang="en">Start with one day</span
-            ><span lang="pt-BR">Comece por um dia</span>
+            <span class="pair"
+              ><span lang="en">Start with one day</span
+              ><span lang="pt-BR">Comece por um dia</span></span
+            >
           </h2>
         </div>
         <div>
           <p>
-            <span lang="en"
-              >Open MealMate and choose a day. Tap + to add a recipe, or enter
-              your nutrition profile and choose Fill for me to get suggestions.
-              Review your week and open Tools for groceries and meal prep.</span
-            ><span lang="pt-BR"
-              >Abra o MealMate e escolha um dia. Toque em + para incluir uma
-              receita ou preencha o perfil nutricional e use Preencher pra mim
-              para receber sugestões. Confira a semana e abra Ferramentas para
-              ver as compras e o preparo.</span
+            <span class="pair"
+              ><span lang="en"
+                >Open MealMate and choose a day. Tap + to add a recipe, or enter
+                your nutrition profile and choose Fill for me to get
+                suggestions. Review your week and open Tools for groceries and
+                meal prep.</span
+              ><span lang="pt-BR"
+                >Abra o MealMate e escolha um dia. Toque em + para incluir uma
+                receita ou preencha o perfil nutricional e use Preencher pra mim
+                para receber sugestões. Confira a semana e abra Ferramentas para
+                ver as compras e o preparo.</span
+              ></span
             >
           </p>
           <p>
             <a class="cta" href="/"
-              ><span lang="en">Plan my day</span
-              ><span lang="pt-BR">Planejar meu dia</span> →</a
+              ><span class="pair"
+                ><span lang="en">Plan my day</span
+                ><span lang="pt-BR">Planejar meu dia</span></span
+              >
+              →</a
             >
           </p>
         </div>
@@ -967,85 +1057,104 @@
       <section class="split" id="transfer">
         <div>
           <h2>
-            <span lang="en">Transfer data</span
-            ><span lang="pt-BR">Transferir dados</span>
+            <span class="pair"
+              ><span lang="en">Transfer data</span
+              ><span lang="pt-BR">Transferir dados</span></span
+            >
           </h2>
           <p>
-            <span lang="en"
-              >MealMate saves your profile, plans, recipes, favorites and
-              shopping lists in the browser you use on each device. We don’t
-              collect these records. Clearing your browser’s site data can erase
-              them.</span
-            ><span lang="pt-BR"
-              >O MealMate salva seu perfil, planos, receitas, favoritos e listas
-              de compras no navegador de cada aparelho. Não coletamos esses
-              registros. Limpar os dados do site pode apagá-los.</span
+            <span class="pair"
+              ><span lang="en"
+                >MealMate saves your profile, plans, recipes, favorites and
+                shopping lists in the browser you use on each device. We don’t
+                collect these records. Clearing your browser’s site data can
+                erase them.</span
+              ><span lang="pt-BR"
+                >O MealMate salva seu perfil, planos, receitas, favoritos e
+                listas de compras no navegador de cada aparelho. Não coletamos
+                esses registros. Limpar os dados do site pode apagá-los.</span
+              ></span
             >
           </p>
           <p>
-            <span lang="en"
-              ><strong>Each device has its own copy.</strong> No account is
-              needed. Changes don’t sync automatically. To continue on another
-              device, transfer the latest file again.</span
-            ><span lang="pt-BR"
-              ><strong>Cada aparelho tem sua própria cópia.</strong> Você não
-              precisa de conta. As alterações não sincronizam automaticamente.
-              Para continuar no outro aparelho, transfira o arquivo mais
-              recente.</span
+            <span class="pair"
+              ><span lang="en"
+                ><strong>Each device has its own copy.</strong> No account is
+                needed. Changes don’t sync automatically. To continue on another
+                device, transfer the latest file again.</span
+              ><span lang="pt-BR"
+                ><strong>Cada aparelho tem sua própria cópia.</strong> Você não
+                precisa de conta. As alterações não sincronizam automaticamente.
+                Para continuar no outro aparelho, transfira o arquivo mais
+                recente.</span
+              ></span
             >
           </p>
         </div>
         <ol>
           <li>
             <h3>
-              <span lang="en">Export your plan</span
-              ><span lang="pt-BR">Exporte seu plano</span>
+              <span class="pair"
+                ><span lang="en">Export your plan</span
+                ><span lang="pt-BR">Exporte seu plano</span></span
+              >
             </h3>
             <p>
-              <span lang="en"
-                >On the device with your current plan, go to
-                <strong>Settings → General → Share local data</strong>. Choose
-                <strong>Export</strong> to save a JSON file. On a small screen,
-                tap ••• to see the options.</span
-              ><span lang="pt-BR"
-                >No aparelho com o plano atual, abra
-                <strong>Configurações → Geral → Transferir dados</strong>. Toque
-                em <strong>Exportar</strong> para salvar um arquivo JSON. Em
-                telas pequenas, toque em ••• para ver as opções.</span
+              <span class="pair"
+                ><span lang="en"
+                  >On the device with your current plan, go to
+                  <strong>Settings → General → Share local data</strong>. Choose
+                  <strong>Export</strong> to save a JSON file. On a small
+                  screen, tap ••• to see the options.</span
+                ><span lang="pt-BR"
+                  >No aparelho com o plano atual, abra
+                  <strong>Configurações → Geral → Transferir dados</strong>.
+                  Toque em <strong>Exportar</strong> para salvar um arquivo
+                  JSON. Em telas pequenas, toque em ••• para ver as
+                  opções.</span
+                ></span
               >
             </p>
           </li>
           <li>
             <h3>
-              <span lang="en">Send the file privately</span
-              ><span lang="pt-BR">Envie o arquivo em particular</span>
+              <span class="pair"
+                ><span lang="en">Send the file privately</span
+                ><span lang="pt-BR">Envie o arquivo em particular</span></span
+              >
             </h3>
             <p>
-              <span lang="en"
-                >Transfer the file to your other device using AirDrop, Quick
-                Share or a cable. It may contain health information.</span
-              ><span lang="pt-BR"
-                >Passe o arquivo para o outro aparelho por AirDrop, Quick Share
-                ou cabo. Ele pode conter informações de saúde.</span
+              <span class="pair"
+                ><span lang="en"
+                  >Transfer the file to your other device using AirDrop, Quick
+                  Share or a cable. It may contain health information.</span
+                ><span lang="pt-BR"
+                  >Passe o arquivo para o outro aparelho por AirDrop, Quick
+                  Share ou cabo. Ele pode conter informações de saúde.</span
+                ></span
               >
             </p>
           </li>
           <li>
             <h3>
-              <span lang="en">Review and import</span
-              ><span lang="pt-BR">Confira e importe</span>
+              <span class="pair"
+                ><span lang="en">Review and import</span
+                ><span lang="pt-BR">Confira e importe</span></span
+              >
             </h3>
             <p>
-              <span lang="en"
-                >Open MealMate on the other device. In the same menu, choose
-                <strong>Import</strong>, select the file and review the preview.
-                <strong>Replace data</strong> overwrites the current plan.
-                Export a backup first if you want to keep it.</span
-              ><span lang="pt-BR"
-                >Abra o MealMate no outro aparelho. No mesmo menu, toque em
-                <strong>Importar</strong>, escolha o arquivo e confira a prévia.
-                <strong>Substituir dados</strong> apaga o plano anterior.
-                Exporte uma cópia antes se quiser guardá-lo.</span
+              <span class="pair"
+                ><span lang="en"
+                  >Open MealMate on the other device. In the same menu, choose
+                  <strong>Import</strong>, select the file and review the
+                  preview. <strong>Replace data</strong> overwrites the current
+                  plan. Export a backup first if you want to keep it.</span
+                ><span lang="pt-BR"
+                  >Abra o MealMate no outro aparelho. No mesmo menu, toque em
+                  <strong>Importar</strong>, escolha o arquivo e confira a
+                  prévia. <strong>Substituir dados</strong> apaga o plano
+                  anterior. Exporte uma cópia antes se quiser guardá-lo.</span
+                ></span
               >
             </p>
           </li>
@@ -1054,49 +1163,57 @@
       <section class="split install" id="phone">
         <div>
           <h2>
-            <span lang="en">Install on your phone</span
-            ><span lang="pt-BR">Instale no celular</span>
+            <span class="pair"
+              ><span lang="en">Install on your phone</span
+              ><span lang="pt-BR">Instale no celular</span></span
+            >
           </h2>
           <p>
-            <span lang="en"
-              >MealMate runs in your browser. On your phone,
-              <a href="/">open MealMate</a> and follow the steps below. Export
-              your plan first in case the installed app opens with separate
-              storage.</span
-            ><span lang="pt-BR"
-              >O MealMate funciona no navegador. No celular,
-              <a href="/">abra o MealMate</a> e siga os passos abaixo. Antes,
-              exporte seu plano para poder importá-lo se o app instalado abrir
-              sem seus dados.</span
+            <span class="pair"
+              ><span lang="en"
+                >MealMate runs in your browser. On your phone,
+                <a href="/">open MealMate</a> and follow the steps below. Export
+                your plan first in case the installed app opens with separate
+                storage.</span
+              ><span lang="pt-BR"
+                >O MealMate funciona no navegador. No celular,
+                <a href="/">abra o MealMate</a> e siga os passos abaixo. Antes,
+                exporte seu plano para poder importá-lo se o app instalado abrir
+                sem seus dados.</span
+              ></span
             >
           </p>
         </div>
         <div>
           <h3>iPhone · Safari</h3>
           <p>
-            <span lang="en"
-              >Tap <strong>Share</strong> in the toolbar or page menu, then
-              <strong>Add to Home Screen</strong>. If you see
-              <strong>Open as Web App</strong>, turn it on. Tap
-              <strong>Add</strong>.</span
-            ><span lang="pt-BR"
-              >Toque em <strong>Compartilhar</strong> na barra ou no menu da
-              página e em <strong>Adicionar à Tela de Início</strong>. Se
-              aparecer <strong>Abrir como App da Web</strong>, ative a opção.
-              Toque em <strong>Adicionar</strong>.</span
+            <span class="pair"
+              ><span lang="en"
+                >Tap <strong>Share</strong> in the toolbar or page menu, then
+                <strong>Add to Home Screen</strong>. If you see
+                <strong>Open as Web App</strong>, turn it on. Tap
+                <strong>Add</strong>.</span
+              ><span lang="pt-BR"
+                >Toque em <strong>Compartilhar</strong> na barra ou no menu da
+                página e em <strong>Adicionar à Tela de Início</strong>. Se
+                aparecer <strong>Abrir como App da Web</strong>, ative a opção.
+                Toque em <strong>Adicionar</strong>.</span
+              ></span
             >
           </p>
           <h3>Android · Chrome</h3>
           <p>
-            <span lang="en"
-              >Tap <strong>⋮ → Add to Home screen → Install</strong> and
-              confirm. If only <strong>Create shortcut</strong> appears, use it
-              to open the site from your home screen.</span
-            ><span lang="pt-BR"
-              >Toque em
-              <strong>⋮ → Adicionar à tela inicial → Instalar</strong> e
-              confirme. Se aparecer apenas <strong>Criar atalho</strong>, use
-              essa opção para abrir o site pela tela inicial.</span
+            <span class="pair"
+              ><span lang="en"
+                >Tap <strong>⋮ → Add to Home screen → Install</strong> and
+                confirm. If only <strong>Create shortcut</strong> appears, use
+                it to open the site from your home screen.</span
+              ><span lang="pt-BR"
+                >Toque em
+                <strong>⋮ → Adicionar à tela inicial → Instalar</strong> e
+                confirme. Se aparecer apenas <strong>Criar atalho</strong>, use
+                essa opção para abrir o site pela tela inicial.</span
+              ></span
             >
           </p>
         </div>
@@ -1105,71 +1222,89 @@
         <img loading="lazy" src="/intro/daniel-meal.webp" alt="Daniel Pisati" />
         <div>
           <small
-            ><span lang="en">Design & development</span
-            ><span lang="pt-BR">Design e desenvolvimento</span></small
+            ><span class="pair"
+              ><span lang="en">Design & development</span
+              ><span lang="pt-BR">Design e desenvolvimento</span></span
+            ></small
           >
           <h2>Daniel Pisati</h2>
           <p>
-            <span lang="en"
-              >I spent years designing furniture before I started writing code.
-              My first script saved the factory team from typing the same order
-              twice.</span
-            ><span lang="pt-BR"
-              >Passei anos projetando móveis antes de começar a programar. Meu
-              primeiro programa poupou a equipe da fábrica de digitar o mesmo
-              pedido duas vezes.</span
+            <span class="pair"
+              ><span lang="en"
+                >I spent years designing furniture before I started writing
+                code. My first script saved the factory team from typing the
+                same order twice.</span
+              ><span lang="pt-BR"
+                >Passei anos projetando móveis antes de começar a programar. Meu
+                primeiro programa poupou a equipe da fábrica de digitar o mesmo
+                pedido duas vezes.</span
+              ></span
             >
           </p>
           <p>
-            <span lang="en"
-              >With over 10 years in design and 5 in programming, I still look
-              for those repeated steps. I built MealMate so that choosing dinner
-              also takes care of the shopping list and the prep plan.</span
-            ><span lang="pt-BR"
-              >Com mais de 10 anos em design e 5 de programação, ainda procuro
-              tarefas que se repetem. Criei o MealMate para que, ao escolher o
-              jantar, você já tenha a lista de compras e o preparo
-              organizados.</span
+            <span class="pair"
+              ><span lang="en"
+                >With over 10 years in design and 5 in programming, I still look
+                for those repeated steps. I built MealMate so that choosing
+                dinner also takes care of the shopping list and the prep
+                plan.</span
+              ><span lang="pt-BR"
+                >Com mais de 10 anos em design e 5 de programação, ainda procuro
+                tarefas que se repetem. Criei o MealMate para que, ao escolher o
+                jantar, você já tenha a lista de compras e o preparo
+                organizados.</span
+              ></span
             >
           </p>
           <div class="links">
             <a href="https://www.pisati.dev/" class="cta"
-              ><span lang="en">Portfolio</span
-              ><span lang="pt-BR">Portfólio</span> ↗</a
+              ><span class="pair"
+                ><span lang="en">Portfolio</span
+                ><span lang="pt-BR">Portfólio</span></span
+              >
+              ↗</a
             ><a href="https://github.com/dpisati">GitHub ↗</a
             ><a href="https://www.pisati.dev/projects/mealmate"
-              ><span lang="en">Project story</span
-              ><span lang="pt-BR">Sobre o projeto</span></a
+              ><span class="pair"
+                ><span lang="en">Project story</span
+                ><span lang="pt-BR">Sobre o projeto</span></span
+              ></a
             >
           </div>
         </div>
       </section>
       <section class="notes">
         <h3>
-          <span lang="en">Usage and credits</span
-          ><span lang="pt-BR">Uso e créditos</span>
+          <span class="pair"
+            ><span lang="en">Usage and credits</span
+            ><span lang="pt-BR">Uso e créditos</span></span
+          >
         </h3>
         <p>
-          <span lang="en"
-            >Free to use. The app package specifies ISC. Recipe images have
-            individual credits. Nutrition targets are estimates for
-            adults.</span
-          ><span lang="pt-BR"
-            >Uso gratuito. O pacote do aplicativo indica a licença ISC. As fotos
-            têm créditos individuais. As metas nutricionais são estimativas para
-            adultos.</span
+          <span class="pair"
+            ><span lang="en"
+              >Free to use. The app package specifies ISC. Recipe images have
+              individual credits. Nutrition targets are estimates for
+              adults.</span
+            ><span lang="pt-BR"
+              >Uso gratuito. O pacote do aplicativo indica a licença ISC. As
+              fotos têm créditos individuais. As metas nutricionais são
+              estimativas para adultos.</span
+            ></span
           >
           <a href="https://world.openfoodfacts.org/data"
             >Open Food Facts · ODbL</a
           >.
-          <span lang="en"
-            >Online barcode lookups send the code to Open Food Facts. Hosting
-            and embedded YouTube videos involve technical requests. See Settings
-            → About for details.</span
-          ><span lang="pt-BR"
-            >Consultas online enviam o código ao Open Food Facts. A hospedagem e
-            os vídeos do YouTube envolvem requisições técnicas. Veja
-            Configurações → Sobre.</span
+          <span class="pair"
+            ><span lang="en"
+              >Online barcode lookups send the code to Open Food Facts. Hosting
+              and embedded YouTube videos involve technical requests. See
+              Settings → About for details.</span
+            ><span lang="pt-BR"
+              >Consultas online enviam o código ao Open Food Facts. A hospedagem
+              e os vídeos do YouTube envolvem requisições técnicas. Veja
+              Configurações → Sobre.</span
+            ></span
           >
         </p>
       </section>
@@ -1177,8 +1312,11 @@
     <footer>
       <strong>MealMate</strong
       ><a href="/" class="cta"
-        ><span lang="en">Open MealMate</span
-        ><span lang="pt-BR">Abrir MealMate</span> ↗</a
+        ><span class="pair"
+          ><span lang="en">Open MealMate</span
+          ><span lang="pt-BR">Abrir MealMate</span></span
+        >
+        ↗</a
       >
       <a href="/intro/lucide-license.txt">Lucide</a>
     </footer>

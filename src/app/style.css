@@ -6839,10 +6839,6 @@ main.wrap .search-panel.finder:has(.finder-row) {
     color: #544483;
   }
 }
-.toolbar .calnav button.date-select {
-  justify-content: flex-start;
-  padding-inline: 5px;
-}
 @media print {
   .paper h2 + p {
     break-after: avoid;

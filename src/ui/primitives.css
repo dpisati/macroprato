@@ -5526,7 +5526,7 @@ body
     padding-inline: 9px;
   }
   main.wrap > .toolbar .calnav button.date-select b {
-    font-size: 13px;
+    font-size: 14px;
   }
 }
 @media (min-width: 761px) and (max-width: 1799px) {
@@ -5786,7 +5786,7 @@ body
   }
 }
 body main.wrap {
-  --quick-width: clamp(144px, 14vw - 49px, 228px);
+  --quick-width: clamp(160px, 14vw - 33px, 244px);
   --action-width: clamp(116px, 9vw, 136px);
   --plan-gap: 6px;
   --plan-height: 40px;
@@ -5951,4 +5951,24 @@ body main.wrap > .toolbar.spread :is(.today, .week-summary-trigger) svg {
 .help-panel .nutrition-guide h3 {
   font-size: 16px;
   margin-top: 18px;
+}
+
+body
+  main.wrap
+  > .toolbar.spread
+  .calnav
+  button.date-select[data-ui="date-field"] {
+  padding-inline: 0;
+  justify-content: center;
+  text-align: center;
+}
+@media screen and (min-width: 761px) {
+  body
+    main.wrap
+    > .toolbar.spread
+    .calnav
+    button.date-select[data-ui="date-field"] {
+    padding-inline: 10px;
+    gap: 8px;
+  }
 }

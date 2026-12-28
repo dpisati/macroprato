@@ -5471,3 +5471,39 @@ body
     --control-font: 14px;
   }
 }
+
+/* Keep the calendar and daily summary on a common desktop grid in both modes. */
+@media (min-width: 1025px) {
+  main.wrap {
+    --plan-summary-width: max(350px, 30%);
+  }
+  main.wrap > .columns {
+    grid-template-columns: var(--plan-summary-width) minmax(0, 1fr);
+  }
+  main.wrap > .toolbar .calnav {
+    flex: 0 0 var(--plan-summary-width);
+    min-width: 0;
+    width: var(--plan-summary-width);
+  }
+  main.wrap > .toolbar .calnav button.date-select[data-ui="date-field"] {
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+    padding-inline: 4px;
+    gap: 5px;
+  }
+  main.wrap > .toolbar .calnav button.today {
+    padding-inline: 9px;
+  }
+  main.wrap > .toolbar .calnav button.date-select b {
+    font-size: 13px;
+  }
+}
+@media (min-width: 1025px) and (max-width: 1450px) {
+  main.wrap > .toolbar .calnav button.date-select .long-range {
+    display: none;
+  }
+  main.wrap > .toolbar .calnav button.date-select b.short-range {
+    display: inline;
+  }
+}

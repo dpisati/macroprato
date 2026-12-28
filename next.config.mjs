@@ -1,4 +1,7 @@
 export default {
+  async rewrites() {
+    return [{ source: "/about", destination: "/about.html" }];
+  },
   devIndicators: false,
   async headers() {
     return ["/manifest.webmanifest", "/sw.js"].map((source) => ({

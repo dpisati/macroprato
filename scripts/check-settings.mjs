@@ -40,6 +40,14 @@ try {
             return [x, y, width, height];
           }),
         );
+    if (width > 1024) {
+      const offset = await p.evaluate(() => {
+        const right = (s) =>
+          document.querySelector(s).getBoundingClientRect().right;
+        return right(".toolbar .today") - right(".columns .summary");
+      });
+      assert.ok(Math.abs(offset) < 1, "Today must align with the summary");
+    }
     const initial = await positions();
     assert.equal(initial.length, 7);
     for (const index of [0, 1]) {

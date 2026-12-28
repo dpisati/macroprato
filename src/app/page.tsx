@@ -2138,6 +2138,9 @@ export default function Page() {
                           ? "Métodos e referências"
                           : "Methods and references"}
                       </h2>
+                      <a href={pt ? "/about?lang=pt" : "/about"}>
+                        {pt ? "Conheça o MealMate" : "About MealMate"} ↗
+                      </a>
                       <Science pt={pt} />
                     </div>
                   </section>

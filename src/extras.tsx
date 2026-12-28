@@ -1,3 +1,4 @@
+import { Modal } from "./ui";
 import { useTabState, indexList } from "./navigation";
 
 import * as Dialog from "@radix-ui/react-dialog";
@@ -6,7 +7,7 @@ import { AlertSetting, type Alerts } from "./timing";
 import { recipeQuery } from "./search";
 import { MatchMode } from "./MatchMode";
 import { diets, matchesTags } from "./catalog";
-import { DialogActions, MultiSelect, RecipeSearch } from "./ui";
+import { DialogActions, RecipeSearch } from "./ui";
 import {
   InfoButton,
   ActionButton,
@@ -376,7 +377,8 @@ export function Library({
       <section className="search-panel finder">
         <div className="finder-row">
           <RecipeSearch pt={pt} value={q} onChange={search} />
-          <MultiSelect
+          <Select
+            multiple
             label={pt ? "Tipo de refeição" : "Meal type"}
             all={pt ? "Todas" : "All meals"}
             pt={pt}
@@ -390,94 +392,90 @@ export function Library({
               {pt ? "Filtros" : "Filters"}
               {active > 0 && <b>{active}</b>}
             </Dialog.Trigger>
-            <Dialog.Portal>
-              <Dialog.Overlay className="overlay filter-backdrop" />
-              <Dialog.Content
-                className="filter-sheet"
-                aria-describedby={undefined}
-              >
-                <div className="filter-heading">
-                  <Dialog.Title>{pt ? "Filtros" : "Filters"}</Dialog.Title>
-                  <CloseButton label={pt ? "Fechar" : "Close"} />
-                </div>
-                <div id="recipe-filters">
-                  <div className="filter-rule">
-                    <label>
-                      <span className="wide-label">
-                        {pt
+            <Modal
+              overlayClassName="overlay filter-backdrop"
+              className="filter-sheet"
+            >
+              <div className="filter-heading">
+                <Dialog.Title>{pt ? "Filtros" : "Filters"}</Dialog.Title>
+                <CloseButton label={pt ? "Fechar" : "Close"} />
+              </div>
+              <div id="recipe-filters">
+                <div className="filter-rule">
+                  <label>
+                    <span className="wide-label">
+                      {pt
+                        ? "Proteína mínima por porção"
+                        : "Min protein per serving"}
+                    </span>
+                    <span className="short-label" aria-hidden>
+                      {pt ? "Prot. mín." : "Min protein"}
+                    </span>
+                    <input
+                      aria-label={
+                        pt
                           ? "Proteína mínima por porção"
-                          : "Min protein per serving"}
-                      </span>
-                      <span className="short-label" aria-hidden>
-                        {pt ? "Prot. mín." : "Min protein"}
-                      </span>
-                      <input
-                        aria-label={
-                          pt
-                            ? "Proteína mínima por porção"
-                            : "Min protein per serving"
-                        }
-                        type="number"
-                        min={0}
-                        step="any"
-                        inputMode="decimal"
-                        placeholder="0"
-                        value={min}
-                        onChange={(e) =>
-                          minimum(
-                            e.target.value === ""
-                              ? ""
-                              : String(Math.max(0, Number(e.target.value))),
+                          : "Min protein per serving"
+                      }
+                      type="number"
+                      min={0}
+                      step="any"
+                      inputMode="decimal"
+                      placeholder="0"
+                      value={min}
+                      onChange={(e) =>
+                        minimum(
+                          e.target.value === ""
+                            ? ""
+                            : String(Math.max(0, Number(e.target.value))),
+                        )
+                      }
+                    />{" "}
+                    g
+                  </label>
+                  <MatchMode pt={pt} any={any} change={setAny} />
+                </div>
+                <div className="chips elements">
+                  {tags.map((pair, i) =>
+                    chosen.includes(i) ||
+                    matching(diet, -1, [i], avoid).length > 0 ? (
+                      <Pill
+                        key={i}
+                        aria-pressed={chosen.includes(i)}
+                        onClick={() =>
+                          pick(
+                            chosen.includes(i)
+                              ? chosen.filter((k) => k !== i)
+                              : [...chosen, i],
                           )
                         }
-                      />{" "}
-                      g
-                    </label>
-                    <MatchMode pt={pt} any={any} change={setAny} />
-                  </div>
-                  <div className="chips elements">
-                    {tags.map((pair, i) =>
-                      chosen.includes(i) ||
-                      matching(diet, -1, [i], avoid).length > 0 ? (
-                        <Pill
-                          key={i}
-                          aria-pressed={chosen.includes(i)}
-                          onClick={() =>
-                            pick(
-                              chosen.includes(i)
-                                ? chosen.filter((k) => k !== i)
-                                : [...chosen, i],
-                            )
-                          }
-                        >
-                          {pair[lang]}
-                        </Pill>
-                      ) : null,
-                    )}
-                  </div>
+                      >
+                        {pair[lang]}
+                      </Pill>
+                    ) : null,
+                  )}
                 </div>
-                <DialogActions className="filter-actions">
-                  <Button
-                    variant="secondary"
-                    type="button"
-                    className="cancel"
-                    onClick={() => {
-                      minimum("");
-                      setAny(true);
-                      pick([]);
-                    }}
-                  >
-                    {pt ? "Limpar" : "Clear"}
+              </div>
+              <DialogActions className="filter-actions">
+                <Button
+                  variant="secondary"
+                  type="button"
+                  className="cancel"
+                  onClick={() => {
+                    minimum("");
+                    setAny(true);
+                    pick([]);
+                  }}
+                >
+                  {pt ? "Limpar" : "Clear"}
+                </Button>
+                <Dialog.Close asChild>
+                  <Button className="apply-filters">
+                    {pt ? "Ver resultados" : "Show results"} · {results.length}
                   </Button>
-                  <Dialog.Close asChild>
-                    <Button className="apply-filters">
-                      {pt ? "Ver resultados" : "Show results"} ·{" "}
-                      {results.length}
-                    </Button>
-                  </Dialog.Close>
-                </DialogActions>
-              </Dialog.Content>
-            </Dialog.Portal>
+                </Dialog.Close>
+              </DialogActions>
+            </Modal>
           </Dialog.Root>
           {!favs && (
             <div className="create-tools">
@@ -709,7 +707,8 @@ export function Options({
         : preferredFoods,
     );
     return (
-      <MultiSelect
+      <Select
+        multiple
         label={
           exclude
             ? pt
@@ -809,7 +808,8 @@ export function Options({
           role="tabpanel"
           id="panel-0"
           aria-labelledby="tab-0"
-          hidden={section !== 0}
+          inert={section !== 0}
+          aria-hidden={section !== 0}
           tabIndex={0}
         >
           {" "}
@@ -923,8 +923,8 @@ export function Options({
               <Select
                 name="daily"
                 value={uniform ? days[0] : ""}
-                onChange={(e) =>
-                  setCount(Array(7).fill(Number(e.target.value)))
+                onValueChange={(value) =>
+                  setCount(Array(7).fill(Number(value)))
                 }
               >
                 <option value="" disabled>
@@ -952,7 +952,7 @@ export function Options({
                 id="food-diet"
                 name="diet"
                 value={diet}
-                onChange={(e) => change({ diet: Number(e.target.value) })}
+                onValueChange={(value) => change({ diet: Number(value) })}
               >
                 {diets.map((pair, i) => (
                   <option value={i} key={i}>
@@ -981,7 +981,7 @@ export function Options({
                 id="food-pattern"
                 name="pattern"
                 value={pattern}
-                onChange={(e) => change({ pattern: Number(e.target.value) })}
+                onValueChange={(value) => change({ pattern: Number(value) })}
               >
                 {(pt
                   ? ["Padrão", "Mediterrânea", "Cetogênica", "Personalizado"]
@@ -1002,12 +1002,8 @@ export function Options({
                   compact
                   name={"day-" + i}
                   value={n}
-                  onChange={(e) =>
-                    setCount(
-                      days.map((v, j) =>
-                        i === j ? Number(e.target.value) : v,
-                      ),
-                    )
+                  onValueChange={(value) =>
+                    setCount(days.map((v, j) => (i === j ? Number(value) : v)))
                   }
                 >
                   {numbers}
@@ -1147,7 +1143,7 @@ export function Options({
             aria-describedby="health-conditions"
             name="risk"
             value={prefs.risk}
-            onChange={(e) => update({ ...prefs, risk: Number(e.target.value) })}
+            onValueChange={(value) => update({ ...prefs, risk: Number(value) })}
           >
             {prefs.risk === -1 && (
               <option value={-1} disabled>

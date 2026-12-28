@@ -1,3 +1,4 @@
+import { chooseOption } from "./choose.mjs";
 import { demo } from "../src/plan.ts";
 import { dateKey, emptyDay, editMeal } from "../src/calendar.ts";
 import { chromium } from "playwright";
@@ -67,12 +68,12 @@ try {
         await p.locator(".likes").waitFor();
         await p.locator(".likes .chips button").first().click();
         await tabs.nth(1).press("ArrowRight");
-        await p.selectOption("[name=risk]", "1");
+        await chooseOption(p.locator("[name=risk]"), "1");
         await tabs.nth(2).press("Home");
         await p.locator(".units button:last-child").click();
         await tabs.first().press("End");
         await tabs.last().press("ArrowLeft");
-        assert.equal(await p.inputValue("[name=risk]"), "1");
+        assert.equal(await p.locator("[name=risk]").getAttribute("value"), "1");
         await tabs.nth(2).press("ArrowLeft");
         assert.equal(
           await p

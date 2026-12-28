@@ -41,7 +41,7 @@ try {
       await photo("nutrition");
       if (width < 600) {
         const h = await p
-          .locator(".nutrition-fields input,.nutrition-fields select")
+          .locator(".nutrition-fields input,.nutrition-fields [data-ui=select]")
           .evaluateAll((nodes) => nodes.map((n) => n.offsetHeight));
         assert.ok(
           h.every((x) => x === 34),

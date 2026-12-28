@@ -1,3 +1,4 @@
+import { chooseOption } from "./choose.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const b = await chromium.launch({ channel: "chrome" });
@@ -34,11 +35,11 @@ try {
     await p.locator(".date-select").waitFor();
     await p.locator(".settings-link").click();
     await p.locator("#tab-2").click();
-    await p.locator("select[name=risk]").selectOption("0");
+    await chooseOption(p.locator("[data-ui=select][name=risk]"), "0");
     await p.locator(".identity-actions button[type=submit]").click();
     await p.locator(".myprofile").click();
     await p.locator(".nutrition-link").click();
-    await p.locator("select[name=count]").selectOption("6");
+    await chooseOption(p.locator("[data-ui=select][name=count]"), "6");
     await p.locator("button[type=submit]").click();
     await p.evaluate(() => document.fonts.ready);
     if (await p.locator(".add").count()) {

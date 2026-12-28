@@ -203,14 +203,14 @@ export function Transfer({ pt, data }: { pt: boolean; data: object }) {
           <li>
             {tr(
               "On the other device, open MealMate → Settings → Import. Choose the file and review it before replacing your data.",
-              "No outro aparelho, abra o MealMate → Configurações → Importar. Escolha o arquivo e confira os dados antes de substituir.",
+              "No outro aparelho, abra Configurações → Importar. Escolha o arquivo e revise antes de substituir os dados.",
             )}
           </li>
         </ol>
         <small>
           {tr(
             "For details about hosting, YouTube videos and barcode lookups, see Settings → About → Privacy and data.",
-            "Para saber mais sobre hospedagem, vídeos do YouTube e consultas de códigos de barras, veja Configurações → Sobre → Privacidade e dados.",
+            "Hospedagem, YouTube e códigos de barras: veja Configurações → Sobre → Privacidade e dados.",
           )}
         </small>
       </section>

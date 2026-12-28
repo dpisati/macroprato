@@ -1,3 +1,4 @@
+import { chooseOption } from "./choose.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const b = await chromium.launch({ channel: "chrome" });
@@ -79,7 +80,7 @@ try {
     await click("My plan");
     await click("Settings");
     await p.locator("#tab-2").click();
-    await p.locator("select[name=risk]").selectOption("0");
+    await chooseOption(p.locator("[data-ui=select][name=risk]"), "0");
     await p.locator("#tab-1").click();
     const acc = p.locator(".likes [data-slot=accordion-trigger]");
     assert.equal(await acc.getAttribute("aria-expanded"), "true");
@@ -94,7 +95,7 @@ try {
     await click("My Profile");
     await click("Change avatar");
     await click("Avatar 3");
-    assert.equal(await p.locator("select[name=risk],.likes").count(), 0);
+    assert.equal(await p.locator("[data-ui=select][name=risk],.likes").count(), 0);
     await p.getByLabel("First name").fill("Test");
     await p.getByLabel("Last name").fill("User");
     await p.setViewportSize({ width, height: 340 });
@@ -161,7 +162,7 @@ try {
       p.evaluate(() => JSON.parse(localStorage.getItem("plateplan.v1")));
     await weight.fill("72.");
     assert.equal((await stored()).draft.raw.weight, "72.");
-    await p.getByLabel("Meals per day").selectOption("6");
+    await chooseOption(p.getByLabel("Meals per day"), "6");
     await click("Close");
     await nutrition();
     assert.equal(await weight.inputValue(), "72.");
@@ -170,13 +171,13 @@ try {
     await nutrition();
     assert.equal(await weight.inputValue(), "72.");
     assert.equal(await p.getByLabel("Age (years)").inputValue(), "");
-    assert.equal(await p.getByLabel("Meals per day").inputValue(), "6");
+    assert.equal(await p.getByLabel("Meals per day").getAttribute("value"), "6");
     await save.click();
     assert.equal((await stored()).profile, null);
     assert.equal(await p.evaluate(() => document.activeElement.name), "weight");
     await weight.fill("75");
     await p.getByLabel("Age (years)").fill("30");
-    await p.getByLabel("Meals per day").selectOption("4");
+    await chooseOption(p.getByLabel("Meals per day"), "4");
     if (width < 600) await weight.tap();
     else await weight.click();
     await selectedAll(weight);
@@ -191,7 +192,7 @@ try {
       assert.ok(box && box.y > 0 && box.y + box.height <= 350);
     };
     await visibleSave();
-    assert.equal(await p.locator("select[name=risk]").count(), 0);
+    assert.equal(await p.locator("[data-ui=select][name=risk]").count(), 0);
     await visibleSave();
     const target = await p.locator(".preview").innerText();
     for (let k = 0; k < 4; k++) {
@@ -246,23 +247,23 @@ try {
     await click("Fechar");
     await click("Configurações");
     await p.locator("#tab-2").click();
-    await p.locator("select[name=risk]").selectOption("1");
+    await chooseOption(p.locator("[data-ui=select][name=risk]"), "1");
     await click("Fechar");
     assert.equal((await stored()).profile.risk, 1);
     await click("Configurações");
     await p.locator("#tab-2").click();
-    assert.equal(await p.locator("select[name=risk]").inputValue(), "1");
-    await p.locator("select[name=risk]").selectOption("1");
+    assert.equal(await p.locator("[data-ui=select][name=risk]").getAttribute("value"), "1");
+    await chooseOption(p.locator("[data-ui=select][name=risk]"), "1");
     await click("Concluir");
     await p.reload();
     await click("Configurações");
     await p.locator("#tab-2").click();
-    assert.equal(await p.locator("select[name=risk]").inputValue(), "1");
-    await p.locator("select[name=risk]").selectOption("0");
+    assert.equal(await p.locator("[data-ui=select][name=risk]").getAttribute("value"), "1");
+    await chooseOption(p.locator("[data-ui=select][name=risk]"), "0");
     await click("Concluir");
     await nutrition();
     assert.equal(await p.getByLabel("Peso (kg)").inputValue(), "74");
-    await p.getByLabel("Refeições por dia").selectOption("5");
+    await chooseOption(p.getByLabel("Refeições por dia"), "5");
     await click("Concluir");
     await p.locator(".plan article").nth(4).waitFor();
     assert.equal((await stored()).profile.weight, 74);
@@ -446,7 +447,7 @@ try {
     await click("Fechar");
     await click("Configurações");
     await p.locator("#tab-1").click();
-    await p.locator("select[name=diet]").selectOption("2");
+    await chooseOption(p.locator("[data-ui=select][name=diet]"), "2");
     await click("Concluir");
     await click("Configurações");
 
@@ -491,7 +492,7 @@ try {
     assert.equal(await p.locator(".tile").count(), 35);
     await click("Configurações");
     await p.locator("#tab-1").click();
-    await p.locator("select[name=diet]").selectOption("1");
+    await chooseOption(p.locator("[data-ui=select][name=diet]"), "1");
     await click("Concluir");
     await click("Favoritos");
     assert.equal(await p.locator(".library article").count(), 2);

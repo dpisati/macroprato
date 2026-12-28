@@ -1,3 +1,4 @@
+import { chooseOption } from "./choose.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { demo } from "../src/plan.ts";
@@ -25,7 +26,7 @@ try {
     await p.goto("http://127.0.0.1:5184");
     const click = (s) => p.locator(s).first().click();
     await click(".adjustments button");
-    await p.locator(".nutrition-fields select[name=count]").selectOption("3");
+    await chooseOption(p.locator(".nutrition-fields [data-ui=select][name=count]"), "3");
     await click(".profile-actions button[type=submit]");
     await click(".adjustments button");
     await p.locator(".balance table").waitFor();

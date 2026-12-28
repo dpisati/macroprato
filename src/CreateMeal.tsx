@@ -1,3 +1,4 @@
+import { Modal } from "./ui";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Check, Plus, Trash2, Pencil, ScanBarcode } from "lucide-react";
 import { useState } from "react";
@@ -313,25 +314,19 @@ export function CreateMeal({
           <Badge>Beta</Badge>
         </Button>
       </Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Overlay className="overlay" />
-        <Dialog.Content
-          className="dialog create-dialog"
-          aria-describedby={undefined}
-        >
-          <MealEditor
-            addToDay={addToDay}
-            pt={pt}
-            meals={meals}
-            diet={diet}
-            save={(meal) => {
-              if (!save(meal)) return false;
-              setOpen(false);
-              return true;
-            }}
-          />
-        </Dialog.Content>
-      </Dialog.Portal>
+      <Modal className="dialog create-dialog">
+        <MealEditor
+          addToDay={addToDay}
+          pt={pt}
+          meals={meals}
+          diet={diet}
+          save={(meal) => {
+            if (!save(meal)) return false;
+            setOpen(false);
+            return true;
+          }}
+        />
+      </Modal>
     </Dialog.Root>
   );
 }
@@ -586,8 +581,8 @@ function MealEditor({
                       aria-label={(pt ? "Unidade de " : "Unit for ") + name}
                       disabled={!unit}
                       value={piece ? "piece" : "g"}
-                      onChange={(e) => {
-                        const piece = e.target.value === "piece";
+                      onValueChange={(value) => {
+                        const piece = value === "piece";
                         change(row, {
                           piece,
                           quantity: Number.isFinite(grams(row))

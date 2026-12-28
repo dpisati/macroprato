@@ -1,3 +1,4 @@
+import { chooseOption } from "./choose.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({ channel: "chrome" });
@@ -18,7 +19,7 @@ try {
       const click = async (selector) => p.locator(selector).first().click();
       await click(".settings-link");
       await p.locator("#tab-2").click();
-      await p.locator("select[name=risk]").selectOption("0");
+      await chooseOption(p.locator("[data-ui=select][name=risk]"), "0");
       await click(".identity-actions [type=submit]");
       await click(".myprofile");
       await click(".nutrition-link");

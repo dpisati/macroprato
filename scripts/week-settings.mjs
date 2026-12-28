@@ -79,7 +79,9 @@ try {
       for (const [i, [w, h, y, overflow]] of geometry.entries()) {
         assert.equal(h, 40);
         assert.equal(y, geometry[0][2]);
-        if (i < 4) assert.equal(w, geometry[0][0]);
+        if (i === 2) assert.equal(w, geometry[1][0]);
+        if (i === 1) assert(w <= 136);
+        if (i === 3 && width >= 1024) assert.equal(w, geometry[0][0]);
         assert(overflow <= 1);
       }
     }
@@ -95,6 +97,15 @@ try {
     await p.waitForSelector(".week-breakdown");
     await pie.locator(".week-calories").click();
     await p.waitForSelector(".days button:nth-child(5)[aria-pressed=true]");
+    if (!compact) {
+      const top = async (selector) =>
+        (await p.locator(selector).first().boundingBox()).y;
+      assert.equal(await top(".days button"), await top(".total-switch"));
+      assert.ok(
+        (await p.locator(".daily-card article").first().boundingBox()).height >=
+          120,
+      );
+    }
     await p.click(".settings-link");
     let bounds;
     for (const i of [0, 2, 3, 1]) {
@@ -103,14 +114,31 @@ try {
       if (bounds) assert.deepEqual(rect, bounds);
       bounds = rect;
       const size = await p
-        .locator(".options-body")
+        .locator("#panel-" + i)
         .evaluate((e) => [
           e.clientHeight,
           e.scrollHeight - e.clientHeight,
           e.scrollWidth - e.clientWidth,
         ]);
       assert.equal(size[2], 0);
-      if (height >= 1080) assert.equal(size[1], 0);
+      if (i === 0) {
+        if (height >= 900) assert.equal(size[1], 0);
+        if (height < 700) assert.ok(size[1] > 0);
+        const extra = await p
+          .locator("#panel-0")
+          .evaluate(
+            (panel) =>
+              panel.getBoundingClientRect().bottom -
+              panel.querySelector(".alert-setting").getBoundingClientRect()
+                .bottom,
+          );
+        assert.ok(
+          extra <= 1,
+          "General should not stretch to fill the viewport",
+        );
+      } else {
+        assert.equal(await p.locator("#panel-0").isVisible(), false);
+      }
     }
     for (const i of [0, 1]) {
       const section = p.locator(".food-sections .likes").nth(i),

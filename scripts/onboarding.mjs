@@ -1,3 +1,4 @@
+import { chooseOption } from "./choose.mjs";
 import assert from "node:assert/strict";
 import { chromium, webkit } from "playwright";
 import { demo } from "../src/plan.ts";
@@ -57,12 +58,12 @@ await Promise.all(
         }
         await p.fill(field("height"), imperial ? "68.898" : "165");
         await p.fill(field("age"), "34");
-        await p.selectOption(field("sex"), imperial ? "1" : "0");
-        await p.selectOption(field("activity"), imperial ? "1.55" : "1.4");
+        await chooseOption(p.locator(field("sex")), imperial ? "1" : "0");
+        await chooseOption(p.locator(field("activity")), imperial ? "1.55" : "1.4");
         const setFood = async (name, value) => {
           await p.click(".settings-link");
           await p.click("#tab-1");
-          await p.selectOption("#food-" + name, value);
+          await chooseOption(p.locator("#food-" + name), value);
           await p.keyboard.press("Escape");
           await p.waitForSelector("[role=dialog]", { state: "hidden" });
         };
@@ -162,7 +163,7 @@ await Promise.all(
           await p.waitForSelector("button.fill");
           await p.click(".burn");
           await p.waitForSelector(".protein-help");
-          assert.equal(await p.inputValue("#nutrition-protein"), "1.8");
+          assert.equal(await p.locator("#nutrition-protein").getAttribute("value"), "1.8");
           await p.click(".profile-actions button[type=submit]");
           await p.waitForSelector(".profile-dialog", { state: "hidden" });
           await p.reload({ waitUntil: "domcontentloaded" });

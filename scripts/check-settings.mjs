@@ -1,3 +1,4 @@
+import { chooseOption } from "./choose.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { demo } from "../src/plan.ts";
@@ -188,6 +189,9 @@ try {
     await p.click("#tab-1");
     const reference = await style("[name=diet]");
     assert.equal(reference[0], "40px");
+    for (const field of ["daily", "pattern"]) {
+      assert.deepEqual(await style("[name=" + field + "]"), reference);
+    }
     for (const i of [1, 3, 2]) {
       await p.click("#tab-" + i);
       assert.deepEqual(await box(), before);
@@ -226,11 +230,11 @@ try {
     await p.keyboard.press("Escape");
     await p.click(".settings-link");
     await p.click("#tab-1");
-    await p.selectOption("[name=daily]", "5");
-    await p.selectOption("[name=diet]", "2");
-    await p.selectOption("[name=pattern]", "1");
+    await chooseOption(p.locator("[name=daily]"), "5");
+    await chooseOption(p.locator("[name=diet]"), "2");
+    await chooseOption(p.locator("[name=pattern]"), "1");
     await p.click("#tab-2");
-    await p.selectOption("#health", "1");
+    await chooseOption(p.locator("#health"), "1");
     await p.reload();
     await p.click(".settings-link");
     const { profile: savedProfile } = await stored();
@@ -241,7 +245,7 @@ try {
     await p.keyboard.press("Escape");
     await p.click(".settings-link");
     await p.click("#tab-2");
-    await p.selectOption("#health", "0");
+    await chooseOption(p.locator("#health"), "0");
     await p.keyboard.press("Escape");
     await p.click("button.fill:visible");
     await p.click('[data-fill="variety"]');

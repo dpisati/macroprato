@@ -90,8 +90,8 @@ export function SnackDialog({
           <Select
             aria-label={pt ? "Horário do lanche" : "Snack slot"}
             value={slot}
-            onChange={(e) => {
-              choose(Number(e.target.value));
+            onValueChange={(value) => {
+              choose(Number(value));
               pick(0);
             }}
           >

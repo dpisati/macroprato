@@ -52,7 +52,7 @@
   min-width: 0;
   font-weight: 600;
 }
-.composer :is(input, select) {
+.composer :is(input, [data-ui="select"]) {
   width: 100%;
   min-width: 0;
   margin: 0;

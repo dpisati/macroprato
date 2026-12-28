@@ -1,3 +1,4 @@
+import { Modal } from "./modal";
 import { Button } from "./button";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -177,34 +178,31 @@ export function DateField({
           {formatted}
         </DateButton>
       </Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Overlay className="overlay date-overlay" />
-        <Dialog.Content
-          className="dialog date-dialog"
-          aria-describedby={undefined}
-        >
-          <div className="spread">
-            <Dialog.Title>{label}</Dialog.Title>
-            <Dialog.Close
-              className="ui-close"
-              aria-label={pt ? "Fechar" : "Close"}
-            >
-              <X size={16} />
-            </Dialog.Close>
-          </div>
-          <Picker
-            pt={pt}
-            min={min}
-            selected={date}
-            weekly={false}
-            today={dateKey(new Date())}
-            pick={(d) => {
-              onChange(dateKey(d));
-              setOpen(false);
-            }}
-          />
-        </Dialog.Content>
-      </Dialog.Portal>
+      <Modal
+        overlayClassName="overlay date-overlay"
+        className="dialog date-dialog"
+      >
+        <div className="spread">
+          <Dialog.Title>{label}</Dialog.Title>
+          <Dialog.Close
+            className="ui-close"
+            aria-label={pt ? "Fechar" : "Close"}
+          >
+            <X size={16} />
+          </Dialog.Close>
+        </div>
+        <Picker
+          pt={pt}
+          min={min}
+          selected={date}
+          weekly={false}
+          today={dateKey(new Date())}
+          pick={(d) => {
+            onChange(dateKey(d));
+            setOpen(false);
+          }}
+        />
+      </Modal>
     </Dialog.Root>
   );
 }

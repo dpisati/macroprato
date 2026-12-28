@@ -448,8 +448,7 @@ label {
   margin-top: 10px;
   min-width: 0;
 }
-input,
-select {
+input {
   display: block;
   background: var(--primary-50);
   border: 1px solid var(--primary-200);
@@ -4866,7 +4865,6 @@ button {
 }
 .dialog.profile-dialog .options-body {
   padding: 18px 26px;
-  height: clamp(245px, 38dvh, 420px);
 }
 .options-body .likes {
   margin-top: 0;
@@ -4975,8 +4973,6 @@ button {
 }
 
 .dialog.profile-dialog .options-body {
-  height: auto;
-  max-height: min(58dvh, 520px);
   padding-block: 12px 20px;
 }
 .options-body .option-line {
@@ -5001,7 +4997,6 @@ button {
   color: var(--secondary-text, #425f56);
   flex: none;
 }
-.option-line select,
 .options-body .settings-profile {
   width: 100%;
   margin: 14px 0 0;
@@ -5018,11 +5013,6 @@ button {
   font-size: 13px;
   line-height: 1.45;
 }
-.option-line select {
-  width: 100%;
-  max-width: none;
-  margin: 0;
-}
 .distribution {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -5036,14 +5026,6 @@ button {
   color: var(--secondary-text, #425f56);
   font-size: 12px;
   min-width: 0;
-}
-.options-body .distribution select {
-  min-width: 0;
-  width: 100%;
-  color: var(--accent-text, var(--primary-900));
-  font-weight: 700;
-  font-size: 16px;
-  height: 40px;
 }
 @media (max-width: 405px) {
   .distribution {
@@ -5366,12 +5348,6 @@ a:focus-visible {
   .options-body .settings-profile svg {
     width: 16px;
     height: 16px;
-  }
-  .options-body .option-line select {
-    font-size: 13px;
-    min-height: 34px;
-    padding: 6px 26px 6px 9px;
-    background-position: right 7px center;
   }
   .options-body .settings-profile {
     padding: 9px 10px;
@@ -6039,12 +6015,6 @@ body label[data-ui="recipe-search"] input::placeholder {
   color: var(--muted);
   line-height: 1.6;
   margin: 6px 0 16px;
-}
-.health-step select {
-  display: block;
-  width: 100%;
-  padding: 10px;
-  font-size: 14px;
 }
 .health-step > div {
   margin-top: 22px;
@@ -6992,7 +6962,7 @@ main.wrap .search-panel.finder:has(.finder-row) {
   }
   body .dialog:has(.filterbox) {
     --swap-title: 54px;
-    scroll-padding-top: calc(var(--swap-title) + 150px);
+
   }
   body .dialog:has(.filterbox) > .spread:first-child {
     padding-block: 0;
@@ -7001,7 +6971,7 @@ main.wrap .search-panel.finder:has(.finder-row) {
   }
   .dialog .filterbox {
     position: sticky;
-    top: var(--swap-title);
+    top: 0;
     z-index: 3;
     background: var(--surface, white);
     padding: 0 0 var(--result-gap);
@@ -7010,10 +6980,10 @@ main.wrap .search-panel.finder:has(.finder-row) {
 @media screen and (max-height: 500px) {
   body .dialog:has(.filterbox) {
     --swap-title: 42px;
-    scroll-padding-top: 145px;
+
   }
   .dialog .filterbox {
-    top: 8px;
+    position: static;
   }
 }
 

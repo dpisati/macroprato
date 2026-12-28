@@ -1,3 +1,4 @@
+import { Modal } from "./ui";
 import { inMacroOrder } from "./macroLegend";
 import { HelpNote } from "./ui";
 import { Quantity, PortionList } from "./Quantity";
@@ -356,129 +357,122 @@ export function MealPrep({
           if (!v) pick("");
         }}
       >
-        <Dialog.Portal>
-          <Dialog.Overlay className="overlay" />
-          <Dialog.Content
-            className="dialog cook-mode"
-            aria-describedby={undefined}
-          >
-            <div className="spread">
-              <Dialog.Title>
-                {op ? t(op.food) : dish ? t(recipes[dish.id].title) : ""}
-              </Dialog.Title>
-              <Dialog.Close aria-label={t("Fechar")}>
-                <X size={19} />
-              </Dialog.Close>
-            </div>
-            <div className="cook-body">
-              {op && (
-                <>
-                  <h2>
-                    <Quantity food={op.food} grams={op.total} pt={pt} />
-                  </h2>
-                  <p>
-                    {op.start
-                      ? op.start +
-                        " · " +
-                        (pt ? "peso após o preparo" : "prepared weight")
-                      : pt
-                        ? "Pese no estado indicado e separe por receita."
-                        : "Weigh as listed and divide by recipe."}
-                  </p>
-                  {op.parts.map((part) => (
-                    <section className="batch-part" key={part.method}>
-                      <h3>
-                        {op.start &&
-                        ["portion", "hydrate"].includes(part.method)
-                          ? pt
-                            ? "Dividir"
-                            : "Divide"
-                          : part.action}{" "}
-                        · <Quantity food={op.food} grams={part.total} pt={pt} />
-                      </h3>
-                      {part.uses.map((u) => (
-                        <div key={u.id}>
-                          <b>
-                            <span>{t(recipes[u.id].title)}</span>
-                            <span>
-                              <Quantity food={op.food} grams={u.g} pt={pt} />
-                            </span>
-                          </b>
-                          {report?.batches
-                            .find((b) => b.id === u.id)
-                            ?.boxes.map(({ date: k, meal }) => (
-                              <p key={k + meal.i}>
-                                <span>
-                                  {date(k)} · {t(labels[meal.i])}
-                                </span>
-                                <span>
-                                  <Quantity
-                                    food={op.food}
-                                    grams={meal.ingredients[op.food]}
-                                    pt={pt}
-                                  />
-                                </span>
-                              </p>
-                            ))}
-                        </div>
-                      ))}
-                    </section>
-                  ))}
-                </>
-              )}
-              {dish && (
-                <>
-                  <h2>
-                    {f(grams(dish.totals))} · {dish.boxes.length}{" "}
-                    {pt ? "marmitas" : "containers"}
-                  </h2>
-                  <div className="weights">
-                    {Object.entries(dish.totals).map(([name, g]) => (
-                      <div key={name}>
-                        <span>{t(name)}</span>
+        <Modal className="dialog cook-mode">
+          <div className="spread">
+            <Dialog.Title>
+              {op ? t(op.food) : dish ? t(recipes[dish.id].title) : ""}
+            </Dialog.Title>
+            <Dialog.Close aria-label={t("Fechar")}>
+              <X size={19} />
+            </Dialog.Close>
+          </div>
+          <div className="cook-body">
+            {op && (
+              <>
+                <h2>
+                  <Quantity food={op.food} grams={op.total} pt={pt} />
+                </h2>
+                <p>
+                  {op.start
+                    ? op.start +
+                      " · " +
+                      (pt ? "peso após o preparo" : "prepared weight")
+                    : pt
+                      ? "Pese no estado indicado e separe por receita."
+                      : "Weigh as listed and divide by recipe."}
+                </p>
+                {op.parts.map((part) => (
+                  <section className="batch-part" key={part.method}>
+                    <h3>
+                      {op.start && ["portion", "hydrate"].includes(part.method)
+                        ? pt
+                          ? "Dividir"
+                          : "Divide"
+                        : part.action}{" "}
+                      · <Quantity food={op.food} grams={part.total} pt={pt} />
+                    </h3>
+                    {part.uses.map((u) => (
+                      <div key={u.id}>
                         <b>
-                          <Quantity food={name} grams={g} pt={pt} />
+                          <span>{t(recipes[u.id].title)}</span>
+                          <span>
+                            <Quantity food={op.food} grams={u.g} pt={pt} />
+                          </span>
                         </b>
+                        {report?.batches
+                          .find((b) => b.id === u.id)
+                          ?.boxes.map(({ date: k, meal }) => (
+                            <p key={k + meal.i}>
+                              <span>
+                                {date(k)} · {t(labels[meal.i])}
+                              </span>
+                              <span>
+                                <Quantity
+                                  food={op.food}
+                                  grams={meal.ingredients[op.food]}
+                                  pt={pt}
+                                />
+                              </span>
+                            </p>
+                          ))}
                       </div>
                     ))}
-                  </div>
-                  <Directions id={dish.id} pt={pt} />
-                  {dish.boxes.map(({ date: k, meal, weight }) => (
-                    <section key={k + meal.i}>
+                  </section>
+                ))}
+              </>
+            )}
+            {dish && (
+              <>
+                <h2>
+                  {f(grams(dish.totals))} · {dish.boxes.length}{" "}
+                  {pt ? "marmitas" : "containers"}
+                </h2>
+                <div className="weights">
+                  {Object.entries(dish.totals).map(([name, g]) => (
+                    <div key={name}>
+                      <span>{t(name)}</span>
                       <b>
-                        {date(k)} · {t(labels[meal.i])} · {f(weight)}
+                        <Quantity food={name} grams={g} pt={pt} />
                       </b>
-                      <p>
-                        <PortionList items={meal.ingredients} pt={pt} />
-                      </p>
-                    </section>
+                    </div>
                   ))}
-                </>
-              )}
-            </div>
-            <DialogActions className="cook-actions">
-              <Dialog.Close>{pt ? "Voltar" : "Back"}</Dialog.Close>
-              <button
-                data-primary={!complete(focus) || undefined}
-                onClick={() => {
-                  const next = { ...finished };
-                  if (complete(focus)) delete next[focus];
-                  else next[focus] = signature(focus);
-                  change({ ...selection, finished: next });
-                  pick("");
-                }}
-              >
-                {complete(focus)
-                  ? pt
-                    ? "Desfazer"
-                    : "Undo"
-                  : pt
-                    ? "Concluir"
-                    : "Done"}
-              </button>
-            </DialogActions>
-          </Dialog.Content>
-        </Dialog.Portal>
+                </div>
+                <Directions id={dish.id} pt={pt} />
+                {dish.boxes.map(({ date: k, meal, weight }) => (
+                  <section key={k + meal.i}>
+                    <b>
+                      {date(k)} · {t(labels[meal.i])} · {f(weight)}
+                    </b>
+                    <p>
+                      <PortionList items={meal.ingredients} pt={pt} />
+                    </p>
+                  </section>
+                ))}
+              </>
+            )}
+          </div>
+          <DialogActions className="cook-actions">
+            <Dialog.Close>{pt ? "Voltar" : "Back"}</Dialog.Close>
+            <button
+              data-primary={!complete(focus) || undefined}
+              onClick={() => {
+                const next = { ...finished };
+                if (complete(focus)) delete next[focus];
+                else next[focus] = signature(focus);
+                change({ ...selection, finished: next });
+                pick("");
+              }}
+            >
+              {complete(focus)
+                ? pt
+                  ? "Desfazer"
+                  : "Undo"
+                : pt
+                  ? "Concluir"
+                  : "Done"}
+            </button>
+          </DialogActions>
+        </Modal>
       </Dialog.Root>
       {!report ? (
         <p>{pt ? "Selecione de 2 a 7 dias." : "Choose 2 to 7 days."}</p>

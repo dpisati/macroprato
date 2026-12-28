@@ -1,3 +1,4 @@
+import { chooseOption } from "./choose.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { demo } from "../src/plan.ts";
@@ -54,7 +55,7 @@ try {
         JSON.stringify({ head, box }),
       );
       await tap(".diet-edit");
-      await p.locator("select[name=diet]").selectOption("4");
+      await chooseOption(p.locator("[data-ui=select][name=diet]"), "4");
       await tap(".profile-actions button[type=submit]");
       await p.locator(".daily-card .add").nth(1).click();
       await p.locator(".diet-edit").waitFor();
@@ -63,7 +64,7 @@ try {
         /No red meat|Sem carne vermelha/,
       );
       await tap(".diet-edit");
-      await p.locator("select[name=diet]").selectOption("0");
+      await chooseOption(p.locator("[data-ui=select][name=diet]"), "0");
       await tap(".profile-actions button[type=submit]");
       await p.locator(".daily-card .add").nth(1).click();
       await input.fill("frango desfiado com batatas inglesas");

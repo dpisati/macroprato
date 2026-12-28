@@ -29,3 +29,9 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Add brief, purposeful feedback for opening and closing, toggles, adding, saving, favorites and completed actions. Prefer opacity and transform. Respect reduced motion. Keep hover, keyboard and touch feedback equivalent and avoid color as the sole status cue.
 - For async work, show immediate loading or progress in the existing space, prevent duplicate submissions, announce status accessibly and provide a clear recovery on error. Show success only after it is confirmed.
 - Verify affected flows in English and Portuguese, light and dark, narrow mobile and desktop. Check clipping, keyboard use, focus, long labels, zero/partial/full states, reload and offline behavior. Measure control positions before and after changes, including 0 → 1, 9 → 10 and completion. Run tests and a production build before handing off.
+
+### Shared selection menus
+- Always compose screens from the reusable UI Primitives in src/ui. Check for an existing primitive before adding a control. Extend it centrally when a new variant is needed.
+- Use the same Select from src/ui for every select box, including Health, Nutrition Profile, ingredients and filters. Use its multiple mode for checklists. Never add a native select, a separate menu implementation or screen-specific copies of the trigger styles.
+- Verify the open menu as well as the closed field. Keep alignment, focus, keyboard navigation, typeahead, touch, disabled items and Escape consistent. Single selection closes the menu. Multiple selection stays open until dismissed. Check both themes and languages on narrow and wide screens.
+- Use Modal from src/ui for every dialog. Preserve rounded corners around scrolling content. Keep headers and footer actions visible, and test short screens and long lists.

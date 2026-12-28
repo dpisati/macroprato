@@ -19,13 +19,25 @@
     --control-height: 30px;
   }
 }
-body [data-ui="select"] {
+body button[data-ui="select"] {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 12px;
+  box-sizing: border-box;
+  height: 40px;
+  min-height: 40px;
+  font-size: 14px;
   border: 1px solid var(--primary-200);
   border-radius: var(--control-radius);
   color: var(--ink);
   font-weight: 500;
   background-color: var(--surface, white);
   cursor: pointer;
+}
+body button[data-ui="select"]:hover:not(:disabled) {
+  border-color: var(--accent);
 }
 body [data-ui="select"]:focus-visible,
 body [data-ui="pill"]:focus-visible,
@@ -376,27 +388,39 @@ body .info-trigger:focus-visible {
   }
 }
 
-body select[data-ui="select"][data-compact] {
-  appearance: none;
-  -webkit-appearance: none;
-  padding-inline-end: 36px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%23355c50' stroke-width='1.65' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 12px center;
-  background-size: 16px;
+body button[data-ui="select"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  text-align: left;
 }
-body .distribution select[data-ui="select"][data-compact="true"] {
+body button[data-ui="select"] > svg {
+  flex: none;
+  color: var(--secondary-text, currentColor);
+  transition: transform 160ms ease;
+}
+body button[data-ui="select"][aria-expanded="true"] > svg {
+  transform: rotate(180deg);
+}
+body button[data-ui="select"][data-compact="true"] {
+  justify-content: center;
   padding: 0;
-  text-align: center;
-  text-align-last: center;
-  background-image: none;
+  font-size: 16px;
+  font-weight: 700;
+  background-color: var(--primary-100);
 }
-@media (forced-colors: active) {
-  body select[data-ui="select"][data-compact] {
-    appearance: auto;
-    background-image: none;
-    padding-inline-end: 0;
-  }
+.select-indicator {
+  width: 16px;
+  flex: none;
+  color: var(--accent-text, var(--accent));
+}
+.multi-options [data-disabled] {
+  opacity: 0.5;
+  cursor: default;
+}
+.multi-options [data-state="checked"] {
+  font-weight: 650;
 }
 
 body [data-ui="segmented"][role] button[data-ui="toggle"]::before {
@@ -407,9 +431,6 @@ body [data-ui="segmented"][role] button[data-ui="toggle"]::before {
 body [data-ui="segmented"][role="tablist"] button[data-ui="toggle"] {
   min-width: max-content;
   padding-inline: clamp(5px, 1.8vw, 12px);
-}
-body .options-body .distribution select[data-ui="select"] {
-  background-color: var(--primary-100);
 }
 body [data-ui="segmented"][data-full="true"] {
   width: 100%;
@@ -732,25 +753,6 @@ section[data-ui="empty"] button {
   border-radius: 10px;
 }
 
-body .multi-select {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-width: 0;
-  gap: 5px;
-  font-size: 14px;
-  border: 1px solid #c9dbd3;
-  background: var(--surface, white);
-  padding: 0 12px;
-  color: var(--ink);
-  border-radius: var(--control-radius);
-  font-weight: 550;
-  height: 40px;
-}
-.multi-select svg {
-  flex: none;
-  color: var(--muted);
-}
 .multi-options {
   background: var(--surface, white);
   color: var(--ink);
@@ -758,7 +760,11 @@ body .multi-select {
   border: 1px solid var(--line);
   padding: 5px;
   box-shadow: 0 8px 25px #0d261f21;
-  min-width: 185px;
+  min-width: min(
+    max(160px, var(--radix-dropdown-menu-trigger-width)),
+    var(--radix-dropdown-menu-content-available-width)
+  );
+  max-width: var(--radix-dropdown-menu-content-available-width);
   max-height: var(--radix-dropdown-menu-content-available-height);
   overflow: auto;
   z-index: 50;
@@ -912,8 +918,8 @@ body .multi-select {
 body
   :is(.dialog, main, header, section, form)
   [data-ui-size]
-  :is(input[data-ui="input"], select[data-ui="select"]),
-body :is(input, select)[data-ui][data-ui-size] {
+  :is(input[data-ui="input"], button[data-ui="select"]),
+body :is(input, button[data-ui="select"])[data-ui][data-ui-size] {
   height: var(--field-height);
   min-height: var(--field-height);
   padding-block: 0;
@@ -923,10 +929,7 @@ body :is(input, select)[data-ui][data-ui-size] {
   margin-top: 4px;
   line-height: normal;
 }
-body [data-ui-size] select[data-ui="select"] {
-  padding-right: 26px;
-  background-position: right 7px center;
-}
+
 body [data-ui-size] label {
   margin: 0;
   font-size: var(--control-font);
@@ -953,7 +956,7 @@ body .dialog .nutrition-fields {
   body [data-ui-size] input[data-ui="input"] {
     font-size: 16px;
   }
-  body [data-ui-size] select[data-ui="select"] {
+  body [data-ui-size] button[data-ui="select"] {
     font-size: 13px;
   }
   .dialog.profile-dialog:has(.nutrition-fields) > .spread:first-child {
@@ -1122,7 +1125,7 @@ body .dialog .add-recipe [data-ui="dialog-actions"] {
 .dialog .nutrition-fields .pair {
   column-gap: 16px;
 }
-body .dialog .nutrition-fields :is(input, select)[data-ui] {
+body .dialog .nutrition-fields :is(input, button[data-ui="select"])[data-ui] {
   margin-top: 7px;
 }
 
@@ -1172,7 +1175,7 @@ body .picker .pickrow button[aria-pressed="true"] span {
 
 body
   :is(.swap-controls, .finder-row)
-  :is(button.multi-select, select[data-ui="select"]),
+  :is(button.multi-select, button[data-ui="select"]),
 body .dialog .filterbox [data-ui="recipe-search"] {
   background-color: var(--surface, white);
 }
@@ -1182,7 +1185,7 @@ body .dialog .filterbox [data-ui="recipe-search"] {
   bottom: 0;
   background: var(--surface, white);
 }
-.multi-select > span {
+[data-ui="select"] > span {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1468,7 +1471,7 @@ body
 .toolbar .calnav {
   gap: 6px;
 }
-.toolbar .calnav button.date-select[data-ui="date-field"] {
+.toolbar .calnav button.date-button[data-ui="date-field"] {
   background: var(--surface, white);
   color: var(--accent-text, var(--primary-900));
   justify-content: center;
@@ -1477,7 +1480,7 @@ body
   gap: 8px;
   width: auto;
 }
-.toolbar .calnav button.date-select[data-ui="date-field"]:hover {
+.toolbar .calnav button.date-button[data-ui="date-field"]:hover {
   border-color: var(--primary-500);
   background: var(--primary-50);
 }
@@ -1496,7 +1499,7 @@ body
   font-size: 12px;
 }
 @media (max-width: 760px) {
-  .toolbar .calnav button.date-select[data-ui="date-field"] {
+  .toolbar .calnav button.date-button[data-ui="date-field"] {
     font-size: 13px;
     gap: 6px;
     padding-inline: 6px;
@@ -1507,7 +1510,7 @@ body
   }
 }
 @media (max-width: 355px) {
-  .toolbar .calnav button.date-select[data-ui="date-field"] {
+  .toolbar .calnav button.date-button[data-ui="date-field"] {
     font-size: 12px;
     gap: 4px;
     padding-inline: 3px;
@@ -1515,7 +1518,7 @@ body
 }
 
 @media (min-width: 761px) {
-  .toolbar .calnav button.date-select[data-ui="date-field"] {
+  .toolbar .calnav button.date-button[data-ui="date-field"] {
     width: 235px;
     padding-inline: 8px;
     flex: none;
@@ -1526,7 +1529,7 @@ body
   }
 }
 @media (max-width: 760px) {
-  .toolbar .calnav button.date-select[data-ui="date-field"] b {
+  .toolbar .calnav button.date-button[data-ui="date-field"] b {
     width: 6em;
     text-align: center;
     flex-shrink: 1;
@@ -1837,14 +1840,14 @@ body .dialog .recipe-footer.recipe-video {
     color: white;
     stroke: currentColor;
   }
-  .toolbar .calnav button.date-select[data-ui="date-field"] b.short-range {
+  .toolbar .calnav button.date-button[data-ui="date-field"] b.short-range {
     font-size: clamp(12px, 3.8vw, 15px);
     letter-spacing: 0;
     width: 6.55em;
   }
 }
 @media (max-width: 355px) {
-  .toolbar .calnav button.date-select[data-ui="date-field"] b.short-range {
+  .toolbar .calnav button.date-button[data-ui="date-field"] b.short-range {
     font-size: 12px;
     width: 6.25em;
   }
@@ -3638,7 +3641,10 @@ body .balance .quantity-pair {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-body .nutrition-fields .profile-field :is(input, select)[data-ui] {
+body
+  .nutrition-fields
+  .profile-field
+  :is(input, button[data-ui="select"])[data-ui] {
   width: 100%;
   min-width: 0;
   border-radius: var(--control-radius);
@@ -3650,7 +3656,7 @@ body .nutrition-fields .profile-field :is(input, select)[data-ui] {
 body
   .nutrition-fields
   .profile-field
-  :is(input, select)[data-ui]:focus-visible {
+  :is(input, button[data-ui="select"])[data-ui]:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -4999,17 +5005,6 @@ body .dialog .options-body .food-settings label {
   min-width: 0;
   align-content: end;
 }
-body .dialog .options-body select[data-ui="select"][data-compact="false"] {
-  height: 40px;
-  min-height: 40px;
-  padding-inline: 12px 36px;
-  border-radius: calc(var(--control-radius) + 3px);
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  margin: 0;
-  font-size: 14px;
-}
 @media (max-width: 630px) {
   .food-settings {
     grid-template-columns: 1fr;
@@ -5042,7 +5037,7 @@ body .dialog #panel-0 .option-line > span > svg {
 body .dialog #panel-0 .alert-setting {
   grid-template-columns: 19px minmax(0, 1fr) auto;
 }
-body select[data-ui="select"][data-compact="false"] {
+body button[data-ui="select"][data-compact="false"] {
   box-sizing: border-box;
   padding-block: 0;
   line-height: normal;
@@ -5196,9 +5191,6 @@ body .dialog .settings-slot .settings-profile {
   body .dialog.profile-dialog:has(.settings-tabs) {
     width: min(860px, 95vw);
   }
-  body .dialog.profile-dialog .options-body {
-    --settings-content-height: 880px;
-  }
   .dialog .options-body .settings-page {
     max-width: none;
   }
@@ -5209,14 +5201,29 @@ body .dialog .settings-slot .settings-profile {
     margin-block: 12px;
   }
 }
+/* General alone sizes the shared row. The dialog limits it to the visual viewport. */
 body .dialog.profile-dialog .options-body {
-  height: min(var(--settings-content-height, 480px), calc(100dvh - 226px));
-  min-height: min(320px, max(0px, calc(100dvh - 226px)));
-  max-height: none;
+  display: grid;
+  grid-template: minmax(0, auto) / minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+}
+.options-body > [role="tabpanel"] {
+  grid-area: 1 / 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   scrollbar-gutter: stable;
+  scroll-padding-block: 14px;
+}
+.options-body > #panel-0[inert] {
+  visibility: hidden;
+}
+.options-body > [role="tabpanel"]:not(#panel-0) {
+  contain: size;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .options-body [role="tabpanel"]:not([hidden]) {
+  .options-body [role="tabpanel"]:not([hidden], [inert]) {
     animation: settings-reveal 180ms ease-out;
   }
   @keyframes settings-reveal {
@@ -5455,7 +5462,7 @@ body .dialog .library article .meal-option .mini {
 }
 body
   [data-ui="control-row"][data-ui-size]
-  > :is(input[data-ui], select[data-ui], button[data-ui="action"]) {
+  > :is(input[data-ui], button[data-ui], button[data-ui="action"]) {
   box-sizing: border-box;
   margin: 0;
   min-width: 0;
@@ -5494,7 +5501,8 @@ body
 @media (min-width: 1025px) {
   main.wrap {
     --plan-summary-width: calc(
-      2 * var(--quick-width) + 2 * var(--plan-height) + 3 * var(--plan-gap)
+      var(--quick-width) + var(--action-width) + 2 * var(--plan-height) + 3 *
+        var(--plan-gap)
     );
   }
   main.wrap > .columns {
@@ -5538,22 +5546,98 @@ body
 .version-actions .version-check button[data-slot="button"] {
   width: 100%;
 }
+/* The outer frame clips the scrollbar at its own rounded edge. */
+[data-ui="modal"] {
+  clip-path: border-box;
+}
+.dialog[data-ui="modal"]:has(> [data-ui="modal-scroll"]) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+.dialog[data-ui="modal"] > .spread:first-child {
+  flex-shrink: 0;
+}
+[data-ui="modal-scroll"] {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-top: min(150px, 30dvh);
+  margin-inline: -6px;
+  padding: 4px 6px 20px;
+  margin-bottom: 12px;
+}
 .intro-action {
   display: flex;
-  justify-content: center;
-  margin-block: 16px;
-}
-.intro-action .intro-link {
-  display: inline-flex;
   align-items: center;
-  padding: 10px 16px;
-  border-radius: var(--control-radius);
+  justify-content: space-between;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-block: 16px;
+  border-radius: 18px;
+  padding: 22px clamp(16px, 3vw, 32px);
+  background:
+    radial-gradient(circle at 85% 100%, #16886a, transparent 52%), #074c40;
+  color: white;
+}
+.intro-action strong {
+  display: block;
+  font-size: clamp(18px, 2vw, 23px);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
   text-wrap: balance;
-  line-height: 1.3;
+  max-width: 19ch;
+  margin-bottom: 15px;
+}
+.dialog .intro-action a.intro-link[data-slot="button"] {
+  display: inline-flex;
+  width: auto;
+  align-items: center;
+  padding: 9px 14px;
+  border-radius: var(--control-radius);
   font-size: 13px;
   font-weight: 700;
-  color: var(--accent-text, var(--accent));
+  color: #064639;
+  background: #fff;
   text-decoration: none;
+}
+.dialog .intro-action a.intro-link[data-slot="button"]:hover {
+  background: #d4f7e8;
+}
+.intro-preview {
+  position: absolute;
+  inset: 16% 6% -55% auto;
+  width: 43%;
+  background: white url("/intro/day.webp") top center/100% auto no-repeat;
+  border: 4px solid white;
+  border-radius: 10px;
+  transform: rotate(-5deg);
+  box-shadow: 0 6px 20px #04261e47;
+  z-index: -1;
+}
+@media (max-width: 700px) {
+  .intro-action {
+    padding-inline-end: 29%;
+  }
+  .intro-preview {
+    top: 18%;
+    width: 30%;
+    right: -5%;
+    background-image: url("/intro/phone-week-summary.webp");
+    border-radius: 16px;
+  }
+}
+@media (max-width: 400px) {
+  .intro-action {
+    padding: 18px 10px;
+    justify-content: center;
+    text-align: center;
+  }
+  .intro-preview {
+    display: none;
+  }
 }
 
 /* Separate the blur layer so fixed mobile navigation stays viewport-relative. */
@@ -5655,7 +5739,7 @@ body
   min-width: 0;
   align-content: end;
 }
-.food-field select {
+.food-field [data-ui="select"] {
   width: 100%;
   min-width: 0;
 }
@@ -5701,6 +5785,7 @@ body
 }
 body main.wrap {
   --quick-width: clamp(144px, 14vw - 49px, 228px);
+  --action-width: clamp(116px, 9vw, 136px);
   --plan-gap: 6px;
   --plan-height: 40px;
 }
@@ -5720,7 +5805,7 @@ body
   main.wrap
   > .toolbar.spread
   :is(.calnav button.today, .week-summary-trigger[data-slot="button"]) {
-  width: var(--quick-width);
+  width: var(--action-width);
   padding: 0;
   flex: none;
   font-size: 13px;
@@ -5733,6 +5818,7 @@ body main.wrap > .toolbar.spread :is(.today, .week-summary-trigger) svg {
 @media (max-width: 760px) {
   body main.wrap > .toolbar.spread:has(.view-switch) {
     --quick-width: clamp(48px, 13.5vw, 56px);
+    --action-width: var(--quick-width);
     grid-template-columns: minmax(0, 1fr) repeat(2, var(--quick-width)) minmax(
         102px,
         1.1fr
@@ -5789,5 +5875,30 @@ body main.wrap > .toolbar.spread :is(.today, .week-summary-trigger) svg {
     height: 100%;
     flex: 1 1 0;
     padding-inline: 4px;
+  }
+}
+
+@media screen and (min-width: 761px) {
+  body main.wrap > .columns {
+    --day-top: 16px;
+  }
+  body main.wrap > .columns .summary {
+    padding-top: var(--day-top);
+  }
+  body main.wrap > .columns .plan {
+    padding-top: calc(var(--day-top) - 1px);
+  }
+  body main.wrap > .columns .plan .days {
+    padding-top: 0;
+    margin-top: 0;
+  }
+  body main.wrap > .columns .daily-card {
+    --meal-height: 122px;
+    --meal-inset: 16px;
+  }
+}
+@media screen and (min-width: 1025px) {
+  body main.wrap > .columns {
+    --day-top: 20px;
   }
 }

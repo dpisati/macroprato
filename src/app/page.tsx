@@ -1,4 +1,5 @@
 "use client";
+import { Modal } from "../ui";
 import { exclusions } from "../avoid";
 import { inMacroOrder } from "../macroLegend";
 import { memo, useRef, type ReactNode } from "react";
@@ -76,6 +77,7 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
+  ArrowUpRight,
   CalendarCheck,
   ChartPie,
   Plus,
@@ -1726,24 +1728,12 @@ export default function Page() {
         )}
       </main>
       <Dialog.Root open={!!modal} onOpenChange={(v) => !v && dismiss()}>
-        <Dialog.Portal>
-          <Dialog.Overlay className="overlay" />
-          <Dialog.Content
-            onEscapeKeyDown={(event) => {
-              // Nested dropdowns and dialogs use separate Radix dismissable layers.
-              if (
-                document.querySelector(
-                  '.transfer-menu[data-state="open"], .food-sections .multi-options[data-state="open"]',
-                )
-              )
-                event.preventDefault();
-            }}
+          <Modal
             className={
               (modal ? profileLayout || review : lastLayout.current)
                 ? "dialog profile-dialog"
                 : "dialog"
             }
-            aria-describedby={undefined}
           >
             <DialogBody open={!!modal}>
               <div className="spread">
@@ -2146,16 +2136,17 @@ export default function Page() {
                       </div>
                     </div>
                     <div className="intro-action">
-                      <Button asChild variant="secondary">
-                        <a
-                          className="intro-link"
-                          href={pt ? "/about?lang=pt" : "/about?lang=en"}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {pt ? "Conheça o MealMate" : "Explore MealMate"} ↗
-                        </a>
-                      </Button>
+                      <div>
+                        <strong>{pt ? "Planeje a semana. Coma bem todo dia." : "Plan once. Eat well all week."}</strong>
+                        <Button asChild variant="secondary">
+                          <a className="intro-link" href={pt ? "/about?lang=pt" : "/about?lang=en"} target="_blank" rel="noopener noreferrer">
+                            {pt ? "Conheça o MealMate" : "Explore MealMate"}
+                            <ArrowUpRight size={16} aria-hidden />
+                            <span className="sr-only">{pt ? "Abre em nova aba" : "Opens in a new tab"}</span>
+                          </a>
+                        </Button>
+                      </div>
+                      <div className="intro-preview" aria-hidden="true" />
                     </div>
                     <div className="sources">
                       <h2>{pt ? "Antes de planejar" : "Before you plan"}</h2>
@@ -2396,33 +2387,35 @@ export default function Page() {
               )}
 
               {modal === "swap" && (
-                <Swap
-                  manual={
-                    !meal &&
-                    slot === extra && (
-                      <CreateMeal
-                        addToDay
-                        pt={pt}
-                        diet={x.diet}
-                        meals={data.custom ?? []}
-                        save={(recipe) => saveRecipe(recipe, true)}
-                      />
-                    )
-                  }
-                  preview={(id) =>
-                    withRecipe(id).meals.find((m) => m.i === slot)?.total
-                  }
-                  editDiet={() => {
-                    show("profile");
-                  }}
-                  x={x}
-                  pt={pt}
-                  favs={favs}
-                  slot={slot}
-                  extra={!meal && slot === extra}
-                  favorite={favorite}
-                  apply={apply}
-                />
+                <div data-ui="modal-scroll">
+                  <Swap
+                    manual={
+                      !meal &&
+                      slot === extra && (
+                        <CreateMeal
+                          addToDay
+                          pt={pt}
+                          diet={x.diet}
+                          meals={data.custom ?? []}
+                          save={(recipe) => saveRecipe(recipe, true)}
+                        />
+                      )
+                    }
+                    preview={(id) =>
+                      withRecipe(id).meals.find((m) => m.i === slot)?.total
+                    }
+                    editDiet={() => {
+                      show("profile");
+                    }}
+                    x={x}
+                    pt={pt}
+                    favs={favs}
+                    slot={slot}
+                    extra={!meal && slot === extra}
+                    favorite={favorite}
+                    apply={apply}
+                  />
+                </div>
               )}
               {modal === "recipe" && (
                 <>
@@ -2618,8 +2611,7 @@ export default function Page() {
                 </>
               )}
             </DialogBody>
-          </Dialog.Content>
-        </Dialog.Portal>
+          </Modal>
       </Dialog.Root>
     </>
   );

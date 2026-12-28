@@ -278,11 +278,11 @@ export function ProfileForm({
   ) {
     const props = {
       value: k === "count" && mixed ? "" : Number(x[k]) || (options ? 0 : ""),
-      onChange: (e: { target: { value: string } }) => {
+      onValueChange: (value: string) => {
         change(
           {
             ...x,
-            [k]: Number(e.target.value),
+            [k]: Number(value),
             ...(k === "count" ? { weekly: undefined, counts: undefined } : {}),
           },
           k === "protein" ? { ...drafts, proteinSelected: "yes" } : drafts,
@@ -584,7 +584,7 @@ export function ProfileForm({
                       imperial,
                     );
                     form.current
-                      ?.querySelector<HTMLSelectElement>("#nutrition-protein")
+                      ?.querySelector<HTMLButtonElement>("#nutrition-protein")
                       ?.focus();
                   }}
                 >

@@ -1,3 +1,4 @@
+import { chooseOption } from "./choose.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 const browser = await chromium.launch({ channel: "chrome" });
@@ -6,6 +7,7 @@ try {
     [320, 390, 1366].map(async (width) => {
       const p = await browser.newPage({
         viewport: { width, height: 768 },
+        reducedMotion: "reduce",
         isMobile: width < 760,
         hasTouch: width < 760,
       });
@@ -46,17 +48,17 @@ try {
           Math.abs(box.y + box.height / 2 - 384) < 1,
           JSON.stringify(box),
         );
-        await p.selectOption("[name=risk]", "0");
+        await chooseOption(p.locator("[name=risk]"), "0");
         if (pt) await shot("health");
         await click("#tab-1");
-        const prev = await p.inputValue(weekly);
+        const prev = await p.locator(weekly).getAttribute("value");
         assert.equal(prev, pt ? "" : "4");
         const n = pt ? 28 : 23;
         const apply = async () => {
-          await p.selectOption(weekly, pt ? "4" : "3");
+          await chooseOption(p.locator(weekly), pt ? "4" : "3");
           if (!pt) {
             for (const i of [5, 6])
-              await p.selectOption("[name=day-" + i + "]", "4");
+              await chooseOption(p.locator("[name=day-" + i + "]"), "4");
           }
         };
 
@@ -65,22 +67,20 @@ try {
         await click(".profile-dialog .ui-close");
         await click(config);
         await click("#tab-1");
-        assert.equal(await p.inputValue(weekly), pt ? "4" : "");
+        assert.equal(await p.locator(weekly).getAttribute("value"), pt ? "4" : "");
         await apply();
         await click("#tab-2");
-        await p.selectOption("[name=risk]", "0");
+        await chooseOption(p.locator("[name=risk]"), "0");
         await click("#tab-0");
         await click(".settings-profile");
         assert.equal(await p.locator("[role=dialog]").count(), 1);
         await p.fill("input[name=weight]", "75");
         await click(".profile-actions [type=submit]");
-        await p.locator(".daily-card").waitFor();
-        await click(config);
         await p.locator(".settings-tabs").waitFor();
         await click("#tab-1");
-        assert.equal(await p.inputValue(weekly), pt ? "4" : "");
+        assert.equal(await p.locator(weekly).getAttribute("value"), pt ? "4" : "");
         const dist = await p
-          .locator(".distribution select")
+          .locator(".distribution [data-ui=select]")
           .evaluateAll((a) => a.map((s) => s.value));
         assert.deepEqual(
           dist.map(Number),
@@ -94,7 +94,7 @@ try {
         await click(".settings-profile");
         await p.keyboard.press("Escape");
         await click("#tab-1");
-        assert.equal(await p.inputValue(weekly), pt ? "4" : "");
+        assert.equal(await p.locator(weekly).getAttribute("value"), pt ? "4" : "");
         await click(save);
         await p.reload();
         await p.locator(".plan").waitFor();

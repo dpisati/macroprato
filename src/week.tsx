@@ -12,7 +12,7 @@ import { containsFruit, recipeQuery } from "./search";
 import { RecipeSearch } from "./ui";
 import { MatchMode } from "./MatchMode";
 import { selectable, proteinFirst, matchesTags } from "./catalog";
-import { MultiSelect } from "./ui";
+import { Select } from "./ui";
 import { Pill, ToggleButton } from "./ui";
 import { TodayBadge } from "./ui/date";
 import { dateKey } from "./calendar";
@@ -646,7 +646,8 @@ export function Swap({
         </div>
         <RecipeSearch pt={pt} value={query} onChange={search} />
         <div className="swap-controls">
-          <MultiSelect
+          <Select
+            multiple
             label={pt ? "Tipo de refeição" : "Meal type"}
             all={pt ? "Todas" : "All meals"}
             pt={pt}
@@ -654,7 +655,8 @@ export function Swap({
             value={group}
             onChange={filter}
           />
-          <MultiSelect
+          <Select
+            multiple
             compact
             label={pt ? "Ingredientes e pratos" : "Ingredients and dishes"}
             all={pt ? "Filtros" : "Filters"}

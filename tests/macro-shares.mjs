@@ -1,13 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculate, demo, rebalance, validShares } from "../src/plan.ts";
+import {
+  calculate,
+  demo,
+  macroRange,
+  rebalance,
+  validShares,
+} from "../src/plan.ts";
 import { emptyDay, revise } from "../src/calendar.ts";
 test("Editing percentages balances one companion and preserves the original", () => {
   const start = [20, 55, 25];
   assert.deepEqual(rebalance(start, 0, 22), [22, 55, 23]);
   assert.deepEqual(rebalance(start, 1, 50), [20, 50, 30]);
   assert.deepEqual(rebalance(start, 2, 30), [20, 50, 30]);
-  for (const invalid of [0, -1, NaN, 20.5, 100, 45])
+  for (const invalid of [0, -1, NaN, Infinity, 100, 45])
     assert.equal(rebalance(start, 0, invalid), start);
   assert.deepEqual(start, [20, 55, 25]);
 });
@@ -47,9 +53,28 @@ test("Protein is advisory for edited percentages, profile restrictions remain", 
     [20, 30, 10],
     [0, 50, 50],
     [10, 90],
-    [1.2, 50, 48.8],
+    [1.2, 50, 48.7],
   ]) {
     assert.equal(validShares(macroShares), false);
     assert.ok(calculate({ ...demo, macroShares }).error);
+  }
+});
+test("Fractional gram targets survive a round trip and preserve the third macro", () => {
+  const start = [20, 55, 25];
+  for (const [index, grams] of [
+    [0, 133.7],
+    [1, 210.3],
+    [2, 67.8],
+  ]) {
+    const kcal = calculate(demo).target[0];
+    const { unitsPerPercent, other } = macroRange(start, index, kcal, true);
+    const macroShares = JSON.parse(
+      JSON.stringify(rebalance(start, index, grams / unitsPerPercent)),
+    );
+    assert.ok(validShares(macroShares));
+    assert.equal(macroShares[3 - index - other], start[3 - index - other]);
+    const { target } = calculate({ ...demo, macroShares });
+    assert.ok(Math.abs(target[index + 1] - grams) < 1e-8);
+    assert.equal(target[0], kcal);
   }
 });

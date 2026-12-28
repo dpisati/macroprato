@@ -58,9 +58,25 @@ export function validShares(values?: number[]) {
   return (
     Array.isArray(values) &&
     values.length === 3 &&
-    values.every((n) => Number.isInteger(n) && n > 0) &&
-    values.reduce((a, b) => a + b, 0) === 100
+    values.every((n) => Number.isFinite(n) && n > 0) &&
+    Math.abs(values.reduce((a, b) => a + b, 0) - 100) < 1e-9
   );
+}
+// Keep the unrounded split so a gram edit survives saving and reloading.
+export function macroRange(
+  shares: number[],
+  index: number,
+  energy: number,
+  grams: boolean,
+) {
+  const other = index === 2 ? 1 : 2;
+  const unitsPerPercent = grams ? energy / (index === 2 ? 900 : 400) : 1;
+  const min = Math.ceil(unitsPerPercent * 10 - 1e-9) / 10;
+  const max =
+    Math.floor(
+      (shares[index] + shares[other] - 1) * unitsPerPercent * 10 + 1e-9,
+    ) / 10;
+  return { min, max, unitsPerPercent, other };
 }
 // Protein and carb edits use fat as the balance. Fat edits keep protein fixed.
 export function rebalance(values: number[], index: number, percent: number) {

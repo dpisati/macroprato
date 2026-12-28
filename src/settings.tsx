@@ -1,3 +1,4 @@
+import { macroRange } from "./plan";
 import { macroLegend, macroOrder } from "./macroLegend";
 import {
   compatibleProtein,
@@ -983,7 +984,8 @@ function MacroChart({
 }) {
   const [active, selectMacro] = useState<number | null>(null);
   const [hovered, hover] = useState<number | null>(null);
-  const [pending, setPending] = useState<string | null>(null);
+  const [invalidText, setInvalidText] = useState("");
+  const [invalid, setInvalid] = useState<"grams" | "percent" | null>(null);
   const [draft, edit] = useState<number[]>();
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const anchor = useRef<HTMLElement | null>(null);
@@ -1004,24 +1006,53 @@ function MacroChart({
   const highlighted = active ?? hovered;
   const close = () => {
     edit(undefined);
-    setPending(null);
+    setInvalid(null);
     selectMacro(null);
     hover(null);
   };
   const tr = (en: string, br: string) => (pt ? br : en);
-  const { energy, first, second, labels, shares, colors, exact } = macroLegend(
+  const { energy, first, second, labels, colors, exact } = macroLegend(
     target,
     pt,
   );
   // A tiny positive target may round to zero. Keep it editable without
   // changing the underlying gram target until the user makes an edit.
   const selected = active ?? 0;
-  const other = selected === 2 ? 1 : 2;
-  const maximum = shares[selected] + shares[other] - 1;
-  const adjust = (value: number) => {
-    setPending(null);
-    edit(rebalance(shares, selected, value));
-  };
+  const base = profile.macroShares ?? macroLegend(original, pt).exact;
+  const fields = (["percent", "grams"] as const).map((unit) => {
+    const grams = unit === "grams";
+    const { min, max, unitsPerPercent, other } = macroRange(
+      base,
+      selected,
+      energy,
+      grams,
+    );
+    const value = Number(
+      (grams ? target[selected + 1] : exact[selected]).toFixed(1),
+    );
+    const adjust = (next: number) => {
+      if (!Number.isFinite(next) || next < min || next > max) {
+        setInvalid(unit);
+        return;
+      }
+      setInvalid(null);
+      edit(rebalance(base, selected, next / unitsPerPercent));
+    };
+    return {
+      unit,
+      min,
+      max,
+      other,
+      value,
+      adjust,
+      symbol: grams ? "g" : "%",
+      label: grams ? tr("Grams", "Gramas") : tr("Percentage", "Percentual"),
+    };
+  });
+  const other = fields[0].other;
+  const error = fields.find((f) => f.unit === invalid);
+  const format = (n: number) =>
+    n.toLocaleString(pt ? "pt-BR" : "en-US", { maximumFractionDigits: 1 });
   function slice(e: React.MouseEvent<HTMLDivElement>) {
     const r = e.currentTarget.getBoundingClientRect();
     const dx = e.clientX - r.left - r.width / 2,
@@ -1045,8 +1076,8 @@ function MacroChart({
     >
       <small className="split-hint">
         {tr(
-          "Select a slice or nutrient to edit percentages.",
-          "Toque na fatia ou no nutriente para editar os percentuais.",
+          "Select a slice or nutrient to edit grams or percentages.",
+          "Toque na fatia ou no nutriente para editar gramas ou percentuais.",
         )}
       </small>
       {active !== null && <PopoverAnchor virtualRef={anchor} />}
@@ -1103,7 +1134,7 @@ function MacroChart({
                     tr("Adjust ", "Ajustar ") +
                     labels[i] +
                     " " +
-                    shares[i] +
+                    format(exact[i]) +
                     "%"
                   }
                 >
@@ -1111,8 +1142,8 @@ function MacroChart({
                   {labels[i]}
                 </button>
               </dt>
-              <dd>{Math.round(target[i + 1])} g</dd>
-              <dd>{shares[i]}%</dd>
+              <dd>{format(target[i + 1])} g</dd>
+              <dd>{format(exact[i])}%</dd>
             </div>
           ))}
         </dl>
@@ -1139,59 +1170,66 @@ function MacroChart({
         onKeyDown={(e) => {
           if (e.key === "Enter" && e.target instanceof HTMLInputElement) {
             e.preventDefault();
-            if (pending === null) commit();
+            if (!invalid) commit();
           }
         }}
       >
-        <label htmlFor="split-percent">
-          {labels[selected]}
-          <span>{Math.round(target[selected + 1])} g</span>
-        </label>
-        <button
-          type="button"
-          aria-label={tr("Decrease", "Diminuir")}
-          disabled={shares[selected] <= 1}
-          onClick={() => adjust(shares[selected] - 1)}
-        >
-          −
-        </button>
-        <span className="percent-field">
-          <Input
-            id="split-percent"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={maximum}
-            step={1}
-            required
-            aria-label={labels[selected] + " (%)"}
-            aria-invalid={pending !== null}
-            aria-describedby={pending !== null ? "split-error" : undefined}
-            value={pending ?? shares[selected]}
-            onFocus={(e) => e.currentTarget.select()}
-            onChange={(e) => {
-              const input = e.currentTarget;
-              if (!input.validity.valid) setPending(input.value);
-              else adjust(input.valueAsNumber);
-            }}
-          />
-          <span aria-hidden="true">%</span>
-        </span>
-        <button
-          type="button"
-          aria-label={tr("Increase", "Aumentar")}
-          disabled={shares[selected] >= maximum}
-          onClick={() => adjust(shares[selected] + 1)}
-        >
-          +
-        </button>
-        {pending !== null && (
+        <strong>{labels[selected]}</strong>
+        {fields.map(({ unit, min, max, value, adjust, symbol, label }) => (
+          <div className="split-row" key={unit}>
+            <label htmlFor={"split-" + unit}>{label}</label>
+            <Button
+              type="button"
+              variant="secondary"
+              aria-label={tr("Decrease ", "Diminuir ") + label}
+              disabled={value <= min}
+              onClick={() =>
+                adjust(Math.max(min, Number((value - 1).toFixed(1))))
+              }
+            >
+              −
+            </Button>
+            <span className="percent-field">
+              <Input
+                id={"split-" + unit}
+                type="number"
+                inputMode="decimal"
+                min={min}
+                max={max}
+                step={0.1}
+                required
+                aria-label={labels[selected] + " (" + symbol + ")"}
+                aria-invalid={invalid === unit}
+                aria-describedby={invalid === unit ? "split-error" : undefined}
+                value={invalid === unit ? invalidText : value}
+                onFocus={(e) => e.currentTarget.select()}
+                onChange={(e) => {
+                  const input = e.currentTarget;
+                  if (!input.validity.valid) {
+                    setInvalid(unit);
+                    setInvalidText(input.value);
+                  } else adjust(input.valueAsNumber);
+                }}
+              />
+              <span aria-hidden="true">{symbol}</span>
+            </span>
+            <Button
+              type="button"
+              variant="secondary"
+              aria-label={tr("Increase ", "Aumentar ") + label}
+              disabled={value >= max}
+              onClick={() =>
+                adjust(Math.min(max, Number((value + 1).toFixed(1))))
+              }
+            >
+              +
+            </Button>
+          </div>
+        ))}
+        {error && (
           <small role="alert" id="split-error">
-            {tr(
-              "Enter a whole percentage from 1 to ",
-              "Informe um percentual inteiro de 1 a ",
-            )}
-            {maximum}%.
+            {tr("Use up to one decimal place.", "Use até uma casa decimal.")}{" "}
+            {format(error.min)}–{format(error.max)} {error.symbol}.
           </small>
         )}
         <small>
@@ -1199,7 +1237,7 @@ function MacroChart({
             "To keep the total at 100%, we also adjust",
             "Para manter o total em 100%, ajustamos também",
           )}{" "}
-          {labels[other].toLowerCase()} ({shares[other]}%).
+          {labels[other].toLowerCase()} ({format(exact[other])}%).
         </small>
         <div className="split-actions">
           <Button
@@ -1210,12 +1248,7 @@ function MacroChart({
           >
             {tr("Cancel", "Cancelar")}
           </Button>
-          <Button
-            size="sm"
-            type="button"
-            disabled={pending !== null}
-            onClick={commit}
-          >
+          <Button size="sm" type="button" disabled={!!invalid} onClick={commit}>
             {tr("Save", "Salvar")}
           </Button>
         </div>
@@ -1223,8 +1256,8 @@ function MacroChart({
       {profile.macroShares && (
         <small className="split-hint">
           {tr(
-            "Whole percentages replace protein and carb settings until reset. Grams may round.",
-            "Percentuais inteiros substituem as metas em gramas até restaurar. Os gramas podem mudar.",
+            "Your custom split replaces protein and carb targets until reset.",
+            "A divisão personalizada substitui as metas de proteína e carboidratos até você restaurá-las.",
           )}
         </small>
       )}

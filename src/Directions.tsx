@@ -65,11 +65,6 @@ function technique(id: number, pt: boolean) {
       "Hidrate a soja conforme a embalagem, escorra e aperte em uma peneira. Pese a porção depois de escorrer.",
       "Hydrate the soy according to the pack, drain and press in a sieve. Weigh the portion after draining.",
     );
-  if ("Frango cozido" in r.ingredients)
-    return pick(
-      "Pese o frango depois de cozido. Para desfiar, separe as fibras com dois garfos. Se usar pedaços, corte em tamanhos iguais.",
-      "Weigh the chicken after cooking. For shredded chicken, pull the fibres apart with two forks. For pieces, cut to an even size.",
-    );
   if ("Arroz cozido" in r.ingredients)
     return pick(
       "Pese o arroz já cozido e solte os grãos com um garfo antes de misturar ou servir.",
@@ -101,6 +96,27 @@ export function Directions({ id, pt }: { id: number; pt: boolean }) {
   return (
     <>
       <ol className="directions">
+        {"Frango cozido" in recipes[id].ingredients && (
+          <>
+            <li>
+              {pt
+                ? "Se o frango estiver cru, preaqueça o forno a 180 °C. Separe o peito sem osso em filés de espessura uniforme e disponha em uma só camada."
+                : "Starting with raw chicken? Heat the oven to 180 °C. Cut boneless breast into evenly thick fillets and arrange in a single layer."}
+            </li>
+            <li>
+              {pt
+                ? "Asse filés de 115 g por cerca de 20 a 30 minutos, até o termômetro marcar 74 °C na parte mais grossa. Use o peso do frango já cozido."
+                : "For fillets around 115 g, roast for 20–30 minutes. Use a thermometer to check that the thickest part reaches 74 °C. Weigh the portion after cooking."}
+            </li>
+          </>
+        )}
+        {"Patinho magro cozido" in recipes[id].ingredients && (
+          <li>
+            {pt
+              ? "Se começar com carne crua, aqueça uma frigideira em fogo médio-alto. Espalhe o patinho moído e desfaça os grumos por 6 a 8 minutos ou até atingir 71 °C. Pese depois de cozinhar."
+              : "If starting with raw beef, heat a pan over medium-high heat. Spread the mince out and break it up as it cooks, about 6–8 minutes, until it reaches 71 °C. Weigh after cooking."}
+          </li>
+        )}
         {steps.split(/(?<=\.)\s+/).map((step, i) => (
           <li key={i}>{step}</li>
         ))}

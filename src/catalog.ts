@@ -1,3 +1,4 @@
+import { avoidKeys } from "./avoid.ts";
 import { nutrients, recipes, allRecipes, type Recipe } from "./food.ts";
 // Classes are ordered from least to most restrictive. Existing ids stay stable.
 export const kinds = [
@@ -31,7 +32,7 @@ const kind = [
   4, 6, 4, 5, 5, 5, 5, 5, 5, 0, 1, 0, 0, 5, 5, 4, 3, 5, 5, 5, 6, 5, 4, 5, 5, 3,
   2, 6, 5, 4, 4, 6, 3, 1, 2, 6, 6, 6, 0, 6, 5, 1, 5, 5, 5, 5, 5, 3, 2, 3, 4, 4,
   4, 0, 0, 0, 1, 6, 4, 5, 4, 2, 3, 2, 3, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1,
+  0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 0, 0, 3, 2, 5, 4,
 ];
 const mealGroups = [
   "01",
@@ -181,6 +182,8 @@ export function classify(recipe: Recipe, id: number) {
   const contains = (...keys: string[]) =>
     keys.some((k) => Object.hasOwn(ingredients, k));
   const dairy = contains(
+    "Queijo muçarela",
+    "Iogurte natural desnatado",
     "Leite integral",
     "Scone de queijo",
     "Pão de banana",
@@ -276,7 +279,7 @@ export function classify(recipe: Recipe, id: number) {
     [0, 12, 50].includes(id),
     contains("Aveia", "Granola tostada de aveia e sementes"),
     contains("Banana", "Pão de banana"),
-    contains("Tofu firme"),
+    contains("Tofu firme", "Tofu defumado"),
     contains("Arroz cozido"),
     contains("Lentilha cozida"),
     contains("Grão-de-bico cozido"),
@@ -284,6 +287,7 @@ export function classify(recipe: Recipe, id: number) {
       "Barra de proteína vegetal",
       "Soja texturizada hidratada",
       "Tofu firme",
+      "Tofu defumado",
       "Shoyu",
       "Edamame cozido sem casca",
       "Bebida de soja",
@@ -306,8 +310,9 @@ export function classify(recipe: Recipe, id: number) {
     recipe.personal
       ? Object.keys(ingredients).some((k) => k.startsWith("Granola"))
       : recipe.title.includes("Granola"),
-    !recipe.personal && !!recipe.groups,
+    !recipe.personal && !!recipe.simple && !!recipe.groups,
   ];
+  const recipeTags = flags.flatMap((v, i) => (v ? [i] : []));
   return {
     id,
     level,
@@ -321,10 +326,11 @@ export function classify(recipe: Recipe, id: number) {
     ),
     primary,
     foodPriority,
+    avoid: avoidKeys(recipe, recipeTags),
     groups:
       recipe.groups ??
       (recipe.simple ? [1] : mealGroups[id].split("").map(Number)),
-    tags: flags.flatMap((v, i) => (v ? [i] : [])),
+    tags: recipeTags,
   };
 }
 const standard = recipes.map(classify);
@@ -334,15 +340,16 @@ const catalog: Record<number, ReturnType<typeof classify>> = {
   ...standard,
 };
 // Automatic suggestions use vetted recipes only. Personal meals are explicit choices.
-export function selectable(diet: number) {
+export function selectable(diet: number, avoid?: string[]) {
   return [
-    ...matching(diet, -1),
-    ...[...personalCatalog.keys()].filter((id) => compatible(id, diet)),
+    ...matching(diet, -1, [], avoid),
+    ...[...personalCatalog.keys()].filter((id) => compatible(id, diet, avoid)),
   ];
 }
-export function compatible(id: number, diet = 0) {
+export function compatible(id: number, diet = 0, avoid?: string[]) {
   return (
     !!catalog[id] &&
+    !avoid?.some((k) => catalog[id].avoid.has(k)) &&
     (!diet ||
       (personalCatalog.get(id) ?? -1) < 0 ||
       personalCatalog.get(id) === diet) &&
@@ -360,11 +367,16 @@ export function compatible(id: number, diet = 0) {
           : catalog[id].level >= diet)
   );
 }
-export function matching(diet: number, group: number, filters: number[] = []) {
+export function matching(
+  diet: number,
+  group: number,
+  filters: number[] = [],
+  avoid?: string[],
+) {
   return standard
     .filter(
       (c) =>
-        compatible(c.id, diet) &&
+        compatible(c.id, diet, avoid) &&
         (group < 0 || c.groups.includes(group)) &&
         filters.every((f) => c.tags.includes(f)),
     )

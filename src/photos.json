@@ -1016,5 +1016,33 @@
     "credit": "Dicemanic",
     "license": "CC BY 2.0",
     "link": "https://creativecommons.org/licenses/by/2.0/"
+  },
+  {
+    "source": "/meals/146.webp",
+    "credit": "MealMate",
+    "license": "AI illustration",
+    "link": "/about",
+    "illustration": true
+  },
+  {
+    "source": "/meals/147.webp",
+    "credit": "MealMate",
+    "license": "AI illustration",
+    "link": "/about",
+    "illustration": true
+  },
+  {
+    "source": "/meals/148.webp",
+    "credit": "MealMate",
+    "license": "AI illustration",
+    "link": "/about",
+    "illustration": true
+  },
+  {
+    "source": "/meals/149.webp",
+    "credit": "MealMate",
+    "license": "AI illustration",
+    "link": "/about",
+    "illustration": true
   }
 ]

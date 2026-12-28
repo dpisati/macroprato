@@ -160,10 +160,11 @@ test("BMI 33.7, adapt existing recipes and rebalance with a new snack", () => {
 test("Each available YouTube reference is distinct and a complete ingredient translation", async () => {
   const ids = JSON.parse(readFileSync("src/videos.json"));
   const { translator } = await import("../src/i18n.ts");
-  assert.equal(ids.length, recipes.filter((r) => !r.simple).length);
-  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(ids.length, recipes.length);
+  const linked = ids.filter(Boolean);
+  assert.equal(new Set(linked).size, linked.length);
   for (const [i, id] of ids.entries()) {
-    if (recipes[i].title === "Sanduíche de salpicão leve")
+    if (recipes[i].simple || recipes[i].title === "Sanduíche de salpicão leve")
       assert.equal(id, null);
     else assert.match(id, /^[A-Za-z0-9_-]{11}$/);
     if (i >= 112) assert.match(recipes[i].slug, /^https:\/\//);

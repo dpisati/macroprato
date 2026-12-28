@@ -19,7 +19,9 @@ export function balance(
     ...m,
     ingredients: { ...m.ingredients },
   }));
-  const active = meals.filter((m) => !m.eaten && compatible(m.id, x.diet));
+  const active = meals.filter(
+    (m) => !m.eaten && compatible(m.id, x.diet, x.avoid),
+  );
   if (!active.length) return plan;
   const fixed = sum(meals.filter((m) => !active.includes(m)));
   const remaining = target.map((v, i) => v - fixed[i]);
@@ -74,7 +76,7 @@ export function balance(
       );
       const rest = totals.map((v, i) => v - m.total[i]);
       let best = distance(totals, target);
-      for (const id of matching(x.diet, groupFor(m.i))) {
+      for (const id of matching(x.diet, groupFor(m.i), [], x.avoid)) {
         if (id === m.id) continue;
         const fit = portion(id, aim);
         const next = fit.total.map((v, i) => v + rest[i]);

@@ -282,6 +282,7 @@ function fillKey(x: Profile) {
     x.pattern ?? 0,
     [...(x.likes ?? [])].sort(),
     calculate(x).target,
+    ...(x.avoid?.length ? [[...x.avoid].sort()] : []),
   ]);
 }
 export function staleSuggestions(plan: Schedule, x: Profile) {
@@ -290,7 +291,7 @@ export function staleSuggestions(plan: Schedule, x: Profile) {
       m.id >= 0 &&
       !m.manual &&
       !m.eaten &&
-      (!compatible(m.id, x.diet) ||
+      (!compatible(m.id, x.diet, x.avoid) ||
         (plan.fillKey !== undefined
           ? plan.fillKey !== fillKey(x)
           : !!(x.likes?.length || x.pattern || x.macroShares))),
@@ -341,7 +342,7 @@ export function fillPlan(
     const aim = left.map((v, k) =>
       Math.max(k ? 1 : 0, (v * m.percent) / weight),
     );
-    const ids = matching(x.diet, groupFor(m.i));
+    const ids = matching(x.diet, groupFor(m.i), [], x.avoid);
     let best = Infinity;
     for (const id of ids) {
       const fit = portion(id, aim);

@@ -129,20 +129,30 @@ export function RecipeSources({
           {t(
             "Versão adaptada. Tempos com ingredientes pré-cozidos quando indicado. Macros estimados.",
           )}{" "}
-          {pt
-            ? "Foto ilustrativa recortada em WebP por MealMate. Ingredientes e apresentação podem variar. "
-            : "Reference photo cropped to WebP by MealMate. Ingredients and presentation may vary. "}
-          {id === 114 &&
-            (pt
-              ? "A foto mostra uma torta de bife e queijo. A receita usa carne moída. "
-              : "Photo shows a steak and cheese pie. This recipe uses mince. ")}
-          <a href={photos[id].source} target="_blank" rel="noreferrer">
-            {photos[id].credit}
-          </a>{" "}
-          ·{" "}
-          <a href={photos[id].link} target="_blank" rel="noreferrer">
-            {photos[id].license}
-          </a>
+          {photos[id].illustration ? (
+            pt ? (
+              "Imagem ilustrativa gerada por IA para o MealMate."
+            ) : (
+              "AI-generated illustration for MealMate."
+            )
+          ) : (
+            <>
+              {pt
+                ? "Foto ilustrativa recortada em WebP por MealMate. Ingredientes e apresentação podem variar. "
+                : "Reference photo cropped to WebP by MealMate. Ingredients and presentation may vary. "}
+              {id === 114 &&
+                (pt
+                  ? "A foto mostra uma torta de bife e queijo. A receita usa carne moída. "
+                  : "Photo shows a steak and cheese pie. This recipe uses mince. ")}
+              <a href={photos[id].source} target="_blank" rel="noreferrer">
+                {photos[id].credit}
+              </a>{" "}
+              ·{" "}
+              <a href={photos[id].link} target="_blank" rel="noreferrer">
+                {photos[id].license}
+              </a>
+            </>
+          )}
         </div>
       </InfoButton>
     </div>

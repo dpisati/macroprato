@@ -586,7 +586,7 @@ export function Swap({
     [only, star] = useState(false);
   const lang = +pt,
     t = translator(pt);
-  const pool = selectable(x.diet)
+  const pool = selectable(x.diet, x.avoid)
     .filter(
       (id) =>
         !group.length || catalog[id].groups.some((g) => group.includes(g)),
@@ -595,7 +595,7 @@ export function Swap({
   const [query, search] = useState("");
   const matches = recipeQuery(query);
   const available = tags.flatMap((_, i) =>
-    matching(x.diet, -1, [i]).length ? [i] : [],
+    matching(x.diet, -1, [i], x.avoid).length ? [i] : [],
   );
   const applied = selected.length === available.length ? [] : selected;
   const results = proteinFirst(

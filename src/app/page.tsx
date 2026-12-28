@@ -126,7 +126,7 @@ type Data = {
   food?: Pick<Profile, "diet" | "pattern" | "carbGrams" | "carbChoices">;
   prepSelection?: Selection;
   checks?: Record<string, number>;
-  preferences?: { risk: number; likes: number[] };
+  preferences?: { risk: number; likes: number[]; avoid?: string[] };
   person?: Person;
   calendar?: Calendar;
   draft?: { fields: Profile; raw: Record<string, string> };
@@ -398,6 +398,8 @@ export default function Page() {
       data.preferences?.risk,
       !profile && !data.preferences ? data.draft?.fields.risk : undefined,
     ),
+    avoid:
+      data.preferences?.avoid ?? profile?.avoid ?? data.draft?.fields.avoid,
     likes:
       data.preferences?.likes ??
       profile?.likes ??
@@ -432,7 +434,7 @@ export default function Page() {
         profile.count === x.count
           ? Object.fromEntries(
               Object.entries(data.swaps).filter(([, id]) =>
-                compatible(id, profile.diet),
+                compatible(id, profile.diet, preferences.avoid),
               ),
             )
           : {},
@@ -627,7 +629,7 @@ export default function Page() {
       : "Clear day";
   const fillLabel = pt ? "Preencher para mim" : "Fill for me";
   const period = weekly ? short(0) + " – " + short(6) : short(d);
-  const favoritesAvailable = favs.some((id) => compatible(id, x.diet));
+  const favoritesAvailable = favs.some((id) => compatible(id, x.diet, x.avoid));
   function clearPeriod() {
     const next = { ...calendar };
     if (!clearCount) return;
@@ -739,7 +741,11 @@ export default function Page() {
       : editMeal(selected, slot, id, !!blocked);
   }
   function apply(id: number) {
-    if ((!meal && slot !== extra) || meal?.eaten || !compatible(id, x.diet))
+    if (
+      (!meal && slot !== extra) ||
+      meal?.eaten ||
+      !compatible(id, x.diet, x.avoid)
+    )
       return;
     update(withRecipe(id));
     show("");
@@ -1475,8 +1481,8 @@ export default function Page() {
         {tab === 0 && incomplete && (
           <p role="status">
             {pt
-              ? "Algumas vagas ficaram abertas. Nenhuma porção disponível combina com a dieta e as metas restantes. Use + para escolher uma refeição ou revise as metas."
-              : "Some slots stayed open. No available portion fits the diet and remaining targets. Use + to choose a meal or review your targets."}
+              ? "Algumas vagas ficaram abertas. Nenhuma opção atende aos filtros de alimentação e às metas restantes. Use + para escolher uma refeição ou revise as metas."
+              : "Some slots stayed open. No available portion fits your food preferences and remaining targets. Use + to choose a meal or review your targets."}
           </p>
         )}
         {tab === 3 && selection ? (
@@ -1656,14 +1662,16 @@ export default function Page() {
           </div>
         ) : (
           <>
-            {tab === 2 && favs.some((id) => !compatible(id, x.diet)) && (
-              <p className="hidden-note">
-                {pt
-                  ? "Favoritos fora da sua alimentação estão ocultos."
-                  : "Favorites outside your diet are hidden."}
-              </p>
-            )}
-            {tab === 2 && !favs.some((id) => compatible(id, x.diet)) ? (
+            {tab === 2 &&
+              favs.some((id) => !compatible(id, x.diet, x.avoid)) && (
+                <p className="hidden-note">
+                  {pt
+                    ? "Seus filtros de alimentação ocultaram alguns favoritos."
+                    : "Your food preferences hide some favorites."}
+                </p>
+              )}
+            {tab === 2 &&
+            !favs.some((id) => compatible(id, x.diet, x.avoid)) ? (
               <EmptyState
                 icon={<Heart size={22} />}
                 title={t("Salve seus pratos preferidos")}
@@ -1678,6 +1686,7 @@ export default function Page() {
                 custom={data.custom ?? []}
                 create={(meal) => saveRecipe(meal)}
                 likes={x.likes}
+                avoid={x.avoid}
                 add={(id) => {
                   select(id);
                   swap(-1);
@@ -2198,7 +2207,8 @@ export default function Page() {
                   pt={pt}
                   close={() => show("")}
                   save={(key, plan) => {
-                    if (!compatible(item, x.diet) || key < today) return;
+                    if (!compatible(item, x.diet, x.avoid) || key < today)
+                      return;
                     if (
                       !set(
                         { ...data, calendar: { ...calendar, [key]: plan } },

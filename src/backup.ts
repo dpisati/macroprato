@@ -1,5 +1,6 @@
 import { validCustomMeals, customRecipeKeys } from "./custom.ts";
 import { builtInCount, builtInFoods } from "./food.ts";
+import { validAvoid } from "./avoid.ts";
 import { diets } from "./catalog.ts";
 export const storageKey = "plateplan.v1";
 export const encodeBackup = (data: unknown) =>
@@ -48,6 +49,7 @@ function profile(p: unknown) {
     p.count !== 0 &&
     foodSettings(p) &&
     ints(p.likes, 100) &&
+    validAvoid(p.avoid) &&
     counts(p.counts) &&
     (!p.macroShares || vector(p.macroShares, 3)) &&
     [-1, 0, 1].includes(Number(p.risk)) &&
@@ -146,6 +148,7 @@ export function readBackup(text: string) {
     preferences !== undefined &&
     (!record(preferences) ||
       !ints(preferences.likes, 100) ||
+      !validAvoid(preferences.avoid) ||
       !num(preferences.risk))
   )
     throw Error();

@@ -36,7 +36,7 @@ export function snackIdeas(
   )
     return [];
   const initial = distance(now, target);
-  return matching(x.diet, 1)
+  return matching(x.diet, 1, [], x.avoid)
     .flatMap((id) => {
       if (plan.meals.some((m) => m.id === id)) return [];
       const base = nutrients(recipes[id].ingredients)[0];
@@ -132,7 +132,7 @@ export function snackPlans(
     return [];
   const available = target[0] - sum(plan.meals.filter((m) => m.eaten))[0];
   if (available < 100) return [];
-  return matching(x.diet, 1)
+  return matching(x.diet, 1, [], x.avoid)
     .flatMap((id) => {
       if (plan.meals.some((m) => m.id === id)) return [];
       const kcal = Math.min(
@@ -197,7 +197,7 @@ export function quickSnacks(
   )
     return [];
   const now = sum(plan.meals);
-  return matching(x.diet, 1)
+  return matching(x.diet, 1, [], x.avoid)
     .flatMap((id) => {
       const recipe = recipes[id];
       if (

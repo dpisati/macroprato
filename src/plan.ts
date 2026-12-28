@@ -16,6 +16,7 @@ export const demo = {
   protein: 1.6,
 };
 export type Profile = typeof demo & {
+  avoid?: string[];
   pattern?: number;
   macroShares?: number[];
   carbGrams?: number;
@@ -169,10 +170,11 @@ export function day(x: Profile, d: number, swaps: Record<string, number> = {}) {
   const n = x.repeat ? 0 : d;
   return splits[dayCount(x, d % 7)].flatMap((percent, i) => {
     if (!percent) return [];
-    const ids = matching(x.diet, groupFor(i));
+    const ids = matching(x.diet, groupFor(i), [], x.avoid);
+    if (!ids.length) return [];
     const key = n + "-" + i;
     const offset = [0, 1, 0, 3, Math.ceil(ids.length / 2), 4][i];
-    const id = compatible(swaps[key], x.diet)
+    const id = compatible(swaps[key], x.diet, x.avoid)
       ? swaps[key]
       : ids[(n + offset) % ids.length];
     const aim = target.map((v) => (v * percent) / 100);

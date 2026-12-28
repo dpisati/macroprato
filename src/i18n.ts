@@ -1,4 +1,31 @@
 const english: Record<string, string> = {
+  "Queijo muçarela": "Mozzarella",
+  "Molho de tomate": "Tomato sauce",
+  Alho: "Garlic",
+  Cebolinha: "Scallions",
+  Orégano: "Oregano",
+  "Azeitona preta sem caroço": "Pitted black olives",
+  Salsinha: "Parsley",
+  "Tofu defumado": "Smoked tofu",
+  Chuchu: "Chayote",
+  "Óleo vegetal": "Vegetable oil",
+  Coentro: "Cilantro",
+  Louro: "Bay leaf",
+  "Iogurte natural desnatado": "Plain nonfat yogurt",
+  Champignon: "Button mushrooms",
+  "Lasanha de abobrinha com patinho": "Zucchini lasagna with lean beef",
+  "Preaqueça o forno a 180 °C e corte a abobrinha no sentido do comprimento em fatias de 2 a 3 mm. Pincele uma frigideira com parte do azeite, grelhe as fatias por 1 minuto de cada lado e deixe escorrer. Pique a cebola e o alho, corte o tomate em cubos e rale a muçarela. Refogue a cebola no azeite restante por 3 minutos e junte o alho por mais 30 segundos. Incorpore o patinho moído já cozido, a páprica, o tomate e o molho e cozinhe por 5 minutos até encorpar. Misture a cebolinha e alterne camadas de abobrinha, carne e queijo em um refratário pequeno. Termine com muçarela e orégano e asse por 25 a 30 minutos, até dourar e atingir 74 °C no centro. Espere 5 minutos antes de cortar.":
+    "Heat the oven to 180 °C and slice the zucchini lengthwise into 2–3 mm strips. Brush a frying pan with a little oil, sear the strips for 1 minute per side and let them drain. Chop the onion and garlic, dice the tomato and grate the mozzarella. Cook the onion in the remaining oil for 3 minutes, then add garlic for 30 seconds. Stir in the cooked ground beef, paprika, tomato and sauce and simmer for 5 minutes until thick. Stir in the scallions and layer zucchini, meat and cheese in a small baking dish. Finish with mozzarella and oregano and bake for 25–30 minutes until golden and 74 °C in the centre. Rest for 5 minutes before slicing.",
+  "Macarrão com atum e azeitonas": "Tuna pasta with black olives",
+  "Cozinhe o penne em água fervente pelo tempo do pacote até ficar firme no centro. Reserve um pouco da água, escorra e pese a massa cozida. Escorra o atum, fatie as azeitonas e pique a cebola, o alho, o pimentão e o tomate. Aqueça o azeite em fogo médio e refogue a cebola e o pimentão por 3 minutos. Junte o alho e o tomate e mexa por 2 minutos até o tomate começar a desmanchar. Acrescente o atum em lascas, as azeitonas e a salsinha picada e aqueça por 3 minutos. Envolva o penne no molho e, se estiver seco, adicione a água reservada aos poucos.":
+    "Boil the penne according to the pack until firm to the bite. Reserve a little cooking water, drain and weigh the cooked pasta. Drain the tuna, slice the olives and chop the onion, garlic, pepper and tomato. Heat the oil over medium heat and soften the onion and pepper for 3 minutes. Stir in garlic and tomato for 2 minutes until the tomato begins to break down. Add flaked tuna, olives and chopped parsley and heat for 3 minutes. Toss the pasta in the sauce, adding a splash of cooking water if dry.",
+  "Feijoada vegana com tofu defumado":
+    "Brazilian black bean stew with smoked tofu",
+  "Use feijão preto já cozido e separe o caldo para ajustar a textura. Descasque o chuchu e a cenoura e corte em cubos de 1 cm. Corte os dois tipos de tofu em cubos e seque com papel de cozinha. Doure o tofu defumado na metade do óleo por 4 minutos e junte cebola e alho picados por mais 2 minutos. Adicione o feijão, o louro, o chuchu e a cenoura e cubra com o caldo ou água. Cozinhe em fogo baixo por 12 a 15 minutos até a cenoura ficar macia ao garfo. Doure o tofu firme no óleo restante e junte à panela com a batata-doce já cozida em cubos. Amasse alguns grãos para engrossar, aqueça por 5 minutos, retire o louro e finalize com coentro e cebolinha.":
+    "Start with cooked black beans and keep their cooking liquid to adjust the texture. Peel the chayote and carrot and cut into 1 cm cubes. Cube both kinds of tofu and pat dry. Brown the smoked tofu in half the oil for 4 minutes, then cook with chopped onion and garlic for 2 more minutes. Add beans, bay leaf, chayote and carrot and cover with bean broth or water. Simmer for 12–15 minutes until the carrot is fork tender. Brown the firm tofu in the remaining oil and add it to the pot with diced cooked sweet potato. Mash a few beans to thicken, heat for 5 minutes, remove the bay leaf and finish with cilantro and scallions.",
+  "Estrogonofe de frango com iogurte": "Chicken stroganoff with yogurt",
+  "Pique a cebola e o alho, corte o tomate em cubos e fatie os cogumelos. Corte o peito de frango já cozido em cubos de 2 cm. Em frigideira antiaderente, amoleça a cebola com um pouco de água por 3 minutos em fogo médio. Junte o alho e os cogumelos e mexa por 2 minutos. Adicione o tomate, o molho, a chia e o frango e deixe apurar por 5 a 8 minutos, até o frango atingir 74 °C no centro. Desligue o fogo e misture uma colher do molho morno ao iogurte antes de incorporá-lo à panela. Finalize com coentro e salsinha picados e sirva sem ferver para o molho não talhar.":
+    "Chop the onion and garlic, dice the tomato and slice the mushrooms. Cut the cooked chicken breast into 2 cm cubes. Soften the onion with a splash of water in a nonstick pan over medium heat for 3 minutes. Add garlic and mushrooms and stir for 2 minutes. Add tomato, sauce, chia and chicken and simmer for 5–8 minutes until the chicken reaches 74 °C in the centre. Turn off the heat and stir a spoonful of warm sauce into the yogurt before folding it into the pan. Finish with chopped cilantro and parsley and serve without boiling so the sauce stays smooth.",
   "Whey com água": "Whey protein shake with water",
   "Coloque 220 mL de água fria na coqueteleira. Junte o whey, feche e agite até dissolver. Confira a porção no rótulo.":
     "Pour 220 mL of cold water into a shaker. Add the whey, close and shake until smooth. Check the serving on the label.",
@@ -627,17 +654,17 @@ const english: Record<string, string> = {
   "Aqueça as rodelas de batata, o tomate e o frango desfiado. Junte os ovos batidos. Tampe a frigideira. Cozinhe em fogo baixo até o centro firmar.":
     "Heat sliced potatoes, tomato and shredded chicken. Pour in beaten eggs. Cover the pan. Cook over low heat until set throughout.",
   "Frango xadrez com arroz": "Chicken stir-fry with rice",
-  "Doure a cebola em cubos no azeite. Junte pimentão e frango em pedaços. Pingue um pouco de água. Refogue até aquecer bem. Sirva sobre o arroz.":
-    "Brown diced onion in olive oil. Add chopped bell pepper and chicken. Add a splash of water. Stir until hot throughout. Serve over rice.",
+  "Corte a cebola e o pimentão em quadrados de 2 cm e o frango cozido em cubos do mesmo tamanho. Aqueça o azeite em uma frigideira larga em fogo médio-alto. Doure a cebola por 2 minutos e junte o pimentão por mais 3 minutos, mantendo-o levemente crocante. Junte o frango e um pouco de água e mexa até o centro dos cubos chegar a 74 °C. Solte o arroz quente com um garfo e sirva com o frango e os legumes.":
+    "Cut the onion and bell pepper into 2 cm squares and dice the cooked chicken to match. Heat the oil in a wide frying pan over medium-high heat. Brown the onion for 2 minutes and add the pepper for another 3 minutes, keeping it slightly crisp. Add chicken and a splash of water and stir until the centre of the pieces reaches 74 °C. Fluff the hot rice with a fork and top with chicken and vegetables.",
   "Tilápia com legumes": "Tilapia with vegetables",
   "Salteie batata, cenoura ralada e brócolis no azeite. Junte o peixe já assado. Aqueça bem. Esprema o limão ao servir.":
     "Sauté potatoes, grated carrot and broccoli in olive oil. Add the baked fish. Heat through. Finish with lime juice.",
   "Penne com frango": "Chicken penne",
-  "Refogue o tomate picado no azeite até formar um molho rústico. Acrescente o brócolis, o frango e a massa. Misture até aquecer por igual.":
-    "Soften chopped tomato in olive oil until saucy. Stir in broccoli, chicken and penne. Heat evenly.",
+  "Cozinhe o penne pelo tempo indicado na embalagem, reserve um pouco da água e escorra. Separe o brócolis cozido em floretes pequenos e corte o frango cozido em tiras. Pique o tomate em cubos e cozinhe com o azeite em fogo médio por 6 a 8 minutos, amassando com a colher. Junte o frango ao molho e mexa até atingir 74 °C no centro. Envolva o penne e o brócolis no molho e aqueça por mais 2 minutos, soltando com a água reservada se necessário.":
+    "Cook the penne according to the package, reserve some cooking water and drain. Separate cooked broccoli into small florets and slice the cooked chicken into strips. Dice the tomato and cook in olive oil over medium heat for 6–8 minutes, pressing with a spoon. Add the chicken to the sauce and stir until it reaches 74 °C in the centre. Toss the penne and broccoli in the sauce for 2 minutes, loosening with reserved water as needed.",
   "Escondidinho de frango": "Sweet potato chicken bake",
-  "Refogue espinafre e frango no azeite. Espalhe no refratário. Cubra com a batata-doce amassada e o cottage. Asse a 200 °C até aquecer o centro e dourar.":
-    "Sauté spinach and chicken in olive oil. Transfer to a baking dish. Top with mashed sweet potato and cottage cheese. Bake at 200 °C until hot in the middle and golden on top.",
+  "Preaqueça o forno a 200 °C e desfie o frango cozido com dois garfos. Aqueça o azeite em fogo médio e mexa o espinafre por 2 minutos até murchar. Acrescente o frango, misture e espalhe no fundo de um refratário pequeno. Amasse a batata-doce cozida ainda quente e espalhe sobre o recheio. Distribua o cottage por cima e asse por 15 a 20 minutos até dourar e atingir 74 °C no centro.":
+    "Heat the oven to 200 °C and shred the cooked chicken with two forks. Heat the oil over medium heat and stir in spinach for 2 minutes until wilted. Add chicken, stir and spread in a small baking dish. Mash the cooked sweet potato while warm and spread over the filling. Spoon cottage cheese over the top and bake for 15–20 minutes until golden and 74 °C in the centre.",
   "Creme de abóbora e patinho": "Pumpkin and beef soup",
   "Bata a abóbora e a batata com água quente até obter um creme. Doure a cebola no azeite. Adicione a carne moída pronta. Junte o creme. Ferva mexendo.":
     "Blend pumpkin and potato with hot water until smooth. Brown onion in olive oil. Add cooked ground beef. Pour in the soup. Bring to a boil, stirring.",

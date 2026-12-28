@@ -217,11 +217,6 @@ function LabelEditor({
             </label>
           ))}
         </div>
-        <small>
-          {pt
-            ? "Confira o rótulo e os alergênicos. Use 0 quando indicado. Sem kcal, estimamos pela proteína, gordura e carboidratos."
-            : "Check the label and allergens. Enter zero when shown. Leave kcal blank to estimate from protein, fat and carbs."}
-        </small>
         {source.off && (
           <small>
             {pt ? "Dados de" : "Data from"}{" "}

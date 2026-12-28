@@ -350,6 +350,8 @@ dialog:has(.phone) {
   line-height: 1.7;
 }
 .platforms {
+  --icon-size: 40px;
+  --step-gap: 16px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 28px;
@@ -362,7 +364,6 @@ dialog:has(.phone) {
   border-radius: 30px;
   padding: clamp(24px, 3vw, 44px);
 }
-.platforms h3,
 .platforms small,
 .footrow strong {
   display: flex;
@@ -370,13 +371,21 @@ dialog:has(.phone) {
   gap: 12px;
 }
 .platforms h3 {
+  display: grid;
+  grid-template-columns: var(--icon-size) 1fr auto;
+  align-items: center;
+  gap: var(--step-gap);
   font-size: 26px;
-  flex-wrap: wrap;
   margin: 0;
 }
+.platforms h3 > svg,
+.platforms li > svg {
+  box-sizing: border-box;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
 .platforms h3 > svg {
-  width: 30px;
-  height: 30px;
+  padding: 5px;
 }
 .platforms small {
   margin-left: auto;
@@ -394,8 +403,8 @@ dialog:has(.phone) {
 }
 .platforms li {
   display: grid;
-  grid-template-columns: 40px 1fr;
-  gap: 16px;
+  grid-template-columns: var(--icon-size) 1fr;
+  gap: var(--step-gap);
   align-items: center;
   padding: 0;
   line-height: 1.55;
@@ -404,24 +413,19 @@ dialog:has(.phone) {
   border-radius: 12px;
   background: #e5f2eb;
   padding: 9px;
-  display: block;
-  width: 40px;
-  height: 40px;
-  box-sizing: border-box;
 }
 @media (max-width: 800px) {
   .platforms {
+    --step-gap: 12px;
     grid-template-columns: 1fr;
   }
   .platforms article {
     padding: 22px;
   }
   .platforms h3 {
-    gap: 8px;
     font-size: 22px;
   }
   .platforms li {
-    gap: 12px;
     font-size: 16px;
   }
 }
@@ -482,6 +486,15 @@ dialog:has(.phone) {
     justify-content: center;
   }
 }
+@media (max-width: 370px) {
+  .platforms article {
+    padding-inline: 16px;
+  }
+  .platforms h3 small {
+    font-size: 13px;
+    gap: 5px;
+  }
+}
 .platforms h3 small {
   margin-block: 0;
   align-self: center;
@@ -538,9 +551,6 @@ dialog:has(.phone) {
 }
 .platforms article {
   min-width: 0;
-}
-.platforms h3 > svg {
-  margin-inline: 5px;
 }
 .platforms h3 small {
   color: #09634f;

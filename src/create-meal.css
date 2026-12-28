@@ -210,18 +210,6 @@ body .dialog .manual-entry .create-trigger[data-slot="button"] {
   align-items: end;
   gap: 12px;
 }
-.batch-total {
-  display: grid;
-  gap: 6px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-.composer-bottom > strong {
-  font-size: 13px;
-}
 /* Both dialogs use a body portal. Only the active editor should be visible. */
 body:has(.create-dialog[data-state="open"]) .dialog:has(.manual-entry) {
   visibility: hidden;
@@ -250,4 +238,180 @@ body .dialog.create-dialog {
 
 body .finder-row :is(.create-tools .create-trigger, button[aria-expanded]) {
   padding-inline: 14px;
+}
+
+.create-dialog:has(.meal-workspace) > .spread {
+  justify-content: flex-start;
+  gap: 10px;
+}
+.create-dialog:has(.meal-workspace) > .spread .ui-close {
+  margin-left: auto;
+}
+.meal-workspace,
+.ingredient-search,
+.ingredient-selection,
+.chosen-foods {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+}
+.ingredient-selection > strong,
+.ingredient-search > label {
+  font-size: 14px;
+  line-height: 20px;
+}
+.empty-ingredients {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 16px;
+  gap: 10px;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--muted);
+  background: var(--primary-50);
+  border-radius: 14px;
+}
+.meal-breakdown {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.meal-breakdown .serving-view {
+  width: 100%;
+}
+.meal-breakdown output {
+  gap: 4px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+}
+.meal-breakdown output > span {
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.meal-breakdown output small {
+  font-size: 12px;
+  font-weight: 600;
+}
+.macro-ratio {
+  display: flex;
+  height: 6px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--line);
+}
+.macro-ratio i {
+  transition: width 0.22s ease;
+}
+.save-destination {
+  color: var(--muted);
+  font-size: 13px;
+}
+@media (min-width: 900px) {
+  body .dialog.create-dialog:has(.meal-workspace) {
+    width: min(960px, 94vw);
+    max-width: 94vw;
+    height: min(720px, 92dvh);
+  }
+  .create-dialog .composer:has(.meal-workspace) {
+    flex: 1;
+    gap: 18px;
+  }
+  .meal-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 24px;
+    flex: 1;
+    min-height: 240px;
+  }
+  .ingredient-search,
+  .ingredient-selection {
+    min-height: 0;
+  }
+  .ingredient-search {
+    padding-right: 24px;
+    border-right: 1px solid var(--line);
+  }
+  .ingredient-selection .chosen-foods {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 4px;
+    overscroll-behavior: contain;
+  }
+  .ingredient-search .food-results {
+    flex: 1;
+    min-height: 50px;
+    max-height: none;
+    align-content: start;
+  }
+  .create-dialog .batch-fields {
+    grid-template-columns: minmax(0, 1fr) 132px;
+  }
+  .meal-breakdown {
+    grid-template-columns: 276px minmax(0, 1fr);
+    column-gap: 22px;
+    align-items: center;
+    padding: 14px 16px;
+    background: var(--primary-50);
+    border-radius: 14px;
+  }
+  .meal-breakdown .serving-view {
+    background: var(--surface, white);
+  }
+  .meal-breakdown output > span {
+    display: block;
+    font-size: 13px;
+  }
+  .meal-breakdown output b {
+    font-size: 19px;
+  }
+  .meal-breakdown output small {
+    margin-left: 6px;
+  }
+  .macro-ratio {
+    grid-column: 2;
+  }
+  .composer-bottom:has(.save-destination) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .composer-bottom .meal-breakdown,
+  .composer-bottom [role="alert"] {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 899px) {
+  .meal-breakdown output {
+    font-size: 11px;
+  }
+  .meal-breakdown .serving-view button {
+    font-size: 12px;
+  }
+  .empty-ingredients {
+    font-size: 13px;
+  }
+}
+@media (max-height: 520px) {
+  .meal-breakdown {
+    gap: 4px;
+    padding: 0;
+  }
+  .meal-breakdown output small,
+  .macro-ratio,
+  .save-destination {
+    display: none;
+  }
+  .composer-bottom:has(.save-destination) [data-ui="dialog-actions"] {
+    grid-column: 1/-1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .macro-ratio i {
+    transition: none;
+  }
 }

@@ -47,7 +47,9 @@ try {
     await modal
       .locator(".composer")
       .evaluate((el) => (el.scrollTop = el.scrollHeight));
-    assert.match(await modal.locator(".batch-total").innerText(), /193 kcal/);
+    await modal.locator(".serving-view button").last().click();
+    assert.match(await modal.locator("output").innerText(), /193 kcal/);
+    await modal.locator(".serving-view button").first().click();
     assert.match(await modal.locator("output").innerText(), /97/);
     if (process.env.CAPTURE)
       await p.screenshot({ path: "/tmp/batch" + width + ".png" });

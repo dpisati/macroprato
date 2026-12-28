@@ -82,8 +82,8 @@ try {
     await check();
     await field(/Meal name|Nome da refeição/).fill("Alpine bowl");
     for (const query of pt
-      ? ["maçã", "iogurte", "granola"]
-      : ["apple", "yogurt", "granola"]) {
+      ? ["maçã", "iogurte grego", "granola tostada"]
+      : ["apple", "greek yogurt", "toasted oat"]) {
       await modal.locator('[type="search"]').fill(query);
       await modal.locator(".food-results button").first().click();
     }
@@ -221,7 +221,7 @@ try {
       });
       await click(/Create meal/);
       await click(/Scan or enter label/);
-      await field("Barcode").fill(code);
+      await field(/^Barcode$/).fill(code);
       await click("Look up");
       await modal.locator('input[value="Farm eggs"]').waitFor();
       await click("Per serving");
@@ -245,7 +245,7 @@ try {
       await p.context().setOffline(true);
       await click(/Create meal/);
       await click(/Scan or enter label/);
-      await field("Barcode").fill("4006381333931");
+      await field(/^Barcode$/).fill("4006381333931");
       await click("Look up");
       await modal.getByText(/No connection/).waitFor();
       await field(/Product and brand/).fill("Cream cheese");

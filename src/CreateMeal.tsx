@@ -1,9 +1,11 @@
-import { Modal } from "./ui";
+import { macroLegend, macroOrder, nutrientOrder } from "./macroLegend";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Check, Plus, Trash2, Pencil, ScanBarcode } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ActionButton,
+  Modal,
+  InfoButton,
   Badge,
   Button,
   Checkbox,
@@ -345,10 +347,18 @@ function MealEditor({
   save: (meal: CustomMeal) => boolean;
 }) {
   const [title, setTitle] = useState("");
+  const [whole, setWhole] = useState(false);
   const [yieldText, setYieldText] = useState("1");
   const servings = read(yieldText);
   const validYield = Number.isSafeInteger(servings) && servings > 0;
   const [rows, setRows] = useState<Row[]>([]);
+  const list = useRef<HTMLDivElement>(null);
+  const previousCount = useRef(0);
+  useEffect(() => {
+    if (list.current && rows.length > previousCount.current)
+      list.current.scrollTop = list.current.scrollHeight;
+    previousCount.current = rows.length;
+  }, [rows.length]);
   const [q, setQuery] = useState("");
   const [editing, setEditing] = useState<number | null>(null);
   const [approved, approve] = useState(false);
@@ -358,21 +368,28 @@ function MealEditor({
     for (const { food } of meal.items)
       if (typeof food !== "string")
         products.set(food.code?.padStart(14, "0") ?? "name:" + food.name, food);
-  const choices = [...[...products.values()].reverse(), ...builtInFoods].filter(
-    (food) => {
-      if (!q) return true;
-      const search = normalizeFood(
-        [
-          nameOf(food, true),
-          nameOf(food, false),
-          typeof food !== "string" ? food.code : "",
-        ].join(" "),
-      );
-      return normalizeFood(q)
-        .split(/\s+/)
-        .every((term) => search.includes(term));
-    },
-  );
+  const catalog = [...[...products.values()].reverse(), ...builtInFoods];
+  const query = normalizeFood(q.trim());
+  const terms = query.split(/\s+/);
+  const choices = query
+    ? catalog
+        .map((food) => {
+          const names = [
+            nameOf(food, true),
+            nameOf(food, false),
+            typeof food !== "string" ? (food.code ?? "") : "",
+          ].map(normalizeFood);
+          const rank = names.includes(query)
+            ? 0
+            : names.some((name) => name.startsWith(query))
+              ? 1
+              : 2;
+          return { food, rank, search: names.join(" ") };
+        })
+        .filter(({ search }) => terms.every((term) => search.includes(term)))
+        .sort((a, b) => a.rank - b.rank)
+        .map(({ food }) => food)
+    : catalog;
   const items = rows.map((row) => ({ food: row.food, grams: grams(row) }));
   const meal = {
     title: title.trim() || (rows.length === 1 ? nameOf(rows[0].food, pt) : ""),
@@ -382,6 +399,16 @@ function MealEditor({
   };
   const batch = customTotals(items);
   const totals = batch.map((n) => (validYield ? n / servings : NaN));
+  const displayed = whole ? batch : totals;
+  const [, protein, carbs, fat] = displayed;
+  // Use the calories contributed by macros for the ratio. Keep label kcal intact.
+  const macroEnergy = 4 * (protein + carbs) + 9 * fat;
+  const { shares, colors } = macroLegend(
+    Number.isFinite(macroEnergy) && macroEnergy > 0
+      ? [macroEnergy, protein, carbs, fat]
+      : [0, 0, 0, 0],
+    pt,
+  );
   const needsApproval =
     !!diet && rows.some((row) => typeof row.food !== "string");
   const recipe = personalRecipe(
@@ -431,6 +458,28 @@ function MealEditor({
               : "Create meal"}{" "}
           <Badge>Beta</Badge>
         </Dialog.Title>
+        {editing === null && (
+          <InfoButton
+            pt={pt}
+            label={pt ? "Como criar uma refeição" : "How to create a meal"}
+          >
+            <p>
+              {pt
+                ? "Insira as quantidades da receita inteira. Busque os ingredientes ou escaneie um produto por vez. Dividimos os totais pelo número de porções."
+                : "Enter amounts for the whole recipe. Search for ingredients or scan one product at a time. We divide the totals by the number of servings."}
+            </p>
+            <p>
+              {pt
+                ? "As porcentagens mostram a participação de cada macro nas calorias dos três macros. O total em kcal usa o rótulo quando disponível."
+                : "Percentages show each macro’s share of energy from the three macros. The calorie total uses the product label when available."}
+            </p>
+            <p>
+              {pt
+                ? "Os produtos ficam salvos com a receita neste navegador. Cada inclusão no plano usa uma porção."
+                : "Products are saved with the recipe in this browser. Each addition to your plan uses one serving."}
+            </p>
+          </InfoButton>
+        )}
         <CloseButton label={pt ? "Fechar" : "Close"} />
       </div>
       {editing !== null ? (
@@ -506,203 +555,231 @@ function MealEditor({
                   : "Enter a whole number of servings, at least 1."}
               </small>
             )}
-            <small>
-              {pt
-                ? "Adicione as quantidades da receita inteira. Escaneie um produto por vez ou busque os ingredientes."
-                : "Enter amounts for the whole recipe. Scan one product at a time or search for ingredients."}
-            </small>
-            <label>
-              {pt
-                ? "Buscar ingrediente ou produto salvo"
-                : "Find an ingredient or saved product"}
-              <Input
-                type="search"
-                placeholder={
-                  pt ? "Maçã, iogurte, granola…" : "Apple, yogurt, granola…"
-                }
-                value={q}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            </label>
-            <div className="food-results" key={q}>
-              {choices.map((food, i) => (
-                <ActionButton
-                  disabled={rows.length >= 50}
-                  key={i}
-                  onClick={() => add(food)}
-                >
-                  <span>
-                    {nameOf(food, pt)}
-                    {typeof food !== "string" && (
-                      <small> · {food.code || (pt ? "Salvo" : "Saved")}</small>
-                    )}
-                  </span>
-                  <Plus size={16} aria-hidden />
-                </ActionButton>
-              ))}
-              {!choices.length && (
-                <small>
+            <div className="meal-workspace">
+              <div className="ingredient-search">
+                <label>
                   {pt
-                    ? "Nenhum resultado. Cadastre o produto abaixo."
-                    : "No match. Add a new product below."}
-                </small>
-              )}
-            </div>
-            <Button
-              variant="secondary"
-              disabled={rows.length >= 50}
-              onClick={() => setEditing(-1)}
-            >
-              <ScanBarcode />
-              {pt ? "Ler código ou inserir rótulo" : "Scan or enter label"}
-            </Button>
-            {rows.length > 0 && (
-              <strong role="status">
-                {pt ? "Ingredientes" : "Ingredients"} · {rows.length}
-              </strong>
-            )}
-            {rows.map((row) => {
-              const { food, quantity, piece } = row;
-              const name = nameOf(food, pt),
-                unit = weight(food);
-              return (
-                <div key={row.key} className="meal-component">
-                  <strong>{name}</strong>
-                  <ControlRow className="component-controls">
-                    <Input
-                      aria-label={(pt ? "Quantidade de " : "Amount of ") + name}
-                      inputMode="decimal"
-                      value={quantity}
-                      onChange={(e) =>
-                        change(row, { quantity: e.target.value })
-                      }
-                    />
-                    <Select
-                      aria-label={(pt ? "Unidade de " : "Unit for ") + name}
-                      disabled={!unit}
-                      value={piece ? "piece" : "g"}
-                      onValueChange={(value) => {
-                        const piece = value === "piece";
-                        change(row, {
-                          piece,
-                          quantity: Number.isFinite(grams(row))
-                            ? text(grams(row) / (piece ? unit! : 1))
-                            : "",
-                        });
-                      }}
-                    >
-                      <option value="g">g</option>
-                      {unit && (
-                        <option value="piece">
-                          {typeof food === "string"
-                            ? pt
-                              ? "un."
-                              : "pcs"
-                            : pt
-                              ? "porção"
-                              : "serving"}
-                        </option>
-                      )}
-                    </Select>
-                    {typeof food !== "string" && (
-                      <ActionButton
-                        aria-label={(pt ? "Editar " : "Edit ") + name}
-                        onClick={() => setEditing(row.key)}
-                      >
-                        <Pencil size={16} />
-                      </ActionButton>
-                    )}
+                    ? "Buscar ingrediente ou produto salvo"
+                    : "Find an ingredient or saved product"}
+                  <Input
+                    type="search"
+                    placeholder={
+                      pt ? "Maçã, iogurte, granola…" : "Apple, yogurt, granola…"
+                    }
+                    value={q}
+                    onChange={(e) => setQuery(e.target.value)}
+                  />
+                </label>
+                <div className="food-results" key={q}>
+                  {choices.map((food, i) => (
                     <ActionButton
-                      tone="danger"
-                      aria-label={(pt ? "Remover " : "Remove ") + name}
-                      onClick={() => setRows(rows.filter((r) => r !== row))}
+                      disabled={rows.length >= 50}
+                      key={i}
+                      onClick={() => add(food)}
                     >
-                      <Trash2 size={16} />
+                      <span>
+                        {nameOf(food, pt)}
+                        {typeof food !== "string" && (
+                          <small>
+                            {" "}
+                            · {food.code || (pt ? "Salvo" : "Saved")}
+                          </small>
+                        )}
+                      </span>
+                      <Plus size={16} aria-hidden />
                     </ActionButton>
-                  </ControlRow>
-                  {!(grams(row) >= 0.1 && grams(row) <= 10000) ? (
-                    <small role="alert">
-                      {pt ? "Use de 0,1 a 10.000 g" : "Use 0.1 to 10,000 g"}
+                  ))}
+                  {!choices.length && (
+                    <small>
+                      {pt
+                        ? "Nenhum resultado. Cadastre o produto abaixo."
+                        : "No match. Add a new product below."}
                     </small>
-                  ) : (
-                    piece && <small>≈ {text(grams(row))} g</small>
                   )}
                 </div>
-              );
-            })}
-            {conflict ? (
-              <small role="alert">
-                {pt
-                  ? "Remova ingredientes incompatíveis com a dieta"
-                  : "Remove ingredients incompatible with your diet"}{" "}
-                · {diets[diet][+pt]}
-              </small>
-            ) : (
-              needsApproval && (
-                <label className="verify-diet">
-                  <Checkbox
-                    checked={approved}
-                    onChange={(e) => approve(e.target.checked)}
-                  />
-                  {pt
-                    ? "Conferi os rótulos para a dieta"
-                    : "I checked the labels for my diet"}{" "}
-                  · {diets[diet][+pt]}
-                </label>
-              )
-            )}
-            <small>
-              {addToDay
-                ? pt
-                  ? "Salva em Receitas e adiciona uma porção ao dia selecionado."
-                  : "Saves to Recipes and adds one serving to the selected day."
-                : pt
-                  ? "Os produtos ficam salvos com a receita neste navegador. Cada inclusão no plano usa uma porção."
-                  : "Products are saved with the recipe in this browser. Each addition to your plan uses one serving."}
-            </small>
-            {validYield && servings > 1 && (
-              <div className="batch-total">
-                <strong>
-                  {pt ? "Receita inteira" : "Whole recipe"} · {yieldText}{" "}
-                  {pt ? "porções" : "servings"}
-                </strong>
-                <span>
-                  {[0, 1, 3, 2]
-                    .map(
-                      (i) =>
-                        (Number.isFinite(batch[i])
-                          ? batch[i].toLocaleString(pt ? "pt-BR" : "en-US", {
-                              maximumFractionDigits: i ? 1 : 0,
-                            })
-                          : "–") +
-                        [" kcal", " g P", " g C", pt ? " g G" : " g F"][i],
-                    )
-                    .join(" · ")}
-                </span>
+                <Button
+                  variant="secondary"
+                  disabled={rows.length >= 50}
+                  onClick={() => setEditing(-1)}
+                >
+                  <ScanBarcode />
+                  {pt ? "Ler código ou inserir rótulo" : "Scan or enter label"}
+                </Button>
               </div>
-            )}
+              <div className="ingredient-selection">
+                <strong role="status">
+                  {pt ? "Ingredientes" : "Ingredients"} · {rows.length}
+                </strong>
+                <div className="chosen-foods" ref={list}>
+                  {!rows.length && (
+                    <div className="empty-ingredients">
+                      <Plus aria-hidden size={24} />
+                      <span>
+                        {pt
+                          ? "Busque ou escaneie o primeiro ingrediente."
+                          : "Search or scan to add your first ingredient."}
+                      </span>
+                    </div>
+                  )}
+                  {rows.map((row) => {
+                    const { food, quantity, piece } = row;
+                    const name = nameOf(food, pt),
+                      unit = weight(food);
+                    return (
+                      <div key={row.key} className="meal-component">
+                        <strong>{name}</strong>
+                        <ControlRow className="component-controls">
+                          <Input
+                            aria-label={
+                              (pt ? "Quantidade de " : "Amount of ") + name
+                            }
+                            inputMode="decimal"
+                            value={quantity}
+                            onChange={(e) =>
+                              change(row, { quantity: e.target.value })
+                            }
+                          />
+                          <Select
+                            aria-label={
+                              (pt ? "Unidade de " : "Unit for ") + name
+                            }
+                            disabled={!unit}
+                            value={piece ? "piece" : "g"}
+                            onValueChange={(value) => {
+                              const piece = value === "piece";
+                              change(row, {
+                                piece,
+                                quantity: Number.isFinite(grams(row))
+                                  ? text(grams(row) / (piece ? unit! : 1))
+                                  : "",
+                              });
+                            }}
+                          >
+                            <option value="g">g</option>
+                            {unit && (
+                              <option value="piece">
+                                {typeof food === "string"
+                                  ? pt
+                                    ? "un."
+                                    : "pcs"
+                                  : pt
+                                    ? "porção"
+                                    : "serving"}
+                              </option>
+                            )}
+                          </Select>
+                          {typeof food !== "string" && (
+                            <ActionButton
+                              aria-label={(pt ? "Editar " : "Edit ") + name}
+                              onClick={() => setEditing(row.key)}
+                            >
+                              <Pencil size={16} />
+                            </ActionButton>
+                          )}
+                          <ActionButton
+                            tone="danger"
+                            aria-label={(pt ? "Remover " : "Remove ") + name}
+                            onClick={() =>
+                              setRows(rows.filter((r) => r !== row))
+                            }
+                          >
+                            <Trash2 size={16} />
+                          </ActionButton>
+                        </ControlRow>
+                        {!(grams(row) >= 0.1 && grams(row) <= 10000) ? (
+                          <small role="alert">
+                            {pt
+                              ? "Use de 0,1 a 10.000 g"
+                              : "Use 0.1 to 10,000 g"}
+                          </small>
+                        ) : (
+                          piece && <small>≈ {text(grams(row))} g</small>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+                {conflict ? (
+                  <small role="alert">
+                    {pt
+                      ? "Remova ingredientes incompatíveis com a dieta"
+                      : "Remove ingredients incompatible with your diet"}{" "}
+                    · {diets[diet][+pt]}
+                  </small>
+                ) : (
+                  needsApproval && (
+                    <label className="verify-diet">
+                      <Checkbox
+                        checked={approved}
+                        onChange={(e) => approve(e.target.checked)}
+                      />
+                      {pt
+                        ? "Conferi os rótulos para a dieta"
+                        : "I checked the labels for my diet"}{" "}
+                      · {diets[diet][+pt]}
+                    </label>
+                  )
+                )}
+              </div>
+            </div>
           </ControlGroup>
           <div className="composer-bottom">
-            <strong>{pt ? "Por porção" : "Per serving"}</strong>
-            <output aria-live="polite">
-              {[0, 1, 3, 2].map((i) => (
-                <span key={i} data-nutrient={i}>
-                  <b>
-                    {Number.isFinite(totals[i])
-                      ? totals[i].toLocaleString(pt ? "pt-BR" : "en-US", {
-                          maximumFractionDigits: i ? 1 : 0,
-                        })
-                      : "–"}
-                    {i ? " g" : ""}
-                  </b>
-                  {
-                    (pt
-                      ? ["kcal", "Proteína", "Carbos", "Gordura"]
-                      : ["kcal", "Protein", "Carbs", "Fat"])[i]
-                  }
-                </span>
-              ))}
-            </output>
+            <div className="meal-breakdown">
+              <SegmentedChoice
+                className="serving-view"
+                label={pt ? "Resumo nutricional" : "Nutrition summary"}
+                value={whole}
+                options={[
+                  [false, pt ? "Por porção" : "Per serving"],
+                  [true, pt ? "Receita inteira" : "Whole recipe"],
+                ]}
+                onChange={setWhole}
+              />
+              <output aria-live="polite" aria-atomic="true">
+                {nutrientOrder.map((i) => (
+                  <span key={i} data-nutrient={i}>
+                    <b>
+                      {Number.isFinite(displayed[i])
+                        ? displayed[i].toLocaleString(pt ? "pt-BR" : "en-US", {
+                            maximumFractionDigits: i ? 1 : 0,
+                          })
+                        : "–"}
+                      {i ? " g" : " kcal"}
+                    </b>
+                    <span>
+                      {
+                        (pt
+                          ? ["Calorias", "Proteína", "Carbos", "Gordura"]
+                          : ["Calories", "Protein", "Carbs", "Fat"])[i]
+                      }
+                    </span>
+                    {i > 0 && (
+                      <small>
+                        {macroEnergy > 0 ? shares[i - 1] + "%" : "–"}
+                      </small>
+                    )}
+                  </span>
+                ))}
+              </output>
+              <div className="macro-ratio" aria-hidden>
+                {macroOrder.map((i) => (
+                  <i
+                    key={i}
+                    style={{
+                      width: shares[i] + "%",
+                      backgroundColor: colors[i],
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+            {addToDay && (
+              <small className="save-destination">
+                {pt
+                  ? "Adiciona uma porção ao dia selecionado."
+                  : "Adds one serving to the selected day."}
+              </small>
+            )}
             {failed && (
               <small role="alert">
                 {pt

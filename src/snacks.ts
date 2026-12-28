@@ -1,5 +1,5 @@
 import { sum, type Profile, portion } from "./plan.ts";
-import { matching, catalog } from "./catalog.ts";
+import { preferenceScore, matching, catalog } from "./catalog.ts";
 import { allRecipes as recipes, nutrients } from "./food.ts";
 import { balance, distance } from "./balance.ts";
 import type { Schedule } from "./calendar.ts";
@@ -66,8 +66,7 @@ export function snackIdeas(
         if (!withinCarbs(x, after, target) || loss >= best) continue;
         best = loss;
         const affinity =
-          Number(favs.includes(id)) +
-          Number(x.likes?.some((t) => catalog[id].tags.includes(t)));
+          Number(favs.includes(id)) + Number(preferenceScore(id, x) > 0);
         idea = {
           ...fit,
           id,
@@ -164,8 +163,7 @@ export function snackPlans(
       )
         return [];
       const affinity =
-        Number(favs.includes(id)) +
-        Number(x.likes?.some((t) => catalog[id].tags.includes(t)));
+        Number(favs.includes(id)) + Number(preferenceScore(id, x) > 0);
       return [
         {
           id,

@@ -29,7 +29,7 @@ test("Vegan plans ignore incompatible saved choices, including in repeat mode", 
   for (let i = 0; i < 7; i++)
     for (const item of day(x, i, { "0-0": 0, "0-2": 7, "0-4": 10 }))
       assert.ok(compatible(item.id, 2));
-  assert.deepEqual(matching(2, 0, [7, 9]), [12]);
+  assert.deepEqual(matching(2, 0, [7, 9]), [12, 155]);
   assert.deepEqual(matching(1, 0, [6, 7]), [0, 50]);
   assert.deepEqual(matching(2, -1, [6]), []);
 });

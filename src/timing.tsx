@@ -131,27 +131,27 @@ export function AlertSetting({
   const label = pt ? "Avisos de refeições" : "Meal reminders";
   const hint = unsupported
     ? pt
-      ? "Indisponíveis neste navegador. Use o calendário da refeição."
-      : "Unavailable in this browser. Use the meal’s calendar export."
+      ? "Indisponível. Use o calendário."
+      : "Unavailable. Use your calendar."
     : busy
       ? pt
-        ? "Solicitando permissão…"
+        ? "Pedindo permissão…"
         : "Requesting permission…"
       : blocked
         ? pt
-          ? "Toque para tentar de novo. Se o pedido não aparecer, abra as configurações deste site no navegador e permita notificações."
-          : "Tap to retry. If no prompt appears, open this site’s settings in your browser and allow notifications."
+          ? "Permita avisos no navegador."
+          : "Allow alerts in your browser."
         : failed && !on
           ? pt
-            ? "Não foi possível ativar. Confira a permissão do navegador."
-            : "Couldn’t enable reminders. Check browser permissions."
+            ? "Falhou. Confira as permissões."
+            : "Failed. Check permissions."
           : paused
             ? pt
-              ? "Pausados. Seus horários e alarmes do calendário continuam salvos."
-              : "Paused. Your schedules and calendar alarms are unchanged."
+              ? "Em pausa. Horários salvos."
+              : "Paused. Times are saved."
             : pt
-              ? "Ative o aviso em cada refeição. Funciona com o app aberto e ativo."
-              : "Set alerts on individual meals. Keep the app open and active.";
+              ? "Ative por refeição. Mantenha o app aberto."
+              : "Set per meal. Keep the app open.";
   return (
     <div className="alert-setting">
       <Bell size={18} />

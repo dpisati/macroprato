@@ -1,6 +1,6 @@
 import { validCustomMeals, customRecipeKeys } from "./custom.ts";
 import { builtInCount, builtInFoods } from "./food.ts";
-import { validAvoid } from "./avoid.ts";
+import { validAllergies, validAvoid } from "./avoid.ts";
 import { diets } from "./catalog.ts";
 export const storageKey = "plateplan.v1";
 export const encodeBackup = (data: unknown) =>
@@ -13,6 +13,11 @@ const index = (v: unknown, max: number) =>
   num(v) && Number.isInteger(v) && v >= 0 && v < max;
 const vector = (v: unknown, n: number) =>
   Array.isArray(v) && v.length === n && v.every(num);
+const validFoods = (v: unknown) =>
+  v === undefined ||
+  (Array.isArray(v) &&
+    v.length <= builtInFoods.size &&
+    v.every((k) => builtInFoods.has(k)));
 const ints = (v: unknown, n: number) =>
   Array.isArray(v) && v.every((x) => index(x, n));
 const date = (v: unknown) =>
@@ -50,6 +55,7 @@ function profile(p: unknown) {
     foodSettings(p) &&
     ints(p.likes, 100) &&
     validAvoid(p.avoid) &&
+    validFoods(p.preferredFoods) &&
     counts(p.counts) &&
     (!p.macroShares || vector(p.macroShares, 3)) &&
     [-1, 0, 1].includes(Number(p.risk)) &&
@@ -149,6 +155,8 @@ export function readBackup(text: string) {
     (!record(preferences) ||
       !ints(preferences.likes, 100) ||
       !validAvoid(preferences.avoid) ||
+      !validFoods(preferences.preferredFoods) ||
+      !validAllergies(preferences.allergies) ||
       !num(preferences.risk))
   )
     throw Error();

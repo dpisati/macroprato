@@ -444,7 +444,8 @@ try {
     );
     await layout();
     await click("Fechar");
-    await nutrition();
+    await click("Configurações");
+    await p.locator("#tab-1").click();
     await p.locator("select[name=diet]").selectOption("2");
     await click("Concluir");
     await click("Configurações");
@@ -473,7 +474,7 @@ try {
     await p.locator(".swap-link").first().click();
 
     await chooseFilters("Panquecas", "Banana");
-    assert.equal(await p.locator(".dialog .library article").count(), 1);
+    assert.equal(await p.locator(".dialog .library article").count(), 2);
     await p.locator(".dialog .library article button").first().click();
     assert.equal((await stored()).profile.diet, 2);
     const chosenDate = (
@@ -488,7 +489,8 @@ try {
     );
     await click("Semana");
     assert.equal(await p.locator(".tile").count(), 35);
-    await nutrition();
+    await click("Configurações");
+    await p.locator("#tab-1").click();
     await p.locator("select[name=diet]").selectOption("1");
     await click("Concluir");
     await click("Favoritos");

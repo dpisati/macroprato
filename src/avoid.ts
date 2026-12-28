@@ -11,12 +11,12 @@ export const avoidOptions: Rule[] = [
     /\b(coentro|cilantro|coriander)\b/,
   ],
   ["cumin", "Cumin", "Cominho", /\b(cominho|cumin|garam masala|curry)\b/],
-  ["peanut", "Peanuts", "Amendoim", /\b(amendoim|peanuts?)\b/],
+  ["peanut", "Peanuts", "Amendoim", /\b(amendoim|amendoins|peanuts?)\b/],
   [
     "milk",
     "Milk & dairy",
     "Leite e derivados",
-    /\b(whey|milk|leite|cheese|queijo|iogurte|yogh?urt|cottage|butter|manteiga|cream)\b/,
+    /\b(whey|caseina|laticinios|milk|leite|cheese|queijo|iogurte|yogh?urt|cottage|butter|manteiga|cream)\b/,
     19,
   ],
   ["soup", "Soups", "Sopas", /\b(sopas?|soups?|gazpacho)\b/, 23],
@@ -32,7 +32,7 @@ export const avoidOptions: Rule[] = [
     "wheat",
     "Wheat",
     "Trigo",
-    /\b(wheat|trigo|pao|bread|tortilha|tortilla|penne|panko|massa folhada|croissant|muffin|scone|lamington)\b/,
+    /\b(wheat|trigo|pao|paes|bread|tortilha|tortilla|penne|panko|massa folhada|croissant|muffin|scone|lamington)\b/,
   ],
   ["sesame", "Sesame", "Gergelim", /\b(gergelim|sesame|tahini|tahine)\b/],
   [
@@ -51,7 +51,12 @@ export const avoidOptions: Rule[] = [
   ],
   ["onion", "Onion", "Cebola", /\b(cebolas?|onions?)\b/],
   ["garlic", "Garlic", "Alho", /\b(alho|garlic)\b/],
-  ["mushroom", "Mushrooms", "Cogumelos", /\b(champignons?|cogumelos?|mushrooms?)\b/],
+  [
+    "mushroom",
+    "Mushrooms",
+    "Cogumelos",
+    /\b(champignons?|cogumelos?|mushrooms?)\b/,
+  ],
   [
     "pepper",
     "Bell peppers",
@@ -61,6 +66,39 @@ export const avoidOptions: Rule[] = [
   ["broccoli", "Broccoli", "Brócolis", /\b(brocolis|broccoli)\b/],
   ["avocado", "Avocado", "Abacate", /\b(abacate|avocados?)\b/],
 ];
+const allergens = new Set([
+  "peanut",
+  "milk",
+  "egg",
+  "nuts",
+  "soy",
+  "wheat",
+  "sesame",
+  "fish",
+  "shellfish",
+]);
+export const allergyOptions = avoidOptions.filter(([key]) =>
+  allergens.has(key),
+);
+export function validAllergies(value: unknown) {
+  return (
+    value === undefined ||
+    (Array.isArray(value) &&
+      value.length <= allergens.size &&
+      value.every((k) => allergens.has(k)))
+  );
+}
+export function exclusions({
+  avoid,
+  allergies,
+}: {
+  avoid?: string[];
+  allergies?: string[];
+}) {
+  return allergies?.length
+    ? [...new Set([...(avoid ?? []), ...allergies])]
+    : avoid;
+}
 const keys = new Set(avoidOptions.map(([id]) => id));
 export function validAvoid(value: unknown) {
   return (
@@ -84,7 +122,7 @@ export function avoidKeys(recipe: Recipe, tags: number[]) {
     .replace(/\p{M}/gu, "")
     .toLowerCase()
     .replace(
-      /\b(leite de coco|coconut milk|sem leite|peanut butter|manteiga de amendoim|molho ingles sem peixe)\b/g,
+      /\b(leite de coco|coconut milk|sem leite nem ovos|sem ovos|sem leite|peanut butter|manteiga de amendoim|molho ingles sem peixe)\b/g,
       (m) => (m.includes("peanut") || m.includes("amendoim") ? "peanut" : ""),
     );
   return new Set([

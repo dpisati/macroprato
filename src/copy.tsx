@@ -19,6 +19,7 @@ export function CopyDay({
   today,
   names,
   diet,
+  avoid,
   pt,
   close,
   confirm,
@@ -31,6 +32,7 @@ export function CopyDay({
   today: string;
   names: string[];
   diet: number;
+  avoid?: string[];
   pt: boolean;
   close: () => void;
   confirm: (changes: Calendar) => void;
@@ -49,7 +51,7 @@ export function CopyDay({
   const [unavailable, notice] = useState("");
   const canCopy = (k: string) =>
     (!daily || k !== keys[destination]) &&
-    sources[k]?.meals.some((m) => compatible(m.id, diet));
+    sources[k]?.meals.some((m) => compatible(m.id, diet, avoid));
   const week = Array.from({ length: 7 }, (_, i) =>
     dateKey(offsetDate(start, i)),
   );
@@ -58,7 +60,9 @@ export function CopyDay({
     .map((_, i) => i)
     .filter((i) =>
       week.some((k) =>
-        sources[k]?.meals.some((m) => m.i === i && compatible(m.id, diet)),
+        sources[k]?.meals.some(
+          (m) => m.i === i && compatible(m.id, diet, avoid),
+        ),
       ),
     );
   const move = (by: number) => {
@@ -85,7 +89,7 @@ export function CopyDay({
     total = 0;
   const targets = plans.map((plan, i) => {
     if (!from || source === keys[i] || keys[i] < today) return false;
-    const result = copyDay(from, plan, diet, keepPortions);
+    const result = copyDay(from, plan, diet, keepPortions, avoid);
     if (dest.includes(i) && result.count) {
       changes[keys[i]] = result.plan;
       replacing += result.replaced;
@@ -162,7 +166,9 @@ export function CopyDay({
         {week.map((k) => {
           const date = new Date(k + "T12:00:00");
           const meals = slots.map((i) =>
-            sources[k]?.meals.find((m) => m.i === i && compatible(m.id, diet)),
+            sources[k]?.meals.find(
+              (m) => m.i === i && compatible(m.id, diet, avoid),
+            ),
           );
           const description = [
             dateLabel(k),
@@ -208,7 +214,7 @@ export function CopyDay({
       {from && (
         <ul className="copy-preview">
           {from.meals
-            .filter((m) => compatible(m.id, diet))
+            .filter((m) => compatible(m.id, diet, avoid))
             .map((m) => {
               const target = daily
                 ? plans[destination].meals.find((other) => other.i === m.i)

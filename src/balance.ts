@@ -1,5 +1,11 @@
 import { allRecipes as recipes, nutrients } from "./food.ts";
-import { matching, groupFor, compatible, catalog } from "./catalog.ts";
+import {
+  preferenceScore,
+  matching,
+  groupFor,
+  compatible,
+  catalog,
+} from "./catalog.ts";
 import { sum, portion, type Profile } from "./plan.ts";
 import type { Schedule } from "./calendar.ts";
 
@@ -81,8 +87,7 @@ export function balance(
         const fit = portion(id, aim);
         const next = fit.total.map((v, i) => v + rest[i]);
         const affinity =
-          Number(favs.includes(id)) +
-          Number(x.likes.some((t) => catalog[id].tags.includes(t)));
+          Number(favs.includes(id)) + Number(preferenceScore(id, x) > 0);
         const loss =
           distance(next, target) *
           (1 - 0.02 * affinity - 0.06 * catalog[id].foodPriority);

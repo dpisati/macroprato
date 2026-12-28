@@ -8,7 +8,13 @@ import {
   portion,
   type Profile,
 } from "./plan.ts";
-import { catalog, compatible, matching, groupFor } from "./catalog.ts";
+import {
+  preferenceScore,
+  catalog,
+  compatible,
+  matching,
+  groupFor,
+} from "./catalog.ts";
 export type Meal = ReturnType<typeof day>[number] & {
   time?: string;
   remind?: boolean;
@@ -218,7 +224,7 @@ export function addExtra(
   adjust: boolean,
 ): Schedule {
   const i = extraSlot(plan);
-  if (i === undefined || !compatible(id, x.diet)) return plan;
+  if (i === undefined || !compatible(id, x.diet, x.avoid)) return plan;
   const ingredients = recipes[id].ingredients;
   const base = nutrients(ingredients);
   const current = sum(plan.meals);
@@ -281,6 +287,7 @@ function fillKey(x: Profile) {
     x.diet,
     x.pattern ?? 0,
     [...(x.likes ?? [])].sort(),
+    ...(x.preferredFoods?.length ? [[...x.preferredFoods].sort()] : []),
     calculate(x).target,
     ...(x.avoid?.length ? [[...x.avoid].sort()] : []),
   ]);
@@ -294,7 +301,12 @@ export function staleSuggestions(plan: Schedule, x: Profile) {
       (!compatible(m.id, x.diet, x.avoid) ||
         (plan.fillKey !== undefined
           ? plan.fillKey !== fillKey(x)
-          : !!(x.likes?.length || x.pattern || x.macroShares))),
+          : !!(
+              x.likes?.length ||
+              x.preferredFoods?.length ||
+              x.pattern ||
+              x.macroShares
+            ))),
   );
 }
 export function clearMeals(
@@ -356,9 +368,7 @@ export function fillPlan(
             [5, 1, carbBudget ? 2 : 0.5, 0.5][k],
         0,
       );
-      const preferred = catalog[id].tags.filter((tag) =>
-        x.likes?.includes(tag),
-      ).length;
+      const preferred = preferenceScore(id, x);
       const cost =
         mismatch -
         0.4 * catalog[id].foodPriority +
@@ -398,12 +408,13 @@ export function copyDay(
   dest: Schedule,
   diet: number,
   keepPortions = false,
+  avoid?: string[],
 ) {
   let count = 0,
     replaced = 0;
   const meals = dest.meals.map((m) => {
     const match = source.meals.find((a) => a.i === m.i);
-    if (m.eaten || !match || !compatible(match.id, diet)) return m;
+    if (m.eaten || !match || !compatible(match.id, diet, avoid)) return m;
     count++;
     if (m.id >= 0) replaced++;
     return {

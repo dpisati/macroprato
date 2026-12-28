@@ -1,5 +1,18 @@
 // Proteína, carboidratos e gordura em g por 100 g. Valores típicos arredondados.
 export const foods: Record<string, number[]> = {
+  "Banana-da-terra": [1.3, 32, 0.4],
+  "Azeite de dendê": [0, 0, 100],
+  "Pimenta-de-cheiro": [1, 6, 0.3],
+  Mostarda: [4, 6, 3],
+  "Farinha de grão-de-bico": [22, 58, 7],
+  Fubá: [7, 79, 2],
+  Salsão: [0.7, 3, 0.2],
+  "Castanha-de-caju": [18, 30, 44],
+  "Alho em pó": [17, 73, 0.7],
+  Gengibre: [1.8, 18, 0.8],
+  "Bebida de amêndoas": [0.5, 0.4, 1.1],
+  "Farinha de arroz": [6, 80, 1.4],
+
   "Queijo muçarela": [22, 2.2, 22],
   "Molho de tomate": [1.4, 6, 0.4],
   Alho: [6.4, 33, 0.5],
@@ -150,7 +163,7 @@ export const recipes: Recipe[] = [
       Whey: 15,
       "Pasta de amendoim": 8,
     },
-    "Amasse a banana. Misture com ovo e aveia. Doure dos dois lados em frigideira antiaderente até firmar por dentro. Misture o whey com um pouco de água. Cubra as panquecas com o creme e a pasta de amendoim.",
+    "Amasse a banana. Misture com ovo e aveia. Faça discos de duas colheres em frigideira antiaderente em fogo médio-baixo. Vire quando as bordas firmarem, após 2 a 3 minutos, e doure até o centro cozinhar. Misture o whey com um pouco de água. Cubra as panquecas com o creme e a pasta de amendoim.",
   ),
   dish(
     "Aveia com morangos",
@@ -163,14 +176,14 @@ export const recipes: Recipe[] = [
       Chia: 12,
       "Pasta de amendoim": 10,
     },
-    "Misture a aveia, a chia e o iogurte em um pote. Tampe o pote. Leve à geladeira por 6 horas. Finalize com morangos lavados e pasta de amendoim.",
+    "Misture a aveia, a chia e o iogurte em um pote. Raspe o fundo para umedecer todos os flocos e tampe. Leve à geladeira por 6 horas. Finalize com morangos lavados e pasta de amendoim.",
   ),
   dish(
     "Crepioca com cottage",
     "crepioca",
     10,
     { "Goma hidratada": 85, "Ovo sem casca": 100, Cottage: 95, Tomate: 70 },
-    "Bata os ovos com a goma hidratada. Cozinhe em fogo baixo em frigideira antiaderente. Vire até o centro ficar firme. Recheie com cottage e cubinhos de tomate.",
+    "Bata os ovos com a goma hidratada. Aqueça uma frigideira antiaderente em fogo baixo e incline para espalhar a massa. Cozinhe por 2 a 3 minutos, até a borda se soltar. Vire até o centro ficar firme. Recheie com cottage e cubinhos de tomate.",
   ),
   dish(
     "Smoothie de morango",
@@ -183,7 +196,7 @@ export const recipes: Recipe[] = [
       Whey: 10,
       "Pasta de amendoim": 14,
     },
-    "Bata as frutas higienizadas com iogurte, pasta de amendoim e whey até ficar cremoso. Acrescente gelo a gosto. Sirva na hora.",
+    "Retire as folhas dos morangos e corte as frutas em pedaços. Bata com o iogurte, a pasta de amendoim e o whey por 30 a 45 segundos, até ficar cremoso. Acrescente gelo a gosto. Sirva na hora.",
   ),
   dish(
     "Sanduíche de frango",
@@ -196,7 +209,7 @@ export const recipes: Recipe[] = [
       Abacate: 55,
       Limão: 8,
     },
-    "Amasse o abacate com limão. Misture com o frango desfiado e a cenoura ralada. Recheie o pão. Sirva fresco.",
+    "Amasse o abacate com limão. Separe o frango cozido em fios com dois garfos. Rale a cenoura fino e misture os dois ao abacate até o recheio ficar cremoso. Recheie o pão. Sirva fresco.",
   ),
   dish(
     "Omelete de legumes",
@@ -208,7 +221,7 @@ export const recipes: Recipe[] = [
       Tomate: 60,
       "Batata cozida": 175,
     },
-    "Aqueça as rodelas de batata, o tomate e o frango desfiado. Junte os ovos batidos. Tampe a frigideira. Cozinhe em fogo baixo até o centro firmar.",
+    "Corte a batata cozida em rodelas finas e o tomate em cubos. Aqueça com o frango desfiado em frigideira antiaderente por 3 minutos, até secar o líquido. Junte os ovos batidos. Tampe a frigideira. Cozinhe em fogo baixo até o centro firmar.",
   ),
   dish(
     "Frango xadrez com arroz",
@@ -235,7 +248,7 @@ export const recipes: Recipe[] = [
       Azeite: 11,
       Limão: 15,
     },
-    "Salteie batata, cenoura ralada e brócolis no azeite. Junte o peixe já assado. Aqueça bem. Esprema o limão ao servir.",
+    "Salteie batata, cenoura ralada e brócolis no azeite. Junte o peixe já assado. Junte uma colher de água e tampe em fogo baixo até o peixe aquecer por dentro, sem mexer para não quebrar. Esprema o limão ao servir.",
   ),
   dish(
     "Penne com frango",
@@ -274,7 +287,7 @@ export const recipes: Recipe[] = [
       Cebola: 40,
       Azeite: 6,
     },
-    "Bata a abóbora e a batata com água quente até obter um creme. Doure a cebola no azeite. Adicione a carne moída pronta. Junte o creme. Ferva mexendo.",
+    "Bata a abóbora e a batata com água quente até obter um creme. Doure a cebola no azeite. Adicione a carne moída pronta. Junte o creme. Mexa em fogo baixo por 4 a 5 minutos, até o creme cobrir as costas da colher.",
   ),
   dish(
     "Salada de grão-de-bico",
@@ -288,7 +301,7 @@ export const recipes: Recipe[] = [
       Azeite: 7,
       Limão: 15,
     },
-    "Escorra o grão-de-bico frio. Misture com o frango desfiado, o tomate picado e a cenoura ralada. Tempere com azeite e limão. Mantenha refrigerado.",
+    "Escorra o grão-de-bico frio. Misture com o frango desfiado, o tomate picado e a cenoura ralada. Bata o azeite e o suco de limão com um garfo e envolva os grãos no tempero. Deixe pegar gosto por 5 minutos na geladeira. Mantenha refrigerado.",
   ),
   dish(
     "Panqueca de aveia e soja",
@@ -301,14 +314,14 @@ export const recipes: Recipe[] = [
       "Bebida de soja": 90,
       "Pasta de amendoim": 10,
     },
-    "Amasse a banana. Misture com aveia, proteína e bebida de soja. Doure pequenas porções dos dois lados em frigideira antiaderente. Cubra com pasta de amendoim.",
+    "Amasse a banana. Misture com aveia, proteína e bebida de soja. Descanse por 5 minutos para hidratar a aveia. Faça discos de 8 cm em frigideira antiaderente em fogo médio-baixo. Vire após 2 a 3 minutos, quando a borda firmar, e doure o outro lado. Cubra com pasta de amendoim.",
   ),
   dish(
     "Tofu mexido na torrada",
     "tofu-mexido",
     12,
     { "Tofu firme": 145, "Pão integral vegano": 75, Tomate: 60, Espinafre: 35 },
-    "Esmigalhe o tofu. Refogue com tomate e espinafre em uma frigideira antiaderente. Tempere a gosto. Distribua nas torradas.",
+    "Esmigalhe o tofu. Cozinhe o tomate em cubinhos em frigideira antiaderente por 2 minutos em fogo médio. Junte o tofu e mexa por 3 minutos, até secar. Acrescente o espinafre picado e mexa até murchar. Tempere a gosto. Distribua nas torradas.",
   ),
   dish(
     "Vitamina de banana e soja",
@@ -321,14 +334,14 @@ export const recipes: Recipe[] = [
       Aveia: 20,
       "Pasta de amendoim": 8,
     },
-    "Bata a banana gelada com bebida de soja, proteína e aveia. Adicione a pasta de amendoim. Bata novamente.",
+    "Bata a banana gelada com bebida de soja, proteína e aveia. Adicione a pasta de amendoim. Bata por mais 20 segundos, raspando as laterais com o aparelho desligado se a pasta grudar. Sirva quando não houver flocos inteiros.",
   ),
   dish(
     "Homus com tofu e cenoura",
     "homus",
     10,
     { "Grão-de-bico cozido": 120, "Tofu firme": 90, Limão: 15, Cenoura: 100 },
-    "Bata grão-de-bico, tofu, limão e um pouco de água até obter uma pasta lisa. Sirva com palitos de cenoura.",
+    "Escorra o grão-de-bico e corte o tofu em cubos. Bata os dois com o suco de limão por 30 segundos. Raspe as laterais e bata de novo, adicionando água às colheradas até a pasta ficar lisa e firme. Sirva com palitos de cenoura.",
   ),
   dish(
     "Arroz com lentilha e soja",
@@ -341,7 +354,7 @@ export const recipes: Recipe[] = [
       Cebola: 35,
       Azeite: 10,
     },
-    "Doure a cebola no azeite. Junte a soja escorrida. Refogue a mistura. Incorpore a lentilha e o arroz. Aqueça por inteiro.",
+    "Doure a cebola no azeite. Junte a soja escorrida. Mexa por 4 minutos em fogo médio-alto até a soja começar a dourar e o fundo da panela secar. Incorpore a lentilha e o arroz. Aqueça por inteiro.",
   ),
   dish(
     "Estrogonofe de soja",
@@ -354,7 +367,7 @@ export const recipes: Recipe[] = [
       "Arroz cozido": 150,
       Azeite: 7,
     },
-    "Refogue a soja no azeite com tomate picado. Bata o tofu com água até formar um creme. Incorpore ao refogado. Aqueça por inteiro. Sirva com arroz.",
+    "Esprema a soja hidratada e doure no azeite por 4 minutos em fogo médio. Junte o tomate picado e cozinhe até virar molho, amassando com a colher. Bata o tofu com água até formar um creme. Incorpore ao refogado. Aqueça por inteiro. Sirva com arroz.",
   ),
   dish(
     "Soja com batata e pimentão",
@@ -367,7 +380,7 @@ export const recipes: Recipe[] = [
       Cebola: 40,
       Azeite: 12,
     },
-    "Refogue cebola e pimentão em tiras no azeite. Acrescente a soja e as batatas em cubos. Doure mexendo.",
+    "Refogue cebola e pimentão em tiras no azeite. Acrescente a soja e as batatas em cubos. Espalhe em uma camada e doure em fogo médio por 6 a 8 minutos, virando a batata quando formar uma crosta.",
   ),
   dish(
     "Hambúrguer de lentilha",
@@ -381,14 +394,14 @@ export const recipes: Recipe[] = [
       Tomate: 50,
       Azeite: 8,
     },
-    "Amasse a lentilha. Misture com aveia e soja bem espremida. Modele discos. Doure no azeite dos dois lados. Sirva no pão com tomate.",
+    "Amasse a lentilha. Misture com aveia e soja bem espremida. Deixe a aveia absorver a umidade por 5 minutos. Aperte pequenas porções entre as mãos e forme discos de 1 cm. Aqueça o azeite em fogo médio e doure por 3 a 4 minutos de cada lado, virando só quando a base estiver firme. Sirva no pão com tomate.",
   ),
   dish(
     "Omelete de espinafre",
     "omelete-de-espinafre-simples",
     12,
     { "Ovo sem casca": 100, Espinafre: 65, Cottage: 100, "Batata cozida": 170 },
-    "Murche o espinafre. Adicione os ovos batidos. Cozinhe até firmar. Recheie com cottage. Sirva com batata.",
+    "Pique o espinafre e mexa em frigideira antiaderente por 1 a 2 minutos, até murchar e a água evaporar. Adicione os ovos batidos. Cozinhe até firmar. Recheie com cottage. Sirva com batata.",
   ),
   dish(
     "Mingau de morango",
@@ -401,7 +414,7 @@ export const recipes: Recipe[] = [
       "Proteína isolada de soja": 15,
       Chia: 8,
     },
-    "Cozinhe aveia e bebida de soja até engrossar. Retire do fogo. Misture a proteína dissolvida em água. Finalize com morango e chia.",
+    "Misture a aveia e a bebida de soja numa panela pequena. Cozinhe em fogo baixo por 4 a 6 minutos, mexendo até a colher abrir um caminho no fundo. Retire do fogo. Misture a proteína dissolvida em água. Finalize com morango e chia.",
   ),
   dish(
     "Tofu grelhado com brócolis",
@@ -413,14 +426,14 @@ export const recipes: Recipe[] = [
       "Arroz cozido": 180,
       Limão: 12,
     },
-    "Seque o tofu. Corte em fatias. Grelhe em frigideira antiaderente. Sirva com brócolis e arroz aquecidos. Tempere com limão.",
+    "Seque o tofu. Corte em fatias. Aqueça uma frigideira antiaderente em fogo médio-alto. Grelhe por 3 a 4 minutos de cada lado sem arrastar o tofu até dourar. Sirva com brócolis e arroz aquecidos. Tempere com limão.",
   ),
   dish(
     "Creme de ervilha e tofu",
     "creme-de-ervilha",
     15,
     { "Ervilha seca cozida": 220, "Tofu firme": 110, Cebola: 45, Azeite: 5 },
-    "Doure a cebola no azeite. Adicione ervilha e água quente. Bata até ficar cremoso. Aqueça com cubos de tofu.",
+    "Doure a cebola no azeite. Junte a ervilha cozida e água quente até cobrir. Ferva em fogo baixo por 5 minutos e amasse alguns grãos para testar se estão macios. Bata até ficar cremoso. Aqueça com cubos de tofu.",
   ),
   dish(
     "Sopa de feijão preto",
@@ -433,7 +446,7 @@ export const recipes: Recipe[] = [
       Limão: 10,
       "Tortilha integral vegana": 40,
     },
-    "Cozinhe a cebola e o tomate com um pouco de água por 5 min. Bata com o feijão e água quente. Aqueça até ferver. Finalize com limão e tiras de tortilha tostadas.",
+    "Cozinhe a cebola e o tomate com um pouco de água por 5 min. Junte o feijão cozido e água quente até cobrir. Fora do fogo, use um mixer até o caldo ficar cremoso. Aqueça até ferver. Finalize com limão e tiras de tortilha tostadas.",
   ),
   dish(
     "Fajitas de frango",
@@ -447,7 +460,7 @@ export const recipes: Recipe[] = [
       Azeite: 4,
       Limão: 15,
     },
-    "Doure a cebola e o pimentão em tiras no azeite por 5 min. Aqueça o frango em tiras com os legumes. Regue com limão. Recheie as tortilhas quentes.",
+    "Doure a cebola e o pimentão em tiras no azeite por 5 min. Corte o frango cozido em tiras finas e aqueça com os legumes por 3 a 4 minutos, mexendo para soltar o dourado da panela. Regue com limão. Recheie as tortilhas quentes.",
   ),
   dish(
     "Sanduíche de atum",
@@ -460,7 +473,7 @@ export const recipes: Recipe[] = [
       Tomate: 50,
       Limão: 6,
     },
-    "Misture o atum escorrido com iogurte e limão. Toste o pão. Monte com o creme de atum e rodelas de tomate.",
+    "Pressione o atum numa peneira para retirar o excesso de água. Desfaça as lascas com um garfo e misture com iogurte e limão até ficar cremoso. Toste o pão. Monte com o creme de atum e rodelas de tomate.",
   ),
   dish(
     "Salada de quinoa e grão-de-bico",
@@ -474,7 +487,7 @@ export const recipes: Recipe[] = [
       Limão: 15,
       Azeite: 4,
     },
-    "Solte os grãos de quinoa com um garfo. Misture com o grão-de-bico, tomate e cebola. Tempere com limão e azeite.",
+    "Solte os grãos de quinoa com um garfo. Escorra o grão-de-bico e pique o tomate em cubos pequenos. Fatie a cebola bem fino e misture tudo à quinoa fria. Tempere com limão e azeite.",
   ),
   dish(
     "Salmão com aspargos",
@@ -486,7 +499,7 @@ export const recipes: Recipe[] = [
       "Batata cozida": 170,
       Limão: 15,
     },
-    "Aqueça as batatas em cubos numa frigideira antiaderente. Junte os aspargos e o salmão assado. Tampe até aquecer por completo. Finalize com limão.",
+    "Aqueça as batatas em cubos numa frigideira antiaderente. Junte os aspargos e o salmão assado. Acrescente uma colher de água, tampe e aqueça em fogo baixo até o centro ficar quente e o peixe se separar em lascas. Finalize com limão.",
   ),
   dish(
     "Bowl mexicano de frango",
@@ -500,7 +513,7 @@ export const recipes: Recipe[] = [
       Abacate: 35,
       Limão: 10,
     },
-    "Aqueça o arroz com o feijão. Distribua o frango aquecido em cubos por cima. Misture tomate, abacate e limão. Coloque sobre o frango.",
+    "Aqueça o arroz com o feijão. Distribua o frango aquecido em cubos por cima. Corte o tomate e o abacate em cubos de 1 cm e envolva no suco de limão sem amassar. Coloque sobre o frango.",
   ),
   dish(
     "Falafel assado de aveia",
@@ -514,7 +527,7 @@ export const recipes: Recipe[] = [
       Azeite: 5,
       Limão: 8,
     },
-    "Amasse o grão-de-bico escorrido. Incorpore cebola, espinafre picado, aveia e limão. Modele discos pequenos. Pincele com azeite. Asse a 200 °C por 20 min, virando na metade.",
+    "Amasse o grão-de-bico escorrido. Incorpore cebola, espinafre picado, aveia e limão. Deixe a aveia hidratar por 5 minutos e modele discos de 1 cm com as mãos úmidas. Disponha em assadeira sem encostar. Pincele com azeite. Asse a 200 °C por 20 min, virando na metade.",
   ),
   dish(
     "Shakshuka com pão integral",
@@ -528,7 +541,7 @@ export const recipes: Recipe[] = [
       Azeite: 4,
       "Pão integral": 60,
     },
-    "Refogue cebola e pimentão no azeite. Cozinhe o tomate junto por 10 min. Abra cavidades no molho para os ovos. Tampe até claras e gemas firmarem. Sirva com torradas.",
+    "Refogue cebola e pimentão no azeite. Cozinhe o tomate junto por 10 min. Abra uma cavidade por ovo com a colher. Quebre os ovos um a um em uma xícara e deslize nas cavidades. Tampe até claras e gemas firmarem. Sirva com torradas.",
   ),
   dish(
     "Sopa de frango com macarrão",
@@ -541,14 +554,14 @@ export const recipes: Recipe[] = [
       Cebola: 30,
       Espinafre: 40,
     },
-    "Ferva cebola e cenoura em cubos em água temperada até amaciar. Junte frango desfiado e penne. Cozinhe por 3 min. Acrescente espinafre até murchar.",
+    "Corte cebola e cenoura em cubos de 1 cm. Cubra com água temperada e cozinhe por 8 a 10 minutos, até o garfo entrar na cenoura. Junte frango desfiado e penne. Cozinhe por 3 min. Acrescente espinafre até murchar.",
   ),
   dish(
     "Sopa de lentilha e cenoura",
     "https://www.bbcgoodfood.com/recipes/lentil-soup",
     20,
     { "Lentilha cozida": 245, Cenoura: 100, Cebola: 45, Azeite: 5, Limão: 10 },
-    "Doure a cebola no azeite. Cozinhe a cenoura com água até amaciar. Adicione a lentilha. Bata metade da sopa para engrossar. Finalize com limão.",
+    "Doure a cebola no azeite. Cozinhe a cenoura com água até amaciar. Adicione a lentilha. Fora do fogo, empurre os legumes para um lado e bata só metade com um mixer. Misture ao restante para engrossar sem perder os pedaços. Finalize com limão.",
   ),
   dish(
     "Camarão com brócolis",
@@ -561,7 +574,7 @@ export const recipes: Recipe[] = [
       Azeite: 5,
       Limão: 10,
     },
-    "Salteie o brócolis em azeite por 2 min. Aqueça o camarão com o brócolis. Tempere com limão. Sirva sobre arroz quente.",
+    "Salteie o brócolis em azeite por 2 min. Seque o camarão cozido e junte por último ao brócolis. Mexa em fogo médio só até aquecer por dentro para não endurecer. Tempere com limão. Sirva sobre arroz quente.",
   ),
   dish(
     "Wrap de frango e abacate",
@@ -574,7 +587,7 @@ export const recipes: Recipe[] = [
       Tomate: 60,
       Limão: 8,
     },
-    "Amasse o abacate com limão. Espalhe na tortilha morna. Adicione frango desfiado e tomate. Dobre as laterais e enrole.",
+    "Amasse o abacate com limão. Aqueça a tortilha por 15 segundos de cada lado em frigideira seca. Espalhe o creme no centro, deixando 2 cm livres nas bordas. Adicione frango desfiado e tomate. Dobre as laterais e enrole.",
   ),
   dish(
     "Pudim de chia com banana",
@@ -586,7 +599,7 @@ export const recipes: Recipe[] = [
       Banana: 90,
       "Proteína isolada de soja": 18,
     },
-    "Bata a bebida de soja com metade da banana e a proteína. Misture a chia. Refrigere por 2 h. Cubra com a banana restante em rodelas.",
+    "Bata a bebida de soja com metade da banana e a proteína. Misture a chia em um pote e mexa novamente após 10 minutos para desfazer os grumos. Refrigere por 2 h. Cubra com a banana restante em rodelas.",
   ),
   dish(
     "Torrada com abacate e ovo",
@@ -599,14 +612,14 @@ export const recipes: Recipe[] = [
       Cottage: 40,
       Limão: 6,
     },
-    "Cozinhe os ovos sem casca em água fervente suave até ficarem firmes. Toste o pão. Amasse o abacate com limão. Monte com cottage, abacate e ovos.",
+    "Quebre cada ovo numa xícara e deslize em água com pequenas bolhas. Cozinhe por 5 a 7 minutos ou até a gema e a clara firmarem e retire com escumadeira. Toste o pão. Amasse o abacate com limão. Monte com cottage, abacate e ovos.",
   ),
   dish(
     "Parfait de mirtilo",
     "https://www.bbcgoodfood.com/recipes/raspberry-mango-yogurt-parfait",
     8,
     { "Iogurte grego natural zero": 210, Mirtilo: 80, Aveia: 35, Chia: 6 },
-    "Toste a aveia na frigideira seca por 3 min. Deixe esfriar. Alterne camadas de iogurte, mirtilos e aveia. Finalize com chia.",
+    "Toste a aveia em frigideira seca por 3 minutos em fogo médio, mexendo até dourar levemente e perfumar. Deixe esfriar. Alterne camadas de iogurte, mirtilos e aveia. Finalize com chia.",
   ),
   dish(
     "Vitamina de manga e banana",
@@ -618,7 +631,7 @@ export const recipes: Recipe[] = [
       "Bebida de soja": 170,
       "Proteína isolada de soja": 20,
     },
-    "Corte a manga e a banana geladas. Bata com a bebida de soja. Acrescente a proteína. Bata até ficar homogêneo.",
+    "Corte a manga e a banana geladas. Coloque a bebida de soja no liquidificador, junte as frutas em cubos e bata por 30 segundos. Acrescente a proteína. Bata até ficar homogêneo.",
   ),
   dish(
     "Curry de grão-de-bico",
@@ -632,7 +645,7 @@ export const recipes: Recipe[] = [
       "Curry em pó": 4,
       "Arroz cozido": 100,
     },
-    "Doure a cebola e o curry no azeite. Acrescente tomate e um pouco de água. Cozinhe com o grão-de-bico por 12 min. Sirva com arroz aquecido.",
+    "Refogue a cebola picada no azeite por 3 minutos em fogo médio. Junte o curry e mexa por 30 segundos até perfumar. Acrescente tomate e um pouco de água. Cozinhe com o grão-de-bico por 12 min. Sirva com arroz aquecido.",
   ),
   dish(
     "Patinho com brócolis",
@@ -645,7 +658,7 @@ export const recipes: Recipe[] = [
       Azeite: 4,
       "Arroz cozido": 140,
     },
-    "Salteie a cebola no azeite. Acrescente o brócolis e o patinho. Aqueça por completo. Sirva com arroz quente.",
+    "Fatie a cebola e salteie no azeite em fogo médio-alto por 3 minutos, até as bordas dourarem. Acrescente o brócolis e o patinho. Aqueça por completo. Sirva com arroz quente.",
   ),
   dish(
     "Tacos de tilápia",
@@ -658,7 +671,7 @@ export const recipes: Recipe[] = [
       Abacate: 40,
       Limão: 15,
     },
-    "Separe o peixe aquecido em lascas. Misture tomate e abacate com limão. Aqueça as tortilhas. Recheie com peixe e salsa.",
+    "Separe o peixe aquecido em lascas. Corte tomate e abacate em cubos pequenos. Regue com limão e misture delicadamente para manter os pedaços. Aqueça as tortilhas. Recheie com peixe e salsa.",
   ),
   dish(
     "Moqueca leve de peixe",
@@ -672,7 +685,7 @@ export const recipes: Recipe[] = [
       "Leite de coco light": 55,
       "Arroz cozido": 130,
     },
-    "Distribua cebola, pimentão e tomate em camadas na panela. Regue com leite de coco e um pouco de água. Cozinhe tampado por 12 min. Aqueça o peixe no molho sem desmanchar. Sirva com arroz.",
+    "Distribua cebola, pimentão e tomate em camadas na panela. Regue com leite de coco e um pouco de água. Quando começar a borbulhar, tampe e cozinhe em fogo baixo por 12 minutos, até o pimentão ficar macio. Aqueça o peixe no molho sem desmanchar. Sirva com arroz.",
   ),
   dish(
     "Canja de galinha",
@@ -686,7 +699,7 @@ export const recipes: Recipe[] = [
       Cebola: 40,
       Azeite: 4,
     },
-    "Refogue a cebola no azeite. Cubra com água e cozinhe a cenoura em cubos até amaciar. Junte o frango desfiado, o arroz e a batata. Ferva por 5 min.",
+    "Refogue a cebola no azeite. Corte a cenoura em cubos de 1 cm e junte à cebola. Cubra com água e cozinhe por cerca de 10 minutos, até a cenoura ceder ao garfo. Junte o frango desfiado, o arroz e a batata. Ferva por 5 min.",
   ),
   dish(
     "Prato feito de frango e feijão",
@@ -700,14 +713,14 @@ export const recipes: Recipe[] = [
       Tomate: 60,
       Azeite: 3,
     },
-    "Aqueça o frango, o arroz e o feijão separadamente. Prepare o ovo no azeite até a gema firmar. Monte o prato com o ovo e rodelas de tomate.",
+    "Aqueça o frango, o arroz e o feijão separadamente. Aqueça o azeite em fogo baixo e quebre o ovo na frigideira. Tampe por 4 a 6 minutos ou até clara e gema firmarem. Monte o prato com o ovo e rodelas de tomate.",
   ),
   dish(
     "Tapioca de banana e cottage",
     "https://www.receiteria.com.br/receita/tapioca-com-queijo/",
     9,
     { "Goma hidratada": 65, Cottage: 130, Banana: 80 },
-    "Peneire a goma em uma frigideira seca. Aqueça até formar um disco. Recheie com cottage e banana em fatias. Dobre ao meio.",
+    "Peneire a goma em uma frigideira seca. Nivele com as costas de uma colher e aqueça em fogo médio por 1 a 2 minutos, até o disco se soltar inteiro. Recheie com cottage e banana em fatias. Dobre ao meio.",
   ),
   dish(
     "Ovos mexidos com torrada integral",
@@ -720,7 +733,7 @@ export const recipes: Recipe[] = [
       Azeite: 3,
       Banana: 95,
     },
-    "Torre o pão. Bata os ovos com as claras. Mexa no azeite até firmar por completo. Sirva com a banana.",
+    "Torre o pão. Bata os ovos com as claras. Aqueça o azeite em fogo baixo e despeje a mistura. Puxe as bordas para o centro com uma espátula até não restar ovo líquido. Sirva com a banana.",
   ),
   dish(
     "Frango desfiado com batata inglesa e salada",
@@ -735,7 +748,7 @@ export const recipes: Recipe[] = [
       Azeite: 15,
       Limão: 10,
     },
-    "Desfie o frango. Corte a batata cozida em cubos. Misture com a cenoura ralada, o tomate e o espinafre lavados. Tempere com azeite e limão.",
+    "Desfie o frango. Deixe a batata cozida esfriar antes de cortar em cubos de 2 cm para que não desmanche. Misture com a cenoura ralada, o tomate e o espinafre lavados. Tempere com azeite e limão.",
   ),
   dish(
     "Wrap de carne moída com salada",
@@ -762,7 +775,7 @@ export const recipes: Recipe[] = [
       Banana: 80,
       "Iogurte grego natural zero": 90,
     },
-    "Bata a banana com a aveia e as claras. Cozinhe discos pequenos em frigideira antiaderente até firmar dos dois lados. Cubra com iogurte.",
+    "Bata a banana com a aveia e as claras. Faça discos pequenos em frigideira antiaderente em fogo médio-baixo. Vire após 2 minutos, quando surgirem bolhas, e cozinhe até o centro firmar. Cubra com iogurte.",
   ),
   dish(
     "Vitamina de morango e banana",
@@ -774,7 +787,7 @@ export const recipes: Recipe[] = [
       "Iogurte grego natural zero": 180,
       "Bebida de soja": 120,
     },
-    "Fatie a banana. Bata com morango, iogurte e bebida de soja. Sirva gelada.",
+    "Fatie a banana. Retire as folhas dos morangos. Bata as frutas com o iogurte e a bebida de soja por 30 a 45 segundos, até ficar sem pedaços. Sirva gelada.",
   ),
   dish(
     "Sanduíche de salpicão leve",
@@ -801,7 +814,7 @@ export const recipes: Recipe[] = [
       "Batata cozida": 150,
       Azeite: 4,
     },
-    "Doure o pimentão no azeite. Junte a batata em fatias. Cubra com os ovos e claras batidos. Tampe até firmar completamente.",
+    "Doure o pimentão no azeite. Junte a batata em fatias. Cubra com os ovos e claras batidos. Tampe e cozinhe em fogo baixo por 5 a 7 minutos, até o centro firmar e as bordas se soltarem.",
   ),
   dish(
     "Penne de frango ao pesto de espinafre",
@@ -815,7 +828,7 @@ export const recipes: Recipe[] = [
       Limão: 8,
       Cottage: 40,
     },
-    "Bata o espinafre com azeite, cottage e limão. Aqueça o penne com o frango em cubos. Misture o molho fora do fogo.",
+    "Bata o espinafre com azeite, cottage e limão. Aqueça o penne com o frango em cubos. Reserve uma colher da água do cozimento do penne. Fora do fogo, envolva o macarrão no pesto e use a água para soltar o molho se necessário.",
   ),
   dish(
     "Salada de quinoa, grão-de-bico e tofu",
@@ -829,7 +842,7 @@ export const recipes: Recipe[] = [
       Limão: 10,
       Azeite: 4,
     },
-    "Solte a quinoa com um garfo. Junte o grão-de-bico, a cebola e o tofu em cubos. Regue com azeite e limão.",
+    "Solte a quinoa com um garfo. Escorra o grão-de-bico e seque o tofu antes de cortar em cubos de 1 cm. Misture à quinoa fria com a cebola bem picada. Regue com azeite e limão.",
   ),
   dish(
     "Salada de grão-de-bico com espinafre",
@@ -843,7 +856,7 @@ export const recipes: Recipe[] = [
       Limão: 12,
       Azeite: 5,
     },
-    "Lave as folhas. Misture com tomate, feijão e grão-de-bico escorridos. Tempere com limão e azeite.",
+    "Lave e seque o espinafre, remova talos duros e rasgue as folhas grandes com as mãos. Misture com tomate, feijão e grão-de-bico escorridos. Tempere com limão e azeite.",
   ),
   dish(
     "Homus rosado com palitos de legumes",
@@ -857,7 +870,7 @@ export const recipes: Recipe[] = [
       Cenoura: 75,
       Pimentão: 60,
     },
-    "Bata o grão-de-bico com tofu, beterraba e limão. Corte cenoura e pimentão em tiras. Sirva com o creme.",
+    "Corte a beterraba cozida e o tofu em cubos. Processe com grão-de-bico escorrido e limão por 1 minuto, raspando as laterais até a cor ficar uniforme. Corte cenoura e pimentão em tiras. Sirva com o creme.",
   ),
   dish(
     "Hambúrguer de feijão preto",
@@ -871,7 +884,7 @@ export const recipes: Recipe[] = [
       Tomate: 40,
       Azeite: 4,
     },
-    "Amasse o feijão. Misture com soja escorrida e aveia. Modele e doure no azeite dos dois lados. Sirva no pão com tomate.",
+    "Amasse o feijão. Misture com soja escorrida e aveia. Descanse por 5 minutos e modele discos de 1 cm. Doure no azeite em fogo médio por 3 a 4 minutos de cada lado, até formar crosta. Sirva no pão com tomate.",
   ),
   dish(
     "Creme verde de ervilha com hortelã",
@@ -885,14 +898,14 @@ export const recipes: Recipe[] = [
       Cebola: 30,
       Azeite: 4,
     },
-    "Refogue a cebola em azeite. Aqueça a ervilha com espinafre e água. Bata com tofu e hortelã. Volte à panela até borbulhar.",
+    "Refogue a cebola em azeite. Junte as ervilhas cozidas e água até cobrir. Deixe ferver por 5 minutos e acrescente o espinafre no último minuto para murchar. Bata com tofu e hortelã. Volte à panela até borbulhar.",
   ),
   dish(
     "Falafel de forno com aveia",
     "https://www.bbcgoodfood.com/recipes/baked-falafel",
     32,
     { "Grão-de-bico cozido": 180, Aveia: 25, Cebola: 30, Limão: 10, Azeite: 5 },
-    "Triture o grão-de-bico escorrido com cebola e limão. Misture a aveia. Modele bolinhos achatados. Pincele azeite e asse a 200 °C por 22 minutos, virando na metade.",
+    "Triture o grão-de-bico escorrido com cebola e limão. Adicione a aveia e deixe descansar por 5 minutos. Aperte uma colherada na mão para conferir se a massa fica unida. Modele bolinhos achatados. Pincele azeite e asse a 200 °C por 22 minutos, virando na metade.",
   ),
   dish(
     "Chia com mirtilo e iogurte",
@@ -904,14 +917,14 @@ export const recipes: Recipe[] = [
       Mirtilo: 90,
       "Bebida de soja": 60,
     },
-    "Mexa a chia com iogurte e bebida de soja. Refrigere por 4 horas. Cubra com mirtilos.",
+    "Mexa a chia com iogurte e bebida de soja. Espere 10 minutos e mexa outra vez para desfazer os grumos. Tampe e refrigere por 4 horas, até a chia engrossar o creme. Cubra com mirtilos.",
   ),
   dish(
     "Torrada de abacate e cottage",
     "https://www.bbcgoodfood.com/recipes/avocado-toast",
     8,
     { "Pão integral": 75, Cottage: 120, Abacate: 45, Limão: 5 },
-    "Torre o pão. Amasse o abacate com limão. Espalhe sobre a torrada e cubra com cottage.",
+    "Toste o pão em frigideira seca em fogo médio por 1 a 2 minutos de cada lado, até as bordas dourarem. Amasse o abacate com limão. Espalhe sobre a torrada e cubra com cottage.",
   ),
   dish(
     "Aveia de geladeira com morango e amendoim",
@@ -924,14 +937,14 @@ export const recipes: Recipe[] = [
       "Bebida de soja": 160,
       "Proteína isolada de soja": 18,
     },
-    "Misture a bebida de soja e a proteína. Junte aveia e pasta de amendoim. Cubra com morangos e refrigere por 6 horas.",
+    "Misture a bebida de soja e a proteína. Dissolva a pasta de amendoim na mistura com um garfo. Junte a aveia e mexa até umedecer todos os flocos. Cubra com morangos e refrigere por 6 horas.",
   ),
   dish(
     "Lassi de manga",
     "https://www.bbcgoodfood.com/recipes/mango-lassi",
     5,
     { Manga: 145, "Iogurte grego natural zero": 200, "Bebida de soja": 65 },
-    "Descasque e pique a manga. Bata com iogurte e bebida de soja gelada. Sirva imediatamente.",
+    "Descasque e pique a manga. Bata a manga com o iogurte por 30 segundos. Acrescente a bebida de soja gelada aos poucos e bata até o creme escorrer facilmente do copo. Sirva imediatamente.",
   ),
   dish(
     "Burrito de feijão e pimentão",
@@ -945,7 +958,7 @@ export const recipes: Recipe[] = [
       "Soja texturizada hidratada": 60,
       Cebola: 30,
     },
-    "Refogue o pimentão e a cebola com um pouco de água. Adicione soja, feijão e arroz. Aqueça as tortilhas e enrole o recheio.",
+    "Refogue o pimentão e a cebola com um pouco de água. Esprema a soja hidratada e junte com o feijão escorrido e o arroz cozido. Mexa por 4 minutos em fogo médio até o recheio ficar quente e sem caldo. Aqueça as tortilhas e enrole o recheio.",
   ),
   dish(
     "Arroz e feijão preto com soja",
@@ -958,7 +971,7 @@ export const recipes: Recipe[] = [
       Cebola: 35,
       Azeite: 4,
     },
-    "Doure a cebola e a soja no azeite. Junte o feijão com um pouco de água. Deixe engrossar e sirva com arroz quente.",
+    "Doure a cebola e a soja no azeite. Junte o feijão com um pouco de água. Amasse uma colherada de feijão contra a lateral da panela. Cozinhe em fogo baixo por 5 minutos, até o caldo engrossar, e sirva com arroz quente.",
   ),
   dish(
     "Frango agridoce de manga com arroz",
@@ -972,7 +985,7 @@ export const recipes: Recipe[] = [
       Cebola: 25,
       Azeite: 5,
     },
-    "Doure o pimentão e a cebola no azeite. Bata a manga com água. Aqueça o frango em cubos no molho com os legumes. Sirva com arroz.",
+    "Doure o pimentão e a cebola no azeite. Descasque a manga e corte a polpa em cubos. Bata com água às colheradas até obter um molho que cubra a colher. Aqueça o frango em cubos no molho com os legumes. Sirva com arroz.",
   ),
   dish(
     "Escondidinho de patinho com batata-doce",
@@ -985,7 +998,7 @@ export const recipes: Recipe[] = [
       Cebola: 35,
       Azeite: 6,
     },
-    "Refogue cebola e cenoura no azeite. Junte o patinho. Cubra com a batata-doce amassada. Asse a 200 °C por 18 minutos.",
+    "Refogue cebola e cenoura no azeite. Junte o patinho. Espalhe o recheio em um refratário pequeno. Amasse a batata-doce ainda quente e cubra o recheio até as bordas, riscando a superfície com um garfo. Asse a 200 °C por 18 minutos.",
   ),
   dish(
     "Creme de abóbora e lentilha ao curry",
@@ -999,7 +1012,7 @@ export const recipes: Recipe[] = [
       Cebola: 30,
       Azeite: 4,
     },
-    "Refogue a cebola e o curry no azeite. Junte abóbora, lentilha, tofu e água. Bata até ficar liso. Volte a aquecer até ferver.",
+    "Refogue a cebola e o curry no azeite. Adicione a abóbora cozida em cubos, a lentilha e o tofu. Cubra com água e cozinhe por 5 minutos em fogo baixo até a abóbora desmanchar. Bata até ficar liso. Volte a aquecer até ferver.",
   ),
   dish(
     "Torrada de tofu ao curry e abacate",
@@ -1012,7 +1025,7 @@ export const recipes: Recipe[] = [
       "Curry em pó": 2,
       Tomate: 55,
     },
-    "Esfarele o tofu. Refogue com tomate e curry. Torre o pão e espalhe o abacate. Sirva com o tofu.",
+    "Esfarele o tofu. Cozinhe o tomate picado em frigideira antiaderente por 2 minutos. Junte curry e tofu e mexa por 3 a 4 minutos, até secar o excesso de líquido. Torre o pão e espalhe o abacate. Sirva com o tofu.",
   ),
   dish(
     "Homus de beterraba no pão integral",
@@ -1025,7 +1038,7 @@ export const recipes: Recipe[] = [
       "Pão integral vegano": 60,
       Azeite: 4,
     },
-    "Bata a beterraba cozida com o grão-de-bico, limão e azeite. Torre o pão. Espalhe o creme.",
+    "Escorra o grão-de-bico e pique a beterraba cozida. Bata com limão e azeite por 1 minuto, juntando um pouco de água se a lâmina travar. Torre o pão. Espalhe o creme.",
   ),
   dish(
     "Omelete de espinafre com torrada e frutas",
@@ -1038,7 +1051,7 @@ export const recipes: Recipe[] = [
       "Pão integral": 60,
       Morango: 80,
     },
-    "Murche o espinafre na frigideira. Cubra com ovos e claras batidos. Cozinhe até firmar. Sirva com pão torrado e morangos.",
+    "Murche o espinafre na frigideira. Cubra com ovos e claras batidos. Abaixe o fogo e tampe por 3 a 5 minutos, até não haver ovo líquido no centro. Dobre com uma espátula. Sirva com pão torrado e morangos.",
   ),
   dish(
     "Tofu assado com brócolis e batata",
@@ -1051,7 +1064,7 @@ export const recipes: Recipe[] = [
       Azeite: 5,
       Limão: 10,
     },
-    "Seque o tofu e corte em cubos. Tempere com azeite e limão. Asse a 210 °C por 20 minutos. Sirva com brócolis e batata quentes.",
+    "Seque o tofu e corte em cubos. Tempere com azeite e limão. Distribua em uma assadeira sem sobrepor. Asse em forno preaquecido a 210 °C por 20 minutos, virando na metade para dourar as bordas. Sirva com brócolis e batata quentes.",
   ),
   dish(
     "Frango em tiras com pimentão e quinoa",
@@ -1065,7 +1078,7 @@ export const recipes: Recipe[] = [
       Azeite: 6,
       Limão: 8,
     },
-    "Corte o frango e o pimentão em tiras. Salteie com cebola e azeite. Finalize com limão e sirva sobre a quinoa.",
+    "Corte o frango e o pimentão em tiras. Aqueça o azeite em fogo médio-alto e salteie com a cebola fatiada por 4 minutos, até o pimentão ficar macio mas ainda crocante. Finalize com limão e sirva sobre a quinoa.",
   ),
   dish(
     "Sopa de cenoura e ervilha amarela com especiarias",
@@ -1079,7 +1092,7 @@ export const recipes: Recipe[] = [
       Cebola: 25,
       Azeite: 4,
     },
-    "Refogue a cenoura ralada com cebola, azeite e curry. Junte ervilha amarela e água. Cozinhe por 10 minutos. Bata com bebida de soja sem açúcar.",
+    "Refogue a cenoura ralada com cebola, azeite e curry. Junte ervilha amarela e água. Ferva em fogo baixo por 10 minutos, mexendo o fundo da panela até os grãos se desfazerem sob a colher. Bata com bebida de soja sem açúcar.",
   ),
   dish(
     "Curry de soja com tomate e coco",
@@ -1093,7 +1106,7 @@ export const recipes: Recipe[] = [
       Cebola: 30,
       "Arroz cozido": 125,
     },
-    "Refogue a cebola e o tomate com água. Adicione o curry e a soja escorrida. Cozinhe no leite de coco por 8 minutos. Sirva com arroz.",
+    "Pique a cebola e o tomate em cubinhos. Refogue em fogo médio com duas colheres de água por 5 minutos, até o tomate formar um molho. Adicione o curry e a soja escorrida. Cozinhe no leite de coco por 8 minutos. Sirva com arroz.",
   ),
   dish(
     "Bibimbap de patinho e legumes",
@@ -1108,7 +1121,7 @@ export const recipes: Recipe[] = [
       Azeite: 4,
       Shoyu: 8,
     },
-    "Salteie cenoura e espinafre separadamente no azeite. Aqueça o patinho com shoyu. Cubra o arroz com os legumes e a carne. Cozinhe o ovo até firmar e coloque no centro. Misture ao servir.",
+    "Corte a cenoura em palitos finos e salteie no azeite por 3 minutos. Reserve e murche o espinafre na mesma panela por 1 minuto. Aqueça o patinho com shoyu. Cubra o arroz com os legumes e a carne. Cozinhe o ovo até firmar e coloque no centro. Misture ao servir.",
   ),
   dish(
     "Onigiri de atum",
@@ -1121,7 +1134,7 @@ export const recipes: Recipe[] = [
       "Iogurte grego natural zero": 15,
       Limão: 5,
     },
-    "Amasse o atum com iogurte e limão. Espalhe o arroz japonês cozido na palma úmida. Feche em torno do recheio. Modele triângulos e envolva com nori.",
+    "Amasse o atum com iogurte e limão. Espalhe o arroz japonês cozido na palma úmida. Coloque o atum no centro, deixando as bordas livres. Cubra com mais arroz e aperte levemente com as mãos úmidas para selar. Modele triângulos e envolva com nori.",
   ),
   dish(
     "Kimbap de omelete e cenoura",
@@ -1136,7 +1149,7 @@ export const recipes: Recipe[] = [
       "Alga nori": 5,
       Azeite: 3,
     },
-    "Faça uma omelete fina de ovos e claras no azeite até firmar. Corte em tiras. Refogue o espinafre. Espalhe o arroz sobre a alga. Enrole com cenoura, espinafre e omelete. Fatie.",
+    "Faça uma omelete fina de ovos e claras no azeite até firmar. Corte em tiras. Refogue o espinafre. Espalhe o arroz sobre a alga. Alinhe palitos de cenoura, espinafre e omelete na parte inferior da alga. Enrole apertando de leve e umedeça a borda livre para fechar. Fatie.",
   ),
   dish(
     "Gado-gado com molho de amendoim",
@@ -1151,7 +1164,7 @@ export const recipes: Recipe[] = [
       Limão: 12,
       Shoyu: 6,
     },
-    "Sele o tofu em frigideira antiaderente. Fatie a batata e o pepino. Misture a pasta de amendoim com limão, shoyu e água morna. Regue o tofu e os legumes, incluindo a cenoura.",
+    "Seque o tofu e corte em cubos de 2 cm. Doure em frigideira antiaderente em fogo médio-alto por 2 a 3 minutos de cada lado. Fatie a batata e o pepino. Misture a pasta de amendoim com limão, shoyu e água morna. Regue o tofu e os legumes, incluindo a cenoura.",
   ),
   dish(
     "Nasi goreng de frango",
@@ -1166,7 +1179,7 @@ export const recipes: Recipe[] = [
       Azeite: 5,
       Cenoura: 50,
     },
-    "Doure a cebola e a cenoura no azeite. Junte frango, arroz e shoyu. Salteie até aquecer por completo. Cozinhe o ovo até firmar e sirva por cima.",
+    "Doure a cebola e a cenoura no azeite. Junte frango, arroz e shoyu. Espalhe em fogo médio-alto e deixe a base dourar por 1 minuto. Solte os grãos com a espátula e salteie até aquecer por inteiro. Cozinhe o ovo até firmar e sirva por cima.",
   ),
   dish(
     "Bánh mì de frango",
@@ -1181,7 +1194,7 @@ export const recipes: Recipe[] = [
       "Iogurte grego natural zero": 25,
       Shoyu: 5,
     },
-    "Marine a cenoura ralada e o pepino no limão por 10 min. Aqueça o frango com shoyu. Passe iogurte no pão aberto. Recheie com frango e os legumes escorridos.",
+    "Marine a cenoura ralada e o pepino no limão por 10 min. Desfie o frango cozido e mexa com shoyu em fogo médio por 3 minutos, até o líquido envolver os fios. Passe iogurte no pão aberto. Recheie com frango e os legumes escorridos.",
   ),
   dish(
     "Okonomiyaki de repolho",
@@ -1195,7 +1208,7 @@ export const recipes: Recipe[] = [
       Shoyu: 8,
       Azeite: 5,
     },
-    "Fatie o repolho bem fino. Bata ovos, claras e aveia moída. Incorpore o repolho. Cozinhe no azeite em fogo baixo com tampa. Vire e doure até firmar o centro. Tempere com shoyu.",
+    "Fatie o repolho bem fino. Bata ovos, claras e aveia moída. Incorpore o repolho. Aqueça o azeite em frigideira antiaderente e espalhe a mistura em disco de 2 cm de altura. Tampe e cozinhe em fogo baixo por 5 minutos, até a base firmar. Vire e doure até firmar o centro. Tempere com shoyu.",
   ),
   dish(
     "Feijoada leve com carne magra",
@@ -1208,7 +1221,7 @@ export const recipes: Recipe[] = [
       Cebola: 40,
       Azeite: 5,
     },
-    "Doure a cebola no azeite. Junte a carne e o feijão com um pouco de água. Amasse parte dos grãos. Cozinhe em fogo baixo por 15 min para engrossar. Sirva com arroz.",
+    "Doure a cebola no azeite. Junte a carne e o feijão com um pouco de água. Amasse uma concha dos grãos contra a lateral da panela e misture ao caldo, deixando os demais inteiros. Cozinhe em fogo baixo por 15 min para engrossar. Sirva com arroz.",
   ),
   dish(
     "Baião de dois com queijo coalho",
@@ -1222,7 +1235,7 @@ export const recipes: Recipe[] = [
       Tomate: 70,
       Azeite: 3,
     },
-    "Doure o queijo em cubos e reserve. Refogue cebola e tomate no azeite. Acrescente feijão-fradinho e arroz. Aqueça até incorporar. Finalize com o queijo.",
+    "Doure o queijo em cubos e reserve. Refogue cebola e tomate no azeite. Acrescente feijão-fradinho e arroz. Misture em fogo baixo por 3 a 4 minutos, soltando os grãos com um garfo até o arroz absorver o caldo. Finalize com o queijo.",
   ),
   dish(
     "Paella rápida de camarão",
@@ -1237,7 +1250,7 @@ export const recipes: Recipe[] = [
       Azeite: 6,
       Cúrcuma: 1,
     },
-    "Refogue cebola e pimentão no azeite em frigideira larga. Reduza o tomate com cúrcuma. Espalhe o arroz sobre o molho. Junte o camarão cozido. Aqueça sem mexer até dourar a base.",
+    "Refogue cebola e pimentão no azeite em frigideira larga. Junte tomate ralado e cúrcuma e cozinhe por 5 minutos em fogo médio, até formar um molho espesso. Espalhe o arroz sobre o molho. Junte o camarão cozido. Aqueça sem mexer até dourar a base.",
   ),
   dish(
     "Ovos turcos com iogurte",
@@ -1250,7 +1263,7 @@ export const recipes: Recipe[] = [
       Azeite: 5,
       Páprica: 2,
     },
-    "Espalhe o iogurte no prato. Cozinhe os ovos sem casca em água quase fervente até firmarem por completo. Escorra sobre o iogurte. Aqueça o azeite com páprica e regue. Sirva com torradas.",
+    "Espalhe o iogurte no prato. Cozinhe os ovos sem casca em água quase fervente até firmarem por completo. Escorra sobre o iogurte. Aqueça o azeite em fogo baixo e desligue ao juntar a páprica. Mexa por 15 segundos e regue os ovos antes de escurecer. Sirva com torradas.",
   ),
   dish(
     "Huevos rancheros",
@@ -1264,7 +1277,7 @@ export const recipes: Recipe[] = [
       Cebola: 35,
       Azeite: 4,
     },
-    "Apure tomate e cebola no azeite. Aqueça a tortilha. Espalhe o feijão amassado. Cozinhe os ovos no molho até firmar. Deslize sobre a tortilha.",
+    "Apure tomate e cebola no azeite. Aqueça a tortilha em frigideira seca em fogo médio por 20 segundos de cada lado, até ficar flexível. Espalhe o feijão amassado. Cozinhe os ovos no molho até firmar. Deslize sobre a tortilha.",
   ),
   dish(
     "Burrito matinal de ovos e espinafre",
@@ -1277,7 +1290,7 @@ export const recipes: Recipe[] = [
       "Tortilha integral vegana": 65,
       Cottage: 40,
     },
-    "Murche o espinafre na frigideira. Mexa com os ovos e as claras até firmar. Aqueça a tortilha. Distribua o cottage e os ovos. Dobre as laterais e enrole.",
+    "Murche o espinafre na frigideira. Mexa com os ovos e as claras até firmar. Passe a tortilha por frigideira seca por 20 segundos de cada lado para dobrar sem rachar. Distribua o cottage e os ovos. Dobre as laterais e enrole.",
   ),
   dish(
     "Rabanada de frigideira com canela",
@@ -1291,7 +1304,7 @@ export const recipes: Recipe[] = [
       Canela: 2,
       "Iogurte grego natural zero": 90,
     },
-    "Bata ovo, clara, bebida de soja e canela. Umedeça o pão na mistura. Doure em frigideira antiaderente dos dois lados até o centro firmar. Sirva com iogurte.",
+    "Bata ovo, clara, bebida de soja e canela. Mergulhe cada lado do pão por 5 segundos e deixe escorrer o excesso para não encharcar. Doure em frigideira antiaderente dos dois lados até o centro firmar. Sirva com iogurte.",
   ),
   dish(
     "Frittata de abobrinha e cottage",
@@ -1305,7 +1318,7 @@ export const recipes: Recipe[] = [
       Cebola: 25,
       Azeite: 5,
     },
-    "Doure abobrinha e cebola no azeite. Bata ovos, claras e cottage. Cubra os legumes em uma forma pequena. Asse a 190 °C por cerca de 18 min até firmar.",
+    "Doure abobrinha e cebola no azeite. Bata ovos e claras até não ver fios de clara. Incorpore o cottage com um garfo, mantendo alguns grumos. Cubra os legumes em uma forma pequena. Asse a 190 °C por cerca de 18 min até firmar.",
   ),
   dish(
     "Ratatouille com feijão branco",
@@ -1319,7 +1332,7 @@ export const recipes: Recipe[] = [
       "Feijão branco cozido": 200,
       Azeite: 8,
     },
-    "Corte os legumes em pedaços de tamanho semelhante. Doure berinjela e pimentão no azeite. Junte abobrinha e tomate. Tampe e cozinhe por 20 min. Aqueça o feijão no ensopado.",
+    "Corte os legumes em pedaços de tamanho semelhante. Doure berinjela e pimentão no azeite. Junte a abobrinha em meias-luas e o tomate em cubos. Mexa em fogo médio até o tomate começar a soltar caldo. Tampe e cozinhe por 20 min. Aqueça o feijão no ensopado.",
   ),
   dish(
     "Salada grega com feta e grão-de-bico",
@@ -1334,14 +1347,14 @@ export const recipes: Recipe[] = [
       Azeite: 4,
       Limão: 10,
     },
-    "Pique pepino, tomate e cebola. Junte o grão-de-bico frio. Tempere com azeite e limão. Esfarele o feta por cima.",
+    "Pique pepino, tomate e cebola. Escorra o grão-de-bico frio e seque com papel antes de misturar aos legumes para não diluir o molho. Tempere com azeite e limão. Esfarele o feta por cima.",
   ),
   dish(
     "Edamame com limão",
     "https://www.youtube.com/watch?v=mKorBdd_vX8",
     8,
     { "Edamame cozido sem casca": 155, Limão: 10, Páprica: 1 },
-    "Cozinhe as vagens de edamame conforme a embalagem. Escorra. Descarte as vagens e pese apenas os grãos cozidos. Tempere com limão e páprica.",
+    "Cozinhe as vagens de edamame conforme a embalagem. Escorra numa peneira e deixe esfriar só até conseguir segurar as vagens. Descarte as vagens e pese apenas os grãos cozidos. Tempere com limão e páprica.",
   ),
   dish(
     "Guacamole com chips de tortilha",
@@ -1355,7 +1368,7 @@ export const recipes: Recipe[] = [
       "Tortilha integral vegana": 55,
       "Feijão branco cozido": 90,
     },
-    "Corte a tortilha em triângulos. Asse a 190 °C por 7 min até ficar crocante. Amasse o feijão e o abacate com limão. Incorpore tomate e cebola. Sirva com os chips.",
+    "Corte a tortilha em triângulos. Espalhe sem sobrepor e asse em forno preaquecido a 190 °C por cerca de 7 minutos, até as pontas dourarem. Deixe esfriar para ficar crocante. Amasse o feijão e o abacate com limão. Incorpore tomate e cebola. Sirva com os chips.",
   ),
   dish(
     "Gazpacho com feijão branco",
@@ -1370,7 +1383,7 @@ export const recipes: Recipe[] = [
       Azeite: 5,
       Limão: 8,
     },
-    "Bata os legumes com feijão, limão, azeite e água gelada. Refrigere por 20 min. Torre o pão em cubos. Sirva a sopa fria com os croutons.",
+    "Bata os legumes com feijão, limão, azeite e água gelada. Refrigere por 20 min. Corte o pão em cubos de 1 cm e toste em frigideira seca por 3 a 4 minutos, sacudindo até dourar. Sirva a sopa fria com os croutons.",
   ),
   dish(
     "Dal de lentilhas com arroz",
@@ -1384,7 +1397,7 @@ export const recipes: Recipe[] = [
       "Curry em pó": 4,
       Azeite: 5,
     },
-    "Refogue cebola e curry no azeite. Junte tomate e lentilhas com um pouco de água. Cozinhe por 12 min amassando parte das lentilhas. Sirva com arroz quente.",
+    "Refogue cebola e curry no azeite. Junte o tomate em cubos e mexa até soltar caldo. Acrescente a lentilha cozida e água apenas até cobrir os grãos. Cozinhe por 12 min amassando parte das lentilhas. Sirva com arroz quente.",
   ),
   dish(
     "Aloo gobi com grão-de-bico",
@@ -1398,7 +1411,7 @@ export const recipes: Recipe[] = [
       "Curry em pó": 4,
       Azeite: 6,
     },
-    "Separe a couve-flor em floretes. Doure a cebola com curry no azeite. Junte couve-flor e um pouco de água. Tampe até amaciar. Doure com batata em cubos e grão-de-bico.",
+    "Separe a couve-flor em floretes. Doure a cebola com curry no azeite. Junte couve-flor e um pouco de água. Tampe por 6 a 8 minutos em fogo médio-baixo, até um garfo atravessar o talo com leve resistência. Doure com batata em cubos e grão-de-bico.",
   ),
   dish(
     "Pimentão recheado com patinho",
@@ -1412,7 +1425,7 @@ export const recipes: Recipe[] = [
       Cebola: 25,
       Azeite: 4,
     },
-    "Retire a tampa e as sementes do pimentão. Refogue a cebola no azeite. Misture arroz e carne. Recheie o pimentão. Cubra com tomate batido e asse a 200 °C por 25 min ou até amaciar.",
+    "Retire a tampa e as sementes do pimentão. Refogue a cebola no azeite. Misture arroz e carne. Apoie o pimentão em pé num refratário pequeno. Distribua o recheio com uma colher sem compactar. Cubra com tomate batido e asse a 200 °C por 25 min ou até amaciar.",
   ),
   dish(
     "Tomates assados com atum e quinoa",
@@ -1425,7 +1438,7 @@ export const recipes: Recipe[] = [
       Cebola: 25,
       Azeite: 5,
     },
-    "Corte a tampa dos tomates. Escave e pique a polpa. Misture com cebola, atum e quinoa. Recheie as cavidades. Regue com azeite e asse a 190 °C por 18 min.",
+    "Corte a tampa dos tomates. Retire a polpa com uma colher, deixando cerca de meio centímetro de parede. Pique a polpa e escorra o excesso de líquido. Misture com cebola, atum e quinoa. Recheie as cavidades. Regue com azeite e asse a 190 °C por 18 min.",
   ),
   dish(
     "Chili de carne e feijão preto",
@@ -1440,7 +1453,7 @@ export const recipes: Recipe[] = [
       Páprica: 3,
       Azeite: 5,
     },
-    "Doure pimentão e cebola no azeite. Junte carne e páprica picante. Acrescente tomate e feijão. Cozinhe em fogo baixo por 15 min até encorpar.",
+    "Doure pimentão e cebola no azeite. Junte carne e páprica picante. Junte o tomate picado e o feijão cozido. Amasse uma pequena parte com a colher para engrossar o caldo. Cozinhe em fogo baixo por 15 min até encorpar.",
   ),
   dish(
     "Frango tikka masala com pão",
@@ -1483,7 +1496,7 @@ export const recipes: Recipe[] = [
       Cebola: 55,
       Shoyu: 10,
     },
-    "Cozinhe cebola e frango com shoyu e um pouco de água. Despeje os ovos batidos em fio. Tampe em fogo baixo até firmarem por completo. Deslize a mistura sobre o arroz quente.",
+    "Cozinhe cebola e frango com shoyu e um pouco de água. Bata os ovos de leve e despeje em fio das bordas para o centro, cobrindo o frango por igual. Tampe em fogo baixo até firmarem por completo. Deslize a mistura sobre o arroz quente.",
   ),
   dish(
     "Brownie de feijão e cacau",
@@ -1497,7 +1510,7 @@ export const recipes: Recipe[] = [
       Aveia: 20,
       "Pasta de amendoim": 8,
     },
-    "Enxágue o feijão sem tempero. Bata com banana, ovo e pasta de amendoim. Incorpore a aveia e o cacau. Asse em forma pequena a 180 °C por cerca de 22 min até o centro firmar. Espere esfriar antes de cortar.",
+    "Enxágue o feijão sem tempero. Bata com banana, ovo e pasta de amendoim. Peneire o cacau sobre a massa, adicione a aveia e mexa com espátula até não restarem pontos secos. Asse em forma pequena a 180 °C por cerca de 22 min até o centro firmar. Espere esfriar antes de cortar.",
   ),
   dish(
     "Bolinho de banana com aveia",
@@ -1511,21 +1524,21 @@ export const recipes: Recipe[] = [
       Canela: 2,
       "Fermento químico": 3,
     },
-    "Amasse a banana. Bata com ovo e clara. Junte aveia moída, canela e fermento. Transfira para uma miniforma. Asse a 180 °C por 25 min ou até o palito sair limpo.",
+    "Amasse a banana. Bata com ovo e clara. Junte aveia moída, canela e fermento. Distribua a massa em miniformas de silicone até dois terços da altura para dar espaço para crescer. Asse a 180 °C por 25 min ou até o palito sair limpo.",
   ),
   dish(
     "Mousse de cacau e tofu",
     "https://www.youtube.com/watch?v=0dlE8VReuFU",
     65,
     { "Tofu firme": 135, "Cacau em pó": 12, Banana: 80, "Bebida de soja": 40 },
-    "Dissolva o cacau na bebida de soja morna. Bata com banana madura e tofu até ficar liso. Divida em taças. Leve à geladeira por 1 h.",
+    "Dissolva o cacau na bebida de soja morna. Escorra o tofu e corte em cubos. Bata com banana madura e a mistura de cacau por 1 minuto, raspando as laterais até ficar sedoso. Divida em taças. Leve à geladeira por 1 h.",
   ),
   dish(
     "Bruschetta de tomate e cottage",
     "https://www.youtube.com/watch?v=cxJDTYx6cME",
     12,
     { "Pão integral": 80, Cottage: 115, Tomate: 100, Azeite: 5, Manjericão: 4 },
-    "Pique o tomate e o manjericão. Tempere com azeite. Torre o pão. Espalhe o cottage e cubra com tomate. Sirva imediatamente.",
+    "Pique o tomate e o manjericão. Tempere com azeite. Toste o pão em frigideira seca por 1 a 2 minutos de cada lado até a superfície ficar crocante. Espalhe o cottage e cubra com tomate. Sirva imediatamente.",
   ),
   dish(
     "Batata rösti com ovos",
@@ -1564,7 +1577,7 @@ export const recipes: Recipe[] = [
       Limão: 12,
       "Pão integral vegano": 55,
     },
-    "Corte a berinjela ao meio. Asse a 220 °C por cerca de 35 min até amaciar. Retire a polpa. Amasse com tahine, tofu e limão. Sirva com pão.",
+    "Corte a berinjela ao meio. Asse a 220 °C por cerca de 35 min até amaciar. Deixe esfriar até conseguir manusear. Raspe a polpa com uma colher e escorra o excesso de líquido em uma peneira. Amasse com tahine, tofu e limão. Sirva com pão.",
   ),
   dish(
     "Frango ao molho de manteiga com arroz",
@@ -1597,7 +1610,7 @@ export const recipes: Recipe[] = [
       Limão: 15,
       Azeite: 5,
     },
-    "Dissolva o açúcar com tamarindo, molho de peixe e um pouco de água. Mexa o ovo no azeite quente até firmar. Junte o macarrão e envolva no molho. Acrescente o camarão e aqueça por completo. Finalize com amendoim e limão.",
+    "Dissolva o açúcar com tamarindo, molho de peixe e um pouco de água. Mexa o ovo no azeite quente até firmar. Junte o macarrão e envolva no molho. Acrescente o camarão e aqueça por completo. Pique o amendoim grosseiramente e espalhe sobre o prato fora do fogo. Esprema o limão só ao servir para preservar o aroma.",
   ),
   dish(
     "Torta neozelandesa de carne moída e queijo",
@@ -1648,7 +1661,7 @@ export const recipes: Recipe[] = [
     "https://freyas.co.nz/recipes/cheese-and-onion-toasties",
     10,
     { "Pão integral": 75, "Queijo cheddar": 42, Cebola: 28, Manteiga: 5 },
-    "Fatie a cebola bem fina. Distribua a cebola e o cheddar ralado entre as fatias de pão. Passe manteiga por fora. Pressione na sanduicheira quente até derreter o queijo e dourar o pão.",
+    "Corte a cebola ao meio e fatie em meias-luas de 2 mm para dourar por igual. Distribua a cebola e o cheddar ralado entre as fatias de pão. Passe manteiga por fora. Pressione na sanduicheira quente até derreter o queijo e dourar o pão.",
   ),
   {
     simple: true,
@@ -2007,6 +2020,112 @@ export const recipes: Recipe[] = [
     steps:
       "Pique a cebola e o alho, corte o tomate em cubos e fatie os cogumelos. Corte o peito de frango já cozido em cubos de 2 cm. Em frigideira antiaderente, amoleça a cebola com um pouco de água por 3 minutos em fogo médio. Junte o alho e os cogumelos e mexa por 2 minutos. Adicione o tomate, o molho, a chia e o frango e deixe apurar por 5 a 8 minutos, até o frango atingir 74 °C no centro. Desligue o fogo e misture uma colher do molho morno ao iogurte antes de incorporá-lo à panela. Finalize com coentro e salsinha picados e sirva sem ferver para o molho não talhar.",
     groups: [2, 3],
+  },
+  {
+    title: "Moqueca de banana-da-terra",
+    slug: "https://www.youtube.com/watch?v=phQvpY0yi8s",
+    min: 35,
+    ingredients: {
+      "Banana-da-terra": 145,
+      Chuchu: 70,
+      Cebola: 40,
+      Alho: 4,
+      Azeite: 4,
+      "Azeite de dendê": 3,
+      Pimentão: 55,
+      "Pimenta-de-cheiro": 3,
+      Tomate: 95,
+      "Leite de coco light": 85,
+      Limão: 10,
+      Coentro: 3,
+    },
+    steps:
+      "Descasque o chuchu, corte em cubos de 2 cm e cozinhe em água por 5 minutos, depois escorra. Corte a banana descascada em rodelas grossas e fatie o tomate, a cebola e o pimentão sem sementes. Aqueça os dois azeites em fogo médio e refogue o alho picado por 30 segundos e a cebola por 2 minutos. Faça camadas de pimentão, tomate, banana e chuchu e junte a pimenta picada. Regue com leite de coco, suco de limão e um pouco de água. Tampe e cozinhe em fogo baixo por cerca de 20 minutos, até a banana ficar macia sem desmanchar. Finalize com coentro picado.",
+    groups: [2, 3],
+  },
+  {
+    title: "Pastinha de grão-de-bico com limão",
+    slug: "https://www.youtube.com/watch?v=rz4X-txrqYE",
+    min: 8,
+    ingredients: { "Grão-de-bico cozido": 120, Limão: 15, Azeite: 6 },
+    steps:
+      "Escorra o grão-de-bico macio e reserve um pouco da água do cozimento. Esprema o limão e descarte as sementes. Bata os grãos com metade do suco, sal e pimenta a gosto por 30 segundos. Raspe as laterais e junte a água reservada aos poucos, até a pasta espalhar sem escorrer. Ajuste a acidez com o restante do suco e finalize com azeite.",
+    groups: [0, 1],
+  },
+  {
+    title: "Nuggets de tofu assados",
+    slug: "https://www.youtube.com/watch?v=v-QXj1R-T2U",
+    min: 45,
+    ingredients: {
+      "Tofu firme": 150,
+      Shoyu: 9,
+      Mostarda: 6,
+      "Farinha de grão-de-bico": 18,
+      Alho: 3,
+      Orégano: 1,
+      Fubá: 12,
+      "Farinha panko": 15,
+    },
+    steps:
+      "Preaqueça o forno a 200 °C e forre uma assadeira com papel próprio para forno. Seque o tofu, corte em pedaços de 3 cm e deixe no shoyu com mostarda por 10 minutos. Misture a farinha de grão-de-bico, o alho amassado e o orégano com água até formar um creme que cubra a colher. Em outro prato, misture fubá e panko sem leite nem ovos. Passe o tofu pelo creme, escorra o excesso e pressione na mistura seca. Distribua sem encostar e asse por 25 a 30 minutos, virando na metade, até a crosta dourar.",
+    groups: [1, 2, 3],
+  },
+  {
+    title: "Penne à bolonhesa de lentilha",
+    slug: "https://www.youtube.com/watch?v=_rE5UcV3na8",
+    min: 32,
+    ingredients: {
+      "Penne cozido": 150,
+      "Lentilha cozida": 110,
+      Tomate: 160,
+      Cebola: 35,
+      Cenoura: 45,
+      Salsão: 25,
+      Azeite: 5,
+      Orégano: 1,
+      "Castanha-de-caju": 12,
+      "Alho em pó": 1,
+      Manjericão: 3,
+    },
+    steps:
+      "Corte cebola, cenoura e salsão em cubinhos e amasse os tomates maduros. Refogue os cubinhos no azeite em fogo médio por 6 minutos, até a cebola ficar translúcida. Junte a lentilha escorrida, o tomate e o orégano. Tampe e cozinhe em fogo baixo por 10 a 15 minutos, mexendo até o molho engrossar. Enquanto isso, cozinhe o penne sem ovos em água fervente pelo tempo da embalagem, até ficar firme ao morder. Escorra, pese a porção cozida e envolva no molho. Triture as castanhas com o alho em pó até obter uma farofa e polvilhe sobre a massa com o manjericão.",
+    groups: [2, 3],
+  },
+  {
+    title: "Tabule de quinoa",
+    slug: "https://www.youtube.com/watch?v=4mQn26Jhkjs",
+    min: 30,
+    ingredients: {
+      "Quinoa cozida": 175,
+      Tomate: 90,
+      Pepino: 65,
+      Cebola: 20,
+      Alho: 2,
+      Gengibre: 2,
+      Salsinha: 8,
+      Cebolinha: 5,
+      Hortelã: 4,
+      Azeite: 8,
+      Limão: 18,
+    },
+    steps:
+      "Se começar com quinoa crua, enxágue em peneira fina e use duas medidas de água para uma de grãos. Ao ferver, tampe e cozinhe em fogo baixo por cerca de 15 minutos, até a água secar. Solte com um garfo, espalhe em um prato e deixe esfriar antes de pesar. Retire as sementes do tomate e corte em cubinhos com o pepino e a cebola. Misture alho e gengibre ralados com suco de limão e azeite. Envolva a quinoa e os legumes no molho e finalize com salsinha, cebolinha e hortelã picadas.",
+    groups: [2, 3],
+  },
+  {
+    title: "Panqueca de banana com canela",
+    slug: "https://www.youtube.com/watch?v=yqENyvSsf9Q",
+    min: 15,
+    ingredients: {
+      "Bebida de amêndoas": 100,
+      Banana: 90,
+      "Farinha de arroz": 55,
+      Canela: 1,
+      "Fermento químico": 2,
+    },
+    steps:
+      "Amasse a banana madura com um garfo até virar purê. Misture a bebida de amêndoas e incorpore a farinha de arroz e a canela até sumirem os grumos. Junte o fermento por último e mexa delicadamente. Aqueça uma frigideira antiaderente em fogo médio-baixo e forme discos com duas colheres de massa cada. Após 2 a 3 minutos, quando surgirem bolhas e a borda firmar, vire com uma espátula. Doure por mais 1 a 2 minutos, até o centro ficar cozido.",
+    groups: [0, 1],
   },
 ];
 // Preserve dense, immutable built-in IDs. Personal entries live only in the client lookup.

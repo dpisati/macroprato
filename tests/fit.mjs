@@ -164,7 +164,14 @@ test("Each available YouTube reference is distinct and a complete ingredient tra
   const linked = ids.filter(Boolean);
   assert.equal(new Set(linked).size, linked.length);
   for (const [i, id] of ids.entries()) {
-    if (recipes[i].simple || recipes[i].title === "Sanduíche de salpicão leve")
+    if (
+      recipes[i].simple ||
+      [
+        "Sanduíche de salpicão leve",
+        "Penne com frango",
+        "Tofu assado com brócolis e batata",
+      ].includes(recipes[i].title)
+    )
       assert.equal(id, null);
     else assert.match(id, /^[A-Za-z0-9_-]{11}$/);
     if (i >= 112) assert.match(recipes[i].slug, /^https:\/\//);

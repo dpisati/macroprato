@@ -3038,7 +3038,7 @@ body .segmented-choice[data-ui="segmented"][role] button[data-ui="toggle"] {
     --disabled-ink: white;
     cursor: not-allowed;
   }
-  body button[data-slot="button"][data-variant="secondary"] {
+  body :is(button, a)[data-slot="button"][data-variant="secondary"] {
     --cta: var(--button-secondary);
     --cta-hover: var(--primary-200);
     --cta-active: var(--primary-300);
@@ -3046,7 +3046,7 @@ body .segmented-choice[data-ui="segmented"][role] button[data-ui="toggle"] {
     box-shadow: inset 0 0 0 1px var(--primary-200);
   }
   body
-    button:is(
+    :is(button, a):is(
       [data-slot="button"]:is(
         [data-variant="default"],
         [data-variant="secondary"]
@@ -3056,10 +3056,10 @@ body .segmented-choice[data-ui="segmented"][role] button[data-ui="toggle"] {
     background: var(--cta) !important;
     color: var(--cta-text) !important;
     transition: background-color 120ms ease;
-    &:enabled:hover {
+    &:not(:disabled):hover {
       background: var(--cta-hover) !important;
     }
-    &:enabled:active {
+    &:not(:disabled):active {
       background: var(--cta-active) !important;
     }
     &:focus-visible {
@@ -4988,6 +4988,7 @@ body .dialog:has(.clear-period) {
 .food-settings {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
   gap: 12px;
 }
 body .dialog .options-body .food-settings label {
@@ -5518,14 +5519,22 @@ body
 .version-actions .version-check button[data-slot="button"] {
   width: 100%;
 }
-.version-card .intro-link {
-  display: inline-block;
+.intro-action {
+  display: flex;
+  justify-content: center;
+  margin-block: 16px;
+}
+.intro-action .intro-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 16px;
+  border-radius: var(--control-radius);
   text-wrap: balance;
   line-height: 1.3;
   font-size: 13px;
   font-weight: 700;
   color: var(--accent-text, var(--accent));
-  text-underline-offset: 3px;
+  text-decoration: none;
 }
 
 /* Separate the blur layer so fixed mobile navigation stays viewport-relative. */
@@ -5546,5 +5555,138 @@ body
       -webkit-backdrop-filter: blur(18px) saturate(145%);
       backdrop-filter: blur(18px) saturate(145%);
     }
+  }
+}
+
+.food-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.food-heading h3 {
+  flex: 1;
+}
+.food-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  align-content: end;
+}
+.food-field select,
+.likes select {
+  width: 100%;
+  min-width: 0;
+}
+
+.allergy-options {
+  margin-block: 18px;
+}
+.allergy-options h2 {
+  font-size: 16px;
+  font-weight: 700;
+}
+.language button[data-ui="toggle"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.language button .language-flag {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+}
+@media (max-width: 420px) {
+  body #panel-0 .alert-setting {
+    position: relative;
+    grid-template-columns: 18px minmax(0, 1fr);
+  }
+  #panel-0 .alert-setting strong {
+    display: block;
+    padding-right: 44px;
+  }
+  #panel-0 .alert-setting [role="switch"] {
+    position: absolute;
+    right: 0;
+    top: 4px;
+  }
+  #panel-0 .alert-setting svg {
+    align-self: start;
+  }
+}
+body main.wrap > .toolbar.spread {
+  --quick-width: 144px;
+  --plan-height: 40px;
+}
+body
+  main.wrap
+  > .toolbar.spread
+  :is(
+    .calnav button,
+    .week-summary-trigger[data-slot="button"],
+    .modebar .view-switch[data-ui="segmented"]
+  ) {
+  height: var(--plan-height);
+  min-height: var(--plan-height);
+  box-sizing: border-box;
+}
+body
+  main.wrap
+  > .toolbar.spread
+  :is(.calnav button.today, .week-summary-trigger[data-slot="button"]) {
+  width: var(--quick-width);
+  padding: 0;
+  flex: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+body main.wrap > .toolbar.spread :is(.today, .week-summary-trigger) svg {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 760px) {
+  body main.wrap > .toolbar.spread:has(.view-switch) {
+    --quick-width: clamp(48px, 13.5vw, 56px);
+    grid-template-columns: minmax(0, 1fr) repeat(2, var(--quick-width)) minmax(
+        102px,
+        1.1fr
+      );
+  }
+  body
+    main.wrap
+    > .toolbar.spread
+    :is(.calnav button.today, .week-summary-trigger[data-slot="button"]) {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 1px;
+  }
+  body
+    main.wrap
+    > .toolbar.spread
+    :is(.today .today-short, .week-summary-trigger .summary-short) {
+    display: block;
+    font-size: clamp(9px, 2.5vw, 10px);
+    line-height: 1.1;
+    font-weight: 700;
+  }
+}
+@media (min-width: 761px) and (max-width: 840px) {
+  body
+    main.wrap
+    > .toolbar.spread
+    .calnav
+    button.date-select[data-ui="date-field"] {
+    width: 180px;
+    min-width: 0;
+  }
+  body main.wrap > .toolbar.spread .date-select .long-range {
+    display: none;
+  }
+  body main.wrap > .toolbar.spread .date-select b.short-range {
+    display: inline;
   }
 }

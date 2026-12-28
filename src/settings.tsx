@@ -28,11 +28,11 @@ import {
   Database,
   Check,
 } from "lucide-react";
-import { diets } from "./catalog";
+
 import { translator } from "./i18n";
 import { useLayoutEffect, useRef, useState } from "react";
 
-import { calculate, changePattern, rebalance, type Profile } from "./plan";
+import { calculate, rebalance, type Profile } from "./plan";
 export function useFormViewport() {
   const form = useRef<HTMLFormElement>(null);
   // A mobile keyboard may resize only the visual viewport, leaving dvh unchanged.
@@ -270,10 +270,6 @@ export function ProfileForm({
       "Use total carbs across the day. Keto starts with a 40 g example. Custom starts from your standard estimate when available. Check your target with a dietitian. Recipes may exceed it.",
       "Use os carboidratos totais do dia. A opção cetogênica começa com um exemplo de 40 g. A personalizada usa sua estimativa padrão quando disponível. Confirme a meta com um nutricionista. As receitas podem ultrapassá-la.",
     ),
-    pattern: tr(
-      "Standard allocates 25% of energy to fat. Mediterranean keeps that split and prioritizes fish and legumes when allowed. Keto and Custom use your carb entry and assign remaining energy to fat.",
-      "O padrão reserva 25% da energia para gordura. O mediterrâneo mantém a divisão e prioriza peixes e leguminosas quando permitidos. Cetogênico e personalizado usam a meta de carboidratos informada e destinam a energia restante à gordura.",
-    ),
   };
   function field(
     k: keyof Profile,
@@ -283,13 +279,6 @@ export function ProfileForm({
     const props = {
       value: k === "count" && mixed ? "" : Number(x[k]) || (options ? 0 : ""),
       onChange: (e: { target: { value: string } }) => {
-        if (k === "pattern") {
-          const raw = { ...drafts };
-          delete raw.carbGrams;
-          setTrial(undefined);
-          change(changePattern(x, Number(e.target.value)), raw, imperial);
-          return;
-        }
         change(
           {
             ...x,
@@ -378,14 +367,6 @@ export function ProfileForm({
                     </table>
                   </>
                 )}
-              {k === "pattern" && (
-                <HelpNote title={tr("Choosing a pattern", "Como escolher")}>
-                  {tr(
-                    "Use Standard for automatic targets. Select Custom to enter a daily carb amount. Food exclusions still apply.",
-                    "Use Padrão para metas automáticas. Escolha Personalizado para informar os carboidratos diários. As restrições alimentares continuam valendo.",
-                  )}
-                </HelpNote>
-              )}
               {k === "activity" && (
                 <table className="activity-guide" aria-label={title}>
                   <thead>
@@ -502,8 +483,8 @@ export function ProfileForm({
           {skip && (
             <small>
               {tr(
-                "Enter your weight, height and age. Check your sex, activity, goal and diet. You can leave the other settings as they are.",
-                "Informe peso, altura e idade. Confira sexo, atividade, objetivo e alimentação. Você pode manter os outros ajustes.",
+                "Enter your weight, height and age. Check your sex, activity and goal. You can leave the other settings as they are.",
+                "Informe peso, altura e idade. Confira sexo, atividade e objetivo. Você pode manter os outros ajustes.",
               )}
             </small>
           )}
@@ -617,25 +598,12 @@ export function ProfileForm({
           )}
         </div>
         <div className="nutrition-targets">
-          <div className="pattern-fields">
-            {field(
-              "diet",
-              pt ? "Alimentação" : "Diet",
-              diets.map((d, i) => [i, d[+pt]]),
-            )}
-            {field("pattern", tr("Eating pattern", "Padrão alimentar"), [
-              [0, tr("Standard", "Padrão")],
-              [1, tr("Mediterranean", "Mediterrânea")],
-              [2, tr("Keto", "Cetogênica")],
-              [3, tr("Custom", "Personalizado")],
-            ])}
-            {manualCarbs &&
-              !preview.macroShares &&
-              field(
+          {manualCarbs && !preview.macroShares && (
+            <div className="pattern-fields">
+              {field(
                 "carbGrams",
                 tr("Total carbs (g/day)", "Carboidratos (g/dia)"),
               )}
-            {manualCarbs && !preview.macroShares && (
               <small>
                 {x.pattern === 2
                   ? tr(
@@ -644,8 +612,8 @@ export function ProfileForm({
                     )
                   : tr("Adjust your daily total.", "Ajuste seu total diário.")}
               </small>
-            )}
-          </div>
+            </div>
+          )}
           <section className="daily-preview" aria-live="polite">
             <div className="preview-heading">
               <strong>

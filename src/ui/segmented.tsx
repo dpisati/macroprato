@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import type { Sizing } from "./index";
 export function Segmented({
   uiSize,
@@ -24,7 +24,7 @@ export function SegmentedChoice<T extends boolean | string>({
   className = "",
 }: {
   label: string;
-  options: readonly (readonly [T, string])[];
+  options: readonly (readonly [T, ReactNode])[];
   value: T;
   onChange: (value: T) => void;
   className?: string;

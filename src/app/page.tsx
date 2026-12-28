@@ -1,4 +1,5 @@
 "use client";
+import { exclusions } from "../avoid";
 import { inMacroOrder } from "../macroLegend";
 import { memo, useRef, type ReactNode } from "react";
 import {
@@ -126,7 +127,13 @@ type Data = {
   food?: Pick<Profile, "diet" | "pattern" | "carbGrams" | "carbChoices">;
   prepSelection?: Selection;
   checks?: Record<string, number>;
-  preferences?: { risk: number; likes: number[]; avoid?: string[] };
+  preferences?: {
+    risk: number;
+    likes: number[];
+    allergies?: string[];
+    preferredFoods?: string[];
+    avoid?: string[];
+  };
   person?: Person;
   calendar?: Calendar;
   draft?: { fields: Profile; raw: Record<string, string> };
@@ -398,20 +405,26 @@ export default function Page() {
       data.preferences?.risk,
       !profile && !data.preferences ? data.draft?.fields.risk : undefined,
     ),
+    preferredFoods: data.preferences?.preferredFoods ?? profile?.preferredFoods,
+    allergies: data.preferences?.allergies,
     avoid:
-      data.preferences?.avoid ?? profile?.avoid ?? data.draft?.fields.avoid,
+      data.preferences?.avoid ??
+      profile?.avoid ??
+      data.draft?.fields.avoid ??
+      [],
     likes:
       data.preferences?.likes ??
       profile?.likes ??
       data.draft?.fields.likes ??
       [],
   };
+  const filtered = { ...preferences, avoid: exclusions(preferences) };
   const x: Profile = profile
-    ? { ...demo, ...profile, ...preferences }
+    ? { ...demo, ...profile, ...filtered }
     : {
         ...demo,
         ...data.food,
-        ...preferences,
+        ...filtered,
         weekly: data.weekly,
         counts: data.counts,
         count: data.weekly ? Math.floor(data.weekly / 7) : demo.count,
@@ -428,13 +441,17 @@ export default function Page() {
       preferences: { ...preferences, risk: profile.risk },
       weekly: profile.weekly,
       counts: profile.counts,
-      calendar: revise(calendar, { ...demo, ...profile }, today),
+      calendar: revise(
+        calendar,
+        { ...demo, ...profile, avoid: filtered.avoid },
+        today,
+      ),
       profile: { ...demo, ...profile, repeat: false },
       swaps:
         profile.count === x.count
           ? Object.fromEntries(
               Object.entries(data.swaps).filter(([, id]) =>
-                compatible(id, profile.diet, preferences.avoid),
+                compatible(id, profile.diet, filtered.avoid),
               ),
             )
           : {},
@@ -810,7 +827,7 @@ export default function Page() {
         label: pt ? "Duplicar refeição" : "Duplicate meal",
         icon: <Copy size={17} />,
         disabled:
-          !compatible(m.id, x.diet) ||
+          !compatible(m.id, x.diet, x.avoid) ||
           (extraSlot(plans[day]) === undefined &&
             plans[day].meals.every((item) => item.id >= 0)),
         run: () => update(duplicateMeal(plans[day], m.i), day),
@@ -1326,6 +1343,9 @@ export default function Page() {
           onClick={() => show("daily-summary")}
         >
           <ChartPie size={18} aria-hidden />
+          <span className="summary-short" aria-hidden>
+            {pt ? "Resumo" : "Summary"}
+          </span>
           <span role="tooltip">{summaryLabel}</span>
         </Button>
         <div className="modebar">{switcher}</div>
@@ -1686,6 +1706,7 @@ export default function Page() {
                 custom={data.custom ?? []}
                 create={(meal) => saveRecipe(meal)}
                 likes={x.likes}
+                preferredFoods={x.preferredFoods}
                 avoid={x.avoid}
                 add={(id) => {
                   select(id);
@@ -2048,6 +2069,7 @@ export default function Page() {
                         ...fields,
                         ...(changedDiet ? { diet } : {}),
                         ...prefs,
+                        avoid: exclusions(prefs),
                         ...distribution,
                       };
                     }
@@ -2115,7 +2137,11 @@ export default function Page() {
                         </div>
                       </div>
                       <div className="version-actions">
-                        <Version pt={pt} />{" "}
+                        <Version pt={pt} />
+                      </div>
+                    </div>
+                    <div className="intro-action">
+                      <Button asChild variant="secondary">
                         <a
                           className="intro-link"
                           href={pt ? "/about?lang=pt" : "/about?lang=en"}
@@ -2124,7 +2150,7 @@ export default function Page() {
                         >
                           {pt ? "Conheça o MealMate" : "Explore MealMate"} ↗
                         </a>
-                      </div>
+                      </Button>
                     </div>
                     <div className="sources">
                       <h2>{pt ? "Antes de planejar" : "Before you plan"}</h2>
@@ -2228,6 +2254,7 @@ export default function Page() {
               )}
               {modal === "copy" && (
                 <CopyDay
+                  avoid={x.avoid}
                   keepPortions={!!blocked}
                   calendar={calendar}
                   destination={weekly ? undefined : d}

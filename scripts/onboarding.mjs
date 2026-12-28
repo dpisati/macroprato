@@ -59,8 +59,19 @@ await Promise.all(
         await p.fill(field("age"), "34");
         await p.selectOption(field("sex"), imperial ? "1" : "0");
         await p.selectOption(field("activity"), imperial ? "1.55" : "1.4");
-        await p.selectOption(field("diet"), String(i));
+        const setFood = async (name, value) => {
+          await p.click(".settings-link");
+          await p.click("#tab-1");
+          await p.selectOption("#food-" + name, value);
+          await p.keyboard.press("Escape");
+          await p.waitForSelector("[role=dialog]", { state: "hidden" });
+        };
+        assert.equal(
+          await p.locator("#nutrition-diet,#nutrition-pattern").count(),
+          0,
+        );
         await save();
+        await setFood("diet", String(i));
         await p.waitForSelector(".fill-guide");
         await clickFill();
         await check();
@@ -87,7 +98,9 @@ await Promise.all(
           assert.ok(await p.isDisabled(".split-actions button:last-child"));
           await p.fill("#split-percent", "15");
           await p.click(".split-actions .cancel");
-          await p.selectOption("#nutrition-pattern", "2");
+          await save();
+          await setFood("pattern", "2");
+          await p.click(".burn");
           await p.fill("#nutrition-carbGrams", "9999");
           await p.click(".profile-actions button[type=submit]");
           assert.equal(
@@ -97,8 +110,8 @@ await Promise.all(
           await p.fill("#nutrition-carbGrams", "12");
           await p.waitForSelector(".macro-chart");
         }
-        await p.selectOption(field("pattern"), "1");
         await save();
+        await setFood("pattern", "1");
         assert.equal(await p.locator(".manual-notice").count(), 0);
         assert.deepEqual(errors, []);
         console.log(engine.name(), width, pt ? "PT" : "EN", "diet", i, "ok");

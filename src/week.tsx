@@ -602,6 +602,7 @@ export function Swap({
     pool.filter((id) => matches(id) && matchesTags(id, applied, any)),
     x.likes,
     0,
+    x.preferredFoods,
   );
   return (
     <>

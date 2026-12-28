@@ -17,6 +17,7 @@ export const demo = {
 };
 export type Profile = typeof demo & {
   avoid?: string[];
+  preferredFoods?: string[];
   pattern?: number;
   macroShares?: number[];
   carbGrams?: number;

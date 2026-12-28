@@ -85,3 +85,24 @@ test("Avoid settings survive a backup and reject invalid keys", () => {
     ),
   );
 });
+
+test("Health restrictions remain independent of taste preferences", async () => {
+  const { exclusions, validAllergies } = await import("../src/avoid.ts");
+  const { preferredFirst } = await import("../src/catalog.ts");
+  const allergies = ["peanut", "milk"];
+  assert(validAllergies(allergies));
+  assert(!validAllergies(["soup"]));
+  assert.deepEqual(exclusions({ avoid: ["milk", "soup"], allergies }), [
+    "milk",
+    "soup",
+    "peanut",
+  ]);
+  assert(!compatible(0, 0, exclusions({ avoid: [], allergies })));
+  assert.deepEqual(preferredFirst([151, 150], [], ["Chuchu"]), [150, 151]);
+  assert(!compatible(150, 2, ["cilantro"]));
+  assert(!compatible(152, 2, ["soy"]));
+  assert(!compatible(153, 2, ["nuts"]));
+  assert(!compatible(155, 2, ["nuts"]));
+  for (let id = 150; id <= 155; id++)
+    assert(compatible(id, 2, ["milk", "egg"]));
+});

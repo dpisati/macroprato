@@ -32,7 +32,7 @@ const kind = [
   4, 6, 4, 5, 5, 5, 5, 5, 5, 0, 1, 0, 0, 5, 5, 4, 3, 5, 5, 5, 6, 5, 4, 5, 5, 3,
   2, 6, 5, 4, 4, 6, 3, 1, 2, 6, 6, 6, 0, 6, 5, 1, 5, 5, 5, 5, 5, 3, 2, 3, 4, 4,
   4, 0, 0, 0, 1, 6, 4, 5, 4, 2, 3, 2, 3, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 0, 0, 3, 2, 5, 4,
+  0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 0, 0, 3, 2, 5, 4, 5, 5, 5, 5, 5, 0,
 ];
 const mealGroups = [
   "01",
@@ -276,7 +276,7 @@ export function classify(recipe: Recipe, id: number) {
     primary === 4,
     level === 2 && !recipe.personal,
     egg,
-    [0, 12, 50].includes(id),
+    [0, 12, 50, 155].includes(id),
     contains("Aveia", "Granola tostada de aveia e sementes"),
     contains("Banana", "Pão de banana"),
     contains("Tofu firme", "Tofu defumado"),
@@ -389,21 +389,38 @@ export function matchesTags(id: number, selected: number[], any: boolean) {
 }
 
 /** Stable sorting preserves catalog order for equal scores. */
-export function preferredFirst(ids: number[], likes: number[] = []) {
-  if (!likes.length) return ids;
-  const preferred = new Set(likes);
-  const score = (id: number) =>
-    catalog[id].tags.filter((tag) => preferred.has(tag)).length;
+export function preferenceScore(
+  id: number,
+  { likes, preferredFoods }: { likes?: number[]; preferredFoods?: string[] },
+) {
+  return (
+    catalog[id].tags.filter((t) => likes?.includes(t)).length +
+    (preferredFoods?.filter((k) => Object.hasOwn(allRecipes[id].ingredients, k))
+      .length ?? 0)
+  );
+}
+export function preferredFirst(
+  ids: number[],
+  likes: number[] = [],
+  preferredFoods?: string[],
+) {
+  if (!likes.length && !preferredFoods?.length) return ids;
+  const score = (id: number) => preferenceScore(id, { likes, preferredFoods });
   return [...ids].sort((a, b) => score(b) - score(a));
 }
 
 // Use the same precision as the serving labels. Preferences break ties.
-export function proteinFirst(ids: number[], likes: number[], digits: 0 | 1) {
+export function proteinFirst(
+  ids: number[],
+  likes: number[],
+  digits: 0 | 1,
+  preferredFoods?: string[],
+) {
   const label = new Intl.NumberFormat("en-US", {
     maximumFractionDigits: digits,
     useGrouping: false,
   });
-  const ranked = preferredFirst(ids, likes).map((id) => ({
+  const ranked = preferredFirst(ids, likes, preferredFoods).map((id) => ({
     id,
     grams: Number(label.format(nutrients(allRecipes[id].ingredients)[1])),
   }));

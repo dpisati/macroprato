@@ -427,16 +427,16 @@ dialog:has(.phone) {
 }
 .meal .creator {
   display: grid;
-  grid-template-columns: 36fr 64fr;
+  grid-template-columns: 34fr 66fr;
   align-items: center;
-  gap: clamp(28px, 4vw, 60px);
+  gap: clamp(16px, 2vw, 28px);
   padding: 3% 5% 3% 2%;
 }
 .meal .creator img {
   width: 100%;
-  max-height: 420px;
+  max-height: 388px;
   object-fit: contain;
-  object-position: center;
+  object-position: 30% center;
   margin: 0 auto;
 }
 .meal .links a,
@@ -475,7 +475,8 @@ dialog:has(.phone) {
     padding: 32px 6%;
   }
   .meal .creator img {
-    max-height: 324px;
+    max-height: 300px;
+    object-position: center;
   }
   .meal .creator .links {
     justify-content: center;

@@ -814,8 +814,8 @@ export function Science({
               </p>
               <p>
                 {pt
-                  ? "Suas refeições e seus produtos ficam neste navegador e entram no backup exportado. Ao consultar um código, o servidor do MealMate recebe o código e dados técnicos da conexão. Ele envia o código ao Open Food Facts, sem imagens da câmera, dados do perfil ou plano."
-                  : "Personal meals and products stay in this browser and are included in exported backups. When you look up a barcode, MealMate’s server receives the code and technical connection data. It forwards the code to Open Food Facts without camera images, profile or plan."}{" "}
+                  ? "Suas refeições e seus produtos ficam neste navegador e entram no backup exportado. A busca começa nos produtos salvos e no catálogo local. Para códigos desconhecidos, o servidor do MealMate recebe o código e dados técnicos da conexão. Ele envia o código ao Open Food Facts, sem imagens da câmera, dados do perfil ou plano."
+                  : "Personal meals and products stay in this browser and are included in exported backups. We check your saved products and the on-device catalog first. For unknown codes, MealMate’s server receives the code and technical connection data. It forwards the code to Open Food Facts without camera images, profile or plan."}{" "}
                 <a
                   href="https://world.openfoodfacts.org/terms-of-use"
                   rel="noreferrer"

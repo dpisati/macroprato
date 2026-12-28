@@ -26,3 +26,31 @@ test("Normalize weighed portions without inventing missing or liquid nutrients",
     undefined,
   );
 });
+import { fromCatalog } from "../src/productCatalog.ts";
+import { readFileSync } from "node:fs";
+test("Verified local catalog supports equivalent GTINs and rejects incomplete records", () => {
+  const { codes } = JSON.parse(readFileSync("public/products.json", "utf8"));
+  assert.ok(Object.keys(codes).length > 1000);
+  for (const code of Object.keys(codes)) assert.ok(fromCatalog(code, codes));
+  assert.equal(fromCatalog("9400547001811", codes).serving, 210);
+  assert.equal(fromCatalog("09300462103051", codes).kcal, 70);
+  assert.equal(fromCatalog("7891000001516", codes).protein, 9.7);
+  assert.equal(
+    fromCatalog("7891000001516", {
+      "07891000001516": ["test", 0, -1, 0, 0, 20],
+    }),
+    undefined,
+  );
+});
+test("Only unambiguous gram weights supply missing serving sizes", () => {
+  const read = (serving_size) =>
+    readProduct(code, {
+      code,
+      serving_size,
+      nutriments: { proteins_serving: 5 },
+    });
+  assert.equal(read("1 bar (12,5 g)").protein, 40);
+  assert.equal(read("1 bar").serving, undefined);
+  assert.equal(read("25 g or 50 g").serving, undefined);
+  assert.equal(read("100 ml").liquid, true);
+});

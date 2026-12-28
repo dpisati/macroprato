@@ -49,11 +49,21 @@ export function readProduct(code: string, raw: unknown) {
       [item.quantity, item.serving_size, item.nutrition_data_per].join(" "),
     );
   if (liquid) return { name, code, off: true, liquid: true };
-  const grams = numeric(item.serving_quantity, 10000);
+  // Some labels give the mass only in the free-text serving size.
+  const weights = [
+    ...text(item.serving_size).matchAll(
+      /(\d+(?:[.,]\d+)?)\s*(?:g|grams?|gramas?)\b/gi,
+    ),
+  ];
+  const grams =
+    numeric(item.serving_quantity, 10000) ||
+    (weights.length === 1
+      ? numeric(weights[0][1].replace(",", "."), 10000)
+      : undefined);
   const serving =
     grams &&
-    (item.serving_quantity_unit === "g" ||
-      /\d\s*g\b/i.test(text(item.serving_size)))
+    grams >= 0.1 &&
+    (item.serving_quantity_unit === "g" || weights.length > 0)
       ? grams
       : undefined;
   const nutrient = (key: string, max = 100) => {

@@ -2,13 +2,16 @@ import { useState, useRef, useEffect } from "react";
 import { ScanBarcode, LoaderCircle } from "lucide-react";
 import { Button, Input, StableLabel } from "./ui";
 import type { Product } from "./custom";
+import { catalogProduct } from "./productCatalog";
 import { validCode } from "./barcode";
 import "./product-lookup.css";
 export function ProductLookup({
   pt,
+  saved,
   onProduct,
 }: {
   pt: boolean;
+  saved: Map<string, Product>;
   onProduct: (p: Partial<Product>) => void;
 }) {
   const [code, write] = useState("");
@@ -24,6 +27,7 @@ export function ProductLookup({
   );
   useEffect(() => () => pending.current?.abort(), []);
   async function lookup(value: string) {
+    if (busy) return;
     const digits = value.replace(/[\s-]/g, "");
     if (!validCode(digits)) {
       notify(t("Check the barcode digits.", "Confira os números do código."));
@@ -38,6 +42,24 @@ export function ProductLookup({
     const controller = new AbortController();
     pending.current = controller;
     try {
+      const personal = saved.get(digits.padStart(14, "0"));
+      const local = personal ?? (await catalogProduct(digits));
+      if (controller.signal.aborted) return;
+      if (local) {
+        onProduct(local);
+        notify(
+          personal
+            ? t(
+                "Saved product · Check the label.",
+                "Produto salvo · Confira o rótulo.",
+              )
+            : t(
+                "On-device catalog · Check the label.",
+                "Catálogo local · Confira o rótulo.",
+              ),
+        );
+        return;
+      }
       const res = await fetch("/api/product", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -171,8 +193,8 @@ export function ProductLookup({
     <div className="product-lookup">
       <p>
         {t(
-          "Only the barcode goes to Open Food Facts through MealMate. Camera frames stay on your device.",
-          "Só o código segue para o Open Food Facts pelo MealMate. As imagens ficam no aparelho.",
+          "Scan or type the barcode. Only unknown codes go to Open Food Facts via MealMate. Images stay on your device.",
+          "Escaneie ou digite o código. Só códigos desconhecidos seguem para o Open Food Facts pelo MealMate. As imagens ficam no aparelho.",
         )}
       </p>
       <div className="lookup-row">
@@ -183,6 +205,7 @@ export function ProductLookup({
           disabled={busy || camera}
           value={code}
           onChange={(e) => {
+            if (message) onProduct({});
             write(e.target.value);
             notify("");
           }}

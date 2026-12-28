@@ -1,5 +1,5 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import { Check, Plus, Trash2, Pencil } from "lucide-react";
+import { Check, Plus, Trash2, Pencil, ScanBarcode } from "lucide-react";
 import { useState } from "react";
 import {
   ActionButton,
@@ -37,12 +37,14 @@ const fields = ["kcal", "protein", "fat", "carbs"] as const;
 const text = (n?: number) => (n == null ? "" : String(+n.toFixed(5)));
 function LabelEditor({
   pt,
+  saved,
   initial,
   add,
   close,
 }: {
   pt: boolean;
   initial?: Product;
+  saved: Map<string, Product>;
   add: (p: Product) => void;
   close: () => void;
 }) {
@@ -76,12 +78,15 @@ function LabelEditor({
     },
     basis,
   );
+  const format = new Intl.NumberFormat(pt ? "pt-BR" : "en-US", {
+    maximumFractionDigits: 1,
+  });
   const labels = pt
     ? ["Energia", "Proteína", "Gordura", "Carboidratos"]
     : ["Energy", "Protein", "Fat", "Carbs"];
   return (
     <>
-      {!initial && <ProductLookup pt={pt} onProduct={receive} />}
+      {!initial && <ProductLookup pt={pt} onProduct={receive} saved={saved} />}
       <label>
         {pt ? "Produto e marca" : "Product and brand"}
         <Input
@@ -90,6 +95,54 @@ function LabelEditor({
           onChange={(e) => setName(e.target.value)}
         />
       </label>
+      {product && (
+        <div className="label-comparison">
+          <table>
+            <caption>{pt ? "Valores nutricionais" : "Nutrition facts"}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{pt ? "Nutriente" : "Nutrient"}</th>
+                <th scope="col">100 g</th>
+                <th scope="col">
+                  {pt ? "Porção" : "Serving"}
+                  {product.serving
+                    ? " · " + format.format(product.serving) + " g"
+                    : ""}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {fields.map((k, i) => {
+                const value =
+                  product[k] ??
+                  4 * (product.protein + product.carbs) + 9 * product.fat;
+                const display = (n: number) =>
+                  (k === "kcal" && product.kcal === undefined ? "≈ " : "") +
+                  format.format(n) +
+                  (i ? " g" : " kcal");
+                return (
+                  <tr key={k} data-nutrient={[0, 1, 3, 2][i]}>
+                    <th scope="row">{labels[i]}</th>
+                    <td>{display(value)}</td>
+                    <td>
+                      {product.serving
+                        ? display((value * product.serving) / 100)
+                        : "—"}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {!product.serving && (
+            <small>
+              {pt
+                ? "Informe o peso da porção em gramas para comparar."
+                : "Enter the serving weight in grams to compare."}
+            </small>
+          )}
+        </div>
+      )}
       <SegmentedChoice
         label={pt ? "Valores do rótulo" : "Label values"}
         options={[
@@ -274,7 +327,8 @@ function MealEditor({
   const products = new Map<string, Product>();
   for (const meal of meals)
     for (const { food } of meal.items)
-      if (typeof food !== "string") products.set(food.code || food.name, food);
+      if (typeof food !== "string")
+        products.set(food.code?.padStart(14, "0") ?? "name:" + food.name, food);
   const choices = [...[...products.values()].reverse(), ...builtInFoods].filter(
     (food) => {
       if (!q) return true;
@@ -351,6 +405,16 @@ function MealEditor({
       <div className="composer" key={editing ?? "meal"}>
         {editing !== null ? (
           <LabelEditor
+            saved={
+              new Map([
+                ...products,
+                ...rows.flatMap(({ food }) =>
+                  typeof food !== "string" && food.code
+                    ? [[food.code.padStart(14, "0"), food] as const]
+                    : [],
+                ),
+              ])
+            }
             pt={pt}
             initial={
               current && typeof current.food !== "string"
@@ -435,7 +499,7 @@ function MealEditor({
               disabled={rows.length >= 50}
               onClick={() => setEditing(-1)}
             >
-              <Plus />
+              <ScanBarcode />
               {pt ? "Ler código ou inserir rótulo" : "Scan or enter label"}
             </Button>
             {rows.length > 0 && (

@@ -46,3 +46,44 @@ body .product-lookup .lookup-row input[data-ui] {
     }
   }
 }
+.label-comparison {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+}
+.label-comparison table {
+  width: 100%;
+  table-layout: fixed;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.label-comparison caption {
+  text-align: left;
+  font-weight: 750;
+  margin-bottom: 8px;
+}
+.label-comparison :is(th, td) {
+  text-align: right;
+  padding: 5px 0;
+  overflow-wrap: anywhere;
+}
+.label-comparison th:first-child {
+  text-align: left;
+  width: 34%;
+}
+.label-comparison tr + tr {
+  border-top: 1px solid var(--line);
+}
+.label-comparison small {
+  display: block;
+  margin-top: 8px;
+}
+@media (max-width: 380px) {
+  .label-comparison {
+    padding: 8px;
+  }
+  .label-comparison table {
+    font-size: 12px;
+  }
+}

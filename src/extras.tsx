@@ -592,6 +592,7 @@ export function Options({
   alerts,
   paused,
   counts,
+  snacks,
   slot,
   edit,
   editing,
@@ -609,6 +610,7 @@ export function Options({
   pattern: number;
   diet: number;
   counts: number[];
+  snacks: number[];
   slot: HTMLDivElement | null;
   alerts: Alerts;
   dark: Appearance;
@@ -622,6 +624,7 @@ export function Options({
     i: boolean,
     language: boolean,
     counts: number[],
+    snacks: number[],
     paused: boolean,
     dark: Appearance,
     diet: number,
@@ -639,6 +642,7 @@ export function Options({
     units,
     language: pt,
     days,
+    snacks,
     paused,
     dark,
     diet,
@@ -651,6 +655,7 @@ export function Options({
       v.units,
       v.language,
       v.days,
+      v.snacks,
       v.paused,
       v.dark,
       v.diet,
@@ -688,7 +693,8 @@ export function Options({
     ? ["Geral", "Alimentação", "Saúde", "Sobre"]
     : ["General", "Food", "Health", "About"];
   const uniform = days.every((n) => n === days[0]);
-  const numbers = [1, 2, 3, 4, 5, 6].map((n) => (
+  const snackUniform = snacks.every((n) => n === snacks[0]);
+  const numbers = [1, 2, 3].map((n) => (
     <option key={n} value={n}>
       {n}
     </option>
@@ -918,7 +924,7 @@ export function Options({
           tabIndex={0}
         >
           {" "}
-          <div className="food-settings">
+          <div className="food-settings counts-settings">
             <label className="meal-count">
               {pt ? "Refeições por dia" : "Meals per day"}
               <Select
@@ -931,7 +937,26 @@ export function Options({
                 <option value="" disabled>
                   {pt ? "Personalizado" : "Custom"}
                 </option>
-                {[1, 2, 3, 4, 5, 6].map((n) => (
+                {[1, 2, 3].map((n) => (
+                  <option key={n} value={n}>
+                    {pt ? "Todos" : "All days"} · {n}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            <label className="meal-count">
+              {pt ? "Lanches por dia" : "Snacks per day"}
+              <Select
+                name="snacks"
+                value={snackUniform ? snacks[0] : ""}
+                onValueChange={(v) =>
+                  change({ snacks: Array(7).fill(Number(v)) })
+                }
+              >
+                <option disabled value="">
+                  {pt ? "Personalizado" : "Custom"}
+                </option>
+                {[0, 1, 2, 3].map((n) => (
                   <option key={n} value={n}>
                     {pt ? "Todos" : "All days"} · {n}
                   </option>
@@ -995,6 +1020,7 @@ export function Options({
               </Select>
             </div>
           </div>
+          <div className="count-caption">{pt ? "Refeições" : "Meals"}</div>
           <div className="distribution">
             {days.map((n, i) => (
               <label key={i}>
@@ -1007,6 +1033,32 @@ export function Options({
                     setCount(days.map((v, j) => (i === j ? Number(value) : v)))
                   }
                 >
+                  {numbers}
+                </Select>
+              </label>
+            ))}
+          </div>
+          <div className="count-caption">{pt ? "Lanches" : "Snacks"}</div>
+          <div className="distribution">
+            {snacks.map((n, i) => (
+              <label key={i}>
+                {t(["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"][i])}
+                <Select
+                  compact
+                  name={"snack-" + i}
+                  aria-label={
+                    (pt ? "Lanches" : "Snacks") +
+                    " · " +
+                    t(["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"][i])
+                  }
+                  value={n}
+                  onValueChange={(v) =>
+                    change({
+                      snacks: snacks.map((a, j) => (i === j ? Number(v) : a)),
+                    })
+                  }
+                >
+                  <option value={0}>0</option>
                   {numbers}
                 </Select>
               </label>

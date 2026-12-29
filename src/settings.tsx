@@ -1,4 +1,4 @@
-import { macroRange } from "./plan";
+import { macroRange, dailyCounts, distribution } from "./plan";
 import { macroLegend, macroOrder } from "./macroLegend";
 import {
   compatibleProtein,
@@ -206,8 +206,49 @@ export function ProfileForm({
     field?.focus();
     field?.scrollIntoView({ block: "center" });
   }
-  const mixed =
-    x.counts?.some((n) => n !== x.counts?.[0]) || !!(x.weekly && x.weekly % 7);
+  const daily = Array.from({ length: 7 }, (_, i) => dailyCounts(x, i));
+  function countControl(snack: boolean) {
+    const values = daily.map((v) => (snack ? v.snacks : v.mains));
+    const key = snack ? "snacks" : "count";
+    return (
+      <div className="profile-field">
+        <div className="field-title">
+          <label htmlFor={"nutrition-" + key}>
+            {snack
+              ? tr("Snacks per day", "Lanches por dia")
+              : t("Refeições por dia")}
+          </label>
+        </div>
+        <Select
+          id={"nutrition-" + key}
+          name={key}
+          value={values.every((n) => n === values[0]) ? values[0] : ""}
+          onValueChange={(v) =>
+            change(
+              {
+                ...x,
+                ...distribution(
+                  daily.map((d) => (snack ? d.mains : Number(v))),
+                  daily.map((d) => (snack ? Number(v) : d.snacks)),
+                ),
+              },
+              drafts,
+              imperial,
+            )
+          }
+        >
+          <option disabled value="">
+            {pt ? "Por dia" : "Custom"}
+          </option>
+          {(snack ? [0, 1, 2, 3] : [1, 2, 3]).map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </Select>
+      </div>
+    );
+  }
   const fmt = (n: number) =>
     n.toLocaleString(pt ? "pt-BR" : "en-US", { maximumFractionDigits: 2 });
   const activities: [number, string, string][] = [
@@ -280,13 +321,12 @@ export function ProfileForm({
     options?: [number, string][],
   ) {
     const props = {
-      value: k === "count" && mixed ? "" : Number(x[k]) || (options ? 0 : ""),
+      value: Number(x[k]) || (options ? 0 : ""),
       onValueChange: (value: string) => {
         change(
           {
             ...x,
             [k]: Number(value),
-            ...(k === "count" ? { weekly: undefined, counts: undefined } : {}),
           },
           k === "protein" ? { ...drafts, proteinSelected: "yes" } : drafts,
           imperial,
@@ -410,11 +450,6 @@ export function ProfileForm({
             }
             {...props}
           >
-            {k === "count" && mixed && (
-              <option disabled value="">
-                {pt ? "Por dia" : "Custom"}
-              </option>
-            )}
             {options.map(([n, l]) => (
               <option key={n} value={n}>
                 {l}
@@ -523,21 +558,8 @@ export function ProfileForm({
                 [10, tr("10% · default", "10% · padrão")],
                 [15, "15%"],
               ])}
-            <div>
-              {field(
-                "count",
-                t("Refeições por dia"),
-                [1, 2, 3, 4, 5, 6].map((i) => [i, String(i)]),
-              )}
-              {mixed ? (
-                <small>
-                  {x.weekly}
-                  {pt
-                    ? " por semana · dias variáveis"
-                    : " per week · varies by day"}
-                </small>
-              ) : null}
-            </div>
+            {countControl(false)}
+            {countControl(true)}
             {preview.macroShares ? (
               <div className="derived-protein">
                 {t("Proteína (g/kg/dia)")}

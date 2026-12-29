@@ -38,6 +38,8 @@ choices.forEach((button) =>
 stage.querySelectorAll("button").forEach((button) =>
   button.addEventListener("click", () => {
     const shot = button.firstElementChild.cloneNode(true);
+    shot.removeAttribute("srcset");
+    shot.loading = "eager";
     viewer.querySelector(".zoom").replaceChildren(shot);
     viewer.showModal();
     viewer.scrollTop = 0;

@@ -176,6 +176,8 @@ export const tags = [
   ["Wraps", "Wraps"],
   ["Granola", "Granola"],
   ["NZ café", "Café NZ"],
+  ["Animal-based snacks", "Lanches de origem animal"],
+  ["Plant-based snacks", "Lanches vegetais"],
 ];
 export function classify(recipe: Recipe, id: number) {
   const { ingredients } = recipe;
@@ -311,6 +313,13 @@ export function classify(recipe: Recipe, id: number) {
       ? Object.keys(ingredients).some((k) => k.startsWith("Granola"))
       : recipe.title.includes("Granola"),
     !recipe.personal && !!recipe.simple && !!recipe.groups,
+    !!recipe.simple &&
+      Object.keys(ingredients).every((k) =>
+        ["Whey", "Leite integral", "Iogurte grego natural zero"].includes(k),
+      ),
+    !!recipe.simple &&
+      level === 2 &&
+      (!recipe.groups || recipe.groups.includes(1)),
   ];
   const recipeTags = flags.flatMap((v, i) => (v ? [i] : []));
   return {

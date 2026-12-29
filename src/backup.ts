@@ -24,6 +24,9 @@ const date = (v: unknown) =>
   typeof v === "string" &&
   /^\d{4}-\d\d-\d\d$/.test(v) &&
   new Date(v).toISOString().slice(0, 10) === v;
+const snacks = (v: unknown) =>
+  v === undefined ||
+  (Array.isArray(v) && v.length === 7 && v.every((i) => index(i, 4)));
 const counts = (v: unknown) =>
   v === undefined ||
   (Array.isArray(v) && v.length === 7 && v.every((i) => index(i, 7) && i > 0));
@@ -57,6 +60,7 @@ function profile(p: unknown) {
     validAvoid(p.avoid) &&
     validFoods(p.preferredFoods) &&
     counts(p.counts) &&
+    snacks(p.snackCounts) &&
     (!p.macroShares || vector(p.macroShares, 3)) &&
     [-1, 0, 1].includes(Number(p.risk)) &&
     num(p.risk)
@@ -125,6 +129,7 @@ export function readBackup(text: string) {
     !d.favs.every((id) => index(id, builtInCount) || keys.has(id)) ||
     !record(d.swaps) ||
     !counts(d.counts) ||
+    !snacks(d.snackCounts) ||
     (d.food !== undefined && !foodSettings(d.food)) ||
     (d.weekly !== undefined &&
       (!index(d.weekly, 43) || Number(d.weekly) < 7)) ||

@@ -24,6 +24,7 @@ export type Profile = typeof demo & {
   carbChoices?: Record<number, number>;
   weekly?: number;
   counts?: number[];
+  snackCounts?: number[];
 };
 export const weekCounts = (weekly: number) =>
   Array.from(
@@ -37,6 +38,34 @@ export const dayCount = (x: Profile, i: number) =>
     : x.weekly && Number.isInteger(x.weekly) && x.weekly >= 7 && x.weekly <= 42
       ? weekCounts(x.weekly)[i]
       : x.count;
+
+// Older profiles stored a combined count. Their first three slots were meals.
+export function dailyCounts(x: Profile, i: number) {
+  const total = dayCount(x, i);
+  const n = x.snackCounts?.[i];
+  const snacks =
+    n !== undefined &&
+    Number.isInteger(n) &&
+    n >= 0 &&
+    n <= 3 &&
+    total - n >= 1 &&
+    total - n <= 3
+      ? n
+      : Math.max(0, total - 3);
+  return { mains: total - snacks, snacks };
+}
+export function distribution(mains: number[], snackCounts: number[]) {
+  const counts = mains.map((v, i) => v + snackCounts[i]);
+  const weekly = counts.reduce((a, b) => a + b, 0);
+  return { counts, weekly, count: Math.floor(weekly / 7), snackCounts };
+}
+export function daySplit(x: Profile, i: number) {
+  const { mains, snacks } = dailyCounts(x, i);
+  if (!x.snackCounts || !snacks) return splits[mains + snacks];
+  const shares = splits[mains].map((n) => (n * (100 - 10 * snacks)) / 100);
+  for (const slot of [3, 1, 5].slice(0, snacks)) shares[slot] = 10;
+  return shares;
+}
 
 export const labels = [
   "Café da manhã",
@@ -185,7 +214,7 @@ export function changePattern(x: Profile, pattern: number): Profile {
 export function day(x: Profile, d: number, swaps: Record<string, number> = {}) {
   const { target } = calculate(x);
   const n = x.repeat ? 0 : d;
-  return splits[dayCount(x, d % 7)].flatMap((percent, i) => {
+  return daySplit(x, d % 7).flatMap((percent, i) => {
     if (!percent) return [];
     const ids = matching(x.diet, groupFor(i), [], x.avoid);
     if (!ids.length) return [];

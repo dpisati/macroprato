@@ -2,7 +2,7 @@ import { allRecipes as recipes, nutrients } from "./food.ts";
 import {
   calculate,
   sum,
-  dayCount,
+  daySplit,
   day,
   splits,
   portion,
@@ -37,15 +37,29 @@ export const dateKey = (date: Date) =>
   ].join("-");
 export const offsetDate = (date: Date, n: number) =>
   new Date(date.getFullYear(), date.getMonth(), date.getDate() + n, 12);
+export function moveSlot(plan: Schedule, from: number, to: number): Schedule {
+  const meals = [...plan.meals];
+  const a = meals.findIndex((m) => m.i === from),
+    b = meals.findIndex((m) => m.i === to);
+  if (a < 0 || b < 0 || a === b) return plan;
+  meals.splice(b, 0, ...meals.splice(a, 1));
+  return { ...plan, meals };
+}
+export function keepOrder(previous: Meal[], next: Meal[]) {
+  const ordered = previous.some((m, i) => i > 0 && m.i < previous[i - 1].i);
+  if (!ordered) return next.sort((a, b) => a.i - b.i);
+  const rank = (m: Meal) => previous.findIndex((item) => item.i === m.i);
+  return next.sort(
+    (a, b) => (rank(a) < 0 ? 6 : rank(a)) - (rank(b) < 0 ? 6 : rank(b)),
+  );
+}
 export function emptyDay(x: Profile, date?: string): Schedule {
-  const count = date
-    ? dayCount(x, (new Date(date + "T12:00:00").getDay() + 6) % 7)
-    : x.count;
+  const weekday = date ? (new Date(date + "T12:00:00").getDay() + 6) % 7 : 0;
   const { target, tdee } = calculate(x);
   return {
     target,
     tdee,
-    meals: splits[count].flatMap((percent, i) =>
+    meals: daySplit(x, weekday).flatMap((percent, i) =>
       percent
         ? [
             {
@@ -151,7 +165,7 @@ export function revise(calendar: Calendar, x: Profile, today: string) {
       };
     });
 
-    next.meals.sort((a, b) => a.i - b.i);
+    keepOrder(old.meals, next.meals);
     updated[key] = next;
   }
   return updated;
@@ -211,9 +225,10 @@ export function duplicateMeal(plan: Schedule, source: number): Schedule {
   };
   return {
     ...plan,
-    meals: [...plan.meals.filter((m) => m.i !== i), copy].sort(
-      (a, b) => a.i - b.i,
-    ),
+    meals: keepOrder(plan.meals, [
+      ...plan.meals.filter((m) => m.i !== i),
+      copy,
+    ]),
   };
 }
 
@@ -248,7 +263,7 @@ export function addExtra(
     aim,
     percent: Math.max(1, Math.round((100 * aim[0]) / plan.target[0])),
   };
-  return { ...plan, meals: [...plan.meals, extra].sort((a, b) => a.i - b.i) };
+  return { ...plan, meals: keepOrder(plan.meals, [...plan.meals, extra]) };
 }
 export function editMeal(
   plan: Schedule,
@@ -369,8 +384,13 @@ export function fillPlan(
         0,
       );
       const preferred = preferenceScore(id, x);
+      // Keep snacks small and convenient. Main meals absorb the remaining targets.
+      const quick =
+        groupFor(m.i) === 1 &&
+        recipes[id].simple &&
+        fit.total[0] <= Math.min(300, aim[0] * 1.2);
       const cost =
-        mismatch -
+        (quick ? mismatch * 0.38 - 1.5 : mismatch) -
         0.4 * catalog[id].foodPriority +
         (used.has(id) ? 2 : 0) -
         (preferred ? 2 + 0.35 * (preferred - 1) : 0) -

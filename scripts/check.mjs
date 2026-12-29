@@ -162,7 +162,7 @@ try {
       p.evaluate(() => JSON.parse(localStorage.getItem("plateplan.v1")));
     await weight.fill("72.");
     assert.equal((await stored()).draft.raw.weight, "72.");
-    await chooseOption(p.getByLabel("Meals per day"), "6");
+    await chooseOption(p.getByLabel("Snacks per day"), "3");
     await click("Close");
     await nutrition();
     assert.equal(await weight.inputValue(), "72.");
@@ -171,13 +171,13 @@ try {
     await nutrition();
     assert.equal(await weight.inputValue(), "72.");
     assert.equal(await p.getByLabel("Age (years)").inputValue(), "");
-    assert.equal(await p.getByLabel("Meals per day").getAttribute("value"), "6");
+    assert.equal(await p.getByLabel("Snacks per day").getAttribute("value"), "3");
     await save.click();
     assert.equal((await stored()).profile, null);
     assert.equal(await p.evaluate(() => document.activeElement.name), "weight");
     await weight.fill("75");
     await p.getByLabel("Age (years)").fill("30");
-    await chooseOption(p.getByLabel("Meals per day"), "4");
+    await chooseOption(p.getByLabel("Snacks per day"), "1");
     if (width < 600) await weight.tap();
     else await weight.click();
     await selectedAll(weight);

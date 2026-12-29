@@ -20,7 +20,7 @@ try {
       const click = (s) => p.locator(s).first().click();
       const config = ".settings-link",
         save = ".identity-actions [type=submit]",
-        weekly = "[name=daily]";
+        weekly = "[name=snacks]";
       const store = () =>
         p.evaluate(() => JSON.parse(localStorage.getItem("plateplan.v1")));
       const shot = async (name) => {
@@ -52,13 +52,13 @@ try {
         if (pt) await shot("health");
         await click("#tab-1");
         const prev = await p.locator(weekly).getAttribute("value");
-        assert.equal(prev, pt ? "" : "4");
+        assert.equal(prev, pt ? "" : "1");
         const n = pt ? 28 : 23;
         const apply = async () => {
-          await chooseOption(p.locator(weekly), pt ? "4" : "3");
+          await chooseOption(p.locator(weekly), pt ? "1" : "0");
           if (!pt) {
             for (const i of [5, 6])
-              await chooseOption(p.locator("[name=day-" + i + "]"), "4");
+              await chooseOption(p.locator("[name=snack-" + i + "]"), "1");
           }
         };
 
@@ -69,7 +69,7 @@ try {
         await click("#tab-1");
         assert.equal(
           await p.locator(weekly).getAttribute("value"),
-          pt ? "4" : "",
+          pt ? "1" : "",
         );
         await apply();
         await click("#tab-2");
@@ -87,11 +87,11 @@ try {
         await click("#tab-1");
         assert.equal(
           await p.locator(weekly).getAttribute("value"),
-          pt ? "4" : "",
+          pt ? "1" : "",
         );
         const dist = await p
           .locator(".distribution [data-ui=select]")
-          .evaluateAll((a) => a.map((s) => s.value));
+          .evaluateAll((a) => a.slice(0,7).map((s,i) => Number(s.value)+Number(a[i+7].value)));
         assert.deepEqual(
           dist.map(Number),
           pt ? [4, 4, 4, 4, 4, 4, 4] : [3, 3, 3, 3, 3, 4, 4],
@@ -106,7 +106,7 @@ try {
         await click("#tab-1");
         assert.equal(
           await p.locator(weekly).getAttribute("value"),
-          pt ? "4" : "",
+          pt ? "1" : "",
         );
         await click(save);
         await p.reload();

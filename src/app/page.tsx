@@ -54,6 +54,7 @@ import {
   addExtra,
   duplicateMeal,
   reorderMeal,
+  moveSlot,
   fillPlan,
   clearMeals,
   type FillMode,
@@ -74,6 +75,7 @@ import {
   Target,
   ArrowRightLeft,
   ArrowUpDown,
+  ArrowUp, ArrowDown, ArrowUpToLine, ArrowDownToLine,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
@@ -101,7 +103,8 @@ import { allRecipes as recipes, nutrients } from "../food";
 import { Plate } from "../Plate";
 import {
   changePattern,
-  dayCount,
+  dailyCounts,
+  distribution as makeDistribution,
   day,
   calculate,
   demo,
@@ -119,6 +122,7 @@ import {
   validCustomMeals,
   type CustomMeal,
 } from "../custom";
+import { MealRow, summaryCounts } from "../MealRow";
 type Data = {
   custom?: CustomMeal[];
   onboarding?: boolean;
@@ -126,6 +130,7 @@ type Data = {
   alertsPaused?: boolean;
   weekly?: number;
   counts?: number[];
+  snackCounts?: number[];
   food?: Pick<Profile, "diet" | "pattern" | "carbGrams" | "carbChoices">;
   prepSelection?: Selection;
   checks?: Record<string, number>;
@@ -313,7 +318,10 @@ export default function Page() {
       const restored: Data = { ...empty, ...(raw ? JSON.parse(raw) : {}) };
       // A choice made on the introduction page also applies on first setup.
       // Existing profiles and imported backups keep their own saved language.
-      if (restored.pt === undefined && localStorage.getItem("mealmate.language") === "pt")
+      if (
+        restored.pt === undefined &&
+        localStorage.getItem("mealmate.language") === "pt"
+      )
         restored.pt = true;
       loadCustomMeals(restored.custom ?? []);
       if (restored.profile) restored.profile = restoreFields(restored.profile);
@@ -391,7 +399,9 @@ export default function Page() {
     try {
       localStorage.setItem(key, JSON.stringify(next));
       if (next.pt !== data.pt && typeof next.pt === "boolean") {
-        try { localStorage.setItem("mealmate.language", next.pt ? "pt" : "en"); } catch {}
+        try {
+          localStorage.setItem("mealmate.language", next.pt ? "pt" : "en");
+        } catch {}
       }
       warn(false);
     } catch {
@@ -430,6 +440,7 @@ export default function Page() {
         ...filtered,
         weekly: data.weekly,
         counts: data.counts,
+        snackCounts: data.snackCounts,
         count: data.weekly ? Math.floor(data.weekly / 7) : demo.count,
         repeat: data.sampleRepeat ?? false,
       };
@@ -444,6 +455,7 @@ export default function Page() {
       preferences: { ...preferences, risk: profile.risk },
       weekly: profile.weekly,
       counts: profile.counts,
+      snackCounts: profile.snackCounts,
       calendar: revise(
         calendar,
         { ...demo, ...profile, avoid: filtered.avoid },
@@ -843,6 +855,20 @@ export default function Page() {
         run: () => remove(m.i, day),
       },
     ];
+    const list = plans[day].meals;
+    const index = list.indexOf(m);
+    const moves = [
+      {key:"move-up", label:pt?"Mover para cima":"Move up", icon:<ArrowUp size={17}/>, to:index-1},
+      {key:"move-down", label:pt?"Mover para baixo":"Move down", icon:<ArrowDown size={17}/>, to:index+1},
+      {key:"move-top", label:pt?"Mover para o início":"Move to top", icon:<ArrowUpToLine size={17}/>, to:0},
+      {key:"move-bottom", label:pt?"Mover para o fim":"Move to bottom", icon:<ArrowDownToLine size={17}/>, to:list.length-1},
+    ].map(a=>({...a,disabled:!list[a.to]||index===a.to,run:()=>{
+      update(moveSlot(plans[day],m.i,list[a.to].i),day);
+      requestAnimationFrame(()=>document.querySelector('article[data-order="'+m.i+'"]')?.scrollIntoView({block:"nearest"}));
+    }}));
+    const menuActions = weekly ? actions : actions.flatMap<(typeof actions)[number] | (typeof moves)[number]>(
+      a=> a.key==="reorder-meal" ? moves : [a]
+    );
     const buttons = (
       cell
         ? actions.filter((a) => a.key !== "eaten" && a.key !== "reorder-meal")
@@ -885,7 +911,7 @@ export default function Page() {
               sideOffset={4}
               collisionPadding={12}
             >
-              {actions.map((a) => (
+              {menuActions.map((a) => (
                 <Menu.Item
                   key={a.key}
                   className={a.key}
@@ -1282,16 +1308,7 @@ export default function Page() {
                 }
               </b>
               <small>
-                {meals.length +
-                  (meals.length === 1
-                    ? pt
-                      ? " refeição por dia"
-                      : " meal per day"
-                    : pt
-                      ? " refeições por dia"
-                      : " meals per day") +
-                  " · " +
-                  diets[x.diet][+pt]}
+                {summaryCounts(meals, pt) + " · " + diets[x.diet][+pt]}
               </small>
             </span>
           </button>
@@ -1549,6 +1566,9 @@ export default function Page() {
             showVideo={modal !== "recipe"}
             key={keys[0]}
             actions={mealActions}
+            move={(day, from, to) =>
+              update(moveSlot(plans[day], from, to), day)
+            }
             fillButton={
               <>
                 <Button
@@ -1632,7 +1652,7 @@ export default function Page() {
                   )}
                 {meals.map((m) =>
                   m.id < 0 ? (
-                    <article key={m.i}>
+                    <MealRow key={m.i} slot={m.i} meals={meals} move={(to) => update(moveSlot(plans[d],m.i,to))}>
                       <button
                         className="add"
                         onClick={() => {
@@ -1654,9 +1674,9 @@ export default function Page() {
                           />
                         )}
                       </button>
-                    </article>
+                    </MealRow>
                   ) : (
-                    <article key={m.i}>
+                    <MealRow key={m.i} slot={m.i} meals={meals} move={(to) => update(moveSlot(plans[d],m.i,to))}>
                       <button
                         className="meal"
                         key={m.id}
@@ -1681,7 +1701,7 @@ export default function Page() {
                         <MealEnergy value={round(m.total[0])} />
                       </button>
                       {mealActions(m)}
-                    </article>
+                    </MealRow>
                   ),
                 )}
                 {extra !== undefined && (
@@ -1744,990 +1764,1021 @@ export default function Page() {
         )}
       </main>
       <Dialog.Root open={!!modal} onOpenChange={(v) => !v && dismiss()}>
-          <Modal
-            className={
-              (modal ? profileLayout || review : lastLayout.current)
-                ? "dialog profile-dialog"
-                : "dialog"
-            }
-          >
-            <DialogBody open={!!modal}>
-              <div className="spread">
-                <Dialog.Title>
-                  {
-                    (
-                      {
-                        recipe: (
-                          <>
-                            <Plate id={item} />
-                            <span>
-                              {t(r.title)}
-                              {meal && (
-                                <small>
-                                  {short(d)} · {t(labels[meal.i])}
-                                </small>
-                              )}
-                            </span>
-                          </>
-                        ),
-                        "daily-summary": summaryLabel,
-                        "week-action":
-                          weekAction === "snack"
-                            ? pt
-                              ? "Adicionar lanche"
-                              : "Add snack"
-                            : weekAction === "suggest"
-                              ? pt
-                                ? "Sugerir trocas"
-                                : "Suggest swaps"
-                              : pt
-                                ? "Bater macros"
-                                : "Hit macros",
-                        reorder: pt ? "Reordenar refeição" : "Reorder meal",
-                        fill: fillLabel,
-                        clear: clearLabel,
-                        settings: settingsLabel,
-                        swap:
-                          !meal && slot === extra ? (
-                            <span className="extra-title">
-                              <span>
-                                {pt
-                                  ? "Adicionar refeição extra"
-                                  : "Add extra meal"}
-                              </span>
+        <Modal
+          className={
+            (modal ? profileLayout || review : lastLayout.current)
+              ? "dialog profile-dialog"
+              : "dialog"
+          }
+        >
+          <DialogBody open={!!modal}>
+            <div className="spread">
+              <Dialog.Title>
+                {
+                  (
+                    {
+                      recipe: (
+                        <>
+                          <Plate id={item} />
+                          <span>
+                            {t(r.title)}
+                            {meal && (
                               <small>
-                                {pt ? "Só neste dia" : "This day only"} ·{" "}
-                                {t(labels[slot])}
+                                {short(d)} · {t(labels[meal.i])}
                               </small>
-                            </span>
-                          ) : meal?.id === -1 ? (
-                            pt ? (
-                              "Adicionar refeição"
-                            ) : (
-                              "Add meal"
-                            )
-                          ) : (
-                            t("Trocar refeição")
-                          ),
-                        picker: weekly
+                            )}
+                          </span>
+                        </>
+                      ),
+                      "daily-summary": summaryLabel,
+                      "week-action":
+                        weekAction === "snack"
                           ? pt
-                            ? "Escolher semana"
-                            : "Choose week"
-                          : pt
-                            ? "Escolher dia"
-                            : "Choose day",
-                        snack: pt ? "Sugerir lanche" : "Suggest snack",
-                        adjust: pt ? "Bater macros" : "Hit macros",
-                        suggest: pt ? "Sugerir trocas" : "Suggest swaps",
-                        schedule: pt ? "Adicionar ao plano" : "Add to plan",
-                        copy: t("Repetir dia"),
-                        identity: pt ? "Meu perfil" : "My Profile",
-                        profile: pt
-                          ? "Perfil nutricional"
-                          : "Nutrition profile",
+                            ? "Adicionar lanche"
+                            : "Add snack"
+                          : weekAction === "suggest"
+                            ? pt
+                              ? "Sugerir trocas"
+                              : "Suggest swaps"
+                            : pt
+                              ? "Bater macros"
+                              : "Hit macros",
+                      reorder: pt ? "Reordenar refeição" : "Reorder meal",
+                      fill: fillLabel,
+                      clear: clearLabel,
+                      settings: settingsLabel,
+                      swap:
+                        !meal && slot === extra ? (
+                          <span className="extra-title">
+                            <span>
+                              {pt
+                                ? "Adicionar refeição extra"
+                                : "Add extra meal"}
+                            </span>
+                            <small>
+                              {pt ? "Só neste dia" : "This day only"} ·{" "}
+                              {t(labels[slot])}
+                            </small>
+                          </span>
+                        ) : meal?.id === -1 ? (
+                          pt ? (
+                            "Adicionar refeição"
+                          ) : (
+                            "Add meal"
+                          )
+                        ) : (
+                          t("Trocar refeição")
+                        ),
+                      picker: weekly
+                        ? pt
+                          ? "Escolher semana"
+                          : "Choose week"
+                        : pt
+                          ? "Escolher dia"
+                          : "Choose day",
+                      snack: pt ? "Sugerir lanche" : "Suggest snack",
+                      adjust: pt ? "Bater macros" : "Hit macros",
+                      suggest: pt ? "Sugerir trocas" : "Suggest swaps",
+                      schedule: pt ? "Adicionar ao plano" : "Add to plan",
+                      copy: t("Repetir dia"),
+                      identity: pt ? "Meu perfil" : "My Profile",
+                      profile: pt ? "Perfil nutricional" : "Nutrition profile",
 
-                        week: t("Minha semana"),
-                      } as Record<string, React.ReactNode>
-                    )[modal]
+                      week: t("Minha semana"),
+                    } as Record<string, React.ReactNode>
+                  )[modal]
+                }
+              </Dialog.Title>
+              {modal === "profile" && (
+                <InfoButton
+                  pt={pt}
+                  label={
+                    pt ? "Como calculamos suas metas" : "How your targets work"
                   }
-                </Dialog.Title>
-                {modal === "profile" && (
-                  <InfoButton
-                    pt={pt}
-                    label={pt ? "Como calculamos suas metas" : "How your targets work"}
-                  >
-                    <div className="nutrition-guide">
-                      <p>
-                        {pt
-                          ? "O perfil nutricional é opcional. Ele ajuda a planejar porções para o seu dia. As metas são estimativas para adultos de 20 a 64 anos."
-                          : "Your optional nutrition profile helps you plan portions for the day. Targets are estimates for adults aged 20 to 64."}
-                      </p>
-                      <h3>{pt ? "De onde vêm as calorias?" : "Where do the calories come from?"}</h3>
-                      <p>
-                        {pt
-                          ? "A fórmula de Mifflin–St Jeor usa peso, altura, idade e sexo para estimar a energia que seu corpo gasta em repouso. Multiplicamos pelo fator de atividade e aplicamos o ajuste do seu objetivo. Se o gasto for de 2.000 kcal e você escolher reduzir 10%, a meta será de 1.800 kcal."
-                          : "The Mifflin–St Jeor equation uses weight, height, age and sex to estimate energy used at rest. We multiply by your activity factor and adjust for your goal. For example, a 10% reduction from 2,000 kcal gives a target of 1,800 kcal."}
-                      </p>
-                      <h3>{pt ? "Por que esses três macros?" : "Why these three macros?"}</h3>
-                      <p>
-                        {pt
-                          ? "São os principais nutrientes que fornecem energia. A proteína ajuda a reparar tecidos, a gordura auxilia na absorção de vitaminas e os carboidratos fornecem energia para o dia a dia. As metas ajudam a equilibrar as porções. Você não precisa acertar cada grama, e a variedade dos alimentos também importa."
-                          : "They are the main nutrients that provide energy. Protein helps repair tissue, fat helps absorb vitamins and carbs fuel everyday activities. Targets help balance portions. You don’t need to hit every gram, and food variety matters too."}
-                      </p>
-                      <p>
-                        {pt
-                          ? "Por padrão, multiplicamos seu peso pela proteína escolhida em gramas por quilo. Reservamos 25% das calorias para gordura e o restante para carboidratos. Se você definir os carboidratos ou editar o gráfico, recalculamos a divisão."
-                          : "By default, we multiply your weight in kilograms by your chosen protein grams per kilogram. We allocate 25% of calories to fat and the rest to carbs. Setting a carb target or editing the chart changes this split."}
-                      </p>
-                      <h3>{pt ? "O que o IMC não mostra?" : "What does BMI miss?"}</h3>
-                      <p>
-                        {pt
-                          ? "O IMC é o peso em quilos dividido pela altura em metros ao quadrado. Ele ajuda a verificar se as estimativas se aplicam ao seu perfil. Pessoas com o mesmo IMC podem ter proporções diferentes de músculo e gordura e condições de saúde distintas. Para avaliar sua saúde, procure um profissional."
-                          : "BMI is weight in kilograms divided by height in metres squared. It helps check whether these estimates apply to you. People with the same BMI can have different amounts of muscle and fat and very different health needs. A health professional can assess the broader picture."}
-                      </p>
-                      <p>
-                        {pt
-                          ? "Alterações válidas são salvas automaticamente. Dados incompletos ficam como rascunho neste navegador. Veja Configurações → Sobre para saber mais."
-                          : "Valid changes save automatically. Incomplete entries stay in this browser as a draft. See Settings → About for more details."}
-                      </p>
-                    </div>
-                  </InfoButton>
-                )}
-                {modal === "settings" && (
-                  <div className="settings-slot" ref={setSettingsSlot} />
-                )}
-                {modal === "swap" && timing}
-                <CloseButton label={t("Fechar")} />
-              </div>
-              {modal === "daily-summary" && dailySummary}
-              {modal === "reorder" && meal && meal.id >= 0 && (
-                <div className="fill-choices reorder-choices">
-                  <div>
-                    <strong>{t(recipes[meal.id].title)}</strong>
+                >
+                  <div className="nutrition-guide">
                     <p>
-                      {short(d)} · {t(labels[meal.i])}
+                      {pt
+                        ? "O perfil nutricional é opcional. Ele ajuda a planejar porções para o seu dia. As metas são estimativas para adultos de 20 a 64 anos."
+                        : "Your optional nutrition profile helps you plan portions for the day. Targets are estimates for adults aged 20 to 64."}
+                    </p>
+                    <h3>
+                      {pt
+                        ? "De onde vêm as calorias?"
+                        : "Where do the calories come from?"}
+                    </h3>
+                    <p>
+                      {pt
+                        ? "A fórmula de Mifflin–St Jeor usa peso, altura, idade e sexo para estimar a energia que seu corpo gasta em repouso. Multiplicamos pelo fator de atividade e aplicamos o ajuste do seu objetivo. Se o gasto for de 2.000 kcal e você escolher reduzir 10%, a meta será de 1.800 kcal."
+                        : "The Mifflin–St Jeor equation uses weight, height, age and sex to estimate energy used at rest. We multiply by your activity factor and adjust for your goal. For example, a 10% reduction from 2,000 kcal gives a target of 1,800 kcal."}
+                    </p>
+                    <h3>
+                      {pt
+                        ? "Por que esses três macros?"
+                        : "Why these three macros?"}
+                    </h3>
+                    <p>
+                      {pt
+                        ? "São os principais nutrientes que fornecem energia. A proteína ajuda a reparar tecidos, a gordura auxilia na absorção de vitaminas e os carboidratos fornecem energia para o dia a dia. As metas ajudam a equilibrar as porções. Você não precisa acertar cada grama, e a variedade dos alimentos também importa."
+                        : "They are the main nutrients that provide energy. Protein helps repair tissue, fat helps absorb vitamins and carbs fuel everyday activities. Targets help balance portions. You don’t need to hit every gram, and food variety matters too."}
+                    </p>
+                    <p>
+                      {pt
+                        ? "Por padrão, multiplicamos seu peso pela proteína escolhida em gramas por quilo. Reservamos 25% das calorias para gordura e o restante para carboidratos. Se você definir os carboidratos ou editar o gráfico, recalculamos a divisão."
+                        : "By default, we multiply your weight in kilograms by your chosen protein grams per kilogram. We allocate 25% of calories to fat and the rest to carbs. Setting a carb target or editing the chart changes this split."}
+                    </p>
+                    <h3>
+                      {pt ? "O que o IMC não mostra?" : "What does BMI miss?"}
+                    </h3>
+                    <p>
+                      {pt
+                        ? "O IMC é o peso em quilos dividido pela altura em metros ao quadrado. Ele ajuda a verificar se as estimativas se aplicam ao seu perfil. Pessoas com o mesmo IMC podem ter proporções diferentes de músculo e gordura e condições de saúde distintas. Para avaliar sua saúde, procure um profissional."
+                        : "BMI is weight in kilograms divided by height in metres squared. It helps check whether these estimates apply to you. People with the same BMI can have different amounts of muscle and fat and very different health needs. A health professional can assess the broader picture."}
+                    </p>
+                    <p>
+                      {pt
+                        ? "Alterações válidas são salvas automaticamente. Dados incompletos ficam como rascunho neste navegador. Veja Configurações → Sobre para saber mais."
+                        : "Valid changes save automatically. Incomplete entries stay in this browser as a draft. See Settings → About for more details."}
                     </p>
                   </div>
-                  <p>
-                    {pt
-                      ? "Escolha onde colocar esta refeição. As porções são mantidas e os horários e lembretes ficam no lugar."
-                      : "Choose a new slot. Portions stay with each meal. Times and reminders stay in place."}
-                  </p>
-                  {meals
-                    .filter((other) => other.i !== meal.i)
-                    .map((other) => (
-                      <ChoiceButton
-                        key={other.i}
-                        data-destination={other.i}
-                        disabled={!!other.eaten}
-                        label={
-                          t(labels[other.i]) +
-                          (other.time ? " · " + other.time : "")
-                        }
-                        icon={
-                          other.id >= 0 ? (
-                            <Plate id={other.id} />
-                          ) : (
-                            <Plus size={20} aria-hidden />
-                          )
-                        }
-                        onClick={() => {
-                          update(reorderMeal(plans[d], meal.i, other.i));
-                          show("");
-                        }}
-                      >
-                        {other.id < 0
-                          ? pt
-                            ? "Mover para esta vaga"
-                            : "Move to this empty slot"
-                          : (other.eaten
-                              ? pt
-                                ? "Já consumida"
-                                : "Already eaten"
-                              : pt
-                                ? "Trocar com"
-                                : "Swap with") +
-                            " · " +
-                            t(recipes[other.id].title)}
-                      </ChoiceButton>
-                    ))}
-                  <Button variant="secondary" type="button" onClick={dismiss}>
-                    {pt ? "Cancelar" : "Cancel"}
-                  </Button>
-                </div>
+                </InfoButton>
               )}
-              {modal === "week-action" && (
-                <div className="fill-choices week-action-days">
-                  {weekAction === "adjust" && hasOpen && (
-                    <ChoiceButton
-                      label={pt ? "Completar semana" : "Complete week"}
-                      icon={<Sparkles size={20} aria-hidden />}
-                      onClick={() => show("fill")}
-                    >
-                      {pt
-                        ? "Sugira as refeições que faltam a partir de hoje, mantendo suas escolhas."
-                        : "Fill gaps from today onward and keep the meals you chose."}
-                    </ChoiceButton>
-                  )}
+              {modal === "settings" && (
+                <div className="settings-slot" ref={setSettingsSlot} />
+              )}
+              {modal === "swap" && timing}
+              <CloseButton label={t("Fechar")} />
+            </div>
+            {modal === "daily-summary" && dailySummary}
+            {modal === "reorder" && meal && meal.id >= 0 && (
+              <div className="fill-choices reorder-choices">
+                <div>
+                  <strong>{t(recipes[meal.id].title)}</strong>
                   <p>
-                    {weekAction === "snack"
-                      ? pt
-                        ? "Em qual dia você quer adicionar o lanche?"
-                        : "Which day would you like to add a snack to?"
-                      : pt
-                        ? "Escolha um dia para ajustar as refeições planejadas."
-                        : "Choose a day to adjust planned meals."}
+                    {short(d)} · {t(labels[meal.i])}
                   </p>
-                  {plans.map((plan, n) => {
-                    const available =
-                      weekAction === "snack" ||
-                      plan.meals.some((m) => m.id >= 0 && !m.eaten);
-                    return (
-                      <Button
-                        key={keys[n]}
-                        variant="secondary"
-                        disabled={!available}
-                        onClick={() => {
-                          choose(n);
-                          requestAdjustment(weekAction);
-                        }}
-                      >
-                        {date(n).toLocaleDateString(locale, {
-                          weekday: "long",
-                          day: "numeric",
-                          month: "short",
-                        })}
-                        <span>
-                          {available
-                            ? round(sum(plan.meals)[0]) + " kcal"
+                </div>
+                <p>
+                  {pt
+                    ? "Escolha onde colocar esta refeição. As porções são mantidas e os horários e lembretes ficam no lugar."
+                    : "Choose a new slot. Portions stay with each meal. Times and reminders stay in place."}
+                </p>
+                {meals
+                  .filter((other) => other.i !== meal.i)
+                  .map((other) => (
+                    <ChoiceButton
+                      key={other.i}
+                      data-destination={other.i}
+                      disabled={!!other.eaten}
+                      label={
+                        t(labels[other.i]) +
+                        (other.time ? " · " + other.time : "")
+                      }
+                      icon={
+                        other.id >= 0 ? (
+                          <Plate id={other.id} />
+                        ) : (
+                          <Plus size={20} aria-hidden />
+                        )
+                      }
+                      onClick={() => {
+                        update(reorderMeal(plans[d], meal.i, other.i));
+                        show("");
+                      }}
+                    >
+                      {other.id < 0
+                        ? pt
+                          ? "Mover para esta vaga"
+                          : "Move to this empty slot"
+                        : (other.eaten
+                            ? pt
+                              ? "Já consumida"
+                              : "Already eaten"
                             : pt
-                              ? "Sem ajustes"
-                              : "No changes"}
+                              ? "Trocar com"
+                              : "Swap with") +
+                          " · " +
+                          t(recipes[other.id].title)}
+                    </ChoiceButton>
+                  ))}
+                <Button variant="secondary" type="button" onClick={dismiss}>
+                  {pt ? "Cancelar" : "Cancel"}
+                </Button>
+              </div>
+            )}
+            {modal === "week-action" && (
+              <div className="fill-choices week-action-days">
+                {weekAction === "adjust" && hasOpen && (
+                  <ChoiceButton
+                    label={pt ? "Completar semana" : "Complete week"}
+                    icon={<Sparkles size={20} aria-hidden />}
+                    onClick={() => show("fill")}
+                  >
+                    {pt
+                      ? "Sugira as refeições que faltam a partir de hoje, mantendo suas escolhas."
+                      : "Fill gaps from today onward and keep the meals you chose."}
+                  </ChoiceButton>
+                )}
+                <p>
+                  {weekAction === "snack"
+                    ? pt
+                      ? "Em qual dia você quer adicionar o lanche?"
+                      : "Which day would you like to add a snack to?"
+                    : pt
+                      ? "Escolha um dia para ajustar as refeições planejadas."
+                      : "Choose a day to adjust planned meals."}
+                </p>
+                {plans.map((plan, n) => {
+                  const available =
+                    weekAction === "snack" ||
+                    plan.meals.some((m) => m.id >= 0 && !m.eaten);
+                  return (
+                    <Button
+                      key={keys[n]}
+                      variant="secondary"
+                      disabled={!available}
+                      onClick={() => {
+                        choose(n);
+                        requestAdjustment(weekAction);
+                      }}
+                    >
+                      {date(n).toLocaleDateString(locale, {
+                        weekday: "long",
+                        day: "numeric",
+                        month: "short",
+                      })}
+                      <span>
+                        {available
+                          ? round(sum(plan.meals)[0]) + " kcal"
+                          : pt
+                            ? "Sem ajustes"
+                            : "No changes"}
+                      </span>
+                    </Button>
+                  );
+                })}
+              </div>
+            )}
+            {modal === "fill" && (
+              <div className="fill-choices">
+                <p>
+                  {period} ·{" "}
+                  {pt
+                    ? "Sua dieta, metas e preferências se aplicam às duas opções. Mantemos as refeições escolhidas por você e as já consumidas."
+                    : "Both options use your diet, targets and preferences. Your own selections and eaten meals stay in place."}
+                </p>
+                <ChoiceButton
+                  label={pt ? "Variado" : "Variety"}
+                  icon={<Sparkles size={20} aria-hidden />}
+                  onClick={() => fill("variety")}
+                  data-fill="variety"
+                >
+                  {pt
+                    ? "Priorizar receitas diferentes ao longo da semana."
+                    : "Choose different meals across the week."}
+                </ChoiceButton>
+                <ChoiceButton
+                  label={pt ? "Priorizar favoritos" : "Favorites first"}
+                  icon={<Heart size={20} aria-hidden />}
+                  data-fill="favorites"
+                  onClick={() => {
+                    if (favoritesAvailable) return fill("favorites");
+                    show("");
+                    go(1);
+                    window.scrollTo(0, 0);
+                  }}
+                >
+                  {favoritesAvailable
+                    ? pt
+                      ? "Preferir favoritos e completar com outras receitas compatíveis."
+                      : "Use favorites first and fill gaps with compatible recipes."
+                    : pt
+                      ? "Abrir Receitas para favoritar opções da sua dieta. Toque no coração e volte ao plano."
+                      : "Open Recipes to save favorites that fit your diet. Tap a heart, then return to your plan."}
+                </ChoiceButton>
+              </div>
+            )}
+            {modal === "clear" && (
+              <div className="clear-period" data-only={onlySuggestions}>
+                <label className="clear-row clear-head">
+                  <Checkbox
+                    aria-label={pt ? "Selecionar tudo" : "Select all"}
+                    checked={allChecked}
+                    indeterminate={!allChecked && selectedRows.length > 0}
+                    onChange={(e) =>
+                      selectClearDays(
+                        e.target.checked ? clearRows.map((r) => r.id) : [],
+                      )
+                    }
+                  />
+                  <span>{period}</span>
+                  <span>{pt ? "Sugestões" : "Suggested"}</span>
+                  <span>{pt ? "Manuais" : "Manual"}</span>
+                </label>
+                <div
+                  className="clear-days"
+                  role="group"
+                  aria-label={
+                    weekly
+                      ? pt
+                        ? "Dias para limpar"
+                        : "Days to clear"
+                      : pt
+                        ? "Refeições para limpar"
+                        : "Meals to clear"
+                  }
+                >
+                  {clearRows.map((r) => {
+                    const title = weekly
+                      ? date(r.n)
+                          .toLocaleDateString(locale, { weekday: "short" })
+                          .replace(".", "") +
+                        " · " +
+                        short(r.n)
+                      : t(recipes[r.meal.id].title);
+                    return (
+                      <label className="clear-row" key={r.id}>
+                        <Checkbox
+                          disabled={!r.count}
+                          checked={!!r.count && clearSelection.includes(r.id)}
+                          aria-label={
+                            title +
+                            " · " +
+                            r.suggested +
+                            (pt ? " sugestões, " : " suggested, ") +
+                            r.manual +
+                            (pt ? " manuais" : " manual")
+                          }
+                          onChange={(e) =>
+                            selectClearDays(
+                              e.target.checked
+                                ? [...clearSelection, r.id]
+                                : clearSelection.filter((k) => k !== r.id),
+                            )
+                          }
+                        />
+                        <span>
+                          {!weekly && <small>{t(labels[r.slot])}</small>}
+                          {title}
                         </span>
-                      </Button>
+                        <span>
+                          {weekly ? r.suggested : r.suggested ? "✓" : "–"}
+                        </span>
+                        <span>{weekly ? r.manual : r.manual ? "✓" : "–"}</span>
+                      </label>
                     );
                   })}
                 </div>
-              )}
-              {modal === "fill" && (
-                <div className="fill-choices">
-                  <p>
-                    {period} ·{" "}
-                    {pt
-                      ? "Sua dieta, metas e preferências se aplicam às duas opções. Mantemos as refeições escolhidas por você e as já consumidas."
-                      : "Both options use your diet, targets and preferences. Your own selections and eaten meals stay in place."}
-                  </p>
-                  <ChoiceButton
-                    label={pt ? "Variado" : "Variety"}
-                    icon={<Sparkles size={20} aria-hidden />}
-                    onClick={() => fill("variety")}
-                    data-fill="variety"
-                  >
-                    {pt
-                      ? "Priorizar receitas diferentes ao longo da semana."
-                      : "Choose different meals across the week."}
-                  </ChoiceButton>
-                  <ChoiceButton
-                    label={pt ? "Priorizar favoritos" : "Favorites first"}
-                    icon={<Heart size={20} aria-hidden />}
-                    data-fill="favorites"
-                    onClick={() => {
-                      if (favoritesAvailable) return fill("favorites");
-                      show("");
-                      go(1);
-                      window.scrollTo(0, 0);
-                    }}
-                  >
-                    {favoritesAvailable
-                      ? pt
-                        ? "Preferir favoritos e completar com outras receitas compatíveis."
-                        : "Use favorites first and fill gaps with compatible recipes."
-                      : pt
-                        ? "Abrir Receitas para favoritar opções da sua dieta. Toque no coração e volte ao plano."
-                        : "Open Recipes to save favorites that fit your diet. Tap a heart, then return to your plan."}
-                  </ChoiceButton>
-                </div>
-              )}
-              {modal === "clear" && (
-                <div className="clear-period" data-only={onlySuggestions}>
-                  <label className="clear-row clear-head">
+                {automatic > 0 && automatic < removable.length && (
+                  <label className="clear-only">
                     <Checkbox
-                      aria-label={pt ? "Selecionar tudo" : "Select all"}
-                      checked={allChecked}
-                      indeterminate={!allChecked && selectedRows.length > 0}
-                      onChange={(e) =>
-                        selectClearDays(
-                          e.target.checked ? clearRows.map((r) => r.id) : [],
-                        )
-                      }
+                      checked={onlySuggestions}
+                      onChange={(e) => setOnlySuggestions(e.target.checked)}
                     />
-                    <span>{period}</span>
-                    <span>{pt ? "Sugestões" : "Suggested"}</span>
-                    <span>{pt ? "Manuais" : "Manual"}</span>
+                    {pt ? "Limpar só as sugestões" : "Clear suggestions only"}
                   </label>
-                  <div
-                    className="clear-days"
-                    role="group"
-                    aria-label={
-                      weekly
-                        ? pt
-                          ? "Dias para limpar"
-                          : "Days to clear"
-                        : pt
-                          ? "Refeições para limpar"
-                          : "Meals to clear"
-                    }
+                )}
+                <p aria-live="polite">
+                  {pt
+                    ? "Sugestões são refeições escolhidas pelo app. As consumidas serão mantidas."
+                    : "Suggestions are meals picked by MealMate. Eaten meals stay in place."}
+                </p>
+                <DialogActions>
+                  <Button variant="secondary" onClick={() => show("")}>
+                    {pt ? "Cancelar" : "Cancel"}
+                  </Button>
+                  <Button
+                    className="confirm-clear"
+                    variant="destructive"
+                    disabled={!clearCount}
+                    onClick={clearPeriod}
                   >
-                    {clearRows.map((r) => {
-                      const title = weekly
-                        ? date(r.n)
-                            .toLocaleDateString(locale, { weekday: "short" })
-                            .replace(".", "") +
-                          " · " +
-                          short(r.n)
-                        : t(recipes[r.meal.id].title);
-                      return (
-                        <label className="clear-row" key={r.id}>
-                          <Checkbox
-                            disabled={!r.count}
-                            checked={!!r.count && clearSelection.includes(r.id)}
-                            aria-label={
-                              title +
-                              " · " +
-                              r.suggested +
-                              (pt ? " sugestões, " : " suggested, ") +
-                              r.manual +
-                              (pt ? " manuais" : " manual")
-                            }
-                            onChange={(e) =>
-                              selectClearDays(
-                                e.target.checked
-                                  ? [...clearSelection, r.id]
-                                  : clearSelection.filter((k) => k !== r.id),
-                              )
-                            }
-                          />
-                          <span>
-                            {!weekly && <small>{t(labels[r.slot])}</small>}
-                            {title}
-                          </span>
-                          <span>
-                            {weekly ? r.suggested : r.suggested ? "✓" : "–"}
-                          </span>
-                          <span>
-                            {weekly ? r.manual : r.manual ? "✓" : "–"}
-                          </span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                  {automatic > 0 && automatic < removable.length && (
-                    <label className="clear-only">
-                      <Checkbox
-                        checked={onlySuggestions}
-                        onChange={(e) => setOnlySuggestions(e.target.checked)}
-                      />
-                      {pt ? "Limpar só as sugestões" : "Clear suggestions only"}
-                    </label>
-                  )}
-                  <p aria-live="polite">
-                    {pt
-                      ? "Sugestões são refeições escolhidas pelo app. As consumidas serão mantidas."
-                      : "Suggestions are meals picked by MealMate. Eaten meals stay in place."}
-                  </p>
-                  <DialogActions>
-                    <Button variant="secondary" onClick={() => show("")}>
-                      {pt ? "Cancelar" : "Cancel"}
-                    </Button>
-                    <Button
-                      className="confirm-clear"
-                      variant="destructive"
-                      disabled={!clearCount}
-                      onClick={clearPeriod}
-                    >
-                      {pt ? "Remover" : "Remove"} ({clearCount})
-                    </Button>
-                  </DialogActions>
-                </div>
-              )}
-              {(modal === "settings" || returnSettings) && (
-                <Options
-                  transfer={<Transfer pt={pt} data={data} />}
-                  pattern={x.pattern ?? 0}
-                  dark={appearance}
-                  alerts={alerts}
-                  paused={!!data.alertsPaused}
-                  slot={settingsSlot}
-                  editing={returnSettings}
-                  edit={() => {
-                    returnToSettings(true);
-                    show("profile");
-                  }}
-                  counts={Array.from({ length: 7 }, (_, i) => dayCount(x, i))}
-                  pt={pt}
-                  preferences={preferences}
-                  diet={x.diet}
-                  imperial={!!data.imperial}
-                  close={dismiss}
-                  failure={fail}
-                  save={(
-                    prefs,
+                    {pt ? "Remover" : "Remove"} ({clearCount})
+                  </Button>
+                </DialogActions>
+              </div>
+            )}
+            {(modal === "settings" || returnSettings) && (
+              <Options
+                transfer={<Transfer pt={pt} data={data} />}
+                pattern={x.pattern ?? 0}
+                dark={appearance}
+                alerts={alerts}
+                paused={!!data.alertsPaused}
+                slot={settingsSlot}
+                editing={returnSettings}
+                edit={() => {
+                  returnToSettings(true);
+                  show("profile");
+                }}
+                counts={Array.from(
+                  { length: 7 },
+                  (_, i) => dailyCounts(x, i).mains,
+                )}
+                snacks={Array.from(
+                  { length: 7 },
+                  (_, i) => dailyCounts(x, i).snacks,
+                )}
+                pt={pt}
+                preferences={preferences}
+                diet={x.diet}
+                imperial={!!data.imperial}
+                close={dismiss}
+                failure={fail}
+                save={(
+                  prefs,
+                  imperial,
+                  language,
+                  counts,
+                  snacks,
+                  alertsPaused,
+                  dark,
+                  diet,
+                  pattern,
+                ) => {
+                  const resized = counts.some(
+                    (n, i) =>
+                      n !== dailyCounts(x, i).mains ||
+                      snacks[i] !== dailyCounts(x, i).snacks,
+                  );
+                  const distribution = resized
+                    ? makeDistribution(counts, snacks)
+                    : {};
+                  const changedPattern = pattern !== (x.pattern ?? 0);
+                  const changedDiet = diet !== x.diet;
+                  function applyFood(base: Profile) {
+                    const fields = changedPattern
+                      ? changePattern(base, pattern)
+                      : base;
+                    return {
+                      ...fields,
+                      ...(changedDiet ? { diet } : {}),
+                      ...prefs,
+                      avoid: exclusions(prefs),
+                      ...distribution,
+                    };
+                  }
+                  const configured = applyFood(x);
+
+                  const confirmed = profile ? configured : null;
+                  const draft = data.draft
+                    ? {
+                        ...data.draft,
+                        raw: switchRaw(
+                          data.draft.raw,
+                          !!data.imperial,
+                          imperial,
+                        ),
+                        fields: applyFood(data.draft.fields),
+                      }
+                    : undefined;
+                  set({
+                    ...data,
                     imperial,
-                    language,
-                    counts,
                     alertsPaused,
                     dark,
-                    diet,
-                    pattern,
-                  ) => {
-                    const weekly = counts.reduce((a, b) => a + b, 0);
-                    const resized = counts.some((n, i) => n !== dayCount(x, i));
-                    const distribution = resized
-                      ? { weekly, counts, count: Math.floor(weekly / 7) }
-                      : {};
-                    const changedPattern = pattern !== (x.pattern ?? 0);
-                    const changedDiet = diet !== x.diet;
-                    function applyFood(base: Profile) {
-                      const fields = changedPattern
-                        ? changePattern(base, pattern)
-                        : base;
-                      return {
-                        ...fields,
-                        ...(changedDiet ? { diet } : {}),
-                        ...prefs,
-                        avoid: exclusions(prefs),
-                        ...distribution,
-                      };
-                    }
-                    const configured = applyFood(x);
+                    preferences: prefs,
+                    food: confirmed
+                      ? undefined
+                      : {
+                          diet,
+                          pattern,
+                          carbGrams: configured.carbGrams,
+                          carbChoices: configured.carbChoices,
+                        },
+                    weekly: configured.weekly,
+                    counts: configured.counts,
+                    snackCounts: configured.snackCounts,
+                    pt: language,
 
-                    const confirmed = profile ? configured : null;
-                    const draft = data.draft
-                      ? {
-                          ...data.draft,
-                          raw: switchRaw(
-                            data.draft.raw,
-                            !!data.imperial,
-                            imperial,
-                          ),
-                          fields: applyFood(data.draft.fields),
-                        }
-                      : undefined;
-                    set({
-                      ...data,
-                      imperial,
-                      alertsPaused,
-                      dark,
-                      preferences: prefs,
-                      food: confirmed
-                        ? undefined
-                        : {
-                            diet,
-                            pattern,
-                            carbGrams: configured.carbGrams,
-                            carbChoices: configured.carbChoices,
-                          },
-                      weekly: configured.weekly,
-                      counts: configured.counts,
-                      pt: language,
-
-                      profile: confirmed,
-                      draft,
-                      calendar:
-                        resized ||
-                        changedDiet ||
-                        changedPattern ||
-                        preferences.risk !== prefs.risk
-                          ? revise(
-                              calendar,
-                              confirmed ?? {
-                                ...configured,
-                                risk: prefs.risk,
-                              },
-                              today,
-                            )
-                          : calendar,
-                    });
-                  }}
-                >
-                  <section className="settings-page">
-                    <div className="version-card">
-                      <div>
-                        <h2 className="about-version">MealMate · 1.2.1</h2>
-                        <div className="device-status">
-                          <Check size={18} />
-                          {offline
-                            ? t("Disponível offline")
-                            : t("Dados neste navegador")}
-                          {t(" · Sem login")}
-                        </div>
-                      </div>
-                      <div className="version-actions">
-                        <Version pt={pt} />
+                    profile: confirmed,
+                    draft,
+                    calendar:
+                      resized ||
+                      changedDiet ||
+                      changedPattern ||
+                      preferences.risk !== prefs.risk
+                        ? revise(
+                            calendar,
+                            confirmed ?? {
+                              ...configured,
+                              risk: prefs.risk,
+                            },
+                            today,
+                          )
+                        : calendar,
+                  });
+                }}
+              >
+                <section className="settings-page">
+                  <div className="version-card">
+                    <div>
+                      <h2 className="about-version">MealMate · 1.2.1</h2>
+                      <div className="device-status">
+                        <Check size={18} />
+                        {offline
+                          ? t("Disponível offline")
+                          : t("Dados neste navegador")}
+                        {t(" · Sem login")}
                       </div>
                     </div>
-                    <div className="intro-action">
-                      <div>
-                        <strong>{pt ? "Planeje a semana. Coma bem todo dia." : "Plan once. Eat well all week."}</strong>
-                        <Button asChild variant="secondary">
-                          <a className="intro-link" href={pt ? "/about?lang=pt" : "/about?lang=en"} target="_blank" rel="noopener noreferrer">
-                            {pt ? "Conheça o MealMate" : "Explore MealMate"}
-                            <ArrowUpRight size={16} aria-hidden />
-                            <span className="sr-only">{pt ? "Abre em nova aba" : "Opens in a new tab"}</span>
-                          </a>
-                        </Button>
-                      </div>
-                      <div className="intro-preview" aria-hidden="true" />
+                    <div className="version-actions">
+                      <Version pt={pt} />
                     </div>
-                    <div className="sources">
-                      <h2>{pt ? "Antes de planejar" : "Before you plan"}</h2>
-                      <p>
+                  </div>
+                  <div className="intro-action">
+                    <div>
+                      <strong>
                         {pt
-                          ? "O MealMate ajuda a planejar refeições, compras e preparo. As receitas, porções e metas sugeridas não substituem a orientação de um nutricionista ou médico, nem servem para diagnóstico ou tratamento."
-                          : "MealMate helps you plan meals, shopping and meal prep. Recipes, portions and targets cannot replace advice from a dietitian or doctor, diagnose a condition or guide treatment."}
-                      </p>
-                      <p>
-                        {pt
-                          ? "Calorias e macros são estimativas. Marcas, porções e modos de preparo podem alterar os valores. Se você tem alergias ou restrições, confira os rótulos e siga as orientações da sua equipe de saúde."
-                          : "Calories and macros are estimates. Brands, portions and cooking methods can change the totals. If you have allergies or dietary restrictions, check labels and follow your care team’s advice."}
-                      </p>
-                      <h2>{pt ? "Limites do IMC" : "What BMI can tell you"}</h2>
-                      <p>
-                        {pt ? "O " : ""}
+                          ? "Planeje a semana. Coma bem todo dia."
+                          : "Plan once. Eat well all week."}
+                      </strong>
+                      <Button asChild variant="secondary">
                         <a
-                          href="https://www.cdc.gov/bmi/about/index.html"
+                          className="intro-link"
+                          href={pt ? "/about?lang=pt" : "/about?lang=en"}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                         >
-                          {pt ? "IMC" : "BMI"}
+                          {pt ? "Conheça o MealMate" : "Explore MealMate"}
+                          <ArrowUpRight size={16} aria-hidden />
+                          <span className="sr-only">
+                            {pt ? "Abre em nova aba" : "Opens in a new tab"}
+                          </span>
                         </a>
-                        {pt
-                          ? " relaciona peso e altura para fins de triagem. Ele não distingue gordura, músculos e ossos. Sozinho, não determina seu estado de saúde nem qual deve ser sua meta de peso."
-                          : " compares weight with height for screening. It cannot distinguish fat, muscle and bone. On its own, it cannot determine your health or an appropriate weight goal."}
-                      </p>
-                      <h2>
-                        {pt
-                          ? "Métodos e referências"
-                          : "Methods and references"}
-                      </h2>
-                      <Science pt={pt} />
+                      </Button>
                     </div>
-                  </section>
-                </Options>
-              )}
-              {adjusting && !review && (
-                <time className="adjust-date" dateTime={keys[d]}>
-                  {date(d).toLocaleDateString(locale, {
-                    weekday: "long",
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  })}
-                </time>
-              )}
-              {adjusting &&
-                !review &&
-                (modal === "snack" ? (
-                  <SnackDialog
-                    pt={pt}
-                    x={x}
-                    plan={selected}
-                    target={target}
-                    favs={favs}
-                    close={() => show("")}
-                    save={saveAdjustment}
-                  />
-                ) : (
-                  <BalanceDialog
-                    pt={pt}
-                    x={x}
-                    plan={selected}
-                    target={target}
-                    swap={modal === "suggest"}
-                    favs={favs}
-                    close={() => show("")}
-                    save={saveAdjustment}
-                  />
-                ))}
-              {modal === "schedule" && (
-                <AddRecipe
-                  id={item}
-                  initial={keys[d] < today ? today : keys[d]}
-                  x={x}
-                  calendar={calendar}
-                  blocked={!!blocked}
-                  today={today}
+                    <div className="intro-preview" aria-hidden="true" />
+                  </div>
+                  <div className="sources">
+                    <h2>{pt ? "Antes de planejar" : "Before you plan"}</h2>
+                    <p>
+                      {pt
+                        ? "O MealMate ajuda a planejar refeições, compras e preparo. As receitas, porções e metas sugeridas não substituem a orientação de um nutricionista ou médico, nem servem para diagnóstico ou tratamento."
+                        : "MealMate helps you plan meals, shopping and meal prep. Recipes, portions and targets cannot replace advice from a dietitian or doctor, diagnose a condition or guide treatment."}
+                    </p>
+                    <p>
+                      {pt
+                        ? "Calorias e macros são estimativas. Marcas, porções e modos de preparo podem alterar os valores. Se você tem alergias ou restrições, confira os rótulos e siga as orientações da sua equipe de saúde."
+                        : "Calories and macros are estimates. Brands, portions and cooking methods can change the totals. If you have allergies or dietary restrictions, check labels and follow your care team’s advice."}
+                    </p>
+                    <h2>{pt ? "Limites do IMC" : "What BMI can tell you"}</h2>
+                    <p>
+                      {pt ? "O " : ""}
+                      <a
+                        href="https://www.cdc.gov/bmi/about/index.html"
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {pt ? "IMC" : "BMI"}
+                      </a>
+                      {pt
+                        ? " relaciona peso e altura para fins de triagem. Ele não distingue gordura, músculos e ossos. Sozinho, não determina seu estado de saúde nem qual deve ser sua meta de peso."
+                        : " compares weight with height for screening. It cannot distinguish fat, muscle and bone. On its own, it cannot determine your health or an appropriate weight goal."}
+                    </p>
+                    <h2>
+                      {pt ? "Métodos e referências" : "Methods and references"}
+                    </h2>
+                    <Science pt={pt} />
+                  </div>
+                </section>
+              </Options>
+            )}
+            {adjusting && !review && (
+              <time className="adjust-date" dateTime={keys[d]}>
+                {date(d).toLocaleDateString(locale, {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}
+              </time>
+            )}
+            {adjusting &&
+              !review &&
+              (modal === "snack" ? (
+                <SnackDialog
                   pt={pt}
+                  x={x}
+                  plan={selected}
+                  target={target}
+                  favs={favs}
                   close={() => show("")}
-                  save={(key, plan) => {
-                    if (!compatible(item, x.diet, x.avoid) || key < today)
-                      return;
-                    if (
-                      !set(
-                        { ...data, calendar: { ...calendar, [key]: plan } },
-                        true,
-                      )
+                  save={saveAdjustment}
+                />
+              ) : (
+                <BalanceDialog
+                  pt={pt}
+                  x={x}
+                  plan={selected}
+                  target={target}
+                  swap={modal === "suggest"}
+                  favs={favs}
+                  close={() => show("")}
+                  save={saveAdjustment}
+                />
+              ))}
+            {modal === "schedule" && (
+              <AddRecipe
+                id={item}
+                initial={keys[d] < today ? today : keys[d]}
+                x={x}
+                calendar={calendar}
+                blocked={!!blocked}
+                today={today}
+                pt={pt}
+                close={() => show("")}
+                save={(key, plan) => {
+                  if (!compatible(item, x.diet, x.avoid) || key < today) return;
+                  if (
+                    !set(
+                      { ...data, calendar: { ...calendar, [key]: plan } },
+                      true,
                     )
-                      return;
-                    const value = new Date(key + "T12:00:00"),
-                      index = (value.getDay() + 6) % 7;
-                    start(offsetDate(value, -index));
-                    choose(index);
-                    view(false);
-                    go(0);
+                  )
+                    return;
+                  const value = new Date(key + "T12:00:00"),
+                    index = (value.getDay() + 6) % 7;
+                  start(offsetDate(value, -index));
+                  choose(index);
+                  view(false);
+                  go(0);
+                  show("");
+                }}
+              />
+            )}
+            {modal === "copy" && (
+              <CopyDay
+                avoid={x.avoid}
+                keepPortions={!!blocked}
+                calendar={calendar}
+                destination={weekly ? undefined : d}
+                plans={plans}
+                keys={keys}
+                names={dates.map((a, i) => a + " " + date(i).getDate())}
+                today={today}
+                pt={pt}
+                diet={x.diet}
+                close={() => show("")}
+                confirm={(changes) => {
+                  if (
+                    set(
+                      { ...data, calendar: { ...calendar, ...changes } },
+                      true,
+                    )
+                  )
+                    show("");
+                }}
+              />
+            )}
+            {modal === "picker" && (
+              <>
+                {" "}
+                <Picker
+                  pt={pt}
+                  weekly={weekly}
+                  selected={date(d)}
+                  today={today}
+                  pick={(value) => {
+                    const i = (value.getDay() + 6) % 7;
+                    start(offsetDate(value, -i));
+                    choose(i);
                     show("");
                   }}
                 />
-              )}
-              {modal === "copy" && (
-                <CopyDay
-                  avoid={x.avoid}
-                  keepPortions={!!blocked}
-                  calendar={calendar}
-                  destination={weekly ? undefined : d}
-                  plans={plans}
-                  keys={keys}
-                  names={dates.map((a, i) => a + " " + date(i).getDate())}
-                  today={today}
-                  pt={pt}
-                  diet={x.diet}
-                  close={() => show("")}
-                  confirm={(changes) => {
-                    if (
-                      set(
-                        { ...data, calendar: { ...calendar, ...changes } },
-                        true,
-                      )
-                    )
-                      show("");
-                  }}
-                />
-              )}
-              {modal === "picker" && (
-                <>
-                  {" "}
-                  <Picker
-                    pt={pt}
-                    weekly={weekly}
-                    selected={date(d)}
-                    today={today}
-                    pick={(value) => {
-                      const i = (value.getDay() + 6) % 7;
-                      start(offsetDate(value, -i));
-                      choose(i);
+                <div className="picker-shortcuts">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    className="prev-week"
+                    onClick={() => {
+                      jump(-1);
                       show("");
                     }}
-                  />
-                  <div className="picker-shortcuts">
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      className="prev-week"
-                      onClick={() => {
-                        jump(-1);
-                        show("");
-                      }}
-                    >
-                      {pt ? "Semana anterior" : "Previous week"}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      className="next-week"
-                      onClick={() => {
-                        jump(1);
-                        show("");
-                      }}
-                    >
-                      {pt ? "Próxima semana" : "Next week"}
-                    </Button>
-                  </div>
-                </>
-              )}
-              {modal === "identity" && (
-                <Identity
-                  transfer={<Transfer pt={pt} data={data} />}
-                  profile={profile}
-                  imperial={!!data.imperial}
-                  person={data.person ?? {}}
-                  pt={pt}
-                  failure={fail}
-                  close={dismiss}
-                  save={(person) => set({ ...data, person })}
-                  nutrition={() => show("profile")}
-                />
-              )}
-              {(modal === "profile" || review) && (
-                <ProfileForm
-                  skip={welcome ? dismiss : undefined}
-                  review={review}
-                  health={review && x.risk !== 0}
-                  missing={!complete}
-                  pt={pt}
-                  fields={
-                    data.draft
+                  >
+                    {pt ? "Semana anterior" : "Previous week"}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    className="next-week"
+                    onClick={() => {
+                      jump(1);
+                      show("");
+                    }}
+                  >
+                    {pt ? "Próxima semana" : "Next week"}
+                  </Button>
+                </div>
+              </>
+            )}
+            {modal === "identity" && (
+              <Identity
+                transfer={<Transfer pt={pt} data={data} />}
+                profile={profile}
+                imperial={!!data.imperial}
+                person={data.person ?? {}}
+                pt={pt}
+                failure={fail}
+                close={dismiss}
+                save={(person) => set({ ...data, person })}
+                nutrition={() => show("profile")}
+              />
+            )}
+            {(modal === "profile" || review) && (
+              <ProfileForm
+                skip={welcome ? dismiss : undefined}
+                review={review}
+                health={review && x.risk !== 0}
+                missing={!complete}
+                pt={pt}
+                fields={
+                  data.draft
+                    ? {
+                        ...demo,
+                        ...data.draft.fields,
+                        ...preferences,
+                        ...(review && x.risk !== 0
+                          ? { risk: data.draft.fields.risk }
+                          : {}),
+                      }
+                    : !profile
                       ? {
-                          ...demo,
-                          ...data.draft.fields,
+                          ...x,
                           ...preferences,
-                          ...(review && x.risk !== 0
-                            ? { risk: data.draft.fields.risk }
-                            : {}),
+                          weight: 0,
+                          height: 0,
+                          age: 0,
+                          goal: blankProfile.goal,
+                          protein: blankProfile.protein,
                         }
-                      : !profile
-                        ? {
-                            ...x,
-                            ...preferences,
-                            weight: 0,
-                            height: 0,
-                            age: 0,
-                            goal: blankProfile.goal,
-                            protein: blankProfile.protein,
-                          }
-                        : { ...x, ...preferences }
+                      : { ...x, ...preferences }
+                }
+                raw={data.draft?.raw ?? {}}
+                imperial={!!data.imperial}
+                failure={fail}
+                dirty={!!data.draft}
+                change={(fields, raw, imperial) => {
+                  const starter =
+                    !profile &&
+                    (!data.draft || data.draft.raw.starter === "yes");
+                  const next = starter ? starterFields(fields, raw) : fields;
+                  if (profileIssue(next, pt, imperial)) {
+                    set({
+                      ...data,
+                      imperial,
+                      draft: {
+                        fields: next,
+                        raw: starter ? { ...raw, starter: "yes" } : raw,
+                      },
+                    });
+                  } else {
+                    applyProfile(next, imperial);
+                    if (review) show("profile");
                   }
-                  raw={data.draft?.raw ?? {}}
-                  imperial={!!data.imperial}
-                  failure={fail}
-                  dirty={!!data.draft}
-                  change={(fields, raw, imperial) => {
-                    const starter =
-                      !profile &&
-                      (!data.draft || data.draft.raw.starter === "yes");
-                    const next = starter ? starterFields(fields, raw) : fields;
-                    if (profileIssue(next, pt, imperial)) {
-                      set({
-                        ...data,
-                        imperial,
-                        draft: {
-                          fields: next,
-                          raw: starter ? { ...raw, starter: "yes" } : raw,
-                        },
-                      });
-                    } else {
-                      applyProfile(next, imperial);
-                      if (review) show("profile");
-                    }
-                  }}
-                  save={(fields) => {
-                    if (data.draft || !profile)
-                      applyProfile(fields, !!data.imperial);
-                    openSavedDay();
-                  }}
-                />
-              )}
+                }}
+                save={(fields) => {
+                  if (data.draft || !profile)
+                    applyProfile(fields, !!data.imperial);
+                  openSavedDay();
+                }}
+              />
+            )}
 
-              {modal === "swap" && (
-                <div data-ui="modal-scroll">
-                  <Swap
-                    manual={
-                      !meal &&
-                      slot === extra && (
-                        <CreateMeal
-                          addToDay
-                          pt={pt}
-                          diet={x.diet}
-                          meals={data.custom ?? []}
-                          save={(recipe) => saveRecipe(recipe, true)}
-                        />
-                      )
-                    }
-                    preview={(id) =>
-                      withRecipe(id).meals.find((m) => m.i === slot)?.total
-                    }
-                    editDiet={() => {
-                      show("profile");
-                    }}
-                    x={x}
+            {modal === "swap" && (
+              <div data-ui="modal-scroll">
+                <Swap
+                  manual={
+                    !meal &&
+                    slot === extra && (
+                      <CreateMeal
+                        addToDay
+                        pt={pt}
+                        diet={x.diet}
+                        meals={data.custom ?? []}
+                        save={(recipe) => saveRecipe(recipe, true)}
+                      />
+                    )
+                  }
+                  preview={(id) =>
+                    withRecipe(id).meals.find((m) => m.i === slot)?.total
+                  }
+                  editDiet={() => {
+                    show("profile");
+                  }}
+                  x={x}
+                  pt={pt}
+                  favs={favs}
+                  slot={slot}
+                  extra={!meal && slot === extra}
+                  favorite={favorite}
+                  apply={apply}
+                />
+              </div>
+            )}
+            {modal === "recipe" && (
+              <>
+                <div
+                  className="recipe-scroll"
+                  role="region"
+                  aria-label={t(r.title)}
+                  tabIndex={0}
+                  key={item}
+                >
+                  <div className="intro">
+                    <span>
+                      <b>
+                        {r.personal && yieldCount > 1
+                          ? pt
+                            ? "1 de " + yieldCount + " porções"
+                            : "1 of " + yieldCount + " servings"
+                          : meal && !blocked && !r.personal
+                            ? t("1 porção ajustada")
+                            : t("1 porção base")}
+                      </b>
+                      <small>
+                        {r.personal
+                          ? pt
+                            ? "Minha refeição"
+                            : "My meal"
+                          : r.min + t(" min de preparo")}
+                      </small>
+                    </span>
+                    <div className="quick-actions">
+                      {favorite(item)}
+                      {!meal && (
+                        <ActionButton
+                          className="schedule-add"
+                          aria-label={pt ? "Adicionar ao plano" : "Add to plan"}
+                          title={pt ? "Adicionar ao plano" : "Add to plan"}
+                          onClick={() => show("schedule")}
+                        >
+                          <Plus size={16} />
+                        </ActionButton>
+                      )}
+                      {meal && (
+                        <>
+                          <ActionButton
+                            aria-label={pt ? "Trocar" : "Swap"}
+                            title={pt ? "Trocar" : "Swap"}
+                            className="swap-link"
+                            disabled={meal.eaten}
+                            onClick={() => show("swap")}
+                          >
+                            <ArrowRightLeft size={15} />
+                            <span>{pt ? "Trocar" : "Swap"}</span>
+                          </ActionButton>
+                          <ActionButton
+                            aria-label={pt ? "Remover" : "Remove"}
+                            title={pt ? "Remover" : "Remove"}
+                            disabled={meal.eaten}
+                            className="swap-link remove"
+                            tone="danger"
+                            onClick={() => remove(meal.i)}
+                          >
+                            <Trash2 size={15} />
+                            <span>{pt ? "Remover" : "Remove"}</span>
+                          </ActionButton>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                  {meal && (
+                    <div className="meal-actions">
+                      {keys[d] <= today && (
+                        <ActionButton
+                          className="swap-link"
+                          aria-pressed={!!meal.eaten}
+                          onClick={() => eat(meal.i)}
+                        >
+                          <Check size={14} />
+                          {meal.eaten
+                            ? pt
+                              ? "Desmarcar"
+                              : "Undo eaten"
+                            : pt
+                              ? "Consumido"
+                              : "Mark eaten"}
+                        </ActionButton>
+                      )}
+                      {timing}
+                    </div>
+                  )}
+                  <table className="ingredient-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">{pt ? "Porção" : "Serving"}</th>
+                        <th scope="col" data-nutrient="0">
+                          kcal
+                        </th>
+                        {inMacroOrder(macros.slice(1), (a, i) => (
+                          <th
+                            scope="col"
+                            data-nutrient={i + 1}
+                            key={i}
+                            aria-label={a + " (g)"}
+                            title={a}
+                          >
+                            <span className="long-macro">{a}</span>
+                            <span className="short-macro">
+                              {["P", "C", t("G")][i]}
+                            </span>{" "}
+                            (g)
+                          </th>
+                        ))}
+                      </tr>
+                      {[
+                        nutrients(ingredients),
+                        ...(meal && !blocked ? [meal.aim] : []),
+                      ].map((values, row) => (
+                        <tr
+                          key={row}
+                          className={row ? "target-row" : "total-row"}
+                        >
+                          <th scope="row">
+                            {row ? (pt ? "Meta" : "Target") : "Total"}
+                          </th>
+                          {inMacroOrder(values, (v, i) => (
+                            <td key={i} data-nutrient={i}>
+                              {v.toLocaleString(locale, {
+                                maximumFractionDigits: i ? 1 : 0,
+                              })}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                      <tr>
+                        <th scope="col">
+                          <span className="ingredient-portion ingredient-headings">
+                            <span>{t("Ingredientes")}</span>
+                            <span>{pt ? "Medida" : "Measure"}</span>
+                            <span>{pt ? "Peso" : "Weight"}</span>
+                          </span>
+                        </th>
+                        <th scope="col" data-nutrient="0">
+                          kcal
+                        </th>
+                        {inMacroOrder(macros.slice(1), (a, i) => (
+                          <th
+                            scope="col"
+                            data-nutrient={i + 1}
+                            key={i}
+                            aria-label={a + " (g)"}
+                            title={a}
+                          >
+                            {["P", "C", t("G")][i]} (g)
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {Object.entries(ingredients).map(([a, g]) => (
+                        <tr key={a}>
+                          <td>
+                            <IngredientPortion
+                              label={t(a)}
+                              food={a}
+                              grams={g}
+                              pt={pt}
+                            />
+                          </td>
+                          {inMacroOrder(nutrients({ [a]: g }), (v, i) => (
+                            <td key={i} data-nutrient={i}>
+                              {v.toLocaleString(locale, {
+                                maximumFractionDigits: i ? 1 : 0,
+                              })}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <h3>{t("Preparo")}</h3>
+                  <Directions id={item} pt={pt} amounts={ingredients} />
+                  <p>
+                    {!r.personal && catalog[item].level === 2
+                      ? pt
+                        ? "Use ingredientes veganos e confira os rótulos."
+                        : "Use vegan ingredients and check labels."
+                      : t(
+                          "Pesos conforme indicado. Para frações de ovo, bata antes de pesar e cozinhe completamente. Confira os alergênicos nos rótulos.",
+                        )}
+                  </p>
+                  <RecipeVideo
+                    inlineSources={false}
+                    key={item}
+                    id={item}
                     pt={pt}
-                    favs={favs}
-                    slot={slot}
-                    extra={!meal && slot === extra}
-                    favorite={favorite}
-                    apply={apply}
+                    title={t(r.title)}
                   />
                 </div>
-              )}
-              {modal === "recipe" && (
-                <>
-                  <div
-                    className="recipe-scroll"
-                    role="region"
-                    aria-label={t(r.title)}
-                    tabIndex={0}
-                    key={item}
-                  >
-                    <div className="intro">
-                      <span>
-                        <b>
-                          {r.personal && yieldCount > 1
-                            ? pt
-                              ? "1 de " + yieldCount + " porções"
-                              : "1 of " + yieldCount + " servings"
-                            : meal && !blocked && !r.personal
-                              ? t("1 porção ajustada")
-                              : t("1 porção base")}
-                        </b>
-                        <small>
-                          {r.personal
-                            ? pt
-                              ? "Minha refeição"
-                              : "My meal"
-                            : r.min + t(" min de preparo")}
-                        </small>
-                      </span>
-                      <div className="quick-actions">
-                        {favorite(item)}
-                        {!meal && (
-                          <ActionButton
-                            className="schedule-add"
-                            aria-label={
-                              pt ? "Adicionar ao plano" : "Add to plan"
-                            }
-                            title={pt ? "Adicionar ao plano" : "Add to plan"}
-                            onClick={() => show("schedule")}
-                          >
-                            <Plus size={16} />
-                          </ActionButton>
-                        )}
-                        {meal && (
-                          <>
-                            <ActionButton
-                              aria-label={pt ? "Trocar" : "Swap"}
-                              title={pt ? "Trocar" : "Swap"}
-                              className="swap-link"
-                              disabled={meal.eaten}
-                              onClick={() => show("swap")}
-                            >
-                              <ArrowRightLeft size={15} />
-                              <span>{pt ? "Trocar" : "Swap"}</span>
-                            </ActionButton>
-                            <ActionButton
-                              aria-label={pt ? "Remover" : "Remove"}
-                              title={pt ? "Remover" : "Remove"}
-                              disabled={meal.eaten}
-                              className="swap-link remove"
-                              tone="danger"
-                              onClick={() => remove(meal.i)}
-                            >
-                              <Trash2 size={15} />
-                              <span>{pt ? "Remover" : "Remove"}</span>
-                            </ActionButton>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                    {meal && (
-                      <div className="meal-actions">
-                        {keys[d] <= today && (
-                          <ActionButton
-                            className="swap-link"
-                            aria-pressed={!!meal.eaten}
-                            onClick={() => eat(meal.i)}
-                          >
-                            <Check size={14} />
-                            {meal.eaten
-                              ? pt
-                                ? "Desmarcar"
-                                : "Undo eaten"
-                              : pt
-                                ? "Consumido"
-                                : "Mark eaten"}
-                          </ActionButton>
-                        )}
-                        {timing}
-                      </div>
-                    )}
-                    <table className="ingredient-table">
-                      <thead>
-                        <tr>
-                          <th scope="col">{pt ? "Porção" : "Serving"}</th>
-                          <th scope="col" data-nutrient="0">
-                            kcal
-                          </th>
-                          {inMacroOrder(macros.slice(1), (a, i) => (
-                            <th
-                              scope="col"
-                              data-nutrient={i + 1}
-                              key={i}
-                              aria-label={a + " (g)"}
-                              title={a}
-                            >
-                              <span className="long-macro">{a}</span>
-                              <span className="short-macro">
-                                {["P", "C", t("G")][i]}
-                              </span>{" "}
-                              (g)
-                            </th>
-                          ))}
-                        </tr>
-                        {[
-                          nutrients(ingredients),
-                          ...(meal && !blocked ? [meal.aim] : []),
-                        ].map((values, row) => (
-                          <tr
-                            key={row}
-                            className={row ? "target-row" : "total-row"}
-                          >
-                            <th scope="row">
-                              {row ? (pt ? "Meta" : "Target") : "Total"}
-                            </th>
-                            {inMacroOrder(values, (v, i) => (
-                              <td key={i} data-nutrient={i}>
-                                {v.toLocaleString(locale, {
-                                  maximumFractionDigits: i ? 1 : 0,
-                                })}
-                              </td>
-                            ))}
-                          </tr>
-                        ))}
-                        <tr>
-                          <th scope="col">
-                            <span className="ingredient-portion ingredient-headings">
-                              <span>{t("Ingredientes")}</span>
-                              <span>{pt ? "Medida" : "Measure"}</span>
-                              <span>{pt ? "Peso" : "Weight"}</span>
-                            </span>
-                          </th>
-                          <th scope="col" data-nutrient="0">
-                            kcal
-                          </th>
-                          {inMacroOrder(macros.slice(1), (a, i) => (
-                            <th
-                              scope="col"
-                              data-nutrient={i + 1}
-                              key={i}
-                              aria-label={a + " (g)"}
-                              title={a}
-                            >
-                              {["P", "C", t("G")][i]} (g)
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {Object.entries(ingredients).map(([a, g]) => (
-                          <tr key={a}>
-                            <td>
-                              <IngredientPortion label={t(a)} food={a} grams={g} pt={pt} />
-                            </td>
-                            {inMacroOrder(nutrients({ [a]: g }), (v, i) => (
-                              <td key={i} data-nutrient={i}>
-                                {v.toLocaleString(locale, {
-                                  maximumFractionDigits: i ? 1 : 0,
-                                })}
-                              </td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                    <h3>{t("Preparo")}</h3>
-                    <Directions id={item} pt={pt} amounts={ingredients} />
-                    <p>
-                      {!r.personal && catalog[item].level === 2
-                        ? pt
-                          ? "Use ingredientes veganos e confira os rótulos."
-                          : "Use vegan ingredients and check labels."
-                        : t(
-                            "Pesos conforme indicado. Para frações de ovo, bata antes de pesar e cozinhe completamente. Confira os alergênicos nos rótulos.",
-                          )}
-                    </p>
-                    <RecipeVideo
-                      inlineSources={false}
-                      key={item}
-                      id={item}
-                      pt={pt}
-                      title={t(r.title)}
-                    />
-                  </div>
-                  <footer className="recipe-video recipe-footer">
-                    <RecipeSources id={item} pt={pt} title={t(r.title)} />
-                  </footer>
-                </>
-              )}
-            </DialogBody>
-          </Modal>
+                <footer className="recipe-video recipe-footer">
+                  <RecipeSources id={item} pt={pt} title={t(r.title)} />
+                </footer>
+              </>
+            )}
+          </DialogBody>
+        </Modal>
       </Dialog.Root>
     </>
   );

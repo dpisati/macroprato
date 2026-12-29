@@ -230,7 +230,7 @@ try {
     await p.keyboard.press("Escape");
     await p.click(".settings-link");
     await p.click("#tab-1");
-    await chooseOption(p.locator("[name=daily]"), "5");
+    await chooseOption(p.locator("[name=snacks]"), "2");
     await chooseOption(p.locator("[name=diet]"), "2");
     await chooseOption(p.locator("[name=pattern]"), "1");
     await p.click("#tab-2");

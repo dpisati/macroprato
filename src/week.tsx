@@ -1,3 +1,4 @@
+import { Button } from "./ui";
 import { MacroBadges } from "./ui/MacroBadges";
 import { useTabState, indexList } from "./navigation";
 import { SegmentedChoice } from "./ui";
@@ -20,6 +21,8 @@ import type { Meal } from "./calendar";
 import { useState, type ReactNode } from "react";
 import {
   SlidersHorizontal,
+  ArrowUp,
+  ArrowDown,
   Plus,
   Pencil,
   Apple,
@@ -202,6 +205,7 @@ export function Week({
   today,
   showVideo,
   actions,
+  move,
   fillButton,
   macroActions,
   plans,
@@ -218,6 +222,7 @@ export function Week({
   activate: (day: number) => void;
   fillButton: ReactNode;
   macroActions: ReactNode;
+  move: (day: number, from: number, to: number) => void;
   actions: (m: Meal, day: number, cell?: boolean) => ReactNode;
   today: string;
   showVideo: boolean;
@@ -232,9 +237,15 @@ export function Week({
 }) {
   const t = translator(pt),
     lang = +pt;
-  const rows = [...new Set(plans.flatMap((list) => list.map((m) => m.i)))].sort(
-    (a, b) => a - b,
+  // A custom order can differ by day. Never label a snack as lunch.
+  const rows = Array.from(
+    { length: Math.max(...plans.map((p) => p.length)) },
+    (_, i) => i,
   );
+  const labelFor = (r: number) => {
+    const slots = new Set(plans.flatMap((p) => (p[r] ? [p[r].i] : [])));
+    return slots.size === 1 ? t(labels[[...slots][0]]) : "#" + (r + 1);
+  };
   const inline = useSyncExternalStore(
     observeDesktopWeek,
     () => window.matchMedia(desktopWeek).matches,
@@ -246,9 +257,10 @@ export function Week({
   const [hover, inspect] = useState<[number, number] | null>(null);
   const [pin, pinMeal] = useState<[number, number] | null>(null);
   const [col, which] = (pin?.[0] === d ? pin : null) ??
-    hover ?? [d, plans[d].find((m) => m.id >= 0)?.i ?? rows[0]];
+    hover ?? [d, plans[d].find((m) => m.id >= 0)?.i ?? plans[d][0].i];
   const [eatenOnly, setEatenOnly] = useTabState("weekEaten", false);
   const current = plans[col].find((m) => m.i === which) ?? plans[col][0];
+  const position = plans[col].indexOf(current);
   const active = recipes[current.id];
   const beside = inline && !!videos[current.id];
   const media = active && showVideo && (
@@ -358,9 +370,9 @@ export function Week({
         <tbody>
           {rows.map((r) => (
             <tr key={r}>
-              <th scope="row">{t(labels[r])}</th>
+              <th scope="row">{labelFor(r)}</th>
               {plans.map((meals, n) => {
-                const m = meals.find((meal) => meal.i === r);
+                const m = meals[r];
                 if (!m) return <td key={n}>—</td>;
                 if (m.id < 0)
                   return (
@@ -369,16 +381,16 @@ export function Week({
                         className="tile vacant"
                         aria-label={[
                           dates[n],
-                          t(labels[r]),
+                          t(labels[m.i]),
                           m.time ?? "",
                           pt ? "Adicionar" : "Add",
                         ].join(" ")}
                         onFocus={() => {
                           pinMeal(null);
-                          inspect([n, r]);
+                          inspect([n, m.i]);
                         }}
-                        onMouseEnter={() => inspect([n, r])}
-                        onClick={() => open(n, r, -1)}
+                        onMouseEnter={() => inspect([n, m.i])}
+                        onClick={() => open(n, m.i, -1)}
                       >
                         <Plus size={16} strokeWidth={1.6} aria-hidden />
                         {m.time && <time>{m.time}</time>}
@@ -413,15 +425,15 @@ export function Week({
                         fav ? "♥" : "",
                         m.eaten ? (pt ? "Consumido" : "Eaten") : "",
                       ].join(" ")}
-                      onMouseEnter={() => inspect([n, r])}
+                      onMouseEnter={() => inspect([n, m.i])}
                       onFocus={() => {
                         pinMeal(null);
-                        inspect([n, r]);
+                        inspect([n, m.i]);
                       }}
-                      aria-pressed={col === n && which === r}
+                      aria-pressed={col === n && which === m.i}
                       onClick={() => {
                         activate(n);
-                        pinMeal([n, r]);
+                        pinMeal([n, m.i]);
                       }}
                     >
                       <SymbolMark kind={catalog[m.id].primary} pt={pt} />
@@ -471,6 +483,43 @@ export function Week({
           </tr>
         </tfoot>
       </table>
+      {plans[col].length > 1 && (
+        <div className="week-move">
+          <span aria-live="polite">
+            {dates[col]} · {t(labels[current.i])} · {position + 1}/
+            {plans[col].length}
+          </span>
+          {[-1, 1].map((delta) => {
+            const next = plans[col][position + delta];
+            const Icon = delta < 0 ? ArrowUp : ArrowDown;
+            const label =
+              delta < 0
+                ? pt
+                  ? "Mover para cima"
+                  : "Move up"
+                : pt
+                  ? "Mover para baixo"
+                  : "Move down";
+            return (
+              <Button
+                key={delta}
+                variant="outline"
+                size="icon-lg"
+                disabled={!next}
+                title={label}
+                aria-label={label}
+                onClick={() => {
+                  activate(col);
+                  pinMeal([col, current.i]);
+                  move(col, current.i, next.i);
+                }}
+              >
+                <Icon aria-hidden />
+              </Button>
+            );
+          })}
+        </div>
+      )}
       <div className="week-toolbar-bottom">
         {macroActions && <div className="week-actions">{macroActions}</div>}
         {inline && (
@@ -625,6 +674,10 @@ export function Swap({
     0,
     x.preferredFoods,
   );
+  if (group.length === 1 && group[0] === 1)
+    results.sort(
+      (a, b) => Number(!!recipes[b].simple) - Number(!!recipes[a].simple),
+    );
   return (
     <>
       <div className="filterbox">

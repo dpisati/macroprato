@@ -26,7 +26,7 @@ try {
     await p.goto("http://127.0.0.1:5184");
     const click = (s) => p.locator(s).first().click();
     await click(".adjustments button");
-    await chooseOption(p.locator(".nutrition-fields [data-ui=select][name=count]"), "3");
+    await chooseOption(p.locator(".nutrition-fields [data-ui=select][name=snacks]"), "0");
     await click(".profile-actions button[type=submit]");
     await click(".adjustments button");
     await p.locator(".balance table").waitFor();

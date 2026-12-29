@@ -2,7 +2,7 @@ import { sum, type Profile, portion } from "./plan.ts";
 import { preferenceScore, matching, catalog } from "./catalog.ts";
 import { allRecipes as recipes, nutrients } from "./food.ts";
 import { balance, distance } from "./balance.ts";
-import type { Schedule } from "./calendar.ts";
+import { keepOrder, type Schedule } from "./calendar.ts";
 
 export function snackSlots(plan: Schedule) {
   const ids = [3, 1, 5];
@@ -101,9 +101,10 @@ export function addSnack(
   };
   return {
     ...plan,
-    meals: [...plan.meals.filter((m) => m.i !== i), snack].sort(
-      (a, b) => a.i - b.i,
-    ),
+    meals: keepOrder(plan.meals, [
+      ...plan.meals.filter((m) => m.i !== i),
+      snack,
+    ]),
   };
 }
 

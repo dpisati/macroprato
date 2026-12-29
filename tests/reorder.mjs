@@ -33,3 +33,59 @@ test("Move an extra meal into an empty slot and protect eaten entries", () => {
   extra.eaten = true;
   assert.equal(reorderMeal(plan, extra.i, 0), plan);
 });
+
+import { moveSlot, fillPlan, revise } from "../src/calendar.ts";
+import { distribution, dailyCounts } from "../src/plan.ts";
+import { matching, groupFor, compatible, tags } from "../src/catalog.ts";
+
+test("Daily counts preserve old plans and distinguish equal totals", () => {
+  assert.deepEqual(dailyCounts(demo, 0), { mains: 3, snacks: 1 });
+  const profile = {
+    ...demo,
+    ...distribution([3, 2, 1, 2, 3, 3, 2], [2, 3, 0, 1, 0, 3, 2]),
+  };
+  const monday = emptyDay(profile, "2027-01-04");
+  const tuesday = emptyDay(profile, "2027-01-05");
+  assert.deepEqual(
+    monday.meals.map((m) => m.i),
+    [0, 1, 2, 3, 4],
+  );
+  assert.deepEqual(
+    tuesday.meals.map((m) => m.i),
+    [1, 2, 3, 4, 5],
+  );
+  for (let diet = 0; diet < 6; diet++) {
+    const x = { ...profile, diet };
+    const plan = fillPlan(tuesday, x, [], 4);
+    for (const m of plan.meals) {
+      assert.ok(compatible(m.id, diet));
+      assert.ok(matching(diet, groupFor(m.i)).includes(m.id));
+    }
+  }
+  for (const plan of [monday, tuesday])
+    assert.equal(
+      plan.meals.reduce((n, m) => n + m.percent, 0),
+      100,
+    );
+});
+test("Moving a whole slot carries its time and portion and survives profile changes", () => {
+  const plan = fillPlan(emptyDay(demo), demo, [], 0);
+  Object.assign(plan.meals[2], { time: "10:00", remind: true });
+  const moved = moveSlot(plan, 3, 0);
+  assert.equal(moved.meals[0], plan.meals[2]);
+  assert.deepEqual(
+    plan.meals.map((m) => m.i),
+    [0, 2, 3, 4],
+  );
+  const key = "2027-01-04";
+  assert.deepEqual(
+    revise({ [key]: moved }, demo, key)[key].meals.map((m) => m.i),
+    [3, 0, 2, 4],
+  );
+});
+test("Snack filters respect vegan and animal ingredient boundaries", () => {
+  const animal = tags.findIndex((t) => t[0] === "Animal-based snacks");
+  assert.ok(matching(0, 1, [animal]).includes(140));
+  assert.equal(matching(2, 1, [animal]).length, 0);
+  assert.ok(matching(2, 1, [animal + 1]).includes(119));
+});

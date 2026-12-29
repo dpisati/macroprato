@@ -310,12 +310,11 @@ export default function Page() {
     try {
       const raw = localStorage.getItem(key);
 
-      const restored: Data = {
-        ...empty,
-        ...(raw
-          ? JSON.parse(raw)
-          : { pt: navigator.language.startsWith("pt") }),
-      };
+      const restored: Data = { ...empty, ...(raw ? JSON.parse(raw) : {}) };
+      // A choice made on the introduction page also applies on first setup.
+      // Existing profiles and imported backups keep their own saved language.
+      if (restored.pt === undefined && localStorage.getItem("mealmate.language") === "pt")
+        restored.pt = true;
       loadCustomMeals(restored.custom ?? []);
       if (restored.profile) restored.profile = restoreFields(restored.profile);
       if (restored.draft)
@@ -352,7 +351,6 @@ export default function Page() {
       protectedStorage.current = true;
       render({
         ...empty,
-        pt: navigator.language.startsWith("pt"),
         calendar: {},
         onboarding: true,
       });
@@ -392,6 +390,9 @@ export default function Page() {
     }
     try {
       localStorage.setItem(key, JSON.stringify(next));
+      if (next.pt !== data.pt && typeof next.pt === "boolean") {
+        try { localStorage.setItem("mealmate.language", next.pt ? "pt" : "en"); } catch {}
+      }
       warn(false);
     } catch {
       warn(true);

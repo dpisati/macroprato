@@ -438,9 +438,20 @@
     </style>
     <link rel="stylesheet" href="/intro/tour.css?v=footer-contrast" />
     <script>
-      const lang =
-        new URLSearchParams(location.search).get("lang") || navigator.language;
-      if (lang.startsWith("pt")) document.documentElement.lang = "pt-BR";
+      // Resolve the language before any translated content can paint.
+      function landingLanguage() {
+        const requested = new URLSearchParams(location.search).get("lang");
+        if (/^pt(-BR)?$/i.test(requested)) return "pt-BR";
+        if (/^en(-US)?$/i.test(requested)) return "en";
+        try {
+          const chosen = localStorage.getItem("mealmate.language");
+          if (chosen === "pt") return "pt-BR";
+          if (chosen !== "en" && JSON.parse(localStorage.getItem("plateplan.v1"))?.pt === true)
+            return "pt-BR";
+        } catch {}
+        return "en";
+      }
+      document.documentElement.lang = landingLanguage();
     </script>
     <link rel="stylesheet" href="/intro/theme.css?v=toggle2" />
   </head>
@@ -503,12 +514,7 @@
         <script>
           const languages = document.querySelectorAll(".language a");
           function selectLanguage() {
-            const code =
-              new URLSearchParams(location.search).get("lang") ||
-              navigator.language;
-            document.documentElement.lang = code.startsWith("pt")
-              ? "pt-BR"
-              : "en";
+            document.documentElement.lang = landingLanguage();
             languages.forEach((link) => {
               if (link.hreflang === document.documentElement.lang)
                 link.setAttribute("aria-current", "true");
@@ -526,6 +532,7 @@
               )
                 return;
               event.preventDefault();
+              try { localStorage.setItem("mealmate.language", link.hreflang.slice(0, 2)); } catch {}
               if (link.hasAttribute("aria-current")) return;
               const url = new URL(location.href);
               url.searchParams.set("lang", link.hreflang.slice(0, 2));

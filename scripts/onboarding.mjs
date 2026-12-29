@@ -16,6 +16,7 @@ await Promise.all(
           viewport: { width, height: 844 },
           locale: pt ? "pt-BR" : "en-US",
         });
+        if (pt) await p.addInitScript(() => localStorage.setItem("mealmate.language", "pt"));
         p.setDefaultTimeout(6500);
         const errors = [];
         p.on("pageerror", (e) => errors.push(e.message));

@@ -87,6 +87,11 @@ export function approximateUnits(ingredient: string, buy: number, pt: boolean) {
         : "pcs";
   return { text: "≈ " + count + " " + unit, weight, count };
 }
+export function shoppingName(ingredient: string, pt: boolean, translate: (name: string) => string) {
+  if (ingredient === "Ovo sem casca") return pt ? "Ovos" : "Eggs";
+  return translate(ingredient);
+}
+
 export function shopping(items: Weights, dates: string[]) {
   const period = [...dates].sort().join(",");
   return Object.entries(items).map(([ingredient, grams]) => {

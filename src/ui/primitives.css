@@ -2989,20 +2989,28 @@ body .segmented-choice[data-ui="segmented"][role] button[data-ui="toggle"] {
     --fg: #ceb1ff;
   }
 
+  html[data-theme="dark"] .cart-grid [data-dept] input[data-ui="checkbox"]:is(:checked, :indeterminate) {
+    color: var(--dept);
+  }
   html[data-theme="dark"] .prep [data-dept="0"] {
     --dept: #203f32;
+    --dept-check: #91d88a;
   }
   html[data-theme="dark"] .prep [data-dept="1"] {
     --dept: #492926;
+    --dept-check: #ffab98;
   }
   html[data-theme="dark"] .prep [data-dept="2"] {
     --dept: #1e394b;
+    --dept-check: #8dcbff;
   }
   html[data-theme="dark"] .prep [data-dept="3"] {
     --dept: #42311f;
+    --dept-check: #f4cb70;
   }
   html[data-theme="dark"] .prep [data-dept="4"] {
     --dept: #382e50;
+    --dept-check: #cab0ff;
   }
 }
 @media screen and (min-width: 761px) {
@@ -5163,12 +5171,6 @@ body .dialog .transfer small {
   }
 }
 
-@media (max-width: 570px) {
-  .cart-heading .market-tools progress {
-    width: calc(100% - 8px);
-  }
-}
-
 .prep-panel .prep-guide {
   font-size: 14px;
   color: var(--muted);
@@ -6916,6 +6918,7 @@ body .toolbar .modebar .view-switch[data-ui="segmented"] {
     gap: 5px;
     white-space: nowrap;
   }
+  body .plan .daily-card .spread .day-actions > button.fill[data-size="plan"],
   body .plan .daily-card .spread .day-actions:not(:has(.fill)) > button[data-size="plan"] {
     padding-inline: clamp(10px, 4vw, 16px);
   }
@@ -7194,18 +7197,17 @@ main.wrap > .empty button.explore-recipes[data-slot] {
   .prep .cart-grid { column-gap: var(--department-gap); }
   /* Match the first track of the 285px multicolumn shopping list. */
   .prep .cart-heading {
-    --departments: 2;
-    grid-template-columns: calc((100% + var(--department-gap)) / var(--departments) - var(--department-gap)) minmax(0, 1fr) auto;
+    grid-template-columns: calc((100% - var(--department-gap)) / 2) minmax(0, 1fr) auto;
     gap: var(--department-gap);
   }
   .prep .cart-heading h2,
   .prep .cart-heading .market-tools [data-ui="segmented"] { grid-area: 1 / 1; }
   .prep .cart-heading h2 { justify-self: start; }
   .prep .cart-heading .market-tools [data-ui="segmented"] { justify-self: end; }
-  .prep .cart-heading .market-tools progress { grid-area: 1 / 2; }
-  .prep .cart-heading > .link { grid-area: 1 / 3; }
+  .prep .cart-heading .cart-progress { grid-area: 1 / 2; padding-inline: 12px; }
+  .prep .cart-heading > .link { grid-area: 1 / 3; justify-self: end; }
   @container cart (width >= 887px) {
-    .prep .cart-heading { --departments: 3; }
+    .prep .cart-heading { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   @container cart (width < 887px) or (887px <= width < 1320px) {
     .prep .cart-heading h2 { font-size: 16px; gap: 5px; }

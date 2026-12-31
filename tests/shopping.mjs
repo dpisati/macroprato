@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { shopping } from "../src/shopping.ts";
+import { shopping, shoppingName } from "../src/shopping.ts";
 import { prep } from "../src/prep.ts";
 import { emptyDay, editMeal } from "../src/calendar.ts";
 import { demo } from "../src/plan.ts";
@@ -50,4 +50,11 @@ test("Purchase counts round up after summing and converting weights", () => {
   assert.equal(approximateUnits("Pão integral", 56, false).text, "≈ 2 slices");
   assert.equal(approximateUnits("Cenoura", 78, false).count, 1);
   assert.equal(approximateUnits("Arroz cozido", 500, true), null);
+});
+
+test("Shopping labels keep egg preparation details out of the grocery name", () => {
+  const translate = name => name;
+  assert.equal(shoppingName("Ovo sem casca", false, translate), "Eggs");
+  assert.equal(shoppingName("Ovo sem casca", true, translate), "Ovos");
+  assert.equal(shoppingName("Clara de ovo", false, () => "Egg white"), "Egg white");
 });

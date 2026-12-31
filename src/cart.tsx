@@ -8,6 +8,7 @@ import { translator } from "./i18n";
 import {
   approximateUnits,
   shopping,
+  shoppingName,
   departments,
   purchaseStatus,
 } from "./shopping";
@@ -42,17 +43,11 @@ export function Cart({
   return (
     <section className="cart">
       <div className="cart-heading">
-        <h2 aria-live="polite">
+        <h2>
           <span className="wide-name">
             {pt ? "Lista de compras" : "Shopping list"}
           </span>
           <span className="short-name">{pt ? "Compras" : "Cart"}</span>{" "}
-          <span
-            className="buy-count"
-            style={{ minWidth: String(rows.length).length * 2 + 1 + "ch" }}
-          >
-            {checked}/{rows.length}
-          </span>
           <InfoButton pt={pt} label={pt ? "Como estimamos" : "How we estimate"}>
             <p>
               {pt
@@ -71,7 +66,7 @@ export function Cart({
                 .slice(0, 1)
                 .map((r) => (
                   <p key={r.key}>
-                    {t(r.ingredient)} · {fmt(r.grams)} ÷{" "}
+                    {shoppingName(r.ingredient, pt, t)} · {fmt(r.grams)} ÷{" "}
                     {r.factor![0].toLocaleString(pt ? "pt-BR" : "en-US")} ≈{" "}
                     {fmt(r.buy)} · {r.factor![pt ? 2 : 1]}
                   </p>
@@ -147,11 +142,20 @@ export function Cart({
               </span>
             </ToggleButton>
           </Segmented>
-          <progress
-            aria-label={pt ? "No carrinho" : "In cart"}
-            max={rows.length}
-            value={checked}
-          />
+          <span className="cart-progress">
+            <progress
+              aria-label={pt ? "No carrinho" : "In cart"}
+              max={rows.length}
+              value={checked}
+            />
+            <span
+              className="buy-count"
+              aria-live="polite"
+              style={{ minWidth: String(rows.length).length * 2 + 1 + "ch" }}
+            >
+              {checked}/{rows.length}
+            </span>
+          </span>
         </div>
       </div>
       <div className="cart-grid">
@@ -206,7 +210,7 @@ export function Cart({
                       }}
                     />
                     <span>
-                      {r.factor ? r.factor[pt ? 2 : 1] : t(r.ingredient)}
+                      {r.factor ? r.factor[pt ? 2 : 1] : shoppingName(r.ingredient, pt, t)}
                       {!!r.more && (
                         <small className="more">
                           {pt ? "Faltam " : "Still need "}
@@ -230,7 +234,7 @@ export function Cart({
                     pt={pt}
                     label={
                       (pt ? "Ver cálculo de " : "Show calculation for ") +
-                      t(r.ingredient)
+                      shoppingName(r.ingredient, pt, t)
                     }
                   >
                     <div className="buy-breakdown">
@@ -260,7 +264,7 @@ export function Cart({
                           </p>
                         ))}
                       <b>
-                        <span>Total · {t(r.ingredient)}</span>
+                        <span>Total · {shoppingName(r.ingredient, pt, t)}</span>
                         <span>
                           {measure(r.ingredient, r.grams, pt, false)}
                           {r.factor &&

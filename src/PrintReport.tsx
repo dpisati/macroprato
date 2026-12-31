@@ -2,6 +2,7 @@ import { Quantity, PortionList } from "./Quantity";
 import { measure } from "./measure";
 import {
   shopping,
+  shoppingName,
   purchaseStatus,
   departments,
   approximateUnits,
@@ -89,7 +90,7 @@ export function PrintReport({
                       <div className="paper-line" key={r.key}>
                         <i>{status.done ? "✓" : ""}</i>
                         <span>
-                          {r.factor ? r.factor[pt ? 2 : 1] : t(r.ingredient)}
+                          {r.factor ? r.factor[pt ? 2 : 1] : shoppingName(r.ingredient, pt, t)}
 
                           {!!status.more && (
                             <small>

@@ -41,7 +41,7 @@ footer,
 .intro,
 article,
 .meal,
-.library article button:first-child {
+.library article > button:first-child {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -297,7 +297,7 @@ article {
   padding-bottom: 0;
 }
 .meal,
-.library article button:first-child {
+.library article > button:first-child {
   flex: 1;
   gap: 17px;
   text-align: left;
@@ -305,7 +305,7 @@ article {
 }
 .meal > .plate-photo,
 .intro > .plate-photo,
-.library article button:first-child > .plate-photo {
+.library article > button:first-child > .plate-photo {
   width: 78px;
   flex-shrink: 0;
   border-radius: 17px;
@@ -374,7 +374,7 @@ footer {
   padding: 15px;
   border-radius: 18px;
 }
-.library article button:first-child {
+.library article > button:first-child {
   gap: 12px;
 }
 .empty {
@@ -432,7 +432,7 @@ footer {
 .dialog .library article {
   padding: 8px;
 }
-.dialog .library article button:first-child > .plate-photo {
+.dialog .library article > button:first-child > .plate-photo {
   width: 52px;
 }
 .pair,
@@ -3523,11 +3523,11 @@ button {
     padding: 10px 11px;
     border-radius: 15px;
   }
-  .library article button:first-child > .plate-photo {
+  .library article > button:first-child > .plate-photo {
     width: 56px;
     border-radius: 12px;
   }
-  .library article button:first-child {
+  .library article > button:first-child {
     font-size: 14px;
     gap: 10px;
   }
@@ -5040,12 +5040,18 @@ button {
   }
 }
 
+.ingredient-table {
+  --table-inset: 12px;
+}
+.ingredient-table .total-row > th:first-child {
+  padding-left: var(--table-inset);
+}
 .ingredient-table tr > :last-child {
-  padding-right: 12px;
+  padding-right: var(--table-inset);
 }
 @media (max-width: 560px) {
-  .ingredient-table tr > :last-child {
-    padding-right: 6px;
+  .ingredient-table {
+    --table-inset: 6px;
   }
 }
 
@@ -5855,7 +5861,7 @@ body label[data-ui="recipe-search"] input::placeholder {
     padding-left: 10px;
     background-position: right 9px center;
   }
-  .finder ~ .library article button:first-child > .plate-photo {
+  .finder ~ .library article > button:first-child > .plate-photo {
     width: 58px;
     height: 58px;
   }
@@ -6979,7 +6985,7 @@ main.wrap .search-panel.finder:has(.finder-row) {
 }
 
 @media (max-width: 760px) {
-  .library article button:first-child {
+  .library article > button:first-child {
     font-size: 14px;
   }
   .library article small {

@@ -763,7 +763,7 @@ section[data-ui="empty"] button {
   align-items: center;
   gap: 1px;
 }
-.finder ~ .library article button:first-child {
+.finder ~ .library article > button:first-child {
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -846,13 +846,13 @@ section[data-ui="empty"] button {
   body .dialog .library article {
     padding: 14px 9px;
   }
-  .library article button:first-child small {
+  .library article > button:first-child small {
     margin-top: 5px;
   }
-  .finder ~ .library article button:first-child {
+  .finder ~ .library article > button:first-child {
     gap: 8px;
   }
-  .finder ~ .library article button:first-child > .plate-photo {
+  .finder ~ .library article > button:first-child > .plate-photo {
     width: 50px;
     height: 50px;
   }
@@ -1387,12 +1387,12 @@ body
     font-size: 13px;
   }
   .plan .daily-card .meal .dish-title,
-  .library article button:first-child {
+  .library article > button:first-child {
     font-size: 15px;
     line-height: 1.27;
   }
   .plan .daily-card .meal > span > small:first-child,
-  .library article button:first-child small {
+  .library article > button:first-child small {
     font-size: 12px;
   }
   .plan .daily-card .meal strong {
@@ -1411,7 +1411,7 @@ body
 }
 @media screen and (min-width: 360px) and (max-width: 760px) {
   .plan .daily-card .meal .dish-title,
-  .library article button:first-child {
+  .library article > button:first-child {
     font-size: 16px;
   }
   .plan .daily-card .meal .mini span {
@@ -1431,7 +1431,7 @@ body
     font-size: 14px;
   }
   .plan .daily-card .meal > span > small:first-child,
-  .library article button:first-child small {
+  .library article > button:first-child small {
     font-size: 13px;
   }
 }
@@ -3481,17 +3481,10 @@ body .balance .quantity-pair {
     gap: 6px;
     padding: 9px 6px;
   }
-  .matrix {
-    --meal-column: 94px;
-    --week-gap: 12px;
-  }
   .matrix table {
     border-spacing: var(--week-gap) 12px;
   }
   .matrix th:first-child { width: var(--meal-column); }
-  @media (max-width: 920px) {
-    .matrix { --meal-column: 73px; }
-  }
 }
 @media screen and (max-width: 760px) {
   .matrix table tbody td .tile {
@@ -5219,7 +5212,7 @@ body .dialog .settings-slot .settings-profile {
   display: inline-flex;
   gap: 6px;
   align-items: center;
-  padding-inline: 10px;
+  padding-inline: 16px;
   font-size: 14px;
   min-height: 34px;
 }
@@ -5315,7 +5308,7 @@ body .dialog .settings-slot .nutrition-short {
   }
   body .dialog .settings-slot .settings-profile {
     font-size: 12px;
-    padding-inline: 8px;
+    padding-inline: clamp(12px, calc(10vw - 20px), 16px);
     gap: 4px;
     white-space: nowrap;
   }
@@ -6742,8 +6735,38 @@ body .toolbar .modebar .view-switch[data-ui="segmented"] {
   background: var(--primary-150);
 }
 @media screen and (min-width: 761px) {
-  body main.wrap .matrix {
+  body main.wrap {
     --frame-padding: clamp(14px, 1.4vw, 20px);
+    --week-gap: 12px;
+    --meal-column: 94px;
+  }
+  @media (max-width: 920px) {
+    body main.wrap { --meal-column: 73px; }
+  }
+  body main.wrap > .toolbar.spread .plan-modes:has([data-week="true"]) {
+    --inset: calc(var(--frame-padding) + 1px);
+    --column: calc((100% - 2 * var(--inset) - var(--meal-column) - 7 * var(--week-gap)) / 7);
+    width: calc(2 * var(--column) + var(--week-gap));
+    margin-right: var(--inset);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--week-gap);
+  }
+  body main.wrap > .toolbar.spread .plan-modes:has([data-week="true"]) :is(.modebar, .view-switch[data-ui], .week-summary-trigger[data-slot], .view-switch button[data-ui]) {
+    width: 100%;
+    min-width: 0;
+  }
+  @media (max-width: 1150px) {
+    body main.wrap > .toolbar.spread .plan-modes:has([data-week="true"]) .view-switch[data-ui] {
+      grid-template-columns: 58% 42%;
+      gap: 0;
+    }
+    body main.wrap > .toolbar.spread .plan-modes:has([data-week="true"]) .view-switch button[data-ui] {
+      font-size: clamp(10px, 1.25vw, 13px);
+      padding-inline: 0;
+    }
+  }
+  body main.wrap .matrix {
     padding-top: var(--frame-padding);
     padding-inline: calc(var(--frame-padding) - var(--week-gap));
   }
@@ -7066,7 +7089,13 @@ body .library .recipe-card button.schedule-add[data-ui="action"]:is(:hover,:focu
   flex: none;
   justify-items: center;
 }
+body .dialog .library article:not(:hover, :focus-within) .option-actions button[data-ui="action"] {
+  opacity: .2;
+}
 body .dialog .library article .option-actions button[data-ui="action"] {
+  opacity: 1;
+  grid-template-columns: 1fr;
+  margin: 0;
   width: var(--field-height, 40px);
   height: var(--field-height, 40px);
   flex: none;

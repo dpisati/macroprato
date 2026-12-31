@@ -417,7 +417,7 @@ export function MealEditor({
   const [, protein, carbs, fat] = displayed;
   // Use the calories contributed by macros for the ratio. Keep label kcal intact.
   const macroEnergy = 4 * (protein + carbs) + 9 * fat;
-  const { shares } = macroLegend(
+  const { shares, colors } = macroLegend(
     Number.isFinite(macroEnergy) && macroEnergy > 0
       ? [macroEnergy, protein, carbs, fat]
       : [0, 0, 0, 0],
@@ -626,6 +626,19 @@ export function MealEditor({
                   {pt ? "Ingredientes" : "Ingredients"} · {rows.length}
                 </strong>
                 <div className="chosen-foods" ref={list}>
+                  {rows.length > 0 && (
+                    <ControlRow className="component-controls ingredient-head">
+                      <span>{pt ? "Qtd." : "Amount"}</span>
+                      <span>{pt ? "Unidade" : "Unit"}</span>
+                      <small className="ingredient-nutrients">
+                        {nutrientOrder.map((i) => (
+                          <span key={i} data-nutrient={i}>
+                            {["kcal", "P (g)", "C (g)", pt ? "G (g)" : "F (g)"][i]}
+                          </span>
+                        ))}
+                      </small>
+                    </ControlRow>
+                  )}
                   {!rows.length && (
                     <div className="empty-ingredients">
                       <Plus aria-hidden size={24} />
@@ -711,25 +724,27 @@ export function MealEditor({
                           >
                             <Trash2 size={16} />
                           </ActionButton>
+                          {!(grams(row) >= 0.1 && grams(row) <= 10000) ? (
+                            <small role="alert">
+                              {pt
+                                ? "Use de 0,1 a 10.000 g"
+                                : "Use 0.1 to 10,000 g"}
+                            </small>
+                          ) : (
+                            <small className="ingredient-nutrients">
+                              {nutrientOrder.map((i) => (
+                                <span key={i} data-nutrient={i}>
+                                  <span className="nutrient-context">
+                                    {(pt ? ["kcal", "Proteína (g)", "Carboidratos (g)", "Gordura (g)"] : ["kcal", "Protein (g)", "Carbs (g)", "Fat (g)"])[i]}{" "}
+                                  </span>
+                                  {totals[i].toLocaleString(pt ? "pt-BR" : "en-US", {
+                                    maximumFractionDigits: i ? 1 : 0,
+                                  })}
+                                </span>
+                              ))}
+                            </small>
+                          )}
                         </ControlRow>
-                        {!(grams(row) >= 0.1 && grams(row) <= 10000) ? (
-                          <small role="alert">
-                            {pt
-                              ? "Use de 0,1 a 10.000 g"
-                              : "Use 0.1 to 10,000 g"}
-                          </small>
-                        ) : (
-                          <small className="ingredient-nutrients">
-                            {nutrientOrder.map((i) => (
-                              <span key={i} data-nutrient={i}>
-                                {totals[i].toLocaleString(pt ? "pt-BR" : "en-US", {
-                                  maximumFractionDigits: i ? 1 : 0,
-                                })}
-                                {(pt ? [" kcal", " g P", " g C", " g G"] : [" kcal", " g P", " g C", " g F"])[i]}
-                              </span>
-                            ))}
-                          </small>
-                        )}
                       </div>
                     );
                   })}
@@ -795,19 +810,16 @@ export function MealEditor({
                     )}
                   </span>
                 ))}
+                <span className="macro-ratio" aria-hidden>
+                  {macroOrder.map((i) => (
+                    <i
+                      key={i}
+                      data-nutrient={i + 1}
+                      style={{ width: shares[i] + "%", backgroundColor: colors[i] }}
+                    />
+                  ))}
+                </span>
               </output>
-              <div className="macro-ratio" aria-hidden>
-                {macroOrder.map((i) => (
-                  <i
-                    key={i}
-                    data-nutrient={i + 1}
-                    style={{
-                      width: shares[i] + "%",
-                      backgroundColor: "currentColor",
-                    }}
-                  />
-                ))}
-              </div>
             </div>
             {addToDay && (
               <small className="save-destination">

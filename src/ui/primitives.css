@@ -6419,6 +6419,10 @@ body .dialog .snacks .snack-option { margin: 0; }
     padding: 24px 28px;
     gap: 24px;
   }
+  body .dialog.profile-dialog .welcome-plan:is([data-step="2"], [data-step="3"]) .nutrition-fields {
+    gap: 16px;
+    padding-block: 16px;
+  }
   body .dialog.profile-dialog:has(.welcome-plan) > .spread:first-child,
   body .dialog.profile-dialog .welcome-plan > :is(.welcome-progress, .profile-actions[data-ui]) {
     padding-inline: 28px;

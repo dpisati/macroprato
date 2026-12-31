@@ -596,12 +596,12 @@ export function ProfileForm({
         "Peso, altura, idade e sexo ajudam a estimar a energia que você usa por dia. As estimativas são para adultos de 20 a 64 anos. Os dados ficam neste dispositivo.",
       ),
       tr(
-        "Activity and your goal help us estimate portions. Choose your diet and how many meals and snacks to fit into each day.",
-        "Sua atividade e seu objetivo ajudam a estimar as porções. Escolha a dieta e quantas refeições e lanches cabem no seu dia.",
+        "Your activity and goal guide portion sizes.",
+        "Sua atividade e meta orientam as porções.",
       ),
       tr(
-        "Choose as many favourites as you like. We’ll prioritise them when suggesting meals. Leave this blank for more variety.",
-        "Marque quantas opções quiser. Vamos dar preferência a elas nas sugestões. Para variar mais, deixe em branco.",
+        "Pick favourites or skip for more variety.",
+        "Escolha favoritos ou pule para variar.",
       ),
       tr(
         "Exclude ingredients from suggestions, even if they’re in a favourite. For allergies, check labels and cross-contact risks. You can also set allergy filters in Settings.",

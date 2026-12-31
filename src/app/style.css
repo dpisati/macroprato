@@ -7533,6 +7533,9 @@ body .dialog.profile-dialog > .spread:has(.welcome-lang) > h2 {
 }
 .welcome-food .avoid-fields { display: grid; gap: 16px; min-width: 0; }
 .welcome-food .chips.elements { margin: 0; gap: 8px; }
+.welcome-plan[data-step="3"] .welcome-food .chips.elements { gap: 6px; }
+.welcome-plan[data-step="3"] .welcome-food .chips.elements button[data-ui="pill"] { padding-inline: 8px; }
+.welcome-plan[data-step="3"] .welcome-food .avoid-fields { gap: 8px; }
 
 /* Keep each filter row one interval away from its neighbours. */
 body .dialog:has(.filterbox) { --picker-gap: 10px; }

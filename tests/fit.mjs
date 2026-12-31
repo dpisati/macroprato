@@ -294,3 +294,18 @@ test("Whey shakes keep a single serving and respect dairy restrictions", async (
   }
   assert.equal(drinks.filter(recipeQuery("fruit")).length, 2);
 });
+
+test("Every video recipe has distinct English and Portuguese YouTube references", () => {
+  const original = JSON.parse(readFileSync("src/videos.json"));
+  const library = JSON.parse(readFileSync("src/recipeVideos.json"));
+  assert.equal(library.length, original.length);
+  const seen = new Set();
+  library.forEach((pair, index) => {
+    if (!original[index]) return assert.equal(pair, null);
+    for (const id of [pair.en, pair.pt]) {
+      assert.match(id, /^[A-Za-z0-9_-]{11}$/);
+      assert.ok(!seen.has(id), id);
+      seen.add(id);
+    }
+  });
+});

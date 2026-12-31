@@ -21,6 +21,11 @@ type Single = Sizing &
     | "name"
   > & {
     multiple?: false;
+    columns?: {
+      label: string;
+      detail: string;
+      describe: (value: string) => string;
+    };
     compact?: boolean;
     value: string | number;
     children: ReactNode;
@@ -32,6 +37,7 @@ type Multiple = {
   all: string;
   compact?: boolean;
   selectAll?: boolean;
+  extraFilter?: { label: string; checked: boolean; onChange: (checked: boolean) => void };
   options: string[];
   value: number[];
   onChange: (value: number[]) => void;
@@ -65,10 +71,24 @@ function MultipleItems({
   all,
   pt,
   onChange,
+  extraFilter,
 }: Multiple) {
   const every = options.length > 0 && value.length === options.length;
   return (
     <>
+      {extraFilter && (
+        <>
+          <Menu.CheckboxItem
+            checked={extraFilter.checked}
+            onSelect={(e) => e.preventDefault()}
+            onCheckedChange={extraFilter.onChange}
+          >
+            <Checkbox indicatorOnly checked={extraFilter.checked} />
+            {extraFilter.label}
+          </Menu.CheckboxItem>
+          <Menu.Separator />
+        </>
+      )}
       {(selectAll ? [all, ...options] : options).map((title, n) => {
         const i = selectAll ? n - 1 : n,
           active = i === -1 ? every : value.includes(i);
@@ -109,7 +129,9 @@ export function Select(props: Single | Multiple) {
       child.type === "option",
   );
   const text = props.multiple
-    ? multipleLabel(props)
+    ? props.extraFilter?.checked && (!props.value.length || props.value.length === props.options.length)
+      ? props.extraFilter.label
+      : multipleLabel(props)
     : options.find(
         (option) => String(option.props.value) === String(props.value),
       )?.props.children;
@@ -140,6 +162,7 @@ export function Select(props: Single | Multiple) {
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Content
+          data-columns={single?.columns ? true : undefined}
           data-multiple={props.multiple || undefined}
           className="multi-options"
           onEscapeKeyDown={() => setOpen(false)}
@@ -155,6 +178,12 @@ export function Select(props: Single | Multiple) {
               value={String(props.value)}
               onValueChange={props.onValueChange}
             >
+              {props.columns && (
+                <div className="select-head" aria-hidden="true">
+                  <span>{props.columns.label}</span>
+                  <span>{props.columns.detail}</span>
+                </div>
+              )}
               {options.map(({ props: option }) => (
                 <Menu.RadioItem
                   key={String(option.value)}
@@ -167,7 +196,15 @@ export function Select(props: Single | Multiple) {
                       <Check size={16} />
                     </Menu.ItemIndicator>
                   </span>
-                  {option.children}
+                  {props.columns ? (
+                    <>
+                      <span>{option.children}</span>
+                      <span className="select-detail">
+                        <span className="sr-only">{props.columns.detail} </span>
+                        {props.columns.describe(String(option.value))}
+                      </span>
+                    </>
+                  ) : option.children}
                 </Menu.RadioItem>
               ))}
             </Menu.RadioGroup>

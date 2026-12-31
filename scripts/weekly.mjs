@@ -55,7 +55,7 @@ try {
         assert.equal(prev, pt ? "" : "1");
         const n = pt ? 28 : 23;
         const apply = async () => {
-          await chooseOption(p.locator(weekly), pt ? "1" : "0");
+          await p.locator(weekly).fill(pt ? "1" : "0");
           if (!pt) {
             for (const i of [5, 6])
               await chooseOption(p.locator("[name=snack-" + i + "]"), "1");

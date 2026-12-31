@@ -1,4 +1,5 @@
 import { chooseOption } from "./choose.mjs";
+import { recipes } from "../src/food.ts";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const b = await chromium.launch({ channel: "chrome" });
@@ -65,15 +66,16 @@ try {
     await p.getByRole("searchbox").fill("banana");
     await click("Filters");
     await click("Pancakes");
-    assert.equal(await p.locator(".library article").count(), 3);
+    assert.equal(await p.locator(".library article").count(), 4);
     await p.getByRole("spinbutton").fill("99");
     await p.getByText(/No recipes found/).waitFor();
+    await p.locator(".apply-filters").click();
     await click("Clear filters");
-    assert.equal(await p.locator(".library article").count(), 142);
-    await p.locator(".library article button").first().click();
+    assert.equal(await p.locator(".library article").count(), recipes.length);
+    await p.getByText("Banana pancakes", { exact: true }).click();
     await p.getByText("Directions", { exact: true }).waitFor();
     const row = p.locator(".ingredient-table tbody tr").first();
-    assert.equal(await row.locator("td").first().innerText(), "110 g banana");
+    assert.match(await row.locator("td").first().innerText(), /Banana[\s\S]*110 g/i);
     assert.equal(await row.locator("td").nth(1).innerText(), "109");
     await layout();
     await click("Close");
@@ -82,7 +84,7 @@ try {
     await p.locator("#tab-2").click();
     await chooseOption(p.locator("[data-ui=select][name=risk]"), "0");
     await p.locator("#tab-1").click();
-    const acc = p.locator(".likes [data-slot=accordion-trigger]");
+    const acc = p.locator(".likes [data-slot=accordion-trigger]").first();
     assert.equal(await acc.getAttribute("aria-expanded"), "true");
     await acc.click();
     assert.equal(await acc.getAttribute("aria-expanded"), "false");
@@ -112,7 +114,7 @@ try {
     await p.getByLabel("First name").fill("Unsaved");
     assert.equal(await p.locator(".option-line.language").count(), 0);
     await click("Change avatar");
-    const file = p.locator("input[type=file]");
+    const file = p.locator("input[type=file][accept*=image]");
     await file.setInputFiles({
       name: "broken.png",
       mimeType: "image/png",
@@ -176,6 +178,7 @@ try {
     assert.equal((await stored()).profile, null);
     assert.equal(await p.evaluate(() => document.activeElement.name), "weight");
     await weight.fill("75");
+    await p.getByLabel("Height (cm)").fill("175");
     await p.getByLabel("Age (years)").fill("30");
     await chooseOption(p.getByLabel("Snacks per day"), "1");
     if (width < 600) await weight.tap();
@@ -194,20 +197,20 @@ try {
     await visibleSave();
     assert.equal(await p.locator("[data-ui=select][name=risk]").count(), 0);
     await visibleSave();
-    const target = await p.locator(".preview").innerText();
+    const target = await p.locator(".daily-preview").innerText();
     for (let k = 0; k < 4; k++) {
       await click("Imperial · lb, in");
       assert.equal(await p.getByLabel("Weight (lb)").inputValue(), "165.347");
       assert.equal(await p.getByLabel("Height (in)").inputValue(), "68.898");
-      assert.equal(await p.locator(".preview").innerText(), target);
+      assert.equal(await p.locator(".daily-preview").innerText(), target);
       await click("Metric · kg, cm");
       assert.equal(await weight.inputValue(), "75");
-      assert.equal(await p.locator(".preview").innerText(), target);
+      assert.equal(await p.locator(".daily-preview").innerText(), target);
     }
     await click("Imperial · lb, in");
     await p.getByLabel("Height (in)").fill("175");
     await save.click();
-    assert.equal((await stored()).profile, null);
+    assert.equal((await stored()).profile.height, 175);
     assert.ok(await p.locator(".fix").isVisible());
     await p.getByLabel("Height (in)").fill("69");
     await p.getByLabel("Weight (lb)").fill("165.5");
@@ -218,9 +221,9 @@ try {
     await nutrition();
     assert.equal(await p.getByLabel("Weight (lb)").inputValue(), "165.5");
     await p.getByLabel("Weight (lb)").fill("250");
-    assert.match(await p.locator(".preview").innerText(), /BMI 36.9/);
+    assert.match(await p.locator(".daily-preview").innerText(), /BMI 36.9/);
     await save.click();
-    assert.equal(await p.locator("[role=dialog]").count(), 0);
+    await p.locator("[role=dialog]").waitFor({state:"detached"});
     await p.locator(".daily-card").waitFor();
     assert.equal(await p.locator(".limited").count(), 0);
     await p.reload();
@@ -245,25 +248,26 @@ try {
     assert.equal(await p.getByLabel("Peso (kg)").inputValue(), "110");
     await p.getByLabel("Peso (kg)").fill("74");
     await click("Fechar");
-    await click("Configurações");
+    await p.locator(".settings-link").click();
     await p.locator("#tab-2").click();
     await chooseOption(p.locator("[data-ui=select][name=risk]"), "1");
     await click("Fechar");
     assert.equal((await stored()).profile.risk, 1);
-    await click("Configurações");
+    await p.locator(".settings-link").click();
     await p.locator("#tab-2").click();
     assert.equal(await p.locator("[data-ui=select][name=risk]").getAttribute("value"), "1");
     await chooseOption(p.locator("[data-ui=select][name=risk]"), "1");
     await click("Concluir");
     await p.reload();
-    await click("Configurações");
+    await p.locator(".settings-link").click();
     await p.locator("#tab-2").click();
     assert.equal(await p.locator("[data-ui=select][name=risk]").getAttribute("value"), "1");
     await chooseOption(p.locator("[data-ui=select][name=risk]"), "0");
     await click("Concluir");
     await nutrition();
     assert.equal(await p.getByLabel("Peso (kg)").inputValue(), "74");
-    await chooseOption(p.getByLabel("Refeições por dia"), "5");
+    await chooseOption(p.getByLabel("Refeições por dia"), "3");
+    await chooseOption(p.getByLabel("Lanches por dia"), "2");
     await click("Concluir");
     await p.locator(".plan article").nth(4).waitFor();
     assert.equal((await stored()).profile.weight, 74);
@@ -271,7 +275,7 @@ try {
 
     await p.locator(".date-select").click();
     await p.locator(".pickrow button[aria-pressed=true]").click();
-    await click("Hoje");
+    await p.locator(".calnav .today").click();
     if (await p.locator(".add").count()) {
       await p.locator(".fill").click();
       await p.click('[data-fill="variety"]');
@@ -304,7 +308,7 @@ try {
       .first()
       .click();
     await click("Consumido");
-    assert.notEqual(await p.locator(".ring strong").innerText(), "0");
+    assert.ok(parseInt(await p.locator(".ring .percentage").innerText()) > 0);
     await click("Planejado");
     const todayKey = (
       await p.locator(".date-select").getAttribute("aria-label")
@@ -320,13 +324,15 @@ try {
       await p.locator(".date-select").getAttribute("aria-label")
     ).split(" · ")[1];
     const manual = (await stored()).calendar[futureKey].meals[0];
-    await click("Preencher para mim");
+    await click("Preencher");
+    await p.click('[data-fill="variety"]');
     assert.deepEqual((await stored()).calendar[futureKey].meals[0], manual);
 
     await click("Semana");
     await p.locator(".date-select").click();
     await p.locator("button.pickrow[aria-pressed=true]").click();
-    await click("Preencher para mim");
+    await click("Preencher");
+    await p.click('[data-fill="variety"]');
     await layout();
     assert.equal(await p.locator(".tile:not(.vacant)").count(), 35);
     const beforeCopy = (await stored()).calendar;
@@ -395,8 +401,8 @@ try {
     assert.equal(await p.locator("[data-highlight]").count(), 0);
     assert.deepEqual(await cells(), originalBoxes);
     await p.keyboard.press("Escape");
-    await click("Ferramentas");
-    await click("Preparo");
+    await click("Lista de compras");
+    await click("Preparo Beta");
     await click("Semana inteira");
     await p.locator(".prep-grid").waitFor();
     assert.equal(await p.locator(".box").count(), 35);
@@ -405,24 +411,24 @@ try {
     await layout();
     await setLang("EN");
     await p.getByText("Full week").waitFor();
-    await click("Shopping list");
+    await p.locator(".prep-heading .subnav button").first().click();
     const checkbox = p.locator(".cart .buy-row input").first();
     await checkbox.check();
     await layout();
     await p.reload();
-    await click("Tools");
-    await click("Shopping list");
+    await p.locator("header nav button").last().click();
+    await p.locator(".prep-heading .subnav button").first().click();
     assert.ok(await checkbox.isChecked());
     await setLang("PT");
     assert.ok(await checkbox.isChecked());
     await click("Desmarcar");
     await layout();
-    await click("Preparo");
+    await click("Preparo Beta");
     await setLang("EN");
     await click("Expand all");
     assert.equal(await p.locator(".box").count(), 35);
     await setLang("PT");
-    await click("Meu plano");
+    await click("Plano");
     await click("Dia");
     await p.locator(".date-select").click();
     await click("Semana anterior");
@@ -445,11 +451,11 @@ try {
     );
     await layout();
     await click("Fechar");
-    await click("Configurações");
+    await p.locator(".settings-link").click();
     await p.locator("#tab-1").click();
     await chooseOption(p.locator("[data-ui=select][name=diet]"), "2");
     await click("Concluir");
-    await click("Configurações");
+    await p.locator(".settings-link").click();
 
     await p.locator("#tab-1").click();
     await click("Tofu");
@@ -459,17 +465,20 @@ try {
     assert.deepEqual((await stored()).calendar[todayKey].meals[0], original);
     await click("Favoritos");
     assert.equal(await p.locator(".library article").count(), 0);
-    await click("Meu plano");
+    await click("Plano");
     await p.locator(".date-select").click();
     await click("Próxima semana");
     await click("Semana");
-    if (await p.locator(".vacant").count()) await click("Preencher para mim");
+    if (await p.locator(".vacant").count()) {
+      await click("Preencher");
+      await p.click('[data-fill="variety"]');
+    }
     const first = p.locator(".tile").first();
     await first.focus();
     assert.ok(await p.locator(".peek").isVisible());
     if (width < 600) await first.tap();
     else await first.click();
-    assert.equal(await p.locator(".dialog").count(), 0);
+    await p.locator(".dialog").waitFor({state:"detached"});
     await p.locator(".peek-open").click();
     await p.locator(".intro .icon").click();
     await p.locator(".swap-link").first().click();
@@ -490,7 +499,7 @@ try {
     );
     await click("Semana");
     assert.equal(await p.locator(".tile").count(), 35);
-    await click("Configurações");
+    await p.locator(".settings-link").click();
     await p.locator("#tab-1").click();
     await chooseOption(p.locator("[data-ui=select][name=diet]"), "1");
     await click("Concluir");

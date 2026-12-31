@@ -1,7 +1,8 @@
+import { isSnack } from "./mealSlots";
 import { useEffect, useRef, type ReactNode } from "react";
 import type { Meal } from "./calendar";
 export function summaryCounts(meals: Meal[], pt: boolean) {
-  const snacks = meals.filter((m) => m.i % 2 === 1).length,
+  const snacks = meals.filter((m) => isSnack(m.i)).length,
     mains = meals.length - snacks;
   return [
     mains +
@@ -55,7 +56,9 @@ export function MealRow({
         to = index;
       let list: HTMLElement[] = [],
         bounds: DOMRect[] = [];
-      let scroll = window.scrollY;
+      const localScroll = getComputedStyle(owner).overflowY === "auto";
+      const scrollPosition = () => window.scrollY + owner.scrollTop;
+      let scroll = scrollPosition();
       const timer = window.setTimeout(
         () => {
           armed = true;
@@ -97,7 +100,7 @@ export function MealRow({
       cancel = () => finish();
       function draw() {
         const first = bounds[index];
-        const delta = pointer - y + window.scrollY - scroll;
+        const delta = pointer - y + scrollPosition() - scroll;
         const dy = Math.max(
           bounds[0].top - first.top,
           Math.min(bounds.at(-1)!.bottom - first.bottom, delta),
@@ -119,10 +122,13 @@ export function MealRow({
                   : 0;
           el.style.transform = "translateY(" + offset + "px)";
         });
-        const speed = pointer < 80 ? -8 : pointer > innerHeight - 85 ? 8 : 0;
+        const area = localScroll ? owner.getBoundingClientRect() : null;
+        const speed = pointer < (area?.top ?? 0) + 48 ? -8 : pointer > (area?.bottom ?? innerHeight) - 48 ? 8 : 0;
         if (speed) {
-          window.scrollBy(0, speed);
-          frame = requestAnimationFrame(draw);
+          const before = scrollPosition();
+          if (localScroll) owner.scrollTop += speed;
+          else window.scrollBy(0, speed);
+          if (scrollPosition() !== before) frame = requestAnimationFrame(draw);
         }
       }
       function track(cx: number, cy: number, ev: Event) {
@@ -145,7 +151,7 @@ export function MealRow({
             return;
           }
           bounds = list.map((el) => el.getBoundingClientRect());
-          scroll = window.scrollY;
+          scroll = scrollPosition();
           row.dataset.drag = "true";
           dragging = true;
         }
@@ -168,7 +174,7 @@ export function MealRow({
         () => {
           if (!dragging) finish();
         },
-        opts,
+        { ...opts, capture: true },
       );
       if (touch) {
         // Only cancel scrolling once a deliberate long press has become a drag.

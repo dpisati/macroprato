@@ -1,4 +1,3 @@
-import { chooseOption } from "./choose.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { demo } from "../src/plan.ts";
@@ -26,7 +25,9 @@ try {
     await p.goto("http://127.0.0.1:5184");
     const click = (s) => p.locator(s).first().click();
     await click(".adjustments button");
-    await chooseOption(p.locator(".nutrition-fields [data-ui=select][name=snacks]"), "0");
+    const minus = p.locator(".count-stepper:has(#nutrition-snacks) button:first-child");
+    for (let i = 0; i < 3 && await minus.isEnabled(); i++) await minus.click();
+    assert.equal(await p.locator("#nutrition-snacks").inputValue(), "0");
     await click(".profile-actions button[type=submit]");
     await click(".adjustments button");
     await p.locator(".balance table").waitFor();

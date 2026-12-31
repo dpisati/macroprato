@@ -113,6 +113,22 @@ export function customRecipeKeys(meals: CustomMeal[]) {
   enumerate(meals, (id, _, keys) => map.set(id, new Set(keys)));
   return map;
 }
+// A planned portion may differ from the recipe's base serving. Resolve
+// saved label snapshots back to products rather than copying internal IDs.
+export function copyPortion(meals: CustomMeal[], ingredients: Record<string, number>): Component[] {
+  const labels = new Map<string, Product>();
+  if (Object.keys(ingredients).some(key => !builtInFoods.has(key))) {
+    enumerate(meals, (_, meal, keys) => {
+      meal.items.forEach(({ food }, i) => {
+        if (typeof food !== "string") labels.set(keys[i], food);
+      });
+    });
+  }
+  return Object.entries(ingredients).map(([key, grams]) => {
+    const product = labels.get(key);
+    return { food: product ? { ...product } : key, grams };
+  });
+}
 export function customTotals(items: Component[]) {
   const totals = [0, 0, 0, 0];
   for (const { food, grams } of items) {

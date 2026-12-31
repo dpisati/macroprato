@@ -89,3 +89,23 @@ test("Snack filters respect vegan and animal ingredient boundaries", () => {
   assert.equal(matching(2, 1, [animal]).length, 0);
   assert.ok(matching(2, 1, [animal + 1]).includes(119));
 });
+
+test("Up to six mains and three snacks stay distinct, including in backups", async () => {
+  const { day, labels } = await import("../src/plan.ts");
+  const { extraSlot } = await import("../src/calendar.ts");
+  const { readBackup, encodeBackup } = await import("../src/backup.ts");
+  for (const mains of [4, 5, 6]) for (const snacks of [0, 1, 2, 3]) {
+    const counts = distribution(Array(7).fill(mains), Array(7).fill(snacks));
+    const profile = { ...demo, ...counts };
+    const schedule = emptyDay(profile);
+    assert.equal(schedule.meals.length, mains + snacks);
+    assert.equal(schedule.meals.filter(m => groupFor(m.i) === 1).length, snacks);
+    assert.equal(schedule.meals.reduce((sum, m) => sum + m.percent, 0), 100);
+    assert.equal(extraSlot(schedule) === undefined, mains + snacks === 9);
+    assert.ok(day(profile, 0).every(m => labels[m.i] && m.id >= 0));
+    const filled = fillPlan(schedule, profile, [], 0);
+    assert.ok(filled.meals.every(m => m.id >= 0));
+    const data = { ...counts, profile, calendar: {"2027-01-04": filled}, swaps: {}, favs: [] };
+    assert.deepEqual(JSON.parse(readBackup(encodeBackup(data)).raw), JSON.parse(JSON.stringify(data)));
+  }
+});

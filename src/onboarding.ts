@@ -1,3 +1,4 @@
+import { maxDaily } from "./mealSlots.ts";
 import { calculate, demo, type Profile } from "./plan.ts";
 
 // New forms don't assume weight loss or start above the low-activity limit.
@@ -17,7 +18,7 @@ export function restoreFields(
   for (const key of ["weight", "height", "age"] as const) {
     if (!Number.isFinite(fields[key])) fields[key] = 0;
   }
-  if (!Number.isInteger(fields.count) || fields.count < 1 || fields.count > 6)
+  if (!Number.isInteger(fields.count) || fields.count < 1 || fields.count > maxDaily)
     fields.count = base.count;
   if (!Array.isArray(fields.likes)) fields.likes = [];
   for (const key of [

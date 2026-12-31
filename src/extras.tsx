@@ -1,4 +1,7 @@
-import { Modal } from "./ui";
+import { maxMeals } from "./mealSlots";
+import { CountStepper } from "./ui/CountStepper";
+import { LanguageFlag } from "./ui/LanguageFlag";
+import { Input, Modal } from "./ui";
 import { useTabState, indexList } from "./navigation";
 
 import * as Dialog from "@radix-ui/react-dialog";
@@ -6,7 +9,7 @@ import { CloseButton } from "./ui";
 import { AlertSetting, type Alerts } from "./timing";
 import { recipeQuery } from "./search";
 import { MatchMode } from "./MatchMode";
-import { diets, matchesTags } from "./catalog";
+import { diets, matchesTags, tagOrder } from "./catalog";
 import { DialogActions, RecipeSearch } from "./ui";
 import {
   InfoButton,
@@ -39,6 +42,7 @@ import {
 } from "lucide-react";
 import { translator } from "./i18n";
 import { allergyOptions, avoidOptions } from "./avoid";
+import { MacroBadges } from "./ui/MacroBadges";
 import { allRecipes as recipes, nutrients, builtInFoods } from "./food";
 import {
   proteinFirst,
@@ -274,7 +278,7 @@ export function Identity({
           {(["first", "last"] as const).map((k, i) => (
             <label key={k}>
               {(pt ? ["Nome", "Sobrenome"] : ["First name", "Last name"])[i]}
-              <input
+              <Input
                 value={person[k] ?? ""}
                 maxLength={60}
                 autoComplete={i ? "family-name" : "given-name"}
@@ -342,15 +346,17 @@ export function Library({
     [group, filter] = useTabState<number[]>(scope + "group", [], indexList),
     [chosen, pick] = useTabState<number[]>(scope + "tags", [], indexList);
   const [any, setAny] = useTabState(scope + "any", true);
-  const active = chosen.length + Number(Number(min) > 0);
+  const [own, setOwn] = useTabState(scope + "own", false);
+  const ownLabel = pt ? "Minhas receitas" : "My recipes";
+  const active = chosen.length + Number(Number(min) > 0) + Number(own);
   const reset = () => {
     search("");
+    setOwn(false);
     minimum("");
     setAny(true);
     filter([]);
     pick([]);
   };
-  const [own, setOwn] = useState(false);
   const [saved, setSaved] = useState("");
   const pool = selectable(diet, avoid)
     .filter((id) => !own || recipes[id].personal)
@@ -384,6 +390,7 @@ export function Library({
             all={pt ? "Todas" : "All meals"}
             pt={pt}
             options={groups.map((g) => g[lang])}
+            extraFilter={{ label: ownLabel, checked: own, onChange: setOwn }}
             value={group}
             onChange={filter}
           />
@@ -412,7 +419,7 @@ export function Library({
                     <span className="short-label" aria-hidden>
                       {pt ? "Prot. mín." : "Min protein"}
                     </span>
-                    <input
+                    <Input
                       aria-label={
                         pt
                           ? "Proteína mínima por porção"
@@ -437,7 +444,10 @@ export function Library({
                   <MatchMode pt={pt} any={any} change={setAny} />
                 </div>
                 <div className="chips elements">
-                  {tags.map((pair, i) =>
+                  <Pill aria-pressed={own} onClick={() => setOwn(!own)}>
+                    {ownLabel}
+                  </Pill>
+                  {tagOrder.map((i) =>
                     chosen.includes(i) ||
                     matching(diet, -1, [i], avoid).length > 0 ? (
                       <Pill
@@ -451,7 +461,7 @@ export function Library({
                           )
                         }
                       >
-                        {pair[lang]}
+                        {tags[i][lang]}
                       </Pill>
                     ) : null,
                   )}
@@ -463,6 +473,7 @@ export function Library({
                   type="button"
                   className="cancel"
                   onClick={() => {
+                    setOwn(false);
                     minimum("");
                     setAny(true);
                     pick([]);
@@ -534,8 +545,9 @@ export function Library({
       <div className="library">
         {results.map((id) => {
           const a = recipes[id];
+          const total = nutrients(a.ingredients);
           return (
-            <article key={id}>
+            <article className="recipe-card" key={id}>
               <button onClick={() => open(id)}>
                 <Plate id={id} />
                 <span>
@@ -547,15 +559,12 @@ export function Library({
                         : "My meal"
                       : a.min + " min"}{" "}
                     ·{" "}
-                    <strong data-nutrient="1">
-                      {nutrients(a.ingredients)[1].toLocaleString(
-                        pt ? "pt-BR" : "en-US",
-                        { maximumFractionDigits: 1 },
-                      )}
-                      {t(" g de proteína")}
+                    <strong data-nutrient="0">
+                      {Math.round(total[0]).toLocaleString(pt ? "pt-BR" : "en-US")} kcal
                     </strong>
                   </small>
                 </span>
+                <MacroBadges total={total} pt={pt} />
               </button>
               {favorite(id)}
               <ActionButton
@@ -584,6 +593,210 @@ type Preferences = {
   preferredFoods?: string[];
   avoid?: string[];
 };
+export function FoodPreferences({
+  pt,
+  diet,
+  prefs,
+  update,
+  section,
+}: {
+  section?: "preferences" | "avoid";
+  pt: boolean;
+  diet: number;
+  prefs: Preferences;
+  update: (next: Preferences) => void;
+}) {
+  const t = translator(pt);
+  const preferredFoods = prefs.preferredFoods ?? [];
+  function togglePreferred(key: string) {
+    if (key)
+      update({
+        ...prefs,
+        preferredFoods: preferredFoods.includes(key)
+          ? preferredFoods.filter((k) => k !== key)
+          : [...preferredFoods, key],
+      });
+  }
+  const avoid = prefs.avoid ?? [];
+  function toggleAvoid(key: string) {
+    if (!key) return;
+    update({
+      ...prefs,
+      avoid: avoid.includes(key)
+        ? avoid.filter((k) => k !== key)
+        : [...avoid, key],
+    });
+  }
+  function ingredientPicker(exclude: boolean) {
+    const ingredients = [...builtInFoods]
+      .filter(
+        (k) =>
+          exclude || preferredFoods.includes(k) || !avoid.includes("food:" + k),
+      )
+      .sort((a, b) => t(a).localeCompare(t(b), pt ? "pt" : "en"));
+    const selected = new Set(
+      exclude
+        ? avoid.filter((k) => k.startsWith("food:")).map((k) => k.slice(5))
+        : preferredFoods,
+    );
+    return (
+      <Select
+        multiple
+        label={
+          exclude
+            ? pt
+              ? "Ingredientes a evitar"
+              : "Ingredients to avoid"
+            : pt
+              ? "Ingredientes preferidos"
+              : "Preferred ingredients"
+        }
+        all={
+          section
+            ? pt
+              ? "Escolher ingredientes"
+              : "Choose ingredients"
+            : pt
+              ? "Adicionar outro ingrediente"
+              : "Add another ingredient"
+        }
+        compact
+        selectAll={false}
+        pt={pt}
+        options={ingredients.map(t)}
+        value={ingredients.flatMap((k, i) => (selected.has(k) ? [i] : []))}
+        onChange={(indices) => {
+          const foods = indices.map((i) => ingredients[i]);
+          if (exclude)
+            update({
+              ...prefs,
+              avoid: [
+                ...avoid.filter((k) => !k.startsWith("food:")),
+                ...foods.map((k) => "food:" + k),
+              ],
+            });
+          else update({ ...prefs, preferredFoods: foods });
+        }}
+      />
+    );
+  }
+
+  function preferencesFields() {
+    return (
+      <div className="avoid-fields">
+        {ingredientPicker(false)}
+        <div className="chips elements">
+          {tagOrder.map((i) => {
+            if (!matching(diet, -1, [i]).length) return null;
+            const active = prefs.likes.includes(i);
+            return (
+              <Pill
+                key={i}
+                type="button"
+                aria-pressed={active}
+                onClick={() =>
+                  update({
+                    ...prefs,
+                    likes: active
+                      ? prefs.likes.filter((v) => v !== i)
+                      : [...prefs.likes, i],
+                  })
+                }
+              >
+                {tags[i][+pt]}
+              </Pill>
+            );
+          })}
+          {preferredFoods.map((k) => (
+            <Pill key={k} aria-pressed onClick={() => togglePreferred(k)}>
+              {t(k)} ×
+            </Pill>
+          ))}
+        </div>
+      </div>
+    );
+  }
+  function avoidFields() {
+    return (
+      <div className="avoid-fields">
+        {ingredientPicker(true)}
+        <div className="chips elements">
+          {avoidOptions.map(([key, en, br]) => (
+            <Pill
+              key={key}
+              aria-pressed={avoid.includes(key)}
+              onClick={() => toggleAvoid(key)}
+            >
+              {pt ? br : en}
+            </Pill>
+          ))}
+          {avoid
+            .filter((k) => k.startsWith("food:"))
+            .map((k) => (
+              <Pill key={k} aria-pressed onClick={() => toggleAvoid(k)}>
+                {t(k.slice(5))} ×
+              </Pill>
+            ))}
+        </div>
+      </div>
+    );
+  }
+  if (section)
+    return section === "preferences" ? preferencesFields() : avoidFields();
+  return (
+    <Accordion
+      className="food-sections"
+      type="multiple"
+      defaultValue={["preferences", "avoid"]}
+    >
+      <AccordionItem className="likes" value="preferences">
+        <div className="food-heading">
+          <AccordionTrigger>
+            {pt ? "Preferências alimentares" : "Food preferences"} ·{" "}
+            {prefs.likes.length + preferredFoods.length}
+          </AccordionTrigger>
+          <InfoButton
+            pt={pt}
+            label={pt ? "Preferências alimentares" : "Food preferences"}
+          >
+            <p>
+              {pt
+                ? "Marque categorias ou ingredientes para priorizá-los nas sugestões. Restrições e alergias têm prioridade."
+                : "Choose categories or ingredients to favor in suggestions. Exclusions and allergies take priority."}
+            </p>
+          </InfoButton>
+        </div>
+        <AccordionContent>{preferencesFields()} </AccordionContent>
+      </AccordionItem>
+
+      <AccordionItem className="likes avoid-food" value="avoid">
+        <div className="food-heading">
+          <AccordionTrigger>
+            {pt ? "Alimentos a evitar" : "Foods to avoid"} · {avoid.length}
+          </AccordionTrigger>
+          <InfoButton
+            pt={pt}
+            label={pt ? "Alimentos a evitar" : "Foods to avoid"}
+          >
+            {" "}
+            <p>
+              {pt
+                ? "Marque o que não gosta ou não pode comer. Isso filtra receitas e novas sugestões, mesmo entre favoritos. Seu plano atual não muda."
+                : "Select foods you dislike or can’t eat. This filters recipes and new suggestions, including favorites. Your current plan stays as it is."}
+            </p>
+            <p>
+              {pt
+                ? "O filtro usa os dados da receita. Não identifica todos os alérgenos nem contato cruzado. Confira os rótulos."
+                : "This filter uses recipe details. It can miss allergens and cross-contact. Check product labels."}
+            </p>
+          </InfoButton>
+        </div>
+        <AccordionContent>{avoidFields()} </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+}
+
 export type Appearance = boolean | "system";
 export function Options({
   transfer,
@@ -662,27 +875,7 @@ export function Options({
       v.pattern,
     );
   }
-  const preferredFoods = prefs.preferredFoods ?? [];
-  function togglePreferred(key: string) {
-    if (key)
-      update({
-        ...prefs,
-        preferredFoods: preferredFoods.includes(key)
-          ? preferredFoods.filter((k) => k !== key)
-          : [...preferredFoods, key],
-      });
-  }
   const allergies = prefs.allergies ?? [];
-  const avoid = prefs.avoid ?? [];
-  function toggleAvoid(key: string) {
-    if (!key) return;
-    update({
-      ...prefs,
-      avoid: avoid.includes(key)
-        ? avoid.filter((k) => k !== key)
-        : [...avoid, key],
-    });
-  }
   const update = (prefs: Preferences) => change({ prefs });
   const setCount = (days: number[]) => change({ days });
   const conditions = pt
@@ -692,8 +885,7 @@ export function Options({
   const names = pt
     ? ["Geral", "Alimentação", "Saúde", "Sobre"]
     : ["General", "Food", "Health", "About"];
-  const uniform = days.every((n) => n === days[0]);
-  const snackUniform = snacks.every((n) => n === snacks[0]);
+
   const numbers = [1, 2, 3].map((n) => (
     <option key={n} value={n}>
       {n}
@@ -701,52 +893,6 @@ export function Options({
   ));
   const form = useFormViewport();
   const t = translator(pt);
-  function ingredientPicker(exclude: boolean) {
-    const ingredients = [...builtInFoods]
-      .filter(
-        (k) =>
-          exclude || preferredFoods.includes(k) || !avoid.includes("food:" + k),
-      )
-      .sort((a, b) => t(a).localeCompare(t(b), pt ? "pt" : "en"));
-    const selected = new Set(
-      exclude
-        ? avoid.filter((k) => k.startsWith("food:")).map((k) => k.slice(5))
-        : preferredFoods,
-    );
-    return (
-      <Select
-        multiple
-        label={
-          exclude
-            ? pt
-              ? "Ingredientes a evitar"
-              : "Ingredients to avoid"
-            : pt
-              ? "Ingredientes preferidos"
-              : "Preferred ingredients"
-        }
-        all={pt ? "Adicionar outro ingrediente" : "Add another ingredient"}
-        compact
-        selectAll={false}
-        pt={pt}
-        options={ingredients.map(t)}
-        value={ingredients.flatMap((k, i) => (selected.has(k) ? [i] : []))}
-        onChange={(indices) => {
-          const foods = indices.map((i) => ingredients[i]);
-          if (exclude)
-            update({
-              ...prefs,
-              avoid: [
-                ...avoid.filter((k) => !k.startsWith("food:")),
-                ...foods.map((k) => "food:" + k),
-              ],
-            });
-          else update({ ...prefs, preferredFoods: foods });
-        }}
-      />
-    );
-  }
-
   if (editing) return null;
   return (
     <form
@@ -834,46 +980,14 @@ export function Options({
                   [
                     false,
                     <>
-                      <svg
-                        className="language-flag"
-                        viewBox="0 0 28 20"
-                        preserveAspectRatio="xMidYMid slice"
-                        aria-hidden="true"
-                      >
-                        <rect width="28" height="20" fill="white" />
-                        <path
-                          d="M0 0.77H28M0 3.85H28M0 6.92H28M0 10H28M0 13.08H28M0 16.15H28M0 19.23H28"
-                          stroke="#b22234"
-                          strokeWidth="1.54"
-                        />
-                        <rect width="12" height="10.77" fill="#3c3b6e" />
-                        <path
-                          d="M1 2H11M1 5H11M1 8H11"
-                          stroke="white"
-                          strokeDasharray="1 2"
-                        />
-                      </svg>
+                      <LanguageFlag pt={false} />
                       English
                     </>,
                   ],
                   [
                     true,
                     <>
-                      <svg
-                        className="language-flag"
-                        viewBox="0 0 28 20"
-                        preserveAspectRatio="xMidYMid slice"
-                        aria-hidden="true"
-                      >
-                        <rect width="28" height="20" fill="#009739" />
-                        <path d="M2 10 14 2 26 10 14 18Z" fill="#ffdf00" />
-                        <circle cx="14" cy="10" r="5" fill="#002776" />
-                        <path
-                          d="M9.3 8.5Q15 8.2 18.5 12"
-                          stroke="white"
-                          fill="none"
-                        />
-                      </svg>
+                      <LanguageFlag pt />
                       Português
                     </>,
                   ],
@@ -925,44 +1039,10 @@ export function Options({
         >
           {" "}
           <div className="food-settings counts-settings">
-            <label className="meal-count">
-              {pt ? "Refeições por dia" : "Meals per day"}
-              <Select
-                name="daily"
-                value={uniform ? days[0] : ""}
-                onValueChange={(value) =>
-                  setCount(Array(7).fill(Number(value)))
-                }
-              >
-                <option value="" disabled>
-                  {pt ? "Personalizado" : "Custom"}
-                </option>
-                {[1, 2, 3].map((n) => (
-                  <option key={n} value={n}>
-                    {pt ? "Todos" : "All days"} · {n}
-                  </option>
-                ))}
-              </Select>
-            </label>
-            <label className="meal-count">
-              {pt ? "Lanches por dia" : "Snacks per day"}
-              <Select
-                name="snacks"
-                value={snackUniform ? snacks[0] : ""}
-                onValueChange={(v) =>
-                  change({ snacks: Array(7).fill(Number(v)) })
-                }
-              >
-                <option disabled value="">
-                  {pt ? "Personalizado" : "Custom"}
-                </option>
-                {[0, 1, 2, 3].map((n) => (
-                  <option key={n} value={n}>
-                    {pt ? "Todos" : "All days"} · {n}
-                  </option>
-                ))}
-              </Select>
-            </label>
+            <CountStepper id="food-daily" name="daily" pt={pt} snack={false}
+              values={days} onChange={setCount} />
+            <CountStepper id="food-snacks" name="snacks" pt={pt} snack
+              values={snacks} onChange={snacks => change({ snacks })} />
             <div className="food-field">
               <div className="food-heading">
                 <label htmlFor="food-diet">{pt ? "Dieta" : "Diet"}</label>
@@ -1033,7 +1113,9 @@ export function Options({
                     setCount(days.map((v, j) => (i === j ? Number(value) : v)))
                   }
                 >
-                  {numbers}
+                  {Array.from({ length: maxMeals }, (_, i) => (
+                    <option key={i} value={i + 1}>{i + 1}</option>
+                  ))}
                 </Select>
               </label>
             ))}
@@ -1064,118 +1146,7 @@ export function Options({
               </label>
             ))}
           </div>
-          <Accordion
-            className="food-sections"
-            type="multiple"
-            defaultValue={["preferences", "avoid"]}
-          >
-            <AccordionItem className="likes" value="preferences">
-              <div className="food-heading">
-                <AccordionTrigger>
-                  {pt ? "Preferências alimentares" : "Food preferences"} ·{" "}
-                  {prefs.likes.length + preferredFoods.length}
-                </AccordionTrigger>
-                <InfoButton
-                  pt={pt}
-                  label={pt ? "Preferências alimentares" : "Food preferences"}
-                >
-                  <p>
-                    {pt
-                      ? "Marque categorias ou ingredientes para priorizá-los nas sugestões. Restrições e alergias têm prioridade."
-                      : "Choose categories or ingredients to favor in suggestions. Exclusions and allergies take priority."}
-                  </p>
-                </InfoButton>
-              </div>
-              <AccordionContent>
-                <div className="avoid-fields">
-                  {ingredientPicker(false)}
-                  <div className="chips elements">
-                    {tags.map((tag, i) => {
-                      if (!matching(diet, -1, [i]).length) return null;
-                      const active = prefs.likes.includes(i);
-                      return (
-                        <Pill
-                          key={i}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() =>
-                            update({
-                              ...prefs,
-                              likes: active
-                                ? prefs.likes.filter((v) => v !== i)
-                                : [...prefs.likes, i],
-                            })
-                          }
-                        >
-                          {tag[+pt]}
-                        </Pill>
-                      );
-                    })}
-                    {preferredFoods.map((k) => (
-                      <Pill
-                        key={k}
-                        aria-pressed
-                        onClick={() => togglePreferred(k)}
-                      >
-                        {t(k)} ×
-                      </Pill>
-                    ))}
-                  </div>
-                </div>
-              </AccordionContent>
-            </AccordionItem>
-            <AccordionItem className="likes avoid-food" value="avoid">
-              <div className="food-heading">
-                <AccordionTrigger>
-                  {pt ? "Alimentos a evitar" : "Foods to avoid"} ·{" "}
-                  {avoid.length}
-                </AccordionTrigger>
-                <InfoButton
-                  pt={pt}
-                  label={pt ? "Alimentos a evitar" : "Foods to avoid"}
-                >
-                  {" "}
-                  <p>
-                    {pt
-                      ? "Marque o que não gosta ou não pode comer. Isso filtra receitas e novas sugestões, mesmo entre favoritos. Seu plano atual não muda."
-                      : "Select foods you dislike or can’t eat. This filters recipes and new suggestions, including favorites. Your current plan stays as it is."}
-                  </p>
-                  <p>
-                    {pt
-                      ? "O filtro usa os dados da receita. Não identifica todos os alérgenos nem contato cruzado. Confira os rótulos."
-                      : "This filter uses recipe details. It can miss allergens and cross-contact. Check product labels."}
-                  </p>
-                </InfoButton>
-              </div>
-              <AccordionContent>
-                <div className="avoid-fields">
-                  {ingredientPicker(true)}
-                  <div className="chips elements">
-                    {avoidOptions.map(([key, en, br]) => (
-                      <Pill
-                        key={key}
-                        aria-pressed={avoid.includes(key)}
-                        onClick={() => toggleAvoid(key)}
-                      >
-                        {pt ? br : en}
-                      </Pill>
-                    ))}
-                    {avoid
-                      .filter((k) => k.startsWith("food:"))
-                      .map((k) => (
-                        <Pill
-                          key={k}
-                          aria-pressed
-                          onClick={() => toggleAvoid(k)}
-                        >
-                          {t(k.slice(5))} ×
-                        </Pill>
-                      ))}
-                  </div>
-                </div>
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
+          <FoodPreferences pt={pt} diet={diet} prefs={prefs} update={update} />
         </div>
         <div
           role="tabpanel"

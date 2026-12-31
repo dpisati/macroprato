@@ -2,6 +2,7 @@ import { chooseOption } from "./choose.mjs";
 import assert from "node:assert/strict";
 import { chromium, webkit } from "playwright";
 import { demo } from "../src/plan.ts";
+const advance = (p, step) => p.click('.welcome-plan[data-step="' + step + '"] button[type=submit]');
 const url = process.env.TEST_URL || "http://127.0.0.1:5184/";
 await Promise.all(
   [chromium, webkit].map(async (engine) => {
@@ -46,6 +47,7 @@ await Promise.all(
           }
         };
         await p.goto(url, { waitUntil: "domcontentloaded", timeout: 30000 });
+        await advance(p, 0);
         await p.waitForSelector(field("weight"));
         if (imperial) await p.locator(".units button").nth(1).click();
         await p.fill(
@@ -60,6 +62,7 @@ await Promise.all(
         await p.fill(field("height"), imperial ? "68.898" : "165");
         await p.fill(field("age"), "34");
         await chooseOption(p.locator(field("sex")), imperial ? "1" : "0");
+        await advance(p, 1);
         await chooseOption(p.locator(field("activity")), imperial ? "1.55" : "1.4");
         const setFood = async (name, value) => {
           await p.click(".settings-link");
@@ -69,11 +72,32 @@ await Promise.all(
           await p.waitForSelector("[role=dialog]", { state: "hidden" });
         };
         assert.equal(
-          await p.locator("#nutrition-diet,#nutrition-pattern").count(),
-          0,
+          await p.locator("#nutrition-diet").count(),
+          1,
         );
+        await chooseOption(p.locator("#nutrition-diet"), String(i));
+        await advance(p, 2);
+        await p.locator(".welcome-food .chips button").filter({
+          hasText: pt ? /^Frutas$/ : /^Fruit$/,
+        }).click();
+        assert.equal(await p.locator(".welcome-food [data-slot=accordion]").count(), 0);
+        await advance(p, 3);
+        await p.click(".welcome-plan .profile-actions button:first-child");
+        assert.equal(await p.locator(".welcome-title").count(), 1);
+        await advance(p, 3);
+        assert.deepEqual(await p.locator(".welcome-title").allTextContents(), [
+          pt ? "O que fica de fora?" : "What should we leave out?",
+        ]);
+        assert.equal(await p.locator(".welcome-food [data-slot=accordion]").count(), 0);
+        await p.locator(".welcome-food .chips button").first().click();
         await save();
-        await setFood("diet", String(i));
+        await p.waitForSelector(".daily-card .fill[data-guide]");
+        assert.equal(await p.locator(".daily-card button.meal").count(), 0);
+        const first = await p.evaluate(() => JSON.parse(localStorage.getItem("plateplan.v1")));
+        assert.equal(first.profile.diet, i);
+        assert.deepEqual(first.preferences.likes, [29]);
+        assert.deepEqual(first.preferences.avoid, ["cilantro"]);
+        assert.equal(first.onboarding, false);
         await p.waitForSelector(".fill-guide");
         await clickFill();
         await check();
@@ -186,12 +210,14 @@ await Promise.all(
         } else if (mode === "legacy") {
           await p.waitForSelector("button.fill");
         } else if (["storage", "quota"].includes(mode)) {
+          await advance(p, 0);
           for (let [k, v] of Object.entries({
             weight: "65",
             height: "165",
             age: "34",
           }))
             await p.fill("#nutrition-" + k, v);
+          for (const step of [1,2,3]) await advance(p, step);
           await p.click(".profile-actions button[type=submit]");
           {
             await p.click("button.fill");

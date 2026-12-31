@@ -631,6 +631,9 @@ const english: Record<string, string> = {
   "Lanche da tarde": "Afternoon snack",
   Jantar: "Dinner",
   Ceia: "Evening snack",
+  "Refeição 4": "Meal 4",
+  "Refeição 5": "Meal 5",
+  "Refeição 6": "Meal 6",
   "Perfil fora do escopo deste planejador para adultos saudáveis de 20 a 64 anos e IMC de 18,5 a menos de 35. Consulte nutricionista para metas individuais.":
     "This planner is for healthy adults aged 20–64 with BMI from 18.5 to under 35. Consult a dietitian for individual targets.",
   "Este objetivo exige orientação individual para o seu IMC. Escolha manter ou consulte nutricionista.":

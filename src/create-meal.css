@@ -94,14 +94,23 @@
   border-top: 1px solid var(--line);
   padding-top: 10px;
 }
+.ingredient-nutrients {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.ingredient-nutrients span { white-space: nowrap; }
 .component-controls {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--field-height);
+  grid-template-columns: minmax(0, 96px) 78px minmax(0, 1fr) var(--field-height);
 }
 .composer:has(.component-controls > [data-tone="neutral"]) .component-controls {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) repeat(
-      2,
-      var(--field-height)
-    );
+  grid-template-columns: minmax(0, 96px) 78px minmax(0, 1fr) repeat(2, var(--field-height));
+}
+.component-controls > [data-tone="neutral"] {
+  grid-column: -3;
 }
 .component-controls > [data-tone="danger"] {
   grid-column: -2;

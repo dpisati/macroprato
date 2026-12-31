@@ -39,7 +39,7 @@ try {
     await p.locator(".identity-actions button[type=submit]").click();
     await p.locator(".myprofile").click();
     await p.locator(".nutrition-link").click();
-    await chooseOption(p.locator("[data-ui=select][name=snacks]"), "3");
+    await p.locator("[name=snacks]").fill("3");
     await p.locator("button[type=submit]").click();
     await p.evaluate(() => document.fonts.ready);
     if (await p.locator(".add").count()) {

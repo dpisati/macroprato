@@ -1,3 +1,4 @@
+
 import { avoidKeys } from "./avoid.ts";
 import { nutrients, recipes, allRecipes, type Recipe } from "./food.ts";
 // Classes are ordered from least to most restrictive. Existing ids stay stable.
@@ -17,7 +18,7 @@ export const groups = [
   ["Dinner", "Jantar"],
 ];
 export const groupFor = (slot: number) =>
-  slot === 0 ? 0 : slot === 2 ? 2 : slot === 4 ? 3 : 1;
+  slot === 0 ? 0 : slot === 2 ? 2 : slot === 4 || slot >= 6 ? 3 : 1;
 export const diets = [
   ["Everything · Omnivore", "Tudo · Onívora"],
   ["Vegetarian", "Vegetariana"],
@@ -178,6 +179,19 @@ export const tags = [
   ["NZ café", "Café NZ"],
   ["Animal-based snacks", "Lanches de origem animal"],
   ["Plant-based snacks", "Lanches vegetais"],
+  ["Fruit", "Frutas"],
+  ["Meat", "Carnes"],
+  ["Vegetables", "Legumes e verduras"],
+  ["Nuts", "Castanhas"],
+  ["Legumes", "Leguminosas"],
+  ["Bread", "Pães"],
+  ["Yoghurt", "Iogurte"],
+];
+// Keep persisted tag IDs stable while surfacing broad groups first.
+const featured = [29, 30, 2, 4, 3, 31, 5, 6, 32, 33, 34, 35];
+export const tagOrder = [
+  ...featured,
+  ...tags.map((_, i) => i).filter((i) => !featured.includes(i)),
 ];
 export function classify(recipe: Recipe, id: number) {
   const { ingredients } = recipe;
@@ -236,6 +250,12 @@ export function classify(recipe: Recipe, id: number) {
     "Massa folhada com manteiga",
     "Pão de banana",
   );
+  // The category is for fruit dishes. Free text still finds garnishes,
+  // sides and packaged products. Skip eggs with a fruit side and cocoa
+  // desserts where banana is a binder.
+  const fruitDish = level !== 0 &&
+    (recipe.personal || ![47, 72, 105, 107].includes(id)) &&
+    contains("Maçã", "Banana", "Morango", "Laranja", "Kiwi", "Uva", "Mirtilo", "Manga");
   const produce = contains(
     "Maçã",
     "Banana",
@@ -273,9 +293,9 @@ export function classify(recipe: Recipe, id: number) {
   const flags = [
     primary === 0,
     !recipe.personal && primary !== 0,
-    primary === 2 && !contains("Camarão cozido"),
-    primary === 3,
-    primary === 4,
+    contains("Filé de hoki cru", "Tilápia assada", "Atum em água escorrido", "Salmão assado"),
+    contains("Patinho magro cozido"),
+    contains("Frango cozido"),
     level === 2 && !recipe.personal,
     egg,
     [0, 12, 50, 155].includes(id),
@@ -320,6 +340,13 @@ export function classify(recipe: Recipe, id: number) {
     !!recipe.simple &&
       level === 2 &&
       (!recipe.groups || recipe.groups.includes(1)),
+    fruitDish,
+    contains("Patinho magro cozido", "Frango cozido"),
+    contains("Brócolis cozido", "Cenoura", "Espinafre", "Tomate", "Abobrinha", "Repolho", "Pepino", "Abóbora cozida"),
+    contains("Castanha-de-caju", "Amêndoas"),
+    contains("Lentilha cozida", "Grão-de-bico cozido", "Feijão preto cozido", "Feijão-fradinho cozido", "Feijão branco cozido", "Edamame cozido sem casca"),
+    contains("Pão integral", "Pão integral vegano"),
+    contains("Iogurte natural desnatado", "Iogurte grego natural zero"),
   ];
   const recipeTags = flags.flatMap((v, i) => (v ? [i] : []));
   return {

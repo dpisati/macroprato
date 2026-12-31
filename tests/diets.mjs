@@ -80,3 +80,24 @@ test("Filtered servings sort by displayed protein with stable ties", () => {
     assert.deepEqual(ids, matching(0, -1));
   }
 });
+
+test("Category filters combine real ingredients and preserve stored IDs", async () => {
+  const { matchesTags, tagOrder, tags } = await import("../src/catalog.ts");
+  for (const id of [26, 52, 47, 72, 67, 105, 107])
+    assert.equal(matchesTags(id, [29], true), false);
+  for (const id of [0, 1, 3, 118, 119, 124, 125, 126, 127])
+    assert.equal(matchesTags(id, [29], true), true);
+  assert.deepEqual([...tagOrder].sort((a,b) => a-b), tags.map((_,i) => i));
+  assert.deepEqual(tags[29], ["Fruit", "Frutas"]);
+  for (const {id} of catalog) {
+    const foods = recipes[id].ingredients;
+    const fruit = matchesTags(id, [29], true);
+    const chicken = Object.hasOwn(foods, "Frango cozido");
+    const meat = chicken || Object.hasOwn(foods, "Patinho magro cozido");
+    assert.equal(matchesTags(id, [30], true), meat);
+    assert.equal(matchesTags(id, [29, 4], true), fruit || chicken);
+    assert.equal(matchesTags(id, [29, 4], false), fruit && chicken);
+  }
+  assert.deepEqual(matching(2, -1, [30]), []);
+  assert.deepEqual(matching(5, -1, [2]), []);
+});

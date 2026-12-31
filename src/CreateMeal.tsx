@@ -1,3 +1,4 @@
+import { density } from "./measure";
 import { macroLegend, macroOrder, nutrientOrder } from "./macroLegend";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Check, Plus, Trash2, Pencil, ScanBarcode } from "lucide-react";
@@ -262,14 +263,21 @@ type Row = {
   key: number;
   food: Component["food"];
   quantity: string;
-  piece: boolean;
+  unit: string;
+  exactGrams?: number;
 };
 const weight = (food: Row["food"]) =>
   typeof food === "string" ? unitWeights[food] : food.serving;
 const nameOf = (food: Row["food"], pt: boolean) =>
   typeof food === "string" ? translator(pt)(food) : food.name;
+function factor(food: Row["food"], unit: string) {
+  if (unit === "kg") return 1000;
+  if (unit === "piece") return weight(food) ?? 1;
+  if (unit === "ml" && typeof food === "string") return density[food];
+  return 1;
+}
 const grams = (row: Row) =>
-  read(row.quantity) * (row.piece ? (weight(row.food) ?? 1) : 1);
+  row.exactGrams ?? read(row.quantity) * factor(row.food, row.unit);
 const normalizeFood = (s: string) =>
   normalize(s).replaceAll("yoghurt", "yogurt");
 
@@ -333,7 +341,8 @@ export function CreateMeal({
   );
 }
 
-function MealEditor({
+export function MealEditor({
+  initial,
   addToDay,
   pt,
   meals,
@@ -342,18 +351,23 @@ function MealEditor({
 }: {
   pt: boolean;
   addToDay?: boolean;
+  initial?: CustomMeal;
   meals: CustomMeal[];
   diet: number;
   save: (meal: CustomMeal) => boolean;
 }) {
-  const [title, setTitle] = useState("");
+  const [title, setTitle] = useState(initial?.title ?? "");
   const [whole, setWhole] = useState(false);
   const [yieldText, setYieldText] = useState("1");
   const servings = read(yieldText);
   const validYield = Number.isSafeInteger(servings) && servings > 0;
-  const [rows, setRows] = useState<Row[]>([]);
+  const [rows, setRows] = useState<Row[]>(() =>
+    initial?.items.map(({ food, grams }, key) => ({
+      key, food, unit: "g", quantity: text(grams), exactGrams: grams,
+    })) ?? [],
+  );
   const list = useRef<HTMLDivElement>(null);
-  const previousCount = useRef(0);
+  const previousCount = useRef(rows.length);
   useEffect(() => {
     if (list.current && rows.length > previousCount.current)
       list.current.scrollTop = list.current.scrollHeight;
@@ -403,7 +417,7 @@ function MealEditor({
   const [, protein, carbs, fat] = displayed;
   // Use the calories contributed by macros for the ratio. Keep label kcal intact.
   const macroEnergy = 4 * (protein + carbs) + 9 * fat;
-  const { shares, colors } = macroLegend(
+  const { shares } = macroLegend(
     Number.isFinite(macroEnergy) && macroEnergy > 0
       ? [macroEnergy, protein, carbs, fat]
       : [0, 0, 0, 0],
@@ -435,7 +449,7 @@ function MealEditor({
       {
         food,
         quantity: piece ? "1" : "100",
-        piece,
+        unit: piece ? "piece" : "g",
         key: (rows.at(-1)?.key ?? 0) + 1,
       },
     ]);
@@ -453,7 +467,7 @@ function MealEditor({
             ? pt
               ? "Produto"
               : "Product"
-            : pt
+            : initial ? (pt ? "Personalizar refeição" : "Customise meal") : pt
               ? "Criar refeição"
               : "Create meal"}{" "}
           <Badge>Beta</Badge>
@@ -505,9 +519,10 @@ function MealEditor({
             if (current) {
               change(current, {
                 food,
-                piece: current.piece && !!food.serving,
+                unit: current.unit === "piece" && !food.serving ? "g" : current.unit,
+                exactGrams: undefined,
                 quantity:
-                  current.piece && !food.serving
+                  current.unit === "piece" && !food.serving
                     ? text(grams(current))
                     : current.quantity,
               });
@@ -622,9 +637,18 @@ function MealEditor({
                     </div>
                   )}
                   {rows.map((row) => {
-                    const { food, quantity, piece } = row;
+                    const { food, quantity } = row;
                     const name = nameOf(food, pt),
                       unit = weight(food);
+                    const totals = customTotals([{ food, grams: grams(row) }]);
+                    const measures: Record<string, string> = {
+                      g: pt ? "Grama" : "Gram",
+                      kg: pt ? "Quilograma" : "Kilogram",
+                      ml: pt ? "Mililitro" : "Millilitre",
+                      piece: typeof food === "string"
+                        ? pt ? "Unidade" : "Piece"
+                        : pt ? "Porção" : "Serving",
+                    };
                     return (
                       <div key={row.key} className="meal-component">
                         <strong>{name}</strong>
@@ -636,35 +660,37 @@ function MealEditor({
                             inputMode="decimal"
                             value={quantity}
                             onChange={(e) =>
-                              change(row, { quantity: e.target.value })
+                              change(row, { quantity: e.target.value, exactGrams: undefined })
                             }
                           />
                           <Select
                             aria-label={
                               (pt ? "Unidade de " : "Unit for ") + name
                             }
-                            disabled={!unit}
-                            value={piece ? "piece" : "g"}
+                            value={row.unit}
+                            columns={{
+                              label: pt ? "Sigla" : "Unit",
+                              detail: pt ? "Medida" : "Measure",
+                              describe: (value) => measures[value],
+                            }}
                             onValueChange={(value) => {
-                              const piece = value === "piece";
+                              const amount = grams(row);
+                              const valid = Number.isFinite(amount);
                               change(row, {
-                                piece,
-                                quantity: Number.isFinite(grams(row))
-                                  ? text(grams(row) / (piece ? unit! : 1))
-                                  : "",
+                                unit: value,
+                                exactGrams: valid ? amount : undefined,
+                                quantity: valid ? text(amount / factor(food, value)) : quantity,
                               });
                             }}
                           >
                             <option value="g">g</option>
-                            {unit && (
+                            <option value="kg">kg</option>
+                            {typeof food === "string" && density[food] && (
+                              <option value="ml">mL</option>
+                            )}
+                            {!!unit && (
                               <option value="piece">
-                                {typeof food === "string"
-                                  ? pt
-                                    ? "un."
-                                    : "pcs"
-                                  : pt
-                                    ? "porção"
-                                    : "serving"}
+                                {typeof food === "string" ? pt ? "un." : "pcs" : pt ? "por." : "srv"}
                               </option>
                             )}
                           </Select>
@@ -693,7 +719,16 @@ function MealEditor({
                               : "Use 0.1 to 10,000 g"}
                           </small>
                         ) : (
-                          piece && <small>≈ {text(grams(row))} g</small>
+                          <small className="ingredient-nutrients">
+                            {nutrientOrder.map((i) => (
+                              <span key={i} data-nutrient={i}>
+                                {totals[i].toLocaleString(pt ? "pt-BR" : "en-US", {
+                                  maximumFractionDigits: i ? 1 : 0,
+                                })}
+                                {(pt ? [" kcal", " g P", " g C", " g G"] : [" kcal", " g P", " g C", " g F"])[i]}
+                              </span>
+                            ))}
+                          </small>
                         )}
                       </div>
                     );
@@ -765,9 +800,10 @@ function MealEditor({
                 {macroOrder.map((i) => (
                   <i
                     key={i}
+                    data-nutrient={i + 1}
                     style={{
                       width: shares[i] + "%",
-                      backgroundColor: colors[i],
+                      backgroundColor: "currentColor",
                     }}
                   />
                 ))}
@@ -775,7 +811,9 @@ function MealEditor({
             </div>
             {addToDay && (
               <small className="save-destination">
-                {pt
+                {initial
+                  ? pt ? "Salva uma nova receita e usa uma porção neste horário." : "Saves a new recipe and uses one serving in this slot."
+                  : pt
                   ? "Adiciona uma porção ao dia selecionado."
                   : "Adds one serving to the selected day."}
               </small>

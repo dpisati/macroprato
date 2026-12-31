@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { demo, sum } from "../src/plan.ts";
+import { demo, sum, distribution } from "../src/plan.ts";
 import {
   emptyDay,
+  removeVacancy,
   duplicateMeal,
   fillPlan,
   editMeal,
@@ -62,7 +63,7 @@ test("Extra meal preserves existing portions and can be removed", async () => {
     plan.meals.find((m) => m.i === 2),
   );
   assert.deepEqual(editMeal(next, extraSlot(plan), -1), plan);
-  assert.equal(extraSlot(emptyDay({ ...demo, count: 6 })), undefined);
+  assert.equal(extraSlot(emptyDay({ ...demo, count: 6 })), 6);
 });
 test("Fruit matches ingredients in English and Portuguese", async () => {
   const { recipeQuery } = await import("../src/search.ts");
@@ -104,10 +105,20 @@ test("Duplicating uses the adjusted serving once without copying consumption or 
   assert.ok(!added.eaten && !added.remind && !added.time && added.manual);
   assert.equal(plan.meals.length + 1, copy.meals.length);
   const full = fillPlan(
-    emptyDay({ ...demo, count: 6 }),
-    { ...demo, count: 6 },
+    emptyDay({ ...demo, ...distribution(Array(7).fill(6), Array(7).fill(3)) }),
+    { ...demo, ...distribution(Array(7).fill(6), Array(7).fill(3)) },
     [],
     42,
   );
   assert.equal(duplicateMeal(full, 0), full);
+});
+
+test("Remove only the chosen vacancy, preserving meals and at least one slot", () => {
+  const plan = editMeal(emptyDay({ ...demo, count: 3 }), 0, 3);
+  const [first, second, third] = plan.meals;
+  assert.equal(removeVacancy(plan, first.i), plan);
+  assert.equal(removeVacancy(plan, 99), plan);
+  assert.deepEqual(removeVacancy(plan, second.i).meals, [first, third]);
+  const single = { ...plan, meals: [third] };
+  assert.equal(removeVacancy(single, third.i), single);
 });

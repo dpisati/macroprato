@@ -5,7 +5,11 @@ import { translator } from "./i18n";
 import { allRecipes as recipes } from "./food";
 import { useState, useEffect } from "react";
 import { CircleCheck, ExternalLink, Video } from "lucide-react";
-import videos from "./videos.json";
+import videos from "./recipeVideos.json";
+
+export function recipeVideoId(id: number, pt: boolean) {
+  return videos[id]?.[pt ? "pt" : "en"];
+}
 
 export function RecipeVideo({
   id,
@@ -18,7 +22,7 @@ export function RecipeVideo({
   title: string;
   inlineSources?: boolean;
 }) {
-  const video = videos[id];
+  const video = recipeVideoId(id, pt);
   const [offline, setOffline] = useState(
     () => typeof navigator !== "undefined" && !navigator.onLine,
   );
@@ -38,10 +42,12 @@ export function RecipeVideo({
         <div className="video-panel">
           <div className="video-heading">
             <Video size={18} aria-hidden />
-            <strong>{pt ? "Vídeo da receita" : "Recipe video"}</strong>
+            <strong>{id === 80 && pt ? "Molho de amendoim" :
+              id === 82 && pt ? "Sanduíche de frango" :
+              pt ? "Vídeo da receita" : "Recipe video"}</strong>
             <span>{title}</span>
           </div>
-          {!video ? null : offline ? (
+          {offline ? (
             <p role="status">
               {pt
                 ? "Vídeo indisponível offline. Siga as etapas acima."
@@ -50,7 +56,8 @@ export function RecipeVideo({
           ) : (
             <iframe
               title={title + " · YouTube"}
-              src={"https://www.youtube-nocookie.com/embed/" + video}
+              key={video}
+              src={"https://www.youtube-nocookie.com/embed/" + video + (pt ? "?hl=pt-BR&cc_lang_pref=pt" : "?hl=en&cc_lang_pref=en")}
               referrerPolicy="strict-origin-when-cross-origin"
               allow="encrypted-media; picture-in-picture; fullscreen"
               allowFullScreen
@@ -76,7 +83,7 @@ export function RecipeSources({
   pt: boolean;
   title: string;
 }) {
-  const video = videos[id],
+  const video = recipeVideoId(id, pt),
     r = recipes[id],
     t = translator(pt),
     url = "https://www.youtube.com/watch?v=" + video;
@@ -98,7 +105,7 @@ export function RecipeSources({
     );
   return (
     <div className="source-line">
-      {r.slug !== url && (
+      {!r.slug.startsWith("https://www.youtube.com/") && (
         <a
           target="_blank"
           rel="noreferrer"
@@ -117,6 +124,7 @@ export function RecipeSources({
           YouTube <ExternalLink size={12} />
         </a>
       )}
+      <span className="macro-credit">
       <span>{pt ? "Macros estimados" : "Estimated macros"}</span>
       <InfoButton pt={pt} label={pt ? "Créditos" : "Credits"}>
         <HelpNote title={title}>
@@ -155,6 +163,7 @@ export function RecipeSources({
           )}
         </div>
       </InfoButton>
+      </span>
     </div>
   );
 }

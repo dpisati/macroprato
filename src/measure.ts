@@ -1,6 +1,6 @@
 // Approximate kitchen densities (g/mL). Reference: FAO/INFOODS Density Database v2.
 // Similar products are estimates. Keep recipe, shopping and nutrient arithmetic in grams.
-const density: Record<string, number> = {
+export const density: Record<string, number> = {
   "Leite integral": 1.03,
   "Café espresso": 1,
   "Bebida de soja": 1.02,

@@ -180,7 +180,7 @@ export function MealPrep({
             {pt ? "Compras" : "Shopping list"}
           </ToggleButton>
           <ToggleButton aria-pressed={!cart} onClick={() => shop(false)}>
-            {pt ? "Preparo" : "Meal prep"}
+            {pt ? "Preparo" : "Meal prep"} <span className="prep-beta">Beta</span>
           </ToggleButton>
         </Segmented>
         <button

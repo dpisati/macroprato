@@ -48,6 +48,7 @@ const aliases: Record<number, string> = {
 };
 // Culinary fruit, including avocado and lime juice. Use ingredient keys, not titles.
 const fruit = new Set([
+  "Banana-da-terra",
   "Banana",
   "Morango",
   "Mirtilo",

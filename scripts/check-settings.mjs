@@ -188,7 +188,7 @@ try {
     assert.equal(await choice.nth(+!pt).getAttribute("aria-pressed"), "true");
     await p.click("#tab-1");
     const reference = await style("[name=diet]");
-    assert.equal(reference[0], "40px");
+    assert.equal(reference[0], width <= 900 ? "44px" : "40px");
     for (const field of ["daily", "pattern"]) {
       assert.deepEqual(await style("[name=" + field + "]"), reference);
     }
@@ -230,7 +230,7 @@ try {
     await p.keyboard.press("Escape");
     await p.click(".settings-link");
     await p.click("#tab-1");
-    await chooseOption(p.locator("[name=snacks]"), "2");
+    await p.locator("[name=snacks]").fill("2");
     await chooseOption(p.locator("[name=diet]"), "2");
     await chooseOption(p.locator("[name=pattern]"), "1");
     await p.click("#tab-2");

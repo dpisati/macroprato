@@ -1,3 +1,5 @@
+import { CountStepper } from "./ui/CountStepper";
+import { diets } from "./catalog";
 import { macroRange, dailyCounts, distribution } from "./plan";
 import { macroLegend, macroOrder } from "./macroLegend";
 import {
@@ -22,6 +24,7 @@ import {
   Select,
   Button,
   SegmentedChoice,
+  ProgressBar,
 } from "./ui";
 import {
   Share,
@@ -37,6 +40,57 @@ import { translator } from "./i18n";
 import { useLayoutEffect, useRef, useState } from "react";
 
 import { calculate, rebalance, type Profile } from "./plan";
+function MacroRing({first, second, colors, exact, highlighted}: Pick<ReturnType<typeof macroLegend>, "first" | "second" | "colors" | "exact"> & { highlighted?: number | null }) {
+  return (
+    <svg viewBox="0 0 100 100">
+      {macroOrder.map((i) => (
+        <circle
+          key={i}
+          cx="50"
+          cy="50"
+          r="44"
+          pathLength="100"
+          stroke={colors[i]}
+          fill="none"
+          strokeDasharray={`${exact[i]} ${100 - exact[i]}`}
+          strokeDashoffset={-[0, first, second][i]}
+          data-highlight={highlighted === i}
+        />
+      ))}
+    </svg>
+  );
+}
+
+function ExampleMeal({ pt }: { pt: boolean }) {
+  const meal = [600, 30, 75, 20];
+  const legend = macroLegend(meal, pt);
+  const roles = pt
+    ? ["Formação e reparo dos tecidos", "Energia para o dia", "Absorção de vitaminas"]
+    : ["Tissue growth and repair", "Energy for the day", "Vitamin absorption"];
+  return (
+    <section className="welcome-macros">
+      <strong>{pt ? "Macronutrientes de uma refeição" : "Macros in a meal"}</strong>
+      <div className="example-chart">
+        <div className="macro-pie">
+          <MacroRing {...legend} />
+          <div><strong>{legend.energy}</strong><span>kcal</span></div>
+        </div>
+        <dl>
+          {macroOrder.map(i => (
+            <div key={i}>
+              <dt><i aria-hidden style={{ background: legend.colors[i] }} />{legend.labels[i]}</dt>
+              <dd>{meal[i+1]} g</dd>
+              <dd>{legend.shares[i]}%</dd>
+              <dd>{roles[i]}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <p>{pt ? "Exemplo de refeição. As porcentagens mostram quanto das calorias vem de cada macro." : "Example meal. Percentages show how much of the energy comes from each macro."}</p>
+    </section>
+  );
+}
+
 export function useFormViewport() {
   const form = useRef<HTMLFormElement>(null);
   // A mobile keyboard may resize only the visual viewport, leaving dvh unchanged.
@@ -105,6 +159,8 @@ export function profileIssue(
   );
 }
 export function ProfileForm({
+  replay,
+  food,
   skip,
   review,
   health,
@@ -119,6 +175,8 @@ export function ProfileForm({
   dirty,
 }: {
   pt: boolean;
+  food: (section: "preferences" | "avoid") => React.ReactNode;
+  replay: boolean;
   skip?: () => void;
   review?: boolean;
   health?: boolean;
@@ -138,6 +196,15 @@ export function ProfileForm({
   const t = translator(pt);
 
   const form = useFormViewport();
+  const [step, setStep] = useState(!replay && (dirty || !missing) ? 1 : 0);
+  const [attempted, validate] = useState(false);
+  useLayoutEffect(() => {
+    if (!skip) return;
+    const heading = form.current?.querySelector<HTMLElement>(".welcome-title");
+    heading?.focus({ preventScroll: true });
+    const body = form.current?.querySelector(".profile-body");
+    if (body) body.scrollTop = 0;
+  }, [step]);
   // Keep typed decimals intact even after a valid edit clears the stored draft.
   const [drafts, setRaw] = useState(initialRaw);
   function change(
@@ -209,48 +276,37 @@ export function ProfileForm({
   const daily = Array.from({ length: 7 }, (_, i) => dailyCounts(x, i));
   function countControl(snack: boolean) {
     const values = daily.map((v) => (snack ? v.snacks : v.mains));
-    const key = snack ? "snacks" : "count";
     return (
-      <div className="profile-field">
-        <div className="field-title">
-          <label htmlFor={"nutrition-" + key}>
-            {snack
-              ? tr("Snacks per day", "Lanches por dia")
-              : t("Refeições por dia")}
-          </label>
-        </div>
-        <Select
-          id={"nutrition-" + key}
-          name={key}
-          value={values.every((n) => n === values[0]) ? values[0] : ""}
-          onValueChange={(v) =>
-            change(
-              {
-                ...x,
-                ...distribution(
-                  daily.map((d) => (snack ? d.mains : Number(v))),
-                  daily.map((d) => (snack ? Number(v) : d.snacks)),
-                ),
-              },
-              drafts,
-              imperial,
-            )
-          }
-        >
-          <option disabled value="">
-            {pt ? "Por dia" : "Custom"}
-          </option>
-          {(snack ? [0, 1, 2, 3] : [1, 2, 3]).map((n) => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </Select>
-      </div>
+      <CountStepper
+        id={snack ? "nutrition-snacks" : "nutrition-count"}
+        pt={pt}
+        snack={snack}
+        values={values}
+        onChange={counts => change({
+          ...x,
+          ...distribution(
+            snack ? daily.map(d => d.mains) : counts,
+            snack ? counts : daily.map(d => d.snacks),
+          ),
+        }, drafts, imperial)}
+      />
     );
   }
   const fmt = (n: number) =>
     n.toLocaleString(pt ? "pt-BR" : "en-US", { maximumFractionDigits: 2 });
+  const adjustment = (pace: number) => {
+    const result = calculate({ ...preview, pace });
+    const amount = result.target[0];
+    const difference = (amount < tdee ? "−" : "+") + fmt(Math.abs(amount - tdee)) + " kcal";
+    return { amount, difference, reason: result.reason };
+  };
+  const paceColumns = !issue && !["profile", "goal"].includes(reason)
+    ? {
+        label: tr("Change", "Ajuste"),
+        detail: tr("Daily difference", "Diferença diária"),
+        describe: (value: string) => adjustment(Number(value)).difference,
+      }
+    : undefined;
   const activities: [number, string, string][] = [
     [
       1.4,
@@ -363,9 +419,7 @@ export function ProfileForm({
                   {Math.round((target[2] * 400) / target[0])}%
                 </HelpNote>
               )}
-              {k === "pace" &&
-                !issue &&
-                !["profile", "goal"].includes(reason) && (
+              {k === "pace" && paceColumns && (
                   <>
                     <HelpNote
                       title={tr("Estimated maintenance", "Para manter o peso")}
@@ -377,15 +431,14 @@ export function ProfileForm({
                     <table className="activity-guide" aria-label={title}>
                       <thead>
                         <tr>
-                          <th>{tr("Change", "Ajuste")}</th>
-                          <th>{tr("Daily difference", "Diferença diária")}</th>
+                          <th>{paceColumns.label}</th>
+                          <th>{paceColumns.detail}</th>
                           <th>{tr("Target", "Meta")}</th>
                         </tr>
                       </thead>
                       <tbody>
                         {[5, 10, 15].map((pace) => {
-                          const result = calculate({ ...preview, pace });
-                          const amount = result.target[0];
+                          const { amount, difference, reason } = adjustment(pace);
                           return (
                             <tr
                               key={pace}
@@ -394,12 +447,9 @@ export function ProfileForm({
                               }
                             >
                               <th scope="row">{pace}%</th>
+                              <td>{difference}</td>
                               <td>
-                                {amount < tdee ? "−" : "+"}
-                                {fmt(Math.abs(amount - tdee))} kcal
-                              </td>
-                              <td>
-                                {result.reason === "energy"
+                                {reason === "energy"
                                   ? tr("Out of range", "Fora do limite")
                                   : fmt(amount) + " kcal"}
                               </td>
@@ -442,6 +492,7 @@ export function ProfileForm({
         </div>
         {options ? (
           <Select
+            columns={k === "pace" ? paceColumns : undefined}
             id={"nutrition-" + k}
             name={k}
             aria-invalid={issue?.[0] === k}
@@ -476,6 +527,173 @@ export function ProfileForm({
       </div>
     );
   }
+  const measurements = (
+    <>
+      {" "}
+      <Units
+        pt={pt}
+        imperial={imperial}
+        choose={(next) => change(x, switchRaw(drafts, imperial, next), next)}
+      />{" "}
+      <div className="pair">
+        {field(
+          "weight",
+          imperial ? (pt ? "Peso (lb)" : "Weight (lb)") : t("Peso (kg)"),
+        )}
+        {field(
+          "height",
+          imperial ? (pt ? "Altura (pol)" : "Height (in)") : t("Altura (cm)"),
+        )}
+        {field("age", t("Idade (anos)"))}
+        {field("sex", t("Sexo na fórmula"), [
+          [0, t("Feminino")],
+          [1, t("Masculino")],
+        ])}
+      </div>
+    </>
+  );
+  const routine = (
+    <>
+      {field(
+        "activity",
+        t("Atividade habitual"),
+        activities.map(([factor, label]) => [factor, label]),
+      )}
+      <div className="pair">
+        {field("goal", t("Objetivo"), [
+          [-1, t("Perder peso")],
+          [0, t("Manter peso")],
+          [1, t("Ganhar peso")],
+        ])}
+        {x.goal !== 0 &&
+          field("pace", tr("Calorie adjustment", "Ajuste de calorias"), [
+            [5, "5%"],
+            [10, tr("10% · default", "10% · padrão")],
+            [15, "15%"],
+          ])}
+      </div>
+      <div className="pair">
+        {countControl(false)}
+        {countControl(true)}
+      </div>
+    </>
+  );
+  if (skip) {
+    const titles = [
+      tr("Welcome to MealMate", "Boas-vindas ao MealMate"),
+      tr("A little about you", "Um pouco sobre você"),
+      tr("Your daily routine", "Sua rotina"),
+      tr("What do you enjoy?", "O que você gosta de comer?"),
+      tr("What should we leave out?", "O que fica de fora?"),
+    ];
+    const descriptions = [
+      tr(
+        "Plan meals and snacks around your tastes, routine and goals.",
+        "Planeje refeições e lanches de acordo com seus gostos, rotina e objetivos.",
+      ),
+      tr(
+        "Your measurements, age and sex help estimate daily energy needs. These estimates are for adults aged 20–64. Your answers stay on this device.",
+        "Peso, altura, idade e sexo ajudam a estimar a energia que você usa por dia. As estimativas são para adultos de 20 a 64 anos. Os dados ficam neste dispositivo.",
+      ),
+      tr(
+        "Activity and your goal help us estimate portions. Choose your diet and how many meals and snacks to fit into each day.",
+        "Sua atividade e seu objetivo ajudam a estimar as porções. Escolha a dieta e quantas refeições e lanches cabem no seu dia.",
+      ),
+      tr(
+        "Choose as many favourites as you like. We’ll prioritise them when suggesting meals. Leave this blank for more variety.",
+        "Marque quantas opções quiser. Vamos dar preferência a elas nas sugestões. Para variar mais, deixe em branco.",
+      ),
+      tr(
+        "Exclude ingredients from suggestions, even if they’re in a favourite. For allergies, check labels and cross-contact risks. You can also set allergy filters in Settings.",
+        "Exclua ingredientes das sugestões, mesmo nos favoritos. Em caso de alergia, confira rótulos e risco de contato cruzado. Há filtros de alergia nas configurações.",
+      ),
+    ];
+    const last = step === titles.length - 1;
+    function move(next: number) {
+      validate(false);
+      setStep(next);
+    }
+    return (
+      <form
+        ref={form}
+        noValidate
+        className="welcome-plan"
+        data-step={step}
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (step === 1 && issue) {
+            validate(true);
+            focusIssue();
+            return;
+          }
+          if (!last) move(step + 1);
+          else save(x);
+        }}
+      >
+        <div className="welcome-art" aria-hidden="true" />
+        <div className="welcome-progress">
+          <span>
+            {tr("Step", "Etapa")} {step + 1} / {titles.length}
+          </span>
+          <ProgressBar
+            value={step + 1}
+            max={titles.length}
+            label={tr("Setup progress", "Progresso")}
+          />
+        </div>
+        <ControlGroup uiSize="sm" className="profile-body nutrition-fields">
+          <div className="welcome-copy">
+            <h3 className="welcome-title" tabIndex={-1}>
+              {titles[step]}
+            </h3>
+            <p>{descriptions[step]}</p>
+          </div>
+          {step === 0 && <ExampleMeal pt={pt} />}
+          {step === 1 && (
+            <>
+              {measurements}
+              {attempted && issue && <strong role="alert">{issue[1]}</strong>}
+            </>
+          )}
+          {step === 2 && (
+            <>
+              {routine}
+              {field(
+                "diet",
+                tr("Diet", "Dieta"),
+                diets.map((pair, i) => [i, pair[+pt]]),
+              )}
+              {reason && <p role="status">{note}</p>}
+            </>
+          )}
+          {step >= 3 && (
+            <div className="welcome-food" key={"food-" + step}>
+              {food(step === 3 ? "preferences" : "avoid")}
+            </div>
+          )}
+          {last && reason && <p>{note}</p>}
+        </ControlGroup>
+        {failure && (
+          <small role="alert">
+            {tr("Storage unavailable.", "Sem acesso ao armazenamento.")}
+          </small>
+        )}
+        <DialogActions className="profile-actions">
+          <Button
+            type="button"
+            variant="secondary"
+            className={step === 0 ? "skip-profile" : ""}
+            onClick={() => (step === 0 ? skip() : move(step - 1))}
+          >
+            {step === 0 ? replay ? tr("Cancel", "Cancelar") : tr("Skip", "Pular") : tr("Back", "Voltar")}
+          </Button>
+          <Button size="sm" type="submit">
+            {last ? tr("Done", "Concluir") : tr("Next", "Avançar")}
+          </Button>
+        </DialogActions>
+      </form>
+    );
+  }
   return (
     <form
       noValidate
@@ -507,59 +725,9 @@ export function ProfileForm({
                 )}
             </div>
           )}
-          {skip && (
-            <small>
-              {tr(
-                "Enter your weight, height and age. Check your sex, activity and goal. You can leave the other settings as they are.",
-                "Informe peso, altura e idade. Confira sexo, atividade e objetivo. Você pode manter os outros ajustes.",
-              )}
-            </small>
-          )}
-          <Units
-            pt={pt}
-            imperial={imperial}
-            choose={(next) =>
-              change(x, switchRaw(drafts, imperial, next), next)
-            }
-          />{" "}
+          {measurements}
+          {routine}
           <div className="pair">
-            {field(
-              "weight",
-              imperial ? (pt ? "Peso (lb)" : "Weight (lb)") : t("Peso (kg)"),
-            )}
-            {field(
-              "height",
-              imperial
-                ? pt
-                  ? "Altura (pol)"
-                  : "Height (in)"
-                : t("Altura (cm)"),
-            )}
-            {field("age", t("Idade (anos)"))}
-            {field("sex", t("Sexo na fórmula"), [
-              [0, t("Feminino")],
-              [1, t("Masculino")],
-            ])}
-          </div>
-          {field(
-            "activity",
-            t("Atividade habitual"),
-            activities.map(([factor, label]) => [factor, label]),
-          )}
-          <div className="pair">
-            {field("goal", t("Objetivo"), [
-              [-1, t("Perder peso")],
-              [0, t("Manter peso")],
-              [1, t("Ganhar peso")],
-            ])}
-            {x.goal !== 0 &&
-              field("pace", tr("Calorie adjustment", "Ajuste de calorias"), [
-                [5, "5%"],
-                [10, tr("10% · default", "10% · padrão")],
-                [15, "15%"],
-              ])}
-            {countControl(false)}
-            {countControl(true)}
             {preview.macroShares ? (
               <div className="derived-protein">
                 {t("Proteína (g/kg/dia)")}
@@ -713,16 +881,6 @@ export function ProfileForm({
             </button>
           ) : null}
         </div>
-        {skip && missing && (
-          <Button
-            variant="secondary"
-            type="button"
-            className="cancel skip-profile"
-            onClick={skip}
-          >
-            {pt ? "Pular" : "Skip"}
-          </Button>
-        )}
         <Button size="sm" type="submit">
           {tr("Done", "Concluir")}
         </Button>
@@ -1111,22 +1269,7 @@ function MacroChart({
           onMouseLeave={() => hover(null)}
           onClick={(e) => openMacro(slice(e))}
         >
-          <svg viewBox="0 0 100 100">
-            {macroOrder.map((i) => (
-              <circle
-                key={i}
-                cx="50"
-                cy="50"
-                r="44"
-                pathLength="100"
-                stroke={colors[i]}
-                fill="none"
-                strokeDasharray={`${exact[i]} ${100 - exact[i]}`}
-                strokeDashoffset={-[0, first, second][i]}
-                data-highlight={highlighted === i}
-              />
-            ))}
-          </svg>
+          <MacroRing first={first} second={second} colors={colors} exact={exact} highlighted={highlighted} />
           <div>
             <b>{energy.toLocaleString(pt ? "pt-BR" : "en-US")}</b>
             <span>{pt ? "kcal/dia" : "kcal/day"}</span>

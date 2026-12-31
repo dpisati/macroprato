@@ -1,4 +1,6 @@
 "use client";
+import { LanguageFlag } from "../ui/LanguageFlag";
+import { ResetData, resetOtherTab } from "../ResetData";
 import { Modal } from "../ui";
 import { exclusions } from "../avoid";
 import { inMacroOrder } from "../macroLegend";
@@ -42,7 +44,7 @@ import { AddRecipe } from "../AddRecipe";
 import { CopyDay } from "../copy";
 import { TodayBadge } from "../ui/date";
 import { AccordionRow, Picker } from "../ui";
-import { Avatar, Options, Identity, Library, type Person } from "../extras";
+import { Avatar, Options, FoodPreferences, Identity, Library, type Person } from "../extras";
 import {
   dateKey,
   offsetDate,
@@ -51,6 +53,7 @@ import {
   emptyDay,
   editMeal,
   extraSlot,
+  removeVacancy,
   addExtra,
   duplicateMeal,
   reorderMeal,
@@ -94,7 +97,8 @@ import {
   Repeat2,
   Settings,
   LayoutDashboard,
-  Wrench,
+  ShoppingCart,
+  Pencil,
   Ellipsis,
 } from "lucide-react";
 
@@ -115,9 +119,11 @@ import {
 import { profileIssue, ProfileForm, switchRaw, Science } from "../settings";
 import { storageKey as key } from "../backup";
 import { Transfer } from "../Transfer";
-import { CreateMeal } from "../CreateMeal";
+import { ActionHints } from "../ui/ActionHints";
+import { CreateMeal, MealEditor } from "../CreateMeal";
 import {
   firstCustomId,
+  copyPortion,
   loadCustomMeals,
   validCustomMeals,
   type CustomMeal,
@@ -171,9 +177,11 @@ const DialogBody = memo(
 
 export default function Page() {
   const protectedStorage = useRef(false);
-  const [data, render] = useState(empty),
+  const [replay, editSetup] = useState<Data | null>(null);
+  const [stored, render] = useState(empty),
     [fail, warn] = useState(false),
     [offline, cache] = useState(false);
+  const data = replay ?? stored;
   const pt = data.pt ?? false,
     t = translator(pt),
     locale = pt ? "pt-BR" : "en-US";
@@ -191,10 +199,10 @@ export default function Page() {
     t("Gorduras"),
   ];
   const nav = [
-    t("Meu plano"),
+    pt ? "Plano" : t("Meu plano"),
     t("Receitas"),
     t("Favoritos"),
-    pt ? "Ferramentas" : "Tools",
+    pt ? "Lista de compras" : "Shopping list",
   ];
   const settingsLabel = pt ? "Configurações" : "Settings";
 
@@ -228,7 +236,14 @@ export default function Page() {
   const [welcome, firstVisit] = useState(false);
   const [settingsSlot, setSettingsSlot] = useState<HTMLDivElement | null>(null);
   const [returnSettings, returnToSettings] = useState(false);
+  const [guideFill, highlightFill] = useState(false);
   function openSavedDay() {
+    if (welcome || replay) {
+      editSetup(null);
+      jump(0);
+      track(false);
+      highlightFill(!!replay || status === "ready");
+    }
     firstVisit(false);
     returnToSettings(false);
     show("");
@@ -237,7 +252,17 @@ export default function Page() {
     window.scrollTo(0, 0);
   }
   function dismiss() {
-    if (welcome) set({ ...data, onboarding: false });
+    if (replay) {
+      editSetup(null);
+      returnToSettings(false);
+      show("settings");
+      return;
+    }
+    if (welcome) {
+      set({ ...data, onboarding: false });
+      openSavedDay();
+      return;
+    }
     firstVisit(false);
     if (returnSettings) {
       returnToSettings(false);
@@ -256,6 +281,7 @@ export default function Page() {
     [modal, show] = useState(""),
     [item, select] = useState(0),
     [slot, swap] = useState(-1);
+  const [draftMeal, customise] = useState<CustomMeal | null>(null);
   const appearance = data.dark ?? "system";
   useLayoutEffect(() => {
     if (!today) return;
@@ -335,7 +361,7 @@ export default function Page() {
         };
       if (
         raw === null ||
-        (!restored.profile && (restored.onboarding ?? !!restored.draft))
+        (restored.onboarding ?? (!restored.profile && !!restored.draft))
       ) {
         restored.onboarding = true;
         firstVisit(true);
@@ -387,7 +413,11 @@ export default function Page() {
             );
         })
         .catch(() => cache(false));
-    return () => clearInterval(timer);
+    window.addEventListener("storage", resetOtherTab);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("storage", resetOtherTab);
+    };
   }, []);
   // Synchronous writes also cover closing the tab before the next effect.
   function set(next: Data, confirm = false) {
@@ -446,12 +476,12 @@ export default function Page() {
       };
   const alerts = useAlerts(key, data.calendar, data.alertsPaused);
   const calendar = data.calendar ?? {};
-  function applyProfile(profile: Profile, imperial: boolean) {
+  function applyProfile(profile: Profile, imperial: boolean, editing = false) {
     set({
       ...data,
       imperial,
       draft: undefined,
-      onboarding: false,
+      onboarding: welcome && editing,
       preferences: { ...preferences, risk: profile.risk },
       weekly: profile.weekly,
       counts: profile.counts,
@@ -563,12 +593,14 @@ export default function Page() {
     target[0] - planned[0] >= 60 &&
     snackSlots(selected).length > 0;
   const delta = Math.round(totals[0]) - Math.round(target[0]);
+  const filled = meals.filter((meal) => meal.id >= 0).length;
+  const planProgress = consumed
+    ? (planned[0] ? Math.round(100 * eaten[0] / planned[0]) : 0)
+    : (meals.length ? Math.round(100 * filled / meals.length) : 0);
   const progress = (i: number) =>
     !hasTarget
       ? i === 0
-        ? planned[0]
-          ? Math.round((eaten[0] * 100) / planned[0])
-          : 0
+        ? planProgress
         : totals[0]
           ? Math.round((100 * totals[i] * (i === 3 ? 9 : 4)) / totals[0])
           : 0
@@ -620,6 +652,15 @@ export default function Page() {
     (n) =>
       plans[n].meals.some((m) => m.id < 0) || staleSuggestions(plans[n], x),
   );
+  useEffect(() => {
+    if (!guideFill || modal || weekly || requestedTab > 0) return;
+    const timer = window.setTimeout(() => {
+      const button = document.querySelector<HTMLButtonElement>(".daily-card .fill");
+      button?.focus({ preventScroll: true });
+      button?.scrollIntoView({ block: "center", behavior: "instant" });
+    }, 220);
+    return () => window.clearTimeout(timer);
+  }, [guideFill, modal, weekly, requestedTab]);
   const [onlySuggestions, setOnlySuggestions] = useState(false);
   const visibleDays = weekly ? plans.map((_, n) => n) : [d];
   const removable = visibleDays.flatMap((n) =>
@@ -659,7 +700,7 @@ export default function Page() {
     : pt
       ? "Limpar dia"
       : "Clear day";
-  const fillLabel = pt ? "Preencher para mim" : "Fill for me";
+  const fillLabel = pt ? "Preencher" : "Fill for me";
   const period = weekly ? short(0) + " – " + short(6) : short(d);
   const favoritesAvailable = favs.some((id) => compatible(id, x.diet, x.avoid));
   function clearPeriod() {
@@ -713,8 +754,32 @@ export default function Page() {
       <Heart size={19} fill={favs.includes(id) ? "#ed795f" : "none"} />
     </ActionButton>
   );
+  const addedSlot = useRef<number | null>(null);
+  function revealAddedMeal(event: Event) {
+    const added = addedSlot.current;
+    addedSlot.current = null;
+    if (added === null || fail) return;
+    const row = document.querySelector<HTMLElement>(`.meal-list article[data-order="${added}"]`);
+    const button = row?.querySelector<HTMLButtonElement>("button.meal");
+    if (!row || !button) return;
+    event.preventDefault();
+    button.focus({ preventScroll: true });
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    row.scrollIntoView({ block: "center", behavior: reduced ? "instant" : "smooth" });
+    const glow = {
+      backgroundColor: "color-mix(in srgb, var(--accent-text, var(--accent)) 15%, var(--surface, white))",
+      boxShadow: "inset 0 0 0 2px var(--accent-text, var(--accent)), 0 0 12px #39c89366",
+    };
+    row.animate(reduced ? [glow, glow] : [{}, glow, glow, {}], {
+      duration: reduced ? 1500 : 1900,
+      easing: "ease-in-out",
+    });
+  }
   const extra = extraSlot(selected);
   const meal = meals.find((m) => m.i === slot);
+  const eatenLabel = meal?.eaten
+    ? (pt ? "Desmarcar" : "Undo eaten")
+    : (pt ? "Consumido" : "Mark eaten");
   const timing = meal && (
     <Timing
       alerts={alerts}
@@ -741,7 +806,15 @@ export default function Page() {
     select(id);
     show("recipe");
   };
-  function saveRecipe(recipe: CustomMeal, addToDay = false) {
+  const customiseLabel = pt ? "Personalizar refeição" : "Customise meal";
+  function startCopy(id: number, portion: Record<string, number>) {
+    customise({
+      title: t(recipes[id].title).slice(0, 100),
+      diet: x.diet,
+      items: copyPortion(data.custom ?? [], portion),
+    });
+  }
+  function saveRecipe(recipe: CustomMeal, addToDay = false, copy = false) {
     const previous = data.custom ?? [];
     const custom = [...previous, recipe];
     if (protectedStorage.current || !validCustomMeals(custom)) return false;
@@ -750,10 +823,13 @@ export default function Page() {
       loadCustomMeals(custom);
       return true;
     }
-    if (extra === undefined || slot !== extra || meal) return false;
+    if (copy ? meal?.eaten || (!meal && slot !== extra) : extra === undefined || slot !== extra || meal) return false;
     // Register the new ID for portion calculation, then persist the plan and recipe together.
     loadCustomMeals(custom);
-    const next = withRecipe(firstCustomId + previous.length);
+    const id = firstCustomId + previous.length;
+    const next = !compatible(id, x.diet, x.avoid) ? selected
+      : !copy ? withRecipe(id)
+      : meal ? editMeal(selected, slot, id, true) : addExtra(selected, id, x, false);
     if (
       next === selected ||
       !set(
@@ -764,6 +840,8 @@ export default function Page() {
       loadCustomMeals(previous);
       return false;
     }
+    if (!weekly && tab === 0) addedSlot.current = slot;
+    if (copy) customise(null);
     show("");
     return true;
   }
@@ -779,11 +857,18 @@ export default function Page() {
       !compatible(id, x.diet, x.avoid)
     )
       return;
-    update(withRecipe(id));
+    const next = withRecipe(id);
+    if (next !== selected && !weekly && tab === 0 && (!meal || meal.id < 0))
+      addedSlot.current = slot;
+    update(next);
     show("");
   }
   function mealActions(m: (typeof meals)[number], day = d, cell = false) {
     const favorite = favs.includes(m.id);
+    const futureHint = keys[day] > today
+      ? pt ? "Você pode marcar como consumido a partir do dia da refeição."
+           : "You can mark this as eaten on the day of the meal or later."
+      : undefined;
     const actions = [
       {
         key: "eaten",
@@ -866,22 +951,33 @@ export default function Page() {
       update(moveSlot(plans[day],m.i,list[a.to].i),day);
       requestAnimationFrame(()=>document.querySelector('article[data-order="'+m.i+'"]')?.scrollIntoView({block:"nearest"}));
     }}));
+    const copyAction = {
+      key: "customise", label: customiseLabel, icon: <Pencil size={17} />,
+      disabled: !!m.eaten,
+      run: () => {
+        choose(day);
+        swap(m.i);
+        startCopy(m.id, m.ingredients);
+      },
+    };
     const menuActions = weekly ? actions : actions.flatMap<(typeof actions)[number] | (typeof moves)[number]>(
-      a=> a.key==="reorder-meal" ? moves : [a]
+      a=> a.key==="reorder-meal" ? moves : a.key === "switch-meal" ? [a, copyAction] : [a]
     );
     const buttons = (
       cell
         ? actions.filter((a) => a.key !== "eaten" && a.key !== "reorder-meal")
-        : actions
+        : actions.filter(a => weekly || a.key !== "reorder-meal")
     ).map((a) => (
       <ActionButton
         key={a.key}
         className={a.key === "fav-action" ? "fav-action favorite-heart" : a.key}
-        title={a.label}
+        data-hint={a.key === "eaten" ? futureHint ?? "" : ""}
         aria-label={a.label}
-        disabled={a.disabled}
+        aria-description={a.key === "eaten" ? futureHint : undefined}
+        aria-disabled={a.key === "eaten" && a.disabled || undefined}
+        disabled={a.key !== "eaten" && a.disabled}
         aria-pressed={a.pressed}
-        onClick={a.run}
+        onClick={a.disabled ? undefined : a.run}
       >
         {a.icon}
       </ActionButton>
@@ -895,11 +991,19 @@ export default function Page() {
     return (
       <>
         <div role="group" className="row-actions" aria-label={t(labels[m.i])}>
+          {!weekly && moves.slice(0, 2).map(action => (
+            <ActionButton key={action.key} className={action.key}
+              data-hint="" aria-label={action.label}
+              disabled={action.disabled} onClick={action.run}>
+              {action.icon}
+            </ActionButton>
+          ))}
           {buttons}
         </div>
         <Menu.Root modal={false}>
           <Menu.Trigger
             className="more-meal"
+            data-hint={pt ? "Mais opções" : "More options"}
             aria-label={(pt ? "Opções" : "Options") + " · " + t(labels[m.i])}
           >
             <Ellipsis size={16} />
@@ -920,6 +1024,7 @@ export default function Page() {
                 >
                   {a.icon}
                   {a.label}
+                  {a.key === "eaten" && futureHint && <small>{futureHint}</small>}
                 </Menu.Item>
               ))}
             </Menu.Content>
@@ -1064,6 +1169,12 @@ export default function Page() {
                 ) : (
                   "of target"
                 )
+              ) : !consumed ? (
+                <>
+                  {filled} / {meals.length}
+                  <br />
+                  {pt ? "no plano" : "planned"}
+                </>
               ) : pt ? (
                 <>
                   consumido
@@ -1378,7 +1489,7 @@ export default function Page() {
         >
           <ChartPie size={18} aria-hidden />
           <span className="summary-short" aria-hidden>
-            {pt ? "Resumo" : "Summary"}
+            {pt ? "Gráfico" : "Chart"}
           </span>
           <span role="tooltip">{summaryLabel}</span>
         </Button>
@@ -1407,7 +1518,9 @@ export default function Page() {
     <>
       {!weekly && clearAction}
       {!blocked && hasOpen && (
-        <Button size="plan" className="fill" onClick={() => show("fill")}>
+        <Button size="plan" className="fill"
+          data-guide={guideFill && !weekly && keys[d] === today || undefined}
+          onClick={() => { highlightFill(false); show("fill"); }}>
           <Sparkles size={14} />
           {fillLabel}
         </Button>
@@ -1439,7 +1552,7 @@ export default function Page() {
             </span>
           </button>
           <nav aria-label={pt ? "Principal" : "Main"}>
-            {[LayoutDashboard, BookOpen, Heart, Wrench].map((Icon, i) => (
+            {[LayoutDashboard, BookOpen, Heart, ShoppingCart].map((Icon, i) => (
               <button
                 key={i}
                 aria-current={tab === i ? "page" : undefined}
@@ -1566,9 +1679,6 @@ export default function Page() {
             showVideo={modal !== "recipe"}
             key={keys[0]}
             actions={mealActions}
-            move={(day, from, to) =>
-              update(moveSlot(plans[day], from, to), day)
-            }
             fillButton={
               <>
                 <Button
@@ -1583,6 +1693,10 @@ export default function Page() {
                 {bulkActions}
               </>
             }
+            removeEmpty={(day, slot) => {
+              const next = removeVacancy(plans[day], slot);
+              if (next !== plans[day]) update(next, day);
+            }}
             plans={plans.map((p) => p.meals)}
             pt={pt}
             x={x}
@@ -1627,95 +1741,110 @@ export default function Page() {
                 <div className="spread">
                   <h2>{t("Refeições do dia")}</h2>
                   <div className="day-actions">
+                    {extra !== undefined && (
+                      <Button
+                        className="add-day-meal"
+                        variant="secondary"
+                        size="plan"
+                        aria-label={pt ? "Adicionar refeição" : "Add meal"}
+                        onClick={() => { swap(extra); show("swap"); }}
+                      >
+                        <Plus size={15} aria-hidden />
+                        {pt ? "Adicionar" : "Add meal"}
+                      </Button>
+                    )}
                     {keys[d] >= today && (
                       <Button
                         variant="secondary"
                         size="plan"
                         className="repeat-from"
+                        aria-label={t("Repetir dia")}
                         onClick={() => show("copy")}
                       >
                         <Repeat2 size={15} />
-                        {t("Repetir dia")}
+                        <span>{t("Repetir dia")}</span>
                       </Button>
                     )}
                     {bulkActions}
                   </div>
                 </div>
-                {status === "ready" &&
-                  hasOpen &&
-                  meals.every((m) => m.id < 0) && (
-                    <p className="fill-guide">
-                      {pt
-                        ? "Toque em “Preencher para mim” para sugerir refeições e porções com base no seu perfil. Depois, troque o que quiser."
-                        : "Choose “Fill for me” for meals and portions based on your profile. Swap anything you like afterwards."}
-                    </p>
-                  )}
-                {meals.map((m) =>
-                  m.id < 0 ? (
-                    <MealRow key={m.i} slot={m.i} meals={meals} move={(to) => update(moveSlot(plans[d],m.i,to))}>
-                      <button
-                        className="add"
-                        onClick={() => {
-                          swap(m.i);
-                          show("swap");
-                        }}
-                      >
-                        <span aria-hidden="true" className="slot-placeholder">
-                          <Plus size={20} />
-                        </span>
-                        <span className="slot-name">
-                          {t(labels[m.i])}
-                          {m.time && " · " + m.time}
-                        </span>
-                        {!blocked && m.aim[0] > 0 && (
-                          <MealEnergy
-                            value={round(m.aim[0])}
-                            label={pt ? "Sugestão" : "Suggested"}
-                          />
-                        )}
-                      </button>
-                    </MealRow>
-                  ) : (
-                    <MealRow key={m.i} slot={m.i} meals={meals} move={(to) => update(moveSlot(plans[d],m.i,to))}>
-                      <button
-                        className="meal"
-                        key={m.id}
-                        onClick={() => detail(m.id, m.i)}
-                      >
-                        <Plate id={m.id} />
-                        <span>
-                          <small>
+                <div className="meal-list" key={keys[d]}>
+                  {status === "ready" &&
+                    hasOpen &&
+                    meals.every((m) => m.id < 0) && (
+                      <p className="fill-guide">
+                        {pt
+                          ? "Toque em “Preencher” para sugerir refeições e porções com base no seu perfil. Depois, troque o que quiser."
+                          : "Choose “Fill for me” for meals and portions based on your profile. Swap anything you like afterwards."}
+                      </p>
+                    )}
+                  {meals.map((m) =>
+                    m.id < 0 ? (
+                      <MealRow key={m.i} slot={m.i} meals={meals} move={(to) => update(moveSlot(plans[d],m.i,to))}>
+                        <button
+                          className="add"
+                          onClick={() => {
+                            swap(m.i);
+                            show("swap");
+                          }}
+                        >
+                          <span aria-hidden="true" className="slot-placeholder">
+                            <Plus size={20} />
+                          </span>
+                          <span className="slot-name">
                             {t(labels[m.i])}
-                            {m.time ? " · " + m.time : ""}
-                            {m.eaten && <Check size={14} />}
-                            {favs.includes(m.id) && (
-                              <Heart size={12} fill="currentColor" />
-                            )}
-                            {alerts.active && m.remind && !m.eaten && (
-                              <Bell size={11} />
-                            )}
-                          </small>
-                          <b className="dish-title">{t(recipes[m.id].title)}</b>
-                          <MacroBadges total={m.total} pt={pt} />
-                        </span>
-                        <MealEnergy value={round(m.total[0])} />
-                      </button>
-                      {mealActions(m)}
-                    </MealRow>
-                  ),
-                )}
-                {extra !== undefined && (
-                  <Button
-                    className="add-extra"
-                    onClick={() => {
-                      swap(extra);
-                      show("swap");
-                    }}
-                  >
-                    <Plus size={17} aria-hidden />
-                    {pt ? "Adicionar refeição extra" : "Add extra meal"}
-                  </Button>
-                )}
+                            {m.time && " · " + m.time}
+                          </span>
+                          {!blocked && m.aim[0] > 0 && (
+                            <MealEnergy
+                              value={round(m.aim[0])}
+                              label={pt ? "Sugestão" : "Suggested"}
+                            />
+                          )}
+                        </button>
+                      </MealRow>
+                    ) : (
+                      <MealRow key={m.i} slot={m.i} meals={meals} move={(to) => update(moveSlot(plans[d],m.i,to))}>
+                        <button
+                          className="meal"
+                          key={m.id}
+                          onClick={() => detail(m.id, m.i)}
+                        >
+                          <Plate id={m.id} />
+                          <span>
+                            <small>
+                              {t(labels[m.i])}
+                              {m.time ? " · " + m.time : ""}
+                              {m.eaten && <Check size={14} />}
+                              {favs.includes(m.id) && (
+                                <Heart size={12} fill="currentColor" />
+                              )}
+                              {alerts.active && m.remind && !m.eaten && (
+                                <Bell size={11} />
+                              )}
+                            </small>
+                            <b className="dish-title">{t(recipes[m.id].title)}</b>
+                            <MacroBadges total={m.total} pt={pt} />
+                          </span>
+                          <MealEnergy value={round(m.total[0])} />
+                        </button>
+                        {mealActions(m)}
+                      </MealRow>
+                    ),
+                  )}
+                  {extra !== undefined && (
+                    <Button
+                      className="add-extra"
+                      onClick={() => {
+                        swap(extra);
+                        show("swap");
+                      }}
+                    >
+                      <Plus size={17} aria-hidden />
+                      {pt ? "Adicionar refeição extra" : "Add extra meal"}
+                    </Button>
+                  )}
+                </div>
               </div>
             </section>
           </div>
@@ -1738,7 +1867,7 @@ export default function Page() {
                   "Toque no coração de uma receita para encontrá-la aqui.",
                 )}
               >
-                <Button onClick={() => go(1)}>{t("Explorar receitas")}</Button>
+                <Button className="explore-recipes" onClick={() => go(1)}>{t("Explorar receitas")}</Button>
               </EmptyState>
             ) : (
               <Library
@@ -1763,8 +1892,16 @@ export default function Page() {
           </>
         )}
       </main>
+      <ActionHints />
+      <Dialog.Root open={!!draftMeal} onOpenChange={open => !open && customise(null)}>
+        <Modal className="dialog create-dialog" onCloseAutoFocus={revealAddedMeal}>
+          {draftMeal && <MealEditor initial={draftMeal} pt={pt} meals={data.custom ?? []}
+            diet={x.diet} addToDay save={recipe => saveRecipe(recipe, true, true)} />}
+        </Modal>
+      </Dialog.Root>
       <Dialog.Root open={!!modal} onOpenChange={(v) => !v && dismiss()}>
         <Modal
+          onCloseAutoFocus={revealAddedMeal}
           className={
             (modal ? profileLayout || review : lastLayout.current)
               ? "dialog profile-dialog"
@@ -1842,7 +1979,9 @@ export default function Page() {
                       schedule: pt ? "Adicionar ao plano" : "Add to plan",
                       copy: t("Repetir dia"),
                       identity: pt ? "Meu perfil" : "My Profile",
-                      profile: pt ? "Perfil nutricional" : "Nutrition profile",
+                      profile: welcome || replay
+                        ? (pt ? "Meu plano" : "My plan")
+                        : (pt ? "Perfil nutricional" : "Nutrition profile"),
 
                       week: t("Minha semana"),
                     } as Record<string, React.ReactNode>
@@ -1903,10 +2042,30 @@ export default function Page() {
                   </div>
                 </InfoButton>
               )}
+              {modal === "profile" && (welcome || replay) && (
+                <Segmented className="welcome-lang" aria-label={pt ? "Idioma" : "Language"}>
+                  {[false, true].map((language) => (
+                    <ToggleButton
+                      key={String(language)}
+                      aria-label={language ? "Português" : "English"}
+                      lang={language ? "pt-BR" : "en"}
+                      aria-pressed={pt === language}
+                      onClick={() => {
+                        if (pt === language) return;
+                        if (replay) editSetup({ ...replay, pt: language });
+                        else set({ ...data, pt: language });
+                      }}
+                    >
+                      <LanguageFlag pt={language} />
+                      {language ? "PT" : "EN"}
+                    </ToggleButton>
+                  ))}
+                </Segmented>
+              )}
               {modal === "settings" && (
                 <div className="settings-slot" ref={setSettingsSlot} />
               )}
-              {modal === "swap" && timing}
+              {(modal === "swap" || modal === "recipe") && timing}
               <CloseButton label={t("Fechar")} />
             </div>
             {modal === "daily-summary" && dailySummary}
@@ -2059,7 +2218,7 @@ export default function Page() {
               </div>
             )}
             {modal === "clear" && (
-              <div className="clear-period" data-only={onlySuggestions}>
+              <div className="clear-period" data-view={weekly ? "week" : "day"} data-only={onlySuggestions}>
                 <label className="clear-row clear-head">
                   <Checkbox
                     aria-label={pt ? "Selecionar tudo" : "Select all"}
@@ -2071,9 +2230,11 @@ export default function Page() {
                       )
                     }
                   />
-                  <span>{period}</span>
-                  <span>{pt ? "Sugestões" : "Suggested"}</span>
-                  <span>{pt ? "Manuais" : "Manual"}</span>
+                  <span>{weekly ? period : (pt ? "Selecionar tudo" : "Select all")}</span>
+                  {weekly ? <>
+                    <span>{pt ? "Sugestões" : "Suggested"}</span>
+                    <span>{pt ? "Manuais" : "Manual"}</span>
+                  </> : <span>{period}</span>}
                 </label>
                 <div
                   className="clear-days"
@@ -2118,13 +2279,17 @@ export default function Page() {
                           }
                         />
                         <span>
-                          {!weekly && <small>{t(labels[r.slot])}</small>}
+                          {!weekly && (
+                            <small>
+                              {t(labels[r.slot])} · {r.manual ? "Manual" : pt ? "Sugestão" : "Suggested"}
+                            </small>
+                          )}
                           {title}
                         </span>
-                        <span>
-                          {weekly ? r.suggested : r.suggested ? "✓" : "–"}
-                        </span>
-                        <span>{weekly ? r.manual : r.manual ? "✓" : "–"}</span>
+                        {weekly && <>
+                          <span>{r.suggested}</span>
+                          <span>{r.manual}</span>
+                        </>}
                       </label>
                     );
                   })}
@@ -2140,8 +2305,8 @@ export default function Page() {
                 )}
                 <p aria-live="polite">
                   {pt
-                    ? "Sugestões são refeições escolhidas pelo app. As consumidas serão mantidas."
-                    : "Suggestions are meals picked by MealMate. Eaten meals stay in place."}
+                    ? "Refeições consumidas serão mantidas."
+                    : "Eaten meals stay in place."}
                 </p>
                 <DialogActions>
                   <Button variant="secondary" onClick={() => show("")}>
@@ -2342,6 +2507,21 @@ export default function Page() {
                     <Science pt={pt} />
                   </div>
                 </section>
+                <div className="setup-actions">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="repeat-setup"
+                    onClick={() => {
+                      editSetup(data);
+                      returnToSettings(true);
+                      show("profile");
+                    }}
+                  >
+                    {pt ? "Refazer configuração inicial" : "Restart onboarding"}
+                  </Button>
+                  <ResetData pt={pt} />
+                </div>
               </Options>
             )}
             {adjusting && !review && (
@@ -2487,7 +2667,20 @@ export default function Page() {
             )}
             {(modal === "profile" || review) && (
               <ProfileForm
-                skip={welcome ? dismiss : undefined}
+                food={(section) => (
+                  <FoodPreferences
+                    section={section}
+                    pt={pt}
+                    diet={data.draft?.fields.diet ?? x.diet}
+                    prefs={preferences}
+                    update={(prefs) => replay
+                      ? editSetup({ ...replay, preferences: prefs })
+                      : set({ ...data, preferences: prefs })
+                    }
+                  />
+                )}
+                replay={!!replay}
+                skip={welcome || replay ? dismiss : undefined}
                 review={review}
                 health={review && x.risk !== 0}
                 missing={!complete}
@@ -2523,6 +2716,13 @@ export default function Page() {
                     !profile &&
                     (!data.draft || data.draft.raw.starter === "yes");
                   const next = starter ? starterFields(fields, raw) : fields;
+                  if (replay) {
+                    editSetup({
+                      ...replay, imperial,
+                      draft: {fields: next, raw: starter ? {...raw, starter: "yes"} : raw},
+                    });
+                    return;
+                  }
                   if (profileIssue(next, pt, imperial)) {
                     set({
                       ...data,
@@ -2533,12 +2733,12 @@ export default function Page() {
                       },
                     });
                   } else {
-                    applyProfile(next, imperial);
+                    applyProfile(next, imperial, true);
                     if (review) show("profile");
                   }
                 }}
                 save={(fields) => {
-                  if (data.draft || !profile)
+                  if (welcome || data.draft || !profile || (replay && replay !== stored))
                     applyProfile(fields, !!data.imperial);
                   openSavedDay();
                 }}
@@ -2548,6 +2748,10 @@ export default function Page() {
             {modal === "swap" && (
               <div data-ui="modal-scroll">
                 <Swap
+                  customise={id => {
+                    const portion = withRecipe(id).meals.find(m => m.i === slot);
+                    if (portion?.id === id) startCopy(id, portion.ingredients);
+                  }}
                   manual={
                     !meal &&
                     slot === extra && (
@@ -2618,6 +2822,17 @@ export default function Page() {
                       )}
                       {meal && (
                         <>
+                          {keys[d] <= today && (
+                            <ActionButton
+                              className="swap-link"
+                              aria-label={eatenLabel}
+                              aria-pressed={!!meal.eaten}
+                              onClick={() => eat(meal.i)}
+                            >
+                              <Check size={15} />
+                              <span>{eatenLabel}</span>
+                            </ActionButton>
+                          )}
                           <ActionButton
                             aria-label={pt ? "Trocar" : "Swap"}
                             title={pt ? "Trocar" : "Swap"}
@@ -2643,27 +2858,6 @@ export default function Page() {
                       )}
                     </div>
                   </div>
-                  {meal && (
-                    <div className="meal-actions">
-                      {keys[d] <= today && (
-                        <ActionButton
-                          className="swap-link"
-                          aria-pressed={!!meal.eaten}
-                          onClick={() => eat(meal.i)}
-                        >
-                          <Check size={14} />
-                          {meal.eaten
-                            ? pt
-                              ? "Desmarcar"
-                              : "Undo eaten"
-                            : pt
-                              ? "Consumido"
-                              : "Mark eaten"}
-                        </ActionButton>
-                      )}
-                      {timing}
-                    </div>
-                  )}
                   <table className="ingredient-table">
                     <thead>
                       <tr>

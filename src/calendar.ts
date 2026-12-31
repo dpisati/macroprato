@@ -1,3 +1,4 @@
+import { mainSlots, snackSlotsByPriority } from "./mealSlots.ts";
 import { allRecipes as recipes, nutrients } from "./food.ts";
 import {
   calculate,
@@ -50,7 +51,7 @@ export function keepOrder(previous: Meal[], next: Meal[]) {
   if (!ordered) return next.sort((a, b) => a.i - b.i);
   const rank = (m: Meal) => previous.findIndex((item) => item.i === m.i);
   return next.sort(
-    (a, b) => (rank(a) < 0 ? 6 : rank(a)) - (rank(b) < 0 ? 6 : rank(b)),
+    (a, b) => (rank(a) < 0 ? previous.length : rank(a)) - (rank(b) < 0 ? previous.length : rank(b)),
   );
 }
 export function emptyDay(x: Profile, date?: string): Schedule {
@@ -122,7 +123,7 @@ export function revise(calendar: Calendar, x: Profile, today: string) {
       } else next.meals.push({ ...prior });
     }
     if (next.meals.length > requested) {
-      const shares = splits[next.meals.length].filter(Boolean);
+      const shares = splits[next.meals.length]?.filter(Boolean) ?? next.meals.map(m => m.percent);
       next.meals
         .sort((a, b) => a.i - b.i)
         .forEach((m, i) => (m.percent = shares[i]));
@@ -170,8 +171,13 @@ export function revise(calendar: Calendar, x: Profile, today: string) {
   }
   return updated;
 }
+// Backups and the day picker require at least one scheduled slot.
+export function removeVacancy(plan: Schedule, slot: number): Schedule {
+  if (plan.meals.length <= 1 || !plan.meals.some(m => m.i === slot && m.id === -1)) return plan;
+  return { ...plan, meals: plan.meals.filter(m => m.i !== slot) };
+}
 export function extraSlot(plan: Schedule) {
-  return [3, 1, 5, 0, 2, 4].find((i) => !plan.meals.some((m) => m.i === i));
+  return [...snackSlotsByPriority, ...mainSlots].find((i) => !plan.meals.some((m) => m.i === i));
 }
 
 // Keep slot identity, calorie guide, time and reminder attached to the schedule.

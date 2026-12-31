@@ -10,6 +10,7 @@ self.addEventListener("install", (e) =>
         "__MEALS__",
         "/icon.svg?heart=2",
         "/mealmate-tab.svg?v=12",
+        "/onboarding.webp",
         "/mealmate-tab.png?v=12",
 
         "/logo-outlined.svg",

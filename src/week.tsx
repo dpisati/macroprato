@@ -1,14 +1,13 @@
-import { Button } from "./ui";
+import * as Dialog from "@radix-ui/react-dialog";
 import { MacroBadges } from "./ui/MacroBadges";
 import { useTabState, indexList } from "./navigation";
-import { SegmentedChoice } from "./ui";
+import { ActionButton, Button, Modal, SegmentedChoice } from "./ui";
 import { macroLegend, inMacroOrder, progressPie } from "./macroLegend";
 import { Directions } from "./Directions";
-import { useId, useRef, useSyncExternalStore } from "react";
+import { useId, useRef, useLayoutEffect, useSyncExternalStore } from "react";
 import { IngredientPortion } from "./Quantity";
 
-import videos from "./videos.json";
-import { RecipeVideo } from "./Video";
+import { recipeVideoId, RecipeVideo } from "./Video";
 import { containsFruit, recipeQuery } from "./search";
 import { RecipeSearch } from "./ui";
 import { MatchMode } from "./MatchMode";
@@ -21,8 +20,7 @@ import type { Meal } from "./calendar";
 import { useState, type ReactNode } from "react";
 import {
   SlidersHorizontal,
-  ArrowUp,
-  ArrowDown,
+  X,
   Plus,
   Pencil,
   Apple,
@@ -42,6 +40,7 @@ import {
   groupFor,
   matching,
   tags,
+  tagOrder,
   diets,
 } from "./catalog";
 import { labels, sum, type Profile } from "./plan";
@@ -85,7 +84,7 @@ function DayNutrition({
   const available = !!energy || !!progress;
   const [offset, show] = useState<number | null>(null);
   const id = useId();
-  const openOnClick = useRef(false);
+  const trigger = useRef<HTMLButtonElement>(null);
   const kcal = Math.round(energy);
   const mode = eaten
     ? pt
@@ -98,43 +97,84 @@ function DayNutrition({
   function reveal(el: HTMLButtonElement) {
     const r = el.getBoundingClientRect(),
       center = r.left + r.width / 2;
-    show(Math.max(132, Math.min(window.innerWidth - 132, center)) - center);
+    const inset = parseFloat(getComputedStyle(el).getPropertyValue("--breakdown-width")) / 2 + 10;
+    show(Math.max(inset, Math.min(window.innerWidth - inset, center)) - center);
   }
+  const breakdown = offset !== null && available && (
+    <div
+      id={id}
+      role={compact ? undefined : "tooltip"}
+      className="week-breakdown"
+      style={compact ? undefined : { marginLeft: offset ?? 0 }}
+    >
+      <strong>{title}</strong>
+      <small>
+        {mode} ·{" "}
+        {progress
+          ? pt
+            ? "% da meta diária"
+            : "% of daily target"
+          : pt
+            ? "% das calorias"
+            : "% of calories"}
+      </small>
+      {inMacroOrder(labels, (label, i) => {
+        const pct = progress?.percentages[i] ?? shares[i];
+        return (
+          <div key={i} data-nutrient={i + 1}>
+            <span>{label}</span>
+            <b>
+              {Math.round(total[i + 1])}
+              {progress && target
+                ? " / " + Math.round(target[i + 1])
+                : ""}{" "}
+              g
+            </b>
+            <b>{pct}%</b>
+            {progress && (
+              <i className="week-track" aria-hidden>
+                <i style={{ width: Math.min(100, pct) + "%" }} />
+              </i>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
   return (
     <div className="week-nutrition">
       <button
         type="button"
+        ref={trigger}
         className="week-pie"
         aria-label={
-          title + " · " + mode + " · " + (pt ? "Abrir dia" : "Open day")
+          title + " · " + mode + " · " + (compact && available
+            ? pt ? "Ver macronutrientes" : "View macros"
+            : pt ? "Abrir dia" : "Open day")
         }
-        aria-describedby={offset !== null ? id : undefined}
-        onPointerDown={() => {
-          openOnClick.current = offset !== null;
-        }}
+        aria-haspopup={compact && available ? "dialog" : undefined}
+        aria-describedby={!compact && offset !== null && available ? id : undefined}
         onMouseEnter={(e) => {
           if (!compact) reveal(e.currentTarget);
         }}
         onMouseLeave={() => {
           if (!compact) show(null);
         }}
-        onFocus={(e) => reveal(e.currentTarget)}
+        onFocus={(e) => { if (!compact) reveal(e.currentTarget); }}
         onClick={(e) => {
           // A first touch on the chart reveals its breakdown. The number always opens the day.
           if (
             !compact ||
             !available ||
-            !e.detail ||
-            openOnClick.current ||
             (e.target instanceof Element && e.target.closest(".week-calories"))
           ) {
             openDay();
             return;
           }
           e.currentTarget.focus({ preventScroll: true });
-          reveal(e.currentTarget);
+          show(0);
         }}
-        onBlur={() => show(null)}
+        onBlur={() => { if (!compact) show(null); }}
         onKeyDown={(e) => {
           if (e.key === "Escape") show(null);
         }}
@@ -149,47 +189,28 @@ function DayNutrition({
           <small> kcal</small>
         </b>
       </button>
-      {offset !== null && available && (
-        <div
-          id={id}
-          role="tooltip"
-          className="week-breakdown"
-          style={{ marginLeft: offset }}
-        >
-          <strong>{title}</strong>
-          <small>
-            {mode} ·{" "}
-            {progress
-              ? pt
-                ? "% da meta diária"
-                : "% of daily target"
-              : pt
-                ? "% das calorias"
-                : "% of calories"}
-          </small>
-          {inMacroOrder(labels, (label, i) => {
-            const pct = progress?.percentages[i] ?? shares[i];
-            return (
-              <div key={i} data-nutrient={i + 1}>
-                <span>{label}</span>
-                <b>
-                  {Math.round(total[i + 1])}
-                  {progress && target
-                    ? " / " + Math.round(target[i + 1])
-                    : ""}{" "}
-                  g
-                </b>
-                <b>{pct}%</b>
-                {progress && (
-                  <i className="week-track" aria-hidden>
-                    <i style={{ width: Math.min(100, pct) + "%" }} />
-                  </i>
-                )}
+      {offset !== null && available && (compact ? (
+        <Dialog.Root open onOpenChange={open => !open && show(null)}>
+          <Modal className="week-macro-dialog" overlayClassName="overlay week-macro-overlay"
+            onCloseAutoFocus={event => {
+              event.preventDefault();
+              trigger.current?.focus({ preventScroll: true });
+            }}>
+            <Dialog.Title className="sr-only">{title}</Dialog.Title>
+            <div>
+              {breakdown}
+              <div className="week-macro-actions">
+                <Dialog.Close asChild>
+                  <Button variant="secondary">{pt ? "Fechar" : "Close"}</Button>
+                </Dialog.Close>
+                <Button onClick={() => { show(null); openDay(); }}>
+                  {pt ? "Abrir dia" : "Open day"}
+                </Button>
               </div>
-            );
-          })}
-        </div>
-      )}
+            </div>
+          </Modal>
+        </Dialog.Root>
+      ) : breakdown)}
     </div>
   );
 }
@@ -200,12 +221,12 @@ function observeDesktopWeek(change: () => void) {
   return () => media.removeEventListener("change", change);
 }
 export function Week({
+  removeEmpty,
   activate,
   targets,
   today,
   showVideo,
   actions,
-  move,
   fillButton,
   macroActions,
   plans,
@@ -219,10 +240,10 @@ export function Week({
   open,
   select,
 }: Common & {
+  removeEmpty: (day: number, slot: number) => void;
   activate: (day: number) => void;
   fillButton: ReactNode;
   macroActions: ReactNode;
-  move: (day: number, from: number, to: number) => void;
   actions: (m: Meal, day: number, cell?: boolean) => ReactNode;
   today: string;
   showVideo: boolean;
@@ -260,14 +281,99 @@ export function Week({
     hover ?? [d, plans[d].find((m) => m.id >= 0)?.i ?? plans[d][0].i];
   const [eatenOnly, setEatenOnly] = useTabState("weekEaten", false);
   const current = plans[col].find((m) => m.i === which) ?? plans[col][0];
-  const position = plans[col].indexOf(current);
   const active = recipes[current.id];
-  const beside = inline && !!videos[current.id];
+  const beside = inline && !!recipeVideoId(current.id, pt);
   const media = active && showVideo && (
     <RecipeVideo id={current.id} pt={pt} title={t(active.title)} />
   );
   const amount = (n: number) =>
     Math.round(n).toLocaleString(pt ? "pt-BR" : "en-US");
+  const table = useRef<HTMLTableElement>(null);
+  const todayColumn = plans.findIndex((_, n) => dateKey(date(n)) === today);
+  useLayoutEffect(() => {
+    const grid = table.current;
+    const header = grid?.querySelector<HTMLElement>('thead button[aria-current="date"]');
+    // The footer also includes table spacing and the mobile bottom gutter.
+    const chart = grid?.tFoot?.querySelector<HTMLElement>("[data-today] .week-pie");
+    if (!grid || !header || !chart) return;
+    const measure = () => {
+      const height = chart.getBoundingClientRect().bottom - header.getBoundingClientRect().top;
+      header.style.setProperty("--today-height", height + "px");
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(grid);
+    observer.observe(header);
+    observer.observe(chart);
+    return () => {
+      observer.disconnect();
+      header.style.removeProperty("--today-height");
+    };
+  }, [todayColumn, inline]);
+
+  const legend = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(highlightLabels.length);
+  const extra = highlightLabels.length - visible;
+  const hasSelection = highlight.length > 0;
+  useLayoutEffect(() => {
+    const row = legend.current;
+    if (!inline || !row) return;
+    const buttons = Array.from(row.querySelectorAll<HTMLButtonElement>(":scope > button"));
+    const clear = buttons.pop()!;
+    const more = buttons.pop()!;
+    const measure = () => {
+      const gap = parseFloat(getComputedStyle(row).columnGap);
+      const room = row.clientWidth - (clear.disabled ? 0 : clear.offsetWidth + gap);
+      const widths = buttons.map(button => button.getBoundingClientRect().width);
+      let used = widths.reduce((sum, w) => sum + w + gap, 0);
+      if (used - gap > room) {
+        while (widths.length && used + more.offsetWidth > room) {
+          used -= widths.pop()! + gap;
+        }
+      }
+      setVisible(widths.length);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(row);
+    buttons.forEach(button => observer.observe(button));
+    observer.observe(more);
+    observer.observe(clear);
+    return () => observer.disconnect();
+  }, [inline, pt, hasSelection]);
+  const renderTag = (i: number, menu = false) => {
+    const pair = highlightLabels[i];
+    return (
+      <Pill
+        key={i}
+        data-overflow={inline && !menu && i >= visible || undefined}
+        aria-label={pair[lang]}
+        aria-pressed={highlight.includes(i)}
+        className={"k" + i}
+        onPointerEnter={(e) => {
+          if (inline && e.pointerType === "mouse") previewTag(i);
+        }}
+        onPointerLeave={() => previewTag(null)}
+        onPointerCancel={() => previewTag(null)}
+        onFocus={(e) => {
+          if (inline && e.currentTarget.matches(":focus-visible"))
+            previewTag(i);
+        }}
+        onBlur={() => previewTag(null)}
+        onClick={() => {
+          previewTag(null);
+          accent(
+            highlight.includes(i)
+              ? highlight.filter((v) => v !== i)
+              : [...highlight, i],
+          );
+        }}
+      >
+        <SymbolMark kind={i} pt={pt} />
+        {pair[lang]}
+      </Pill>
+    );
+  };
   return (
     <section className="matrix">
       <div className="spread matrix-filter">
@@ -277,12 +383,13 @@ export function Week({
             popoverTarget="week-legend"
             aria-label={pt ? "Destaques" : "Highlights"}
           >
-            <SlidersHorizontal size={15} />
+            <SlidersHorizontal size={19} />
             <span>{pt ? "Destaques" : "Highlights"}</span>
             {highlight.length > 0 && <b>{highlight.length}</b>}
           </button>
         )}
         <div
+          ref={legend}
           id={inline ? "weekly-highlights" : "week-legend"}
           popover={inline ? undefined : "auto"}
           className="keyline"
@@ -292,35 +399,17 @@ export function Week({
           {!inline && (
             <strong>{pt ? "Destacar pratos" : "Highlight meals"}</strong>
           )}
-          {highlightLabels.map((pair, i) => (
+          {highlightLabels.map((_, i) => renderTag(i))}
+          {inline && (
             <Pill
-              key={i}
-              aria-label={pair[lang]}
-              aria-pressed={highlight.includes(i)}
-              className={"k" + i}
-              onPointerEnter={(e) => {
-                if (inline && e.pointerType === "mouse") previewTag(i);
-              }}
-              onPointerLeave={() => previewTag(null)}
-              onPointerCancel={() => previewTag(null)}
-              onFocus={(e) => {
-                if (inline && e.currentTarget.matches(":focus-visible"))
-                  previewTag(i);
-              }}
-              onBlur={() => previewTag(null)}
-              onClick={() => {
-                previewTag(null);
-                accent(
-                  highlight.includes(i)
-                    ? highlight.filter((v) => v !== i)
-                    : [...highlight, i],
-                );
-              }}
+              className="more-highlights"
+              data-overflow={!extra || undefined}
+              popoverTarget="week-legend"
+              aria-controls="week-legend"
             >
-              <SymbolMark kind={i} pt={pt} />
-              {pair[lang]}
+              +{extra || highlightLabels.length} {pt ? "mais" : "More"}
             </Pill>
-          ))}
+          )}
           <button
             className="reset-highlights"
             disabled={highlight.length === 0}
@@ -345,23 +434,32 @@ export function Week({
             </>
           )}
         </div>
+        {inline && extra > 0 && (
+          <div id="week-legend" popover="auto" className="keyline">
+            <strong>{pt ? "Destaques" : "Highlights"}</strong>
+            {highlightLabels.map((_, i) => i >= visible && renderTag(i, true))}
+            <button data-primary popoverTarget="week-legend" popoverTargetAction="hide">
+              {pt ? "Pronto" : "Done"}
+            </button>
+          </div>
+        )}
         <div className="week-tools" data-ui="equal-actions">
           {fillButton}
         </div>
       </div>
-      <table aria-label={pt ? "Cardápio semanal" : "Weekly menu"}>
+      <table ref={table} aria-label={pt ? "Cardápio semanal" : "Weekly menu"}>
         <thead>
           <tr>
             <th>{pt ? "Refeição" : "Meal"}</th>
             {dates.map((a, n) => (
               <th scope="col" key={a}>
                 <button
-                  aria-current={dateKey(date(n)) === today ? "date" : undefined}
+                  aria-current={n === todayColumn ? "date" : undefined}
                   aria-pressed={d === n}
                   onClick={() => select(n)}
                 >
                   {a} <b>{date(n).getDate()}</b>
-                  {dateKey(date(n)) === today && <TodayBadge pt={pt} />}
+                  {n === todayColumn && <TodayBadge pt={pt} />}
                 </button>
               </th>
             ))}
@@ -373,10 +471,10 @@ export function Week({
               <th scope="row">{labelFor(r)}</th>
               {plans.map((meals, n) => {
                 const m = meals[r];
-                if (!m) return <td key={n}>—</td>;
+                if (!m) return <td key={n} className="no-slot"><span>—</span></td>;
                 if (m.id < 0)
                   return (
-                    <td key={n}>
+                    <td key={n} className="open-slot">
                       <button
                         className="tile vacant"
                         aria-label={[
@@ -395,6 +493,20 @@ export function Week({
                         <Plus size={16} strokeWidth={1.6} aria-hidden />
                         {m.time && <time>{m.time}</time>}
                       </button>
+                      {meals.length > 1 && (
+                        <ActionButton
+                          className="remove-slot"
+                          aria-label={[pt ? "Remover horário vazio" : "Remove empty slot", dates[n], t(labels[m.i])].join(" · ")}
+                          data-hint={pt ? "Remover horário vazio" : "Remove empty slot"}
+                          onClick={() => {
+                            pinMeal(null);
+                            inspect(null);
+                            removeEmpty(n, m.i);
+                          }}
+                        >
+                          <X size={14} aria-hidden />
+                        </ActionButton>
+                      )}
                     </td>
                   );
                 const a = recipes[m.id],
@@ -466,7 +578,7 @@ export function Week({
               </div>
             </th>
             {plans.map((list, n) => (
-              <td key={n}>
+              <td key={n} data-today={n === todayColumn || undefined}>
                 <DayNutrition
                   openDay={() => select(n)}
                   compact={!inline}
@@ -483,43 +595,6 @@ export function Week({
           </tr>
         </tfoot>
       </table>
-      {plans[col].length > 1 && (
-        <div className="week-move">
-          <span aria-live="polite">
-            {dates[col]} · {t(labels[current.i])} · {position + 1}/
-            {plans[col].length}
-          </span>
-          {[-1, 1].map((delta) => {
-            const next = plans[col][position + delta];
-            const Icon = delta < 0 ? ArrowUp : ArrowDown;
-            const label =
-              delta < 0
-                ? pt
-                  ? "Mover para cima"
-                  : "Move up"
-                : pt
-                  ? "Mover para baixo"
-                  : "Move down";
-            return (
-              <Button
-                key={delta}
-                variant="outline"
-                size="icon-lg"
-                disabled={!next}
-                title={label}
-                aria-label={label}
-                onClick={() => {
-                  activate(col);
-                  pinMeal([col, current.i]);
-                  move(col, current.i, next.i);
-                }}
-              >
-                <Icon aria-hidden />
-              </Button>
-            );
-          })}
-        </div>
-      )}
       <div className="week-toolbar-bottom">
         {macroActions && <div className="week-actions">{macroActions}</div>}
         {inline && (
@@ -631,6 +706,7 @@ export function Week({
   );
 }
 export function Swap({
+  customise,
   manual,
   preview,
   editDiet,
@@ -642,6 +718,7 @@ export function Swap({
   favorite,
   apply,
 }: Common & {
+  customise: (id: number) => void;
   manual: ReactNode;
   preview: (id: number) => number[] | undefined;
   editDiet: () => void;
@@ -664,7 +741,7 @@ export function Swap({
     .filter((id) => !only || favs.includes(id));
   const [query, search] = useState("");
   const matches = recipeQuery(query);
-  const available = tags.flatMap((_, i) =>
+  const available = tagOrder.flatMap((i) =>
     matching(x.diet, -1, [i], x.avoid).length ? [i] : [],
   );
   const applied = selected.length === available.length ? [] : selected;
@@ -798,7 +875,13 @@ export function Swap({
                 </span>
                 <MacroBadges total={total} pt={pt} />
               </button>
-              {favorite(id)}
+              <div className="option-actions">
+                {favorite(id)}
+                <ActionButton aria-label={(pt ? "Personalizar refeição" : "Customise meal") + " · " + t(a.title)}
+                  data-hint={pt ? "Personalizar refeição" : "Customise meal"} onClick={() => customise(id)}>
+                  <Pencil size={17} />
+                </ActionButton>
+              </div>
             </article>
           );
         })}

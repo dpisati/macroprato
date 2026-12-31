@@ -1,4 +1,4 @@
-import { HelpNote } from "./ui";
+import { HelpNote, Input } from "./ui";
 import { InfoButton } from "./ui";
 import { Bell, Clock3, CalendarPlus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -250,13 +250,13 @@ export function Timing({
     <details className="timing">
       <summary>
         <Clock3 size={15} />
-        {time || (pt ? "Definir horário" : "Set time")}
+        {time || <span className="time-placeholder">{pt ? "Definir horário" : "Set time"}</span>}
         {enabled && <Bell size={14} />}
       </summary>
       <div>
         <label>
           {pt ? "Horário local" : "Local time"}
-          <input
+          <Input
             type="time"
             value={time}
             disabled={busy}

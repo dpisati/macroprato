@@ -56,6 +56,8 @@ try {
           y === undefined ? [] : [{ x: a.x + (width === 320 ? 52 : 115), y }],
       });
     const start = await p.evaluate(() => scrollY);
+    const list = p.locator(".meal-list");
+    const listStart = await list.evaluate(el => el.scrollTop);
     await event("touchStart", a.y + 30);
     for (let i = 1; i <= 6; i++) await event("touchMove", a.y + 30 - i * 19);
     await event("touchEnd");
@@ -69,6 +71,7 @@ try {
     );
     assert.equal(await read(), "01234");
     await p.evaluate((y) => scrollTo(0, y), start);
+    await list.evaluate((el, y) => el.scrollTop = y, listStart);
     await p.waitForTimeout(400);
     await event("touchStart", a.y + 20);
     await p.waitForTimeout(325);
@@ -86,14 +89,11 @@ try {
       .first()
       .click();
     await p.locator(".tile:not(.vacant)").first().click();
-    await p.locator(".week-move").scrollIntoViewIfNeeded();
-    await p.locator(".week-move button").last().click();
+    assert.equal(await p.locator(".week-move").count(), 0);
     await p
       .getByRole("button", { name: pt ? "Dia" : "Day", exact: true })
       .first()
       .click();
-    assert.equal(await read(), "10234");
-    await g.first().press("ArrowDown");
     assert.equal(await read(), "01234");
     await p
       .locator("article[data-order]")

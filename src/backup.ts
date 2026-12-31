@@ -1,3 +1,4 @@
+import { maxDaily } from "./mealSlots.ts";
 import { validCustomMeals, customRecipeKeys } from "./custom.ts";
 import { builtInCount, builtInFoods } from "./food.ts";
 import { validAllergies, validAvoid } from "./avoid.ts";
@@ -29,7 +30,7 @@ const snacks = (v: unknown) =>
   (Array.isArray(v) && v.length === 7 && v.every((i) => index(i, 4)));
 const counts = (v: unknown) =>
   v === undefined ||
-  (Array.isArray(v) && v.length === 7 && v.every((i) => index(i, 7) && i > 0));
+  (Array.isArray(v) && v.length === 7 && v.every((i) => index(i, maxDaily + 1) && i > 0));
 function foodSettings(p: unknown) {
   return (
     record(p) &&
@@ -53,7 +54,7 @@ function profile(p: unknown) {
       "pace",
       "protein",
     ].every((k) => num(p[k])) &&
-    index(p.count, 7) &&
+    index(p.count, maxDaily + 1) &&
     p.count !== 0 &&
     foodSettings(p) &&
     ints(p.likes, 100) &&
@@ -73,14 +74,14 @@ function validDay(day: unknown, keys: Map<number, Set<string>>) {
     !num(day.tdee) ||
     !Array.isArray(day.meals) ||
     !day.meals.length ||
-    day.meals.length > 6
+    day.meals.length > maxDaily
   )
     return false;
   const seen = new Set();
   for (const m of day.meals) {
     if (
       !record(m) ||
-      !index(m.i, 6) ||
+      !index(m.i, maxDaily) ||
       seen.has(m.i) ||
       !(
         m.id === -1 ||
@@ -132,7 +133,7 @@ export function readBackup(text: string) {
     !snacks(d.snackCounts) ||
     (d.food !== undefined && !foodSettings(d.food)) ||
     (d.weekly !== undefined &&
-      (!index(d.weekly, 43) || Number(d.weekly) < 7)) ||
+      (!index(d.weekly, maxDaily * 7 + 1) || Number(d.weekly) < 7)) ||
     (d.dark !== undefined &&
       d.dark !== "system" &&
       typeof d.dark !== "boolean") ||

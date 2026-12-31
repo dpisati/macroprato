@@ -1,3 +1,4 @@
+import { mainSlots, maxMeals, maxSnacks, maxDaily, snackSlotsByPriority } from "./mealSlots.ts";
 import { matching, groupFor, compatible } from "./catalog.ts";
 import { allRecipes as recipes, nutrients, foods } from "./food.ts";
 export const demo = {
@@ -33,9 +34,9 @@ export const weekCounts = (weekly: number) =>
   );
 export const dayCount = (x: Profile, i: number) =>
   x.counts?.length === 7 &&
-  x.counts.every((n) => Number.isInteger(n) && n >= 1 && n <= 6)
+  x.counts.every((n) => Number.isInteger(n) && n >= 1 && n <= maxDaily)
     ? x.counts[i]
-    : x.weekly && Number.isInteger(x.weekly) && x.weekly >= 7 && x.weekly <= 42
+    : x.weekly && Number.isInteger(x.weekly) && x.weekly >= 7 && x.weekly <= 7 * maxDaily
       ? weekCounts(x.weekly)[i]
       : x.count;
 
@@ -47,11 +48,11 @@ export function dailyCounts(x: Profile, i: number) {
     n !== undefined &&
     Number.isInteger(n) &&
     n >= 0 &&
-    n <= 3 &&
+    n <= maxSnacks &&
     total - n >= 1 &&
-    total - n <= 3
+    total - n <= maxMeals
       ? n
-      : Math.max(0, total - 3);
+      : Math.min(maxSnacks, Math.max(0, total - 3));
   return { mains: total - snacks, snacks };
 }
 export function distribution(mains: number[], snackCounts: number[]) {
@@ -61,9 +62,19 @@ export function distribution(mains: number[], snackCounts: number[]) {
 }
 export function daySplit(x: Profile, i: number) {
   const { mains, snacks } = dailyCounts(x, i);
+  if (mains > 3) {
+    // Distribute the remaining budget across mains without reusing snack IDs.
+    const shares = Array(maxDaily).fill(0);
+    const budget = 100 - 10 * snacks;
+    mainSlots.slice(0, mains).forEach((slot, index) => {
+      shares[slot] = Math.floor(budget / mains) + Number(index < budget % mains);
+    });
+    for (const slot of snackSlotsByPriority.slice(0, snacks)) shares[slot] = 10;
+    return shares;
+  }
   if (!x.snackCounts || !snacks) return splits[mains + snacks];
   const shares = splits[mains].map((n) => (n * (100 - 10 * snacks)) / 100);
-  for (const slot of [3, 1, 5].slice(0, snacks)) shares[slot] = 10;
+  for (const slot of snackSlotsByPriority.slice(0, snacks)) shares[slot] = 10;
   return shares;
 }
 
@@ -74,6 +85,9 @@ export const labels = [
   "Lanche da tarde",
   "Jantar",
   "Ceia",
+  "Refeição 4",
+  "Refeição 5",
+  "Refeição 6",
 ];
 export const splits: Record<number, number[]> = {
   1: [0, 0, 100, 0, 0, 0],
@@ -219,7 +233,7 @@ export function day(x: Profile, d: number, swaps: Record<string, number> = {}) {
     const ids = matching(x.diet, groupFor(i), [], x.avoid);
     if (!ids.length) return [];
     const key = n + "-" + i;
-    const offset = [0, 1, 0, 3, Math.ceil(ids.length / 2), 4][i];
+    const offset = [0, 1, 0, 3, Math.ceil(ids.length / 2), 4][i] ?? i - 5;
     const id = compatible(swaps[key], x.diet, x.avoid)
       ? swaps[key]
       : ids[(n + offset) % ids.length];

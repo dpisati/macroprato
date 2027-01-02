@@ -477,3 +477,104 @@ body .finder-row :is(.create-tools .create-trigger, button[aria-expanded]) {
     transition: none;
   }
 }
+
+.meal-component > button.ingredient-name { display: none; }
+@media (max-width: 899px) {
+  .dialog.create-dialog > .composer {
+    margin-inline: 0 -10px;
+    padding-inline: 0 10px;
+  }
+}
+
+/* Use the same quantity, unit and four numeric tracks on narrow editors. */
+@container (width < 470px) {
+  .composer .meal-component {
+    position: relative;
+    padding-block-start: 8px;
+    gap: 6px;
+  }
+  .composer .meal-component > strong { display: none; }
+  body .composer .meal-component > button.ingredient-name {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: var(--field-height);
+    height: auto;
+    width: calc(100% - var(--action-columns, 1) * (var(--field-height) + 8px));
+    padding: 0;
+    background: transparent;
+    color: var(--ink);
+    text-align: left;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .ingredient-name > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ingredient-name[aria-expanded="true"] > span { white-space: normal; }
+  .composer .component-controls {
+    grid-template-columns: clamp(54px, 18cqi, 78px) clamp(52px, 16cqi, 66px) minmax(0, 1fr);
+    gap: clamp(4px, 1.75cqi, 8px);
+  }
+  .composer .component-controls.ingredient-head {
+    top: -4px;
+    padding-block: 10px;
+    background: var(--primary-50);
+    border-radius: 8px;
+    text-align: center;
+    font-size: 12px;
+  }
+  .composer .ingredient-head > span { display: block; }
+  .composer .chosen-foods .component-controls > small {
+    grid-column: 3;
+    grid-row: 1;
+    padding-inline-end: 0;
+  }
+  .composer .component-controls .ingredient-nutrients {
+    gap: 2px;
+    text-align: center;
+    align-items: center;
+    font-size: clamp(12px, 3.8cqi, 14px);
+  }
+  .composer .component-controls.ingredient-head .ingredient-nutrients { font-size: 12px; }
+  .composer .meal-component .component-controls > button[data-ui="action"] {
+    position: absolute;
+    grid-column: auto;
+    top: 8px;
+    right: 0;
+    width: var(--field-height);
+  }
+  .composer .meal-component .component-controls > button[data-tone="neutral"] {
+    right: calc(var(--field-height) + 8px);
+  }
+  body .composer .component-controls[data-ui] > input[data-ui] {
+    padding-inline: 3px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  body .composer .component-controls[data-ui] > button[data-ui="select"] {
+    padding-inline: 5px;
+    gap: 2px;
+    font-size: 14px;
+  }
+  .composer .component-controls button[data-ui="select"] > svg { width: 14px; }
+  .composer .food-results button > span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+@media (max-width: 760px) {
+  .dialog.create-dialog > .composer-bottom {
+    gap: 10px;
+    padding-top: 10px;
+  }
+  .create-dialog .meal-breakdown { gap: 8px; }
+  .create-dialog .composer-bottom output {
+    background: var(--primary-50);
+    border-radius: 12px;
+    padding: 10px 6px;
+    gap: 6px 2px;
+  }
+  .create-dialog .composer-bottom output b { font-size: clamp(12px, 3.5vw, 14px); }
+  .create-dialog .composer-bottom output > span { align-content: start; }
+  .create-dialog .batch-fields input[inputmode="numeric"] { text-align: center; }
+  .create-dialog .ingredient-search .food-results { max-height: 132px; }
+}

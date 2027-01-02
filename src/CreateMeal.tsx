@@ -374,6 +374,7 @@ export function MealEditor({
     previousCount.current = rows.length;
   }, [rows.length]);
   const [q, setQuery] = useState("");
+  const [expandedName, setExpandedName] = useState<number | null>(null);
   const [editing, setEditing] = useState<number | null>(null);
   const [approved, approve] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -628,7 +629,7 @@ export function MealEditor({
                 <div className="chosen-foods" ref={list}>
                   {rows.length > 0 && (
                     <ControlRow className="component-controls ingredient-head">
-                      <span>{pt ? "Qtd." : "Amount"}</span>
+                      <span>{pt ? "Qtd." : "Qty."}</span>
                       <span>{pt ? "Unidade" : "Unit"}</span>
                       <small className="ingredient-nutrients">
                         {nutrientOrder.map((i) => (
@@ -665,6 +666,15 @@ export function MealEditor({
                     return (
                       <div key={row.key} className="meal-component">
                         <strong>{name}</strong>
+                        <Button
+                          className="ingredient-name"
+                          variant="ghost"
+                          type="button"
+                          aria-expanded={expandedName === row.key}
+                          onClick={() => setExpandedName(expandedName === row.key ? null : row.key)}
+                        >
+                          <span>{name}</span>
+                        </Button>
                         <ControlRow className="component-controls">
                           <Input
                             aria-label={

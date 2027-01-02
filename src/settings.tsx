@@ -20,6 +20,7 @@ import {
   DialogActions,
   InfoButton,
   Input,
+  NumberStepper,
   ControlGroup,
   Select,
   Button,
@@ -1343,19 +1344,13 @@ function MacroChart({
         {fields.map(({ unit, min, max, value, adjust, symbol, label }) => (
           <div className="split-row" key={unit}>
             <label htmlFor={"split-" + unit}>{label}</label>
-            <Button
-              type="button"
-              variant="secondary"
-              aria-label={tr("Decrease ", "Diminuir ") + label}
-              disabled={value <= min}
-              onClick={() =>
-                adjust(Math.max(min, Number((value - 1).toFixed(1))))
-              }
-            >
-              −
-            </Button>
-            <span className="percent-field">
-              <Input
+            <NumberStepper
+                label={label}
+                pt={pt}
+                unit={symbol}
+                atMin={value <= min}
+                atMax={value >= max}
+                onStep={delta => adjust(Math.min(max, Math.max(min, Number((value + delta).toFixed(1)))))}
                 id={"split-" + unit}
                 type="number"
                 inputMode="decimal"
@@ -1367,7 +1362,6 @@ function MacroChart({
                 aria-invalid={invalid === unit}
                 aria-describedby={invalid === unit ? "split-error" : undefined}
                 value={invalid === unit ? invalidText : value}
-                onFocus={(e) => e.currentTarget.select()}
                 onChange={(e) => {
                   const input = e.currentTarget;
                   if (!input.validity.valid) {
@@ -1375,20 +1369,7 @@ function MacroChart({
                     setInvalidText(input.value);
                   } else adjust(input.valueAsNumber);
                 }}
-              />
-              <span aria-hidden="true">{symbol}</span>
-            </span>
-            <Button
-              type="button"
-              variant="secondary"
-              aria-label={tr("Increase ", "Aumentar ") + label}
-              disabled={value >= max}
-              onClick={() =>
-                adjust(Math.min(max, Number((value + 1).toFixed(1))))
-              }
-            >
-              +
-            </Button>
+            />
           </div>
         ))}
         {error && (

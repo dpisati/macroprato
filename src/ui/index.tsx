@@ -4,10 +4,11 @@ export { Modal };
 import { Checkbox } from "./checkbox";
 export { Checkbox };
 import * as Dialog from "@radix-ui/react-dialog";
-import { Info, X, Search } from "lucide-react";
-import { type ReactNode } from "react";
+import { Info, X, Search, Minus, Plus, Eye, EyeOff } from "lucide-react";
+import { type ReactNode, useState, useId } from "react";
 import type { ComponentProps } from "react";
-export { Button } from "./button";
+import { Button } from "./button";
+export { Button };
 
 type ControlSize = "sm" | "md" | "lg";
 export type Sizing = { uiSize?: ControlSize };
@@ -20,9 +21,80 @@ export function ControlGroup({
 export function ControlRow(props: ComponentProps<"div"> & Sizing) {
   return <ControlGroup data-ui="control-row" {...props} />;
 }
-export function Input({ uiSize, ...props }: ComponentProps<"input"> & Sizing) {
+type InputProps = ComponentProps<"input"> & Sizing;
+
+function PasswordInput({ uiSize, ...props }: InputProps) {
+  const [visible, setVisible] = useState(false);
+  const fallbackId = useId();
+  const id = props.id ?? fallbackId;
+  const Icon = visible ? EyeOff : Eye;
+  return (
+    <span className="password-field">
+      <input data-ui="input" data-ui-size={uiSize} {...props}
+        id={id} type={visible ? "text" : "password"} />
+      <ActionButton aria-controls={id} disabled={props.disabled}
+        onMouseDown={event => event.preventDefault()}
+        onClick={() => setVisible(value => !value)}>
+        <Icon size={18} aria-hidden />
+        <span className="sr-only" data-en>{visible ? "Hide password" : "Show password"}</span>
+        <span className="sr-only" data-pt>{visible ? "Ocultar senha" : "Mostrar senha"}</span>
+      </ActionButton>
+    </span>
+  );
+}
+
+export function Input({ uiSize, ...props }: InputProps) {
+  if (props.type === "password") return <PasswordInput uiSize={uiSize} {...props} />;
   return <input data-ui="input" data-ui-size={uiSize} {...props} />;
 }
+type NumberStepperProps = Omit<ComponentProps<"input">, "onFocus" | "onClick"> & {
+  label: string;
+  pt: boolean;
+  unit?: string;
+  atMin: boolean;
+  atMax: boolean;
+  onStep: (direction: -1 | 1) => void;
+};
+
+export function NumberStepper({
+  label, pt, unit, atMin, atMax, onStep, ...input
+}: NumberStepperProps) {
+  return (
+    <ControlRow className="count-stepper" role="group" aria-label={label}>
+      <Button type="button" variant="secondary" disabled={atMin}
+        aria-label={(pt ? "Diminuir " : "Decrease ") + label}
+        onClick={() => onStep(-1)}>
+        <Minus aria-hidden size={16} />
+      </Button>
+      <span className="stepper-value">
+        <Input {...input}
+          onMouseDown={e => {
+            if (e.button !== 0) return;
+            e.preventDefault();
+            e.currentTarget.focus();
+            e.currentTarget.select();
+          }}
+          onFocus={e => e.currentTarget.select()}
+          onClick={e => e.currentTarget.select()}
+          onKeyDown={e => {
+            input.onKeyDown?.(e);
+            if (e.defaultPrevented || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+            e.preventDefault();
+            if (e.key === "ArrowUp" ? !atMax : !atMin) onStep(e.key === "ArrowUp" ? 1 : -1);
+          }}
+        />
+        {unit && <span aria-hidden="true">{unit}</span>}
+      </span>
+      <Button type="button" variant="secondary" disabled={atMax}
+        aria-label={(pt ? "Aumentar " : "Increase ") + label}
+        onClick={() => onStep(1)}>
+        <Plus aria-hidden size={16} />
+      </Button>
+      <span aria-live="polite" className="sr-only">{input.value === "" ? input.placeholder : input.value} {unit}</span>
+    </ControlRow>
+  );
+}
+
 export { Select } from "./select";
 export { Segmented, SegmentedChoice, ToggleButton } from "./segmented";
 export { ChoiceButton } from "./choice";

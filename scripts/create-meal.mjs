@@ -127,31 +127,27 @@ try {
       pt ? "0,5" : "0.5",
     );
     await check();
-    const bounds = await modal
-      .locator(".component-controls")
-      .evaluateAll((rows) =>
-        rows.map((row) =>
-          Array.from(row.children, (el) => {
-            const r = el.getBoundingClientRect();
-            return [
-              r.x,
-              r.width,
-              r.top,
-              r.bottom,
-              getComputedStyle(el).borderRadius,
-            ];
-          }),
-        ),
-      );
-    for (const row of bounds) {
-      for (const item of row) assert.deepEqual(item.slice(2), row[0].slice(2));
-      for (const index of [0, 1, -1])
-        assert.deepEqual(
-          row.at(index).slice(0, 2),
-          bounds[0].at(index).slice(0, 2),
-        );
+    const bounds = await modal.locator(".chosen-foods").evaluate(list => {
+      const box = el => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return { x, y, width, height };
+      };
+      return [...list.querySelectorAll(".component-controls")].map(row => ({
+        columns: [...row.querySelectorAll("[data-nutrient]")].map(el => box(el).x),
+        fields: [...row.querySelectorAll("input,button")].map(box),
+        overflow: row.scrollWidth - row.clientWidth,
+      }));
+    });
+    for (const row of bounds.slice(1)) {
+      assert.equal(row.columns.length, 4);
+      assert.deepEqual(row.columns, bounds[0].columns);
+      assert.ok(row.overflow <= 1);
+      for (const field of row.fields) assert.equal(field.height, row.fields[0].height);
+      for (const index of [0, 1, -1]) {
+        assert.equal(row.fields.at(index).x, bounds[1].fields.at(index).x);
+        assert.equal(row.fields.at(index).width, bounds[1].fields.at(index).width);
+      }
     }
-    console.log(width, "height", bounds[0][0][3] - bounds[0][0][2]);
     if (process.env.CAPTURE)
       await p.screenshot({ path: "/tmp/rows" + width + ".png" });
     const totals = await modal.locator("output").innerText();

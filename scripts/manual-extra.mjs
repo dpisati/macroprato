@@ -5,12 +5,13 @@ import { demo } from "../src/plan.ts";
 const b = await chromium.launch({ channel: "chrome" });
 try {
   for (const width of [320, 390, 1366]) {
+    const pt = width !== 390;
     const p = await b.newPage({
+      colorScheme: pt ? "dark" : "light",
       viewport: { width, height: 850 },
       reducedMotion: "reduce",
     });
     p.setDefaultTimeout(5500);
-    const pt = width !== 390;
     p.on("pageerror", (e) => console.log(e.message));
     await p.addInitScript(
       (data) => {
@@ -23,6 +24,10 @@ try {
     await p.goto(process.env.BASE_URL || "http://127.0.0.1:5184/");
     const click = (s) => p.locator(s).first().click();
     await click(".daily-card .add-extra");
+    const pickerTheme = await p.locator(".dialog .filterbox").first().evaluate(el =>
+      getComputedStyle(el).colorScheme
+    );
+    assert.equal(pickerTheme, pt ? "light" : "dark");
     if (process.env.CAPTURE)
       await p.screenshot({ path: "/tmp/extra" + width + ".png" });
     await click(".manual-entry button");

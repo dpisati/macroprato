@@ -25,7 +25,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-US" suppressHydrationWarning>
       <head>
-        <style>{`html{color-scheme:light dark} @media(prefers-color-scheme:dark){html:not([data-theme]){background:#162622}}`}</style>
+        <style>{`html:not([data-theme]){color-scheme:light dark} @media(prefers-color-scheme:dark){html:not([data-theme]){background:#162622}}`}</style>
         <script
           dangerouslySetInnerHTML={{
             __html: `(() => {

@@ -2672,7 +2672,7 @@ body
 
 @media screen {
   .plan .daily-card {
-    --tile-size: 66px;
+    --tile-size: 88px;
     --tile-gap: 20px;
     --tile-radius: 17px;
     --action-space: 233px;
